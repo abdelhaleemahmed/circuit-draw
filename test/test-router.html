@@ -383,21 +383,12 @@
     // so the validator sees proper terminal connections.
     // Also strips intermediate waypoints too close to start/end terminals
     // to avoid near-miss validation warnings.
-    function routerPathToWire(pixelPath, startTerm, endTerm, terminalMap) {
+    function routerPathToWire(pixelPath, startTerm, endTerm) {
       if (!pixelPath || pixelPath.length < 2) return null;
-
-      const NEAR = 20; // near-miss threshold in pixels (Euclidean)
-      const startPx = terminalMap[startTerm];
-      const endPx   = terminalMap[endTerm];
-      const eDist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-
       const wire = [startTerm];
+      // Keep all intermediate waypoints — they define the Manhattan corners
       for (let i = 1; i < pixelPath.length - 1; i++) {
-        const px = pixelPath[i];
-        // Skip waypoints too close to start or end terminal (avoids near-miss warnings)
-        if (startPx && eDist(px, startPx) <= NEAR) continue;
-        if (endPx && eDist(px, endPx) <= NEAR) continue;
-        wire.push(px);
+        wire.push(pixelPath[i]);
       }
       wire.push(endTerm);
       return wire;
@@ -434,6 +425,7 @@
       const config = {
         width: w, height: h, grid: 10,
         showValidation: true,
+        skipNearMiss: true,
         components: [
           { id: 'bat', type: 'battery', x: 50, y: 100, orient: 'vertical', value: '9V' },
           { id: 'R1', type: 'resistor', x: 120, y: 50, toX: 300, toY: 50, label: 'R1', value: '330\u03A9' },
@@ -464,8 +456,8 @@
       config.wires = [];
       const n1 = findNet(results, 'bat.+->R1.1');
       const n2 = findNet(results, 'R1.2->bat.-');
-      if (n1?.success) config.wires.push(routerPathToWire(n1.pixelPath, 'bat.+', 'R1.1', terms));
-      if (n2?.success) config.wires.push(routerPathToWire(n2.pixelPath, 'R1.2', 'bat.-', terms));
+      if (n1?.success) config.wires.push(routerPathToWire(n1.pixelPath, 'bat.+', 'R1.1'));
+      if (n2?.success) config.wires.push(routerPathToWire(n2.pixelPath, 'R1.2', 'bat.-'));
 
       drawCircuit('int-simple', config);
 
@@ -483,6 +475,7 @@
       const config = {
         width: w, height: h, grid: 10,
         showValidation: true,
+        skipNearMiss: true,
         components: [
           { id: 'bat', type: 'battery', x: 50, y: 120, orient: 'vertical', value: '12V' },
           { id: 'R1', type: 'resistor', x: 120, y: 50, toX: 230, toY: 50, label: 'R1', value: '100\u03A9' },
@@ -516,9 +509,9 @@
       const n1 = findNet(results, 'bat.+->R1.1');
       const n2 = findNet(results, 'R1.2->R2.1');
       const n3 = findNet(results, 'R2.2->bat.-');
-      if (n1?.success) config.wires.push(routerPathToWire(n1.pixelPath, 'bat.+', 'R1.1', terms));
-      if (n2?.success) config.wires.push(routerPathToWire(n2.pixelPath, 'R1.2', 'R2.1', terms));
-      if (n3?.success) config.wires.push(routerPathToWire(n3.pixelPath, 'R2.2', 'bat.-', terms));
+      if (n1?.success) config.wires.push(routerPathToWire(n1.pixelPath, 'bat.+', 'R1.1'));
+      if (n2?.success) config.wires.push(routerPathToWire(n2.pixelPath, 'R1.2', 'R2.1'));
+      if (n3?.success) config.wires.push(routerPathToWire(n3.pixelPath, 'R2.2', 'bat.-'));
 
       drawCircuit('int-series', config);
 
