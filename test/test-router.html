@@ -378,11 +378,59 @@
     // SECTION 3: INTEGRATION WITH CIRCUIT-DRAW
     // ═══════════════════════════════════════════════════════════════════
 
+    // Helper: convert router pixel path to circuit-draw wire format.
+    // Replaces first/last pixel coords with terminal name strings
+    // so the validator sees proper terminal connections.
+    // Also strips intermediate waypoints too close to start/end terminals
+    // to avoid near-miss validation warnings.
+    function routerPathToWire(pixelPath, startTerm, endTerm, terminalMap) {
+      if (!pixelPath || pixelPath.length < 2) return null;
+
+      const NEAR = 20; // near-miss threshold in pixels (Euclidean)
+      const startPx = terminalMap[startTerm];
+      const endPx   = terminalMap[endTerm];
+      const eDist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+      const wire = [startTerm];
+      for (let i = 1; i < pixelPath.length - 1; i++) {
+        const px = pixelPath[i];
+        // Skip waypoints too close to start or end terminal (avoids near-miss warnings)
+        if (startPx && eDist(px, startPx) <= NEAR) continue;
+        if (endPx && eDist(px, endPx) <= NEAR) continue;
+        wire.push(px);
+      }
+      wire.push(endTerm);
+      return wire;
+    }
+
+    // Helper: find a routed result by net ID (routeAllNets reorders by distance)
+    function findNet(results, id) {
+      return results.find(r => r.id === id);
+    }
+
+    // Helper: compute component-only obstacle rects from config
+    // (avoids using CollisionMap which includes label text rects)
+    function componentObstacles(components) {
+      const rects = [];
+      for (const c of components) {
+        if (c.type === 'battery' || c.type === 'voltage_source') {
+          const isV = (c.orient || 'vertical') === 'vertical';
+          if (isV) rects.push({ x: c.x - 12, y: c.y - 22, w: 24, h: 44 });
+          else     rects.push({ x: c.x - 22, y: c.y - 12, w: 44, h: 24 });
+        } else if (c.toX !== undefined) {
+          // Two-terminal: bounding box from (x,y) to (toX,toY)
+          const minX = Math.min(c.x, c.toX), maxX = Math.max(c.x, c.toX);
+          const minY = Math.min(c.y, c.toY), maxY = Math.max(c.y, c.toY);
+          rects.push({ x: minX, y: minY - 10, w: maxX - minX, h: Math.max(maxY - minY, 20) });
+        }
+      }
+      return rects;
+    }
+
     // 3.1 Battery + Resistor with A* routed wires
     (function() {
       const w = 400, h = 200;
 
-      // Place components manually
       const config = {
         width: w, height: h, grid: 10,
         showValidation: true,
@@ -390,30 +438,35 @@
           { id: 'bat', type: 'battery', x: 50, y: 100, orient: 'vertical', value: '9V' },
           { id: 'R1', type: 'resistor', x: 120, y: 50, toX: 300, toY: 50, label: 'R1', value: '330\u03A9' },
         ],
-        wires: [],       // will be filled by router
+        wires: [],
         junctions: [],
       };
 
-      // First render to get terminal positions
+      // Probe render — get terminal positions, skip all validation
+      config.skipValidation = true;
       const svg1 = drawCircuit('int-simple', config);
+      const terms = svg1._terminals.all();
+      delete config.skipValidation;
 
-      // Now use router for wires
-      const router = new CircuitRouter(w, h, { componentPadding: 8 });
+      // Build router with component-only obstacles (not labels)
+      const router = new CircuitRouter(w, h, { componentPadding: 6 });
+      for (const obs of componentObstacles(config.components)) {
+        router.addObstacle(obs, 0);
+      }
 
-      // Add component bounding boxes as obstacles
-      // Battery approx bounds
-      router.addObstacle({ x: 35, y: 75, w: 30, h: 50 }, 0);
-      // Resistor approx bounds
-      router.addObstacle({ x: 120, y: 40, w: 180, h: 20 }, 0);
-
-      // Route: bat.+ to R1 pin 1, and R1 pin 2 back to bat.-
-      router.addNet('bat+->R1.1', { x: 50, y: 71 }, { x: 120, y: 50 });
-      router.addNet('R1.2->bat-', { x: 300, y: 50 }, { x: 50, y: 129 });
+      // Use actual terminal positions for routing
+      router.addNet('bat.+->R1.1', { x: terms['bat.+'][0], y: terms['bat.+'][1] }, { x: terms['R1.1'][0], y: terms['R1.1'][1] });
+      router.addNet('R1.2->bat.-', { x: terms['R1.2'][0], y: terms['R1.2'][1] }, { x: terms['bat.-'][0], y: terms['bat.-'][1] });
 
       const results = router.route();
 
-      // Re-render with routed wires
-      config.wires = results.filter(r => r.success).map(r => r.pixelPath);
+      // Match results by net ID (routeAllNets reorders by distance)
+      config.wires = [];
+      const n1 = findNet(results, 'bat.+->R1.1');
+      const n2 = findNet(results, 'R1.2->bat.-');
+      if (n1?.success) config.wires.push(routerPathToWire(n1.pixelPath, 'bat.+', 'R1.1', terms));
+      if (n2?.success) config.wires.push(routerPathToWire(n2.pixelPath, 'R1.2', 'bat.-', terms));
+
       drawCircuit('int-simple', config);
 
       const statsEl = document.getElementById('int-simple-stats');
@@ -423,7 +476,7 @@
       }
     })();
 
-    // 3.2 Series circuit with obstacle
+    // 3.2 Series circuit with A* routed wires
     (function() {
       const w = 500, h = 250;
 
@@ -439,18 +492,34 @@
         junctions: [],
       };
 
-      const router = new CircuitRouter(w, h, { componentPadding: 8 });
+      // Probe render — get terminal positions, skip all validation
+      config.skipValidation = true;
+      const svg1 = drawCircuit('int-series', config);
+      const terms = svg1._terminals.all();
+      delete config.skipValidation;
 
-      router.addObstacle({ x: 35, y: 95, w: 30, h: 50 }, 0);
-      router.addObstacle({ x: 120, y: 40, w: 110, h: 20 }, 0);
-      router.addObstacle({ x: 280, y: 40, w: 110, h: 20 }, 0);
+      // Build router with component-only obstacles (not labels)
+      const router = new CircuitRouter(w, h, { componentPadding: 6 });
+      for (const obs of componentObstacles(config.components)) {
+        router.addObstacle(obs, 0);
+      }
 
-      router.addNet('bat+->R1', { x: 50, y: 91 }, { x: 120, y: 50 });
-      router.addNet('R1->R2', { x: 230, y: 50 }, { x: 280, y: 50 });
-      router.addNet('R2->bat-', { x: 390, y: 50 }, { x: 50, y: 149 });
+      // Use actual terminal positions
+      router.addNet('bat.+->R1.1', { x: terms['bat.+'][0], y: terms['bat.+'][1] }, { x: terms['R1.1'][0], y: terms['R1.1'][1] });
+      router.addNet('R1.2->R2.1',  { x: terms['R1.2'][0], y: terms['R1.2'][1] }, { x: terms['R2.1'][0], y: terms['R2.1'][1] });
+      router.addNet('R2.2->bat.-', { x: terms['R2.2'][0], y: terms['R2.2'][1] }, { x: terms['bat.-'][0], y: terms['bat.-'][1] });
 
       const results = router.route();
-      config.wires = results.filter(r => r.success).map(r => r.pixelPath);
+
+      // Match results by net ID (routeAllNets reorders by distance)
+      config.wires = [];
+      const n1 = findNet(results, 'bat.+->R1.1');
+      const n2 = findNet(results, 'R1.2->R2.1');
+      const n3 = findNet(results, 'R2.2->bat.-');
+      if (n1?.success) config.wires.push(routerPathToWire(n1.pixelPath, 'bat.+', 'R1.1', terms));
+      if (n2?.success) config.wires.push(routerPathToWire(n2.pixelPath, 'R1.2', 'R2.1', terms));
+      if (n3?.success) config.wires.push(routerPathToWire(n3.pixelPath, 'R2.2', 'bat.-', terms));
+
       drawCircuit('int-series', config);
 
       const statsEl = document.getElementById('int-series-stats');

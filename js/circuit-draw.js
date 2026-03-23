@@ -750,21 +750,29 @@ function drawCircuit(containerId, config) {
   }
 
   // ── Validation ───────────────────────────────────────────────────
-  // Always validate and log errors/warnings to console.
-  // With showValidation: true, also render them on the diagram.
-  const issues = validateCircuit(config);
-  if (issues.length > 0) {
-    issues.forEach(issue => {
-      const fn = issue.level === 'error' ? 'error' : issue.level === 'warn' ? 'warn' : 'info';
-      console[fn](`circuit-draw [${containerId}]: ${issue.msg}`);
-    });
-    if (config.showValidation !== false) {
-      renderValidationIssues(debugLayer, issues, w);
+  // skipValidation: true — skip entirely (useful for probe renders)
+  // showValidation: false — log to console but don't render overlay
+  // showValidation: true (default) — log + render overlay
+  if (!config.skipValidation) {
+    const issues = validateCircuit(config);
+    if (issues.length > 0) {
+      issues.forEach(issue => {
+        const fn = issue.level === 'error' ? 'error' : issue.level === 'warn' ? 'warn' : 'info';
+        console[fn](`circuit-draw [${containerId}]: ${issue.msg}`);
+      });
+      if (config.showValidation !== false) {
+        renderValidationIssues(debugLayer, issues, w);
+      }
     }
   }
 
   container.innerHTML = '';
   container.appendChild(svg);
+
+  // Expose internal state for router integration
+  svg._terminals  = terms;
+  svg._collisions = collisions;
+
   return svg;
 }
 

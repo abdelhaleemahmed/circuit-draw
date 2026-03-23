@@ -732,3 +732,10 @@ if (typeof window !== 'undefined') {
   window.CircuitRouter    = CircuitRouter;
   window.renderRouterDebug = renderRouterDebug;
 }
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    MinHeap, RoutingGrid, aStarRoute, simplifyPath,
+    cellPathToPixels, routeAllNets, CircuitRouter,
+  };
+}
