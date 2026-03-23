@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A* Router Test Suite — circuit-router.js</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .test-section { margin: 2rem 0; padding: 1.5rem; border: 1px solid var(--border); border-radius: 8px; }
+    .test-section h2 { margin-top: 0; color: var(--accent); font-size: 1.1rem; }
+    .test-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1rem; }
+    .test-card { border: 1px solid var(--border); border-radius: 6px; padding: 1rem; }
+    .test-card h4 { margin: 0 0 0.5rem 0; font-size: 0.85rem; color: var(--muted); }
+    .test-status { display: inline-block; font-size: 0.75rem; margin-top: 0.5rem; padding: 4px 8px; border-radius: 4px; }
+    .pass { background: #d4edda; color: #155724; }
+    .fail { background: #f8d7da; color: #721c24; }
+    .info { background: #d1ecf1; color: #0c5460; }
+    code { background: var(--bg); padding: 2px 6px; border-radius: 3px; font-size: 0.8rem; }
+    pre { background: var(--bg); padding: 0.75rem; border-radius: 6px; font-size: 0.75rem; overflow-x: auto; border: 1px solid var(--border); }
+    .stats { font-family: monospace; font-size: 0.75rem; color: var(--muted); margin-top: 0.5rem; }
+    @media (max-width: 700px) { .test-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="container" style="max-width:1100px">
+    <header>
+      <h1>A* Router Test Suite</h1>
+      <p class="subtitle">Testing circuit-router.js v1.0</p>
+      <p style="font-size:0.85rem; color:var(--muted)">
+        Each test creates a CircuitRouter, adds obstacles and nets, routes, and renders debug overlays.
+        <br>Red squares = blocked cells. Colored lines = routed paths. Faded dots = explored cells.
+      </p>
+      <div id="summary" style="margin-top:1rem; font-weight:600;"></div>
+    </header>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- SECTION 1: UNIT TESTS (headless, no rendering) -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div class="test-section">
+      <h2>1. Unit Tests (MinHeap, RoutingGrid, simplifyPath)</h2>
+      <div id="unit-results"></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- SECTION 2: VISUAL ROUTING TESTS -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div class="test-section">
+      <h2>2. Visual Routing Tests</h2>
+      <p>Each diagram shows obstacles (grey boxes) and A*-routed wires with debug overlay.</p>
+
+      <div class="test-grid">
+        <div class="test-card">
+          <h4>2.1 Straight line (no obstacles)</h4>
+          <div id="v-straight"></div>
+          <div id="v-straight-stats" class="stats"></div>
+        </div>
+
+        <div class="test-card">
+          <h4>2.2 Route around single obstacle</h4>
+          <div id="v-obstacle"></div>
+          <div id="v-obstacle-stats" class="stats"></div>
+        </div>
+
+        <div class="test-card">
+          <h4>2.3 Route around multiple obstacles</h4>
+          <div id="v-multi-obs"></div>
+          <div id="v-multi-obs-stats" class="stats"></div>
+        </div>
+
+        <div class="test-card">
+          <h4>2.4 Two nets (crossing penalty)</h4>
+          <div id="v-two-nets"></div>
+          <div id="v-two-nets-stats" class="stats"></div>
+        </div>
+
+        <div class="test-card">
+          <h4>2.5 Tight corridor</h4>
+          <div id="v-corridor"></div>
+          <div id="v-corridor-stats" class="stats"></div>
+        </div>
+
+        <div class="test-card">
+          <h4>2.6 No path possible</h4>
+          <div id="v-nopath"></div>
+          <div id="v-nopath-stats" class="stats"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- SECTION 3: INTEGRATION WITH CIRCUIT-DRAW -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div class="test-section">
+      <h2>3. Integration: Router + circuit-draw.js</h2>
+      <p>Components rendered by circuit-draw.js, wires routed by A* router.</p>
+
+      <div class="test-grid">
+        <div class="test-card">
+          <h4>3.1 Battery + Resistor (A* routed)</h4>
+          <div id="int-simple"></div>
+          <div id="int-simple-stats" class="stats"></div>
+        </div>
+
+        <div class="test-card">
+          <h4>3.2 Series with obstacle avoidance</h4>
+          <div id="int-series"></div>
+          <div id="int-series-stats" class="stats"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../js/circuit-draw.js"></script>
+  <script src="../js/circuit-auto.js"></script>
+  <script src="../js/circuit-router.js"></script>
+  <script>
+    // ═══════════════════════════════════════════════════════════════════
+    // TEST FRAMEWORK
+    // ═══════════════════════════════════════════════════════════════════
+
+    let _passed = 0, _failed = 0;
+
+    function assert(condition, name) {
+      if (condition) {
+        _passed++;
+        return `<div class="test-status pass">PASS: ${name}</div>`;
+      } else {
+        _failed++;
+        return `<div class="test-status fail">FAIL: ${name}</div>`;
+      }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // SECTION 1: UNIT TESTS
+    // ═══════════════════════════════════════════════════════════════════
+
+    (function runUnitTests() {
+      const out = [];
+
+      // -- MinHeap --
+      const heap = new MinHeap();
+      heap.push({ f: 5 });
+      heap.push({ f: 2 });
+      heap.push({ f: 8 });
+      heap.push({ f: 1 });
+      out.push(assert(heap.size === 4, 'MinHeap: size after 4 pushes'));
+      out.push(assert(heap.pop().f === 1, 'MinHeap: pop returns smallest (1)'));
+      out.push(assert(heap.pop().f === 2, 'MinHeap: pop returns next smallest (2)'));
+      out.push(assert(heap.pop().f === 5, 'MinHeap: pop returns 5'));
+      out.push(assert(heap.pop().f === 8, 'MinHeap: pop returns 8'));
+      out.push(assert(heap.isEmpty(), 'MinHeap: empty after popping all'));
+
+      // -- RoutingGrid --
+      const grid = new RoutingGrid(200, 200, 10);
+      out.push(assert(grid.cols === 20 && grid.rows === 20, 'RoutingGrid: 200x200 @ 10px = 20x20 cells'));
+
+      const cell = grid.toCell(55, 73);
+      out.push(assert(cell.col === 6 && cell.row === 7, 'RoutingGrid: toCell(55,73) = col:6, row:7'));
+
+      const px = grid.toPixel(6, 7);
+      out.push(assert(px.x === 60 && px.y === 70, 'RoutingGrid: toPixel(6,7) = 60,70'));
+
+      out.push(assert(!grid.isBlocked(5, 5), 'RoutingGrid: cell (5,5) not blocked initially'));
+      grid.markBlocked({ x: 40, y: 40, w: 20, h: 20 }, 0);
+      out.push(assert(grid.isBlocked(5, 5), 'RoutingGrid: cell (5,5) blocked after markBlocked'));
+      out.push(assert(!grid.isBlocked(3, 3), 'RoutingGrid: cell (3,3) still free'));
+
+      grid.clearCell(5, 5);
+      out.push(assert(!grid.isBlocked(5, 5), 'RoutingGrid: cell (5,5) cleared'));
+
+      out.push(assert(!grid.hasWire(10, 10), 'RoutingGrid: no wire at (10,10) initially'));
+      grid.markWire(10, 10);
+      out.push(assert(grid.hasWire(10, 10), 'RoutingGrid: wire at (10,10) after markWire'));
+
+      out.push(assert(grid.isBlocked(-1, 0), 'RoutingGrid: out-of-bounds is blocked'));
+
+      // -- nearestFree --
+      const grid2 = new RoutingGrid(100, 100, 10);
+      grid2.markBlocked({ x: 45, y: 45, w: 15, h: 15 }, 0);
+      const free = grid2.nearestFree(5, 5);
+      out.push(assert(free && !grid2.isBlocked(free.col, free.row), 'nearestFree: finds free cell near blocked area'));
+
+      // -- simplifyPath --
+      const sp1 = simplifyPath([
+        { col: 0, row: 0 }, { col: 1, row: 0 }, { col: 2, row: 0 },
+        { col: 2, row: 1 }, { col: 2, row: 2 },
+      ]);
+      out.push(assert(sp1.length === 3, 'simplifyPath: 5 collinear cells -> 3 corners'));
+      out.push(assert(sp1[0].col === 0 && sp1[1].col === 2 && sp1[1].row === 0 && sp1[2].row === 2,
+        'simplifyPath: correct corner points'));
+
+      const sp2 = simplifyPath([{ col: 0, row: 0 }, { col: 1, row: 0 }]);
+      out.push(assert(sp2.length === 2, 'simplifyPath: 2 points unchanged'));
+
+      // -- aStarRoute (simple) --
+      const grid3 = new RoutingGrid(100, 100, 10);
+      const result = aStarRoute(grid3, { col: 0, row: 5 }, { col: 9, row: 5 });
+      out.push(assert(result !== null, 'aStarRoute: finds path on empty grid'));
+      out.push(assert(result.path[0].col === 0 && result.path[0].row === 5, 'aStarRoute: path starts at start'));
+      const lastP = result.path[result.path.length - 1];
+      out.push(assert(lastP.col === 9 && lastP.row === 5, 'aStarRoute: path ends at goal'));
+
+      // Straight path should have no turns on empty grid
+      const simplified = simplifyPath(result.path);
+      out.push(assert(simplified.length === 2, 'aStarRoute: straight path on empty grid = 2 points'));
+
+      // -- aStarRoute (with obstacle) --
+      const grid4 = new RoutingGrid(100, 100, 10);
+      grid4.markBlocked({ x: 40, y: 30, w: 20, h: 40 }, 0);
+      const result2 = aStarRoute(grid4, { col: 2, row: 5 }, { col: 8, row: 5 });
+      out.push(assert(result2 !== null, 'aStarRoute: finds path around obstacle'));
+      const s2 = simplifyPath(result2.path);
+      out.push(assert(s2.length > 2, 'aStarRoute: path around obstacle has corners'));
+
+      // -- No path --
+      const grid5 = new RoutingGrid(50, 50, 10);
+      // Wall across entire grid
+      grid5.markBlocked({ x: 0, y: 20, w: 50, h: 10 }, 0);
+      const result3 = aStarRoute(grid5, { col: 2, row: 0 }, { col: 2, row: 4 });
+      out.push(assert(result3 === null, 'aStarRoute: returns null when no path exists'));
+
+      document.getElementById('unit-results').innerHTML = out.join('');
+    })();
+
+    // ═══════════════════════════════════════════════════════════════════
+    // SECTION 2: VISUAL ROUTING TESTS
+    // ═══════════════════════════════════════════════════════════════════
+
+    /**
+     * Helper: create an SVG canvas with grey obstacle boxes,
+     * route nets with CircuitRouter, render debug overlay.
+     */
+    function visualTest(containerId, width, height, obstacles, nets, options) {
+      const container = document.getElementById(containerId);
+      const statsEl = document.getElementById(containerId + '-stats');
+
+      // Create SVG canvas
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      svg.setAttribute('style', `width:100%;max-width:${width}px;background:var(--panel);border-radius:4px`);
+
+      // Draw grid lines
+      const gridG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      gridG.setAttribute('opacity', '0.08');
+      for (let x = 10; x < width; x += 10) {
+        const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        l.setAttribute('x1', x); l.setAttribute('y1', 0);
+        l.setAttribute('x2', x); l.setAttribute('y2', height);
+        l.setAttribute('stroke', 'var(--text)'); l.setAttribute('stroke-width', '0.5');
+        gridG.appendChild(l);
+      }
+      for (let y = 10; y < height; y += 10) {
+        const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        l.setAttribute('x1', 0); l.setAttribute('y1', y);
+        l.setAttribute('x2', width); l.setAttribute('y2', y);
+        l.setAttribute('stroke', 'var(--text)'); l.setAttribute('stroke-width', '0.5');
+        gridG.appendChild(l);
+      }
+      svg.appendChild(gridG);
+
+      // Draw obstacle boxes
+      for (const obs of obstacles) {
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', obs.x); rect.setAttribute('y', obs.y);
+        rect.setAttribute('width', obs.w); rect.setAttribute('height', obs.h);
+        rect.setAttribute('fill', 'rgba(127,127,127,0.3)');
+        rect.setAttribute('stroke', 'var(--text)'); rect.setAttribute('stroke-width', '1');
+        rect.setAttribute('rx', '3');
+        svg.appendChild(rect);
+      }
+
+      // Draw start/end markers
+      for (const net of nets) {
+        for (const [point, color] of [[net.start, '#2ecc71'], [net.end, '#e74c3c']]) {
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c.setAttribute('cx', point.x); c.setAttribute('cy', point.y);
+          c.setAttribute('r', 5); c.setAttribute('fill', color);
+          svg.appendChild(c);
+        }
+      }
+
+      // Route
+      const t0 = performance.now();
+      const router = new CircuitRouter(width, height, options || {});
+      for (const obs of obstacles) {
+        router.addObstacle(obs, 0);
+      }
+      for (const net of nets) {
+        router.addNet(net.id, net.start, net.end);
+      }
+      const results = router.route();
+      const elapsed = (performance.now() - t0).toFixed(1);
+
+      // Render routed wires (solid)
+      const wireColors = ['#3498db', '#e67e22', '#9b59b6', '#2ecc71', '#e74c3c'];
+      results.forEach((r, i) => {
+        if (!r.success || !r.pixelPath) return;
+        const d = r.pixelPath.map((p, j) => `${j === 0 ? 'M' : 'L'}${p[0]},${p[1]}`).join(' ');
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('stroke', wireColors[i % wireColors.length]);
+        path.setAttribute('stroke-width', '2');
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('stroke-linejoin', 'round');
+        svg.appendChild(path);
+      });
+
+      // Debug overlay
+      renderRouterDebug(svg, router.getDebugData());
+
+      container.innerHTML = '';
+      container.appendChild(svg);
+
+      // Stats
+      const allOk = results.every(r => r.success);
+      const totalExplored = results.reduce((s, r) => s + (r.explored?.length || 0), 0);
+      if (statsEl) {
+        statsEl.innerHTML =
+          `${results.length} net(s) | ${allOk ? 'all routed' : 'SOME FAILED'} | ` +
+          `${totalExplored} cells explored | ${elapsed}ms`;
+      }
+
+      return { results, allOk };
+    }
+
+    // 2.1 Straight line
+    visualTest('v-straight', 300, 100, [], [
+      { id: 'A-B', start: { x: 20, y: 50 }, end: { x: 280, y: 50 } },
+    ]);
+
+    // 2.2 Single obstacle
+    visualTest('v-obstacle', 300, 150, [
+      { x: 120, y: 30, w: 60, h: 80 },
+    ], [
+      { id: 'around', start: { x: 30, y: 70 }, end: { x: 270, y: 70 } },
+    ]);
+
+    // 2.3 Multiple obstacles
+    visualTest('v-multi-obs', 400, 200, [
+      { x: 80, y: 20, w: 50, h: 60 },
+      { x: 180, y: 80, w: 60, h: 60 },
+      { x: 300, y: 30, w: 40, h: 50 },
+    ], [
+      { id: 'zigzag', start: { x: 20, y: 50 }, end: { x: 370, y: 100 } },
+    ]);
+
+    // 2.4 Two crossing nets
+    visualTest('v-two-nets', 300, 200, [
+      { x: 130, y: 60, w: 40, h: 40 },
+    ], [
+      { id: 'horiz', start: { x: 20, y: 100 }, end: { x: 280, y: 100 } },
+      { id: 'vert',  start: { x: 150, y: 20 }, end: { x: 150, y: 180 } },
+    ]);
+
+    // 2.5 Tight corridor
+    visualTest('v-corridor', 300, 150, [
+      { x: 0, y: 0, w: 250, h: 50 },
+      { x: 50, y: 80, w: 250, h: 70 },
+    ], [
+      { id: 'squeeze', start: { x: 20, y: 65 }, end: { x: 280, y: 65 } },
+    ]);
+
+    // 2.6 No path possible
+    (function() {
+      const { results } = visualTest('v-nopath', 200, 150, [
+        { x: 0, y: 55, w: 200, h: 40 },  // wall across entire canvas
+      ], [
+        { id: 'blocked', start: { x: 50, y: 30 }, end: { x: 50, y: 120 } },
+      ]);
+      const statsEl = document.getElementById('v-nopath-stats');
+      if (statsEl && !results[0].success) {
+        statsEl.innerHTML += ' | <span style="color:#e74c3c">correctly returned no path</span>';
+      }
+    })();
+
+    // ═══════════════════════════════════════════════════════════════════
+    // SECTION 3: INTEGRATION WITH CIRCUIT-DRAW
+    // ═══════════════════════════════════════════════════════════════════
+
+    // 3.1 Battery + Resistor with A* routed wires
+    (function() {
+      const w = 400, h = 200;
+
+      // Place components manually
+      const config = {
+        width: w, height: h, grid: 10,
+        showValidation: true,
+        components: [
+          { id: 'bat', type: 'battery', x: 50, y: 100, orient: 'vertical', value: '9V' },
+          { id: 'R1', type: 'resistor', x: 120, y: 50, toX: 300, toY: 50, label: 'R1', value: '330\u03A9' },
+        ],
+        wires: [],       // will be filled by router
+        junctions: [],
+      };
+
+      // First render to get terminal positions
+      const svg1 = drawCircuit('int-simple', config);
+
+      // Now use router for wires
+      const router = new CircuitRouter(w, h, { componentPadding: 8 });
+
+      // Add component bounding boxes as obstacles
+      // Battery approx bounds
+      router.addObstacle({ x: 35, y: 75, w: 30, h: 50 }, 0);
+      // Resistor approx bounds
+      router.addObstacle({ x: 120, y: 40, w: 180, h: 20 }, 0);
+
+      // Route: bat.+ to R1 pin 1, and R1 pin 2 back to bat.-
+      router.addNet('bat+->R1.1', { x: 50, y: 71 }, { x: 120, y: 50 });
+      router.addNet('R1.2->bat-', { x: 300, y: 50 }, { x: 50, y: 129 });
+
+      const results = router.route();
+
+      // Re-render with routed wires
+      config.wires = results.filter(r => r.success).map(r => r.pixelPath);
+      drawCircuit('int-simple', config);
+
+      const statsEl = document.getElementById('int-simple-stats');
+      if (statsEl) {
+        const ok = results.every(r => r.success);
+        statsEl.textContent = `${results.length} nets | ${ok ? 'all routed' : 'FAILED'}`;
+      }
+    })();
+
+    // 3.2 Series circuit with obstacle
+    (function() {
+      const w = 500, h = 250;
+
+      const config = {
+        width: w, height: h, grid: 10,
+        showValidation: true,
+        components: [
+          { id: 'bat', type: 'battery', x: 50, y: 120, orient: 'vertical', value: '12V' },
+          { id: 'R1', type: 'resistor', x: 120, y: 50, toX: 230, toY: 50, label: 'R1', value: '100\u03A9' },
+          { id: 'R2', type: 'resistor', x: 280, y: 50, toX: 390, toY: 50, label: 'R2', value: '220\u03A9' },
+        ],
+        wires: [],
+        junctions: [],
+      };
+
+      const router = new CircuitRouter(w, h, { componentPadding: 8 });
+
+      router.addObstacle({ x: 35, y: 95, w: 30, h: 50 }, 0);
+      router.addObstacle({ x: 120, y: 40, w: 110, h: 20 }, 0);
+      router.addObstacle({ x: 280, y: 40, w: 110, h: 20 }, 0);
+
+      router.addNet('bat+->R1', { x: 50, y: 91 }, { x: 120, y: 50 });
+      router.addNet('R1->R2', { x: 230, y: 50 }, { x: 280, y: 50 });
+      router.addNet('R2->bat-', { x: 390, y: 50 }, { x: 50, y: 149 });
+
+      const results = router.route();
+      config.wires = results.filter(r => r.success).map(r => r.pixelPath);
+      drawCircuit('int-series', config);
+
+      const statsEl = document.getElementById('int-series-stats');
+      if (statsEl) {
+        const ok = results.every(r => r.success);
+        statsEl.textContent = `${results.length} nets | ${ok ? 'all routed' : 'FAILED'}`;
+      }
+    })();
+
+    // ═══════════════════════════════════════════════════════════════════
+    // SUMMARY
+    // ═══════════════════════════════════════════════════════════════════
+    document.getElementById('summary').innerHTML =
+      `<span class="${_failed === 0 ? 'pass' : 'fail'}" style="padding:6px 12px;border-radius:4px;">` +
+      `Unit tests: ${_passed} passed, ${_failed} failed</span>`;
+  </script>
+</body>
+</html>
