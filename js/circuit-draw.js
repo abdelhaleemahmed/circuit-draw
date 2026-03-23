@@ -1,0 +1,1115 @@
+/**
+ * circuit-draw.js v3.1 — SVG circuit schematic renderer
+ * ──────────────────────────────────────────────────────
+ * Zero dependencies. IEEE-standard component symbols.
+ *
+ * Components: resistor, capacitor, inductor, led, diode, switch,
+ *             battery, ground, voltage_source, ic, pot, opamp
+ *
+ * Features:
+ *   - Terminal-aware connectivity (bat.+, R1.1, U1.IN, etc.)
+ *   - Label collision detection and auto-nudge
+ *   - Component registry (plugin pattern)
+ *   - Layered rendering (grid → wires → components → labels)
+ *   - Grid snapping for components and wire midpoints
+ *   - Validation: missing ids, duplicate ids, orphan terminals, out-of-bounds
+ *   - Debug modes: showTerminals, showCollisions, showGrid, showValidation
+ *
+ * Empty labels: set label: '' explicitly to suppress (no warning).
+ * Omitting label entirely is also fine — only missing id triggers an error.
+ *
+ * Usage:
+ *   drawCircuit('id', {
+ *     width: 500, height: 300,
+ *     grid: 10,
+ *     components: [
+ *       { id: 'bat', type: 'battery', x: 50, y: 120, orient: 'vertical', value: '12V' },
+ *       { id: 'R1', type: 'resistor', x: 150, y: 50, toX: 350, toY: 50, label: 'R1', value: '100Ω' },
+ *     ],
+ *     wires: [
+ *       ['bat.+', 'R1.1'],        // battery positive to resistor pin 1
+ *       ['R1.2', [450,50], [450,200], 'bat.-'],  // resistor pin 2 → corner → battery negative
+ *     ],
+ *     junctions: ['R1.2'],
+ *     currentArrows: [{ at: 'R1.1', dir: 'right' }],
+ *     labels: [{ x: 250, y: 30, text: 'I = 40mA' }],
+ *   });
+ */
+
+// ═══════════════════════════════════════════════════════════════════════
+// SVG HELPERS
+// ═══════════════════════════════════════════════════════════════════════
+
+function svgEl(tag, attrs = {}) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v !== undefined && v !== null) el.setAttribute(k, v);
+  }
+  return el;
+}
+
+function pathEl(d, stroke, sw = 2, fill = 'none', extra = {}) {
+  return svgEl('path', {
+    d, stroke, 'stroke-width': sw, fill,
+    'stroke-linecap': 'round', 'stroke-linejoin': 'round', ...extra
+  });
+}
+
+function lineEl(x1, y1, x2, y2, stroke, sw = 2) {
+  return svgEl('line', { x1, y1, x2, y2, stroke, 'stroke-width': sw, 'stroke-linecap': 'round' });
+}
+
+function circleEl(cx, cy, r, fill, stroke = 'none', sw = 0) {
+  return svgEl('circle', { cx, cy, r, fill, stroke, 'stroke-width': sw });
+}
+
+function rectEl(x, y, w, h, fill = 'none', stroke = 'var(--text)', sw = 2, rx = 0) {
+  return svgEl('rect', { x, y, width: w, height: h, fill, stroke, 'stroke-width': sw, rx });
+}
+
+function textEl(x, y, content, opts = {}) {
+  const t = svgEl('text', {
+    x, y,
+    fill: opts.color || 'var(--text)',
+    'font-family': opts.font || 'system-ui, sans-serif',
+    'font-size': opts.size || 12,
+    'font-weight': opts.weight || 'normal',
+    'text-anchor': opts.anchor || 'middle',
+    'dominant-baseline': opts.baseline || 'auto',
+  });
+  t.textContent = content;
+  return t;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// GEOMETRY
+// ═══════════════════════════════════════════════════════════════════════
+
+function angleBetween(x1, y1, x2, y2) { return Math.atan2(y2 - y1, x2 - x1); }
+function dist(x1, y1, x2, y2) { return Math.hypot(x2 - x1, y2 - y1); }
+function deg(rad) { return rad * 180 / Math.PI; }
+function snap(v, grid) { return grid ? Math.round(v / grid) * grid : v; }
+function isVert(x1, y1, x2, y2) { return Math.abs(x2 - x1) < Math.abs(y2 - y1); }
+
+/** Snap all points in a wire path to grid */
+function snapPath(points, grid) {
+  if (!grid) return points;
+  return points.map(p => Array.isArray(p) ? [snap(p[0], grid), snap(p[1], grid)] : p);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// TERMINAL MAP — the key v3 feature
+// ═══════════════════════════════════════════════════════════════════════
+// After each component renders, it registers its terminals.
+// Wires reference them as "componentId.terminalName".
+// Two-terminal components register pins "1" and "2" (start and end).
+// Battery registers "+" and "-".
+// IC registers pin names from its config.
+
+class TerminalMap {
+  constructor() { this._map = {}; }
+
+  set(id, name, x, y) {
+    this._map[`${id}.${name}`] = [x, y];
+  }
+
+  resolve(ref, grid) {
+    // "R1.1" → terminal lookup
+    if (typeof ref === 'string') {
+      if (this._map[ref]) return this._map[ref];
+      console.warn(`circuit-draw: terminal "${ref}" not found. Available: ${Object.keys(this._map).join(', ')}`);
+      return [0, 0];
+    }
+    // [x, y] passthrough
+    if (Array.isArray(ref)) {
+      return [snap(ref[0], grid), snap(ref[1], grid)];
+    }
+    console.warn(`circuit-draw: invalid wire point`, ref);
+    return [0, 0];
+  }
+
+  all() { return { ...this._map }; }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// GRID
+// ═══════════════════════════════════════════════════════════════════════
+
+function drawGrid(layer, w, h, gridSize) {
+  if (!gridSize) return;
+  const g = svgEl('g', { opacity: 0.08 });
+  for (let x = gridSize; x < w; x += gridSize)
+    g.appendChild(lineEl(x, 0, x, h, 'var(--text)', 0.5));
+  for (let y = gridSize; y < h; y += gridSize)
+    g.appendChild(lineEl(0, y, w, y, 'var(--text)', 0.5));
+  layer.appendChild(g);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// LABEL COLLISION SYSTEM
+// ═══════════════════════════════════════════════════════════════════════
+// Tracks bounding boxes of all placed labels and components.
+// New labels check for overlap and auto-nudge to a clear position.
+
+class CollisionMap {
+  constructor() { this._rects = []; }
+
+  // Estimate text bounding box from position, text, fontSize, anchor
+  static textRect(x, y, text, size, anchor) {
+    const w = text.length * size * 0.55;
+    const h = size * 1.3;
+    let left;
+    if (anchor === 'start') left = x;
+    else if (anchor === 'end') left = x - w;
+    else left = x - w / 2; // middle
+    return { x: left, y: y - h + 2, w, h };
+  }
+
+  // Register a rectangular region as occupied
+  addRect(r) { this._rects.push(r); }
+
+  // Register a component body region (so labels avoid it too)
+  addComponent(x1, y1, x2, y2, padding = 4) {
+    const minX = Math.min(x1, x2) - padding;
+    const minY = Math.min(y1, y2) - padding;
+    this.addRect({
+      x: minX, y: minY,
+      w: Math.abs(x2 - x1) + padding * 2,
+      h: Math.abs(y2 - y1) + padding * 2
+    });
+  }
+
+  // Check if rect overlaps any existing rect
+  overlaps(r) {
+    for (const e of this._rects) {
+      if (r.x < e.x + e.w && r.x + r.w > e.x &&
+          r.y < e.y + e.h && r.y + r.h > e.y) return true;
+    }
+    return false;
+  }
+
+  // Find a non-overlapping position for a label, trying nudges
+  findClear(x, y, text, size, anchor) {
+    const rect = CollisionMap.textRect(x, y, text, size, anchor);
+    if (!this.overlaps(rect)) {
+      this.addRect(rect);
+      return [x, y];
+    }
+    // Try nudging in various directions
+    const step = size * 1.2;
+    const nudges = [
+      [0, -step], [0, step],           // up, down
+      [-step, 0], [step, 0],            // left, right
+      [0, -step*2], [0, step*2],        // further up, down
+      [-step, -step], [step, -step],     // diagonals
+      [-step, step], [step, step],
+      [0, -step*3], [0, step*3],
+    ];
+    for (const [dx, dy] of nudges) {
+      const nr = CollisionMap.textRect(x + dx, y + dy, text, size, anchor);
+      if (!this.overlaps(nr)) {
+        this.addRect(nr);
+        return [x + dx, y + dy];
+      }
+    }
+    // Fallback: place anyway (better than not showing)
+    this.addRect(rect);
+    return [x, y];
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// SMART LABELS (collision-aware)
+// ═══════════════════════════════════════════════════════════════════════
+
+function smartLabelPos(x1, y1, x2, y2, comp) {
+  if (comp.labelPos) return comp.labelPos;
+  return isVert(x1, y1, x2, y2) ? 'right' : 'top';
+}
+
+function addLabels(layer, x1, y1, x2, y2, comp, collisions) {
+  if (!comp.label && !comp.value) return;
+
+  // Register component body with type-specific padding
+  // Accounts for zigzag amplitude, plate height, triangle height, etc.
+  const paddings = { resistor: 12, pot: 14, capacitor: 12, inductor: 12, led: 18, diode: 14, switch: 16 };
+  const pad = paddings[comp.type] || 8;
+  collisions.addComponent(x1, y1, x2, y2, pad);
+
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  const pos = smartLabelPos(x1, y1, x2, y2, comp);
+  const vert = isVert(x1, y1, x2, y2);
+
+  const off = { top: [0, -16], bottom: [0, 22], left: [vert ? -28 : -20, 4], right: [vert ? 28 : 20, 4] };
+  const [ox, oy] = off[pos] || off.top;
+  const anchor = pos === 'left' ? 'end' : pos === 'right' ? 'start' : 'middle';
+
+  if (comp.label) {
+    const [lx, ly] = collisions.findClear(mx + ox, my + oy, comp.label, 12, anchor);
+    layer.appendChild(textEl(lx, ly, comp.label, { size: 12, weight: '600', anchor }));
+  }
+  if (comp.value) {
+    const baseY = comp.label ? 13 : 0;
+    const [vx, vy] = collisions.findClear(mx + ox, my + oy + baseY, comp.value, 11, anchor);
+    layer.appendChild(textEl(vx, vy, comp.value, { size: 11, color: 'var(--muted)', anchor }));
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// COMPONENT REGISTRY
+// ═══════════════════════════════════════════════════════════════════════
+
+const _registry = {};
+
+function registerComponent(type, mode, renderFn) {
+  _registry[type] = { mode, render: renderFn };
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// BUILT-IN COMPONENTS
+// ═══════════════════════════════════════════════════════════════════════
+
+// ── Resistor ────────────────────────────────────────────────────────
+registerComponent('resistor', 'twoterm', (g, ll, x1, y1, x2, y2, comp, terms, col) => {
+  const len = dist(x1, y1, x2, y2);
+  const a = angleBetween(x1, y1, x2, y2);
+  const lead = len * 0.15, body = len - 2 * lead;
+  const peaks = 6, amp = 8, step = body / peaks;
+
+  let d = `M0,0 L${lead},0 `;
+  for (let i = 0; i < peaks; i++) {
+    const px = lead + step * (i + 0.5);
+    const py = (i % 2 === 0) ? -amp : amp;
+    d += `L${px},${py} `;
+  }
+  d += `L${lead + body},0 L${len},0`;
+
+  const path = pathEl(d, comp.color || '#2980b9', 2);
+  path.setAttribute('transform', `translate(${x1},${y1}) rotate(${deg(a)})`);
+  g.appendChild(path);
+
+  // Register terminals at actual endpoints
+  terms.set(comp.id, '1', x1, y1);
+  terms.set(comp.id, '2', x2, y2);
+  addLabels(ll, x1, y1, x2, y2, comp, col);
+});
+
+// ── Capacitor ───────────────────────────────────────────────────────
+registerComponent('capacitor', 'twoterm', (g, ll, x1, y1, x2, y2, comp, terms, col) => {
+  const len = dist(x1, y1, x2, y2);
+  const a = angleBetween(x1, y1, x2, y2);
+  const gap = 6, plateH = 16, mid = len / 2;
+
+  let d = `M0,0 L${mid - gap / 2},0`;
+  d += ` M${mid - gap / 2},${-plateH / 2} L${mid - gap / 2},${plateH / 2}`;
+  d += ` M${mid + gap / 2},${-plateH / 2} L${mid + gap / 2},${plateH / 2}`;
+  d += ` M${mid + gap / 2},0 L${len},0`;
+
+  const path = pathEl(d, comp.color || '#27ae60', 2);
+  path.setAttribute('transform', `translate(${x1},${y1}) rotate(${deg(a)})`);
+  g.appendChild(path);
+
+  terms.set(comp.id, '1', x1, y1);
+  terms.set(comp.id, '2', x2, y2);
+  addLabels(ll, x1, y1, x2, y2, comp, col);
+});
+
+// ── Inductor ────────────────────────────────────────────────────────
+registerComponent('inductor', 'twoterm', (g, ll, x1, y1, x2, y2, comp, terms, col) => {
+  const len = dist(x1, y1, x2, y2);
+  const a = angleBetween(x1, y1, x2, y2);
+  const lead = len * 0.15, body = len - 2 * lead;
+  const bumps = 4, bumpW = body / bumps, r = bumpW / 2;
+
+  let d = `M0,0 L${lead},0 `;
+  for (let i = 0; i < bumps; i++) {
+    d += `A${r},${r} 0 0,1 ${lead + (i + 1) * bumpW},0 `;
+  }
+  d += `L${len},0`;
+
+  const path = pathEl(d, comp.color || '#8e44ad', 2);
+  path.setAttribute('transform', `translate(${x1},${y1}) rotate(${deg(a)})`);
+  g.appendChild(path);
+
+  terms.set(comp.id, '1', x1, y1);
+  terms.set(comp.id, '2', x2, y2);
+  addLabels(ll, x1, y1, x2, y2, comp, col);
+});
+
+// ── Diode / LED ─────────────────────────────────────────────────────
+function _drawDiode(g, ll, x1, y1, x2, y2, comp, terms, col, isLed) {
+  const len = dist(x1, y1, x2, y2);
+  const a = angleBetween(x1, y1, x2, y2);
+  const lead = len * 0.25, body = len - 2 * lead, h = 10;
+  const triBase = lead, triTip = lead + body;
+  const color = comp.color || (isLed ? '#e74c3c' : '#e67e22');
+
+  const grp = svgEl('g', { transform: `translate(${x1},${y1}) rotate(${deg(a)})` });
+  grp.appendChild(pathEl(`M0,0 L${triBase},0 M${triTip},0 L${len},0`, color, 2));
+  grp.appendChild(pathEl(`M${triBase},${-h} L${triBase},${h} L${triTip},0 Z`, color, 2, color));
+  grp.appendChild(pathEl(`M${triTip},${-h} L${triTip},${h}`, color, 2.5));
+
+  if (isLed) {
+    const ax = triTip - body * 0.15;
+    for (const dy of [-h - 4, -h - 10]) {
+      grp.appendChild(pathEl(`M${ax},${dy} L${ax + 8},${dy - 8}`, color, 1.5));
+      grp.appendChild(pathEl(`M${ax + 8},${dy - 8} L${ax + 5},${dy - 7} M${ax + 8},${dy - 8} L${ax + 7},${dy - 5}`, color, 1.5));
+    }
+  }
+
+  g.appendChild(grp);
+  terms.set(comp.id, '1', x1, y1);
+  terms.set(comp.id, '2', x2, y2);
+  addLabels(ll, x1, y1, x2, y2, comp, col);
+}
+
+registerComponent('led', 'twoterm', (g, ll, x1, y1, x2, y2, c, t, col) => _drawDiode(g, ll, x1, y1, x2, y2, c, t, col, true));
+registerComponent('diode', 'twoterm', (g, ll, x1, y1, x2, y2, c, t, col) => _drawDiode(g, ll, x1, y1, x2, y2, c, t, col, false));
+
+// ── Switch ──────────────────────────────────────────────────────────
+registerComponent('switch', 'twoterm', (g, ll, x1, y1, x2, y2, comp, terms, col) => {
+  const len = dist(x1, y1, x2, y2);
+  const a = angleBetween(x1, y1, x2, y2);
+  const lead = len * 0.25;
+  const grp = svgEl('g', { transform: `translate(${x1},${y1}) rotate(${deg(a)})` });
+
+  grp.appendChild(pathEl(`M0,0 L${lead},0`, 'var(--text)', 2));
+  grp.appendChild(pathEl(`M${len - lead},0 L${len},0`, 'var(--text)', 2));
+  grp.appendChild(circleEl(lead, 0, 2.5, 'var(--text)'));
+  grp.appendChild(circleEl(len - lead, 0, 2.5, 'var(--text)'));
+  grp.appendChild(pathEl(`M${lead},0 L${len - lead},-12`, 'var(--text)', 2));
+
+  g.appendChild(grp);
+  terms.set(comp.id, '1', x1, y1);
+  terms.set(comp.id, '2', x2, y2);
+  addLabels(ll, x1, y1, x2, y2, comp, col);
+});
+
+// ── Battery ─────────────────────────────────────────────────────────
+registerComponent('battery', 'point', (g, ll, x, y, comp, terms, col) => {
+  const isV = (comp.orient || 'vertical') === 'vertical';
+  const sp = 6, lw = 16, sw = 8;
+  const grp = svgEl('g');
+
+  if (isV) {
+    const top = y - sp * 1.5;
+    const leadTop = top - 10;
+    const leadBot = top + sp * 3 + 10;
+    grp.appendChild(lineEl(x, leadTop, x, top, 'var(--text)', 2));
+    grp.appendChild(lineEl(x - lw / 2, top, x + lw / 2, top, 'var(--text)', 2));
+    grp.appendChild(lineEl(x - sw / 2, top + sp, x + sw / 2, top + sp, 'var(--text)', 2));
+    grp.appendChild(lineEl(x - lw / 2, top + sp * 2, x + lw / 2, top + sp * 2, 'var(--text)', 2));
+    grp.appendChild(lineEl(x - sw / 2, top + sp * 3, x + sw / 2, top + sp * 3, 'var(--text)', 2));
+    grp.appendChild(lineEl(x, top + sp * 3, x, leadBot, 'var(--text)', 2));
+    grp.appendChild(textEl(x + lw / 2 + 6, top + 2, '+', { size: 10, anchor: 'start' }));
+    grp.appendChild(textEl(x + sw / 2 + 6, top + sp * 3 + 2, '\u2212', { size: 10, anchor: 'start' }));
+    // Terminals at the actual lead endpoints
+    terms.set(comp.id, '+', x, leadTop);
+    terms.set(comp.id, '-', x, leadBot);
+  } else {
+    const left = x - sp * 1.5;
+    const leadL = left - 10;
+    const leadR = left + sp * 3 + 10;
+    grp.appendChild(lineEl(leadL, y, left, y, 'var(--text)', 2));
+    grp.appendChild(lineEl(left, y - lw / 2, left, y + lw / 2, 'var(--text)', 2));
+    grp.appendChild(lineEl(left + sp, y - sw / 2, left + sp, y + sw / 2, 'var(--text)', 2));
+    grp.appendChild(lineEl(left + sp * 2, y - lw / 2, left + sp * 2, y + lw / 2, 'var(--text)', 2));
+    grp.appendChild(lineEl(left + sp * 3, y - sw / 2, left + sp * 3, y + sw / 2, 'var(--text)', 2));
+    grp.appendChild(lineEl(left + sp * 3, y, leadR, y, 'var(--text)', 2));
+    grp.appendChild(textEl(left, y - lw / 2 - 4, '+', { size: 10 }));
+    grp.appendChild(textEl(left + sp * 3, y - sw / 2 - 4, '\u2212', { size: 10 }));
+    terms.set(comp.id, '+', leadL, y);
+    terms.set(comp.id, '-', leadR, y);
+  }
+
+  g.appendChild(grp);
+  // Register battery body for collision
+  col.addComponent(isV ? x - 10 : x - 20, isV ? y - 20 : y - 10, isV ? x + 10 : x + 20, isV ? y + 20 : y + 10);
+  if (comp.label) {
+    const [lx, ly] = col.findClear(isV ? x - 22 : x, isV ? y : y + 24, comp.label, 12, 'middle');
+    ll.appendChild(textEl(lx, ly, comp.label, { size: 12, weight: '600' }));
+  }
+  if (comp.value) {
+    const [vx, vy] = col.findClear(isV ? x - 22 : x, isV ? y + 14 : y + 36, comp.value, 11, 'middle');
+    ll.appendChild(textEl(vx, vy, comp.value, { size: 11, color: 'var(--muted)' }));
+  }
+});
+
+// ── Ground ──────────────────────────────────────────────────────────
+registerComponent('ground', 'point', (g, ll, x, y, comp, terms, col) => {
+  const grp = svgEl('g');
+  const widths = [16, 10, 4], sp = 4;
+
+  if ((comp.orient || 'vertical') === 'vertical') {
+    grp.appendChild(lineEl(x, y, x, y + 8, 'var(--text)', 2));
+    widths.forEach((w, i) => {
+      grp.appendChild(lineEl(x - w / 2, y + 8 + i * sp, x + w / 2, y + 8 + i * sp, 'var(--text)', 2));
+    });
+    terms.set(comp.id, 'gnd', x, y);
+  } else {
+    grp.appendChild(lineEl(x, y, x + 8, y, 'var(--text)', 2));
+    widths.forEach((w, i) => {
+      grp.appendChild(lineEl(x + 8 + i * sp, y - w / 2, x + 8 + i * sp, y + w / 2, 'var(--text)', 2));
+    });
+    terms.set(comp.id, 'gnd', x, y);
+  }
+
+  g.appendChild(grp);
+  if (comp.label) ll.appendChild(textEl(x, y + 28, comp.label, { size: 11, color: 'var(--muted)' }));
+});
+
+// ── Voltage Source ──────────────────────────────────────────────────
+registerComponent('voltage_source', 'point', (g, ll, x, y, comp, terms, col) => {
+  const r = 16;
+  const grp = svgEl('g');
+  const isV = (comp.orient || 'vertical') === 'vertical';
+
+  grp.appendChild(circleEl(x, y, r, 'none', 'var(--text)', 2));
+  if (isV) {
+    grp.appendChild(textEl(x, y - 4, '+', { size: 11 }));
+    grp.appendChild(textEl(x, y + 10, '\u2212', { size: 11 }));
+    grp.appendChild(lineEl(x, y - r, x, y - r - 10, 'var(--text)', 2));
+    grp.appendChild(lineEl(x, y + r, x, y + r + 10, 'var(--text)', 2));
+    terms.set(comp.id, '+', x, y - r - 10);
+    terms.set(comp.id, '-', x, y + r + 10);
+  } else {
+    grp.appendChild(textEl(x - 5, y + 4, '+', { size: 11 }));
+    grp.appendChild(textEl(x + 5, y + 4, '\u2212', { size: 11 }));
+    grp.appendChild(lineEl(x - r, y, x - r - 10, y, 'var(--text)', 2));
+    grp.appendChild(lineEl(x + r, y, x + r + 10, y, 'var(--text)', 2));
+    terms.set(comp.id, '+', x - r - 10, y);
+    terms.set(comp.id, '-', x + r + 10, y);
+  }
+
+  g.appendChild(grp);
+  if (comp.label) ll.appendChild(textEl(x + r + 14, y - 4, comp.label, { size: 12, anchor: 'start' }));
+  if (comp.value) ll.appendChild(textEl(x + r + 14, y + 10, comp.value, { size: 11, color: 'var(--muted)', anchor: 'start' }));
+});
+
+// ── Box / IC ────────────────────────────────────────────────────────
+registerComponent('ic', 'point', (g, ll, x, y, comp, terms, col) => {
+  const w = comp.w || 80, h = comp.h || 50;
+  const rx = x - w / 2, ry = y - h / 2;
+  const color = comp.color || '#2980b9';
+  const pinLen = 15;
+
+  g.appendChild(rectEl(rx, ry, w, h, 'var(--panel)', color, 2, 4));
+
+  // IC internal labels — placed directly inside the box, no collision check
+  // (they belong inside the box, not outside it)
+  if (comp.label) {
+    ll.appendChild(textEl(x, y - 2, comp.label, { size: 13, weight: '700', color }));
+  }
+  if (comp.sublabel) {
+    ll.appendChild(textEl(x, y + 12, comp.sublabel, { size: 10, color: 'var(--muted)' }));
+  }
+
+  // Register box AFTER placing internal labels so they don't get nudged out
+  col.addRect({ x: rx, y: ry, w, h });
+
+  const pins = comp.pins || {};
+  for (const [name, side] of Object.entries(pins)) {
+    let px, py, tx, ty, anchor;
+    switch (side) {
+      case 'left':
+        px = rx - pinLen; py = y;
+        g.appendChild(lineEl(px, py, rx, py, 'var(--text)', 2));
+        tx = px - 3; ty = py - 4; anchor = 'end';
+        terms.set(comp.id, name, px, py);
+        break;
+      case 'right':
+        px = rx + w + pinLen; py = y;
+        g.appendChild(lineEl(rx + w, py, px, py, 'var(--text)', 2));
+        tx = px + 3; ty = py - 4; anchor = 'start';
+        terms.set(comp.id, name, px, py);
+        break;
+      case 'top':
+        px = x; py = ry - pinLen;
+        g.appendChild(lineEl(px, py, px, ry, 'var(--text)', 2));
+        tx = px + 8; ty = py - 3; anchor = 'start';
+        terms.set(comp.id, name, px, py);
+        break;
+      case 'bottom':
+        px = x; py = ry + h + pinLen;
+        g.appendChild(lineEl(px, ry + h, px, py, 'var(--text)', 2));
+        tx = px + 8; ty = py + 10; anchor = 'start';
+        terms.set(comp.id, name, px, py);
+        break;
+      default: continue;
+    }
+    ll.appendChild(textEl(tx, ty, name, { size: 9, color: 'var(--muted)', anchor }));
+  }
+
+  if (comp.value) ll.appendChild(textEl(x, ry + h + 16, comp.value, { size: 11, color: 'var(--muted)' }));
+});
+
+// ── Potentiometer (resistor + arrow) ────────────────────────────────
+registerComponent('pot', 'twoterm', (g, ll, x1, y1, x2, y2, comp, terms, col) => {
+  const len = dist(x1, y1, x2, y2);
+  const a = angleBetween(x1, y1, x2, y2);
+  const lead = len * 0.15, body = len - 2 * lead;
+  const peaks = 6, amp = 8, step = body / peaks;
+
+  let d = `M0,0 L${lead},0 `;
+  for (let i = 0; i < peaks; i++) {
+    d += `L${lead + step * (i + 0.5)},${(i % 2 === 0) ? -amp : amp} `;
+  }
+  d += `L${lead + body},0 L${len},0`;
+
+  const grp = svgEl('g', { transform: `translate(${x1},${y1}) rotate(${deg(a)})` });
+  grp.appendChild(pathEl(d, comp.color || '#2980b9', 2));
+  // Arrow through body (diagonal)
+  const mid = len / 2;
+  grp.appendChild(pathEl(`M${mid - 12},${amp + 8} L${mid + 4},${-amp - 4}`, comp.color || '#2980b9', 1.5));
+  // Arrowhead
+  grp.appendChild(pathEl(`M${mid + 4},${-amp - 4} L${mid - 1},${-amp - 1} M${mid + 4},${-amp - 4} L${mid + 1},${-amp + 1}`, comp.color || '#2980b9', 1.5));
+
+  g.appendChild(grp);
+  terms.set(comp.id, '1', x1, y1);
+  terms.set(comp.id, '2', x2, y2);
+  // Wiper terminal at midpoint, offset perpendicular
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  const wpy = my - amp - 12;
+  terms.set(comp.id, 'wiper', mx, wpy);
+  addLabels(ll, x1, y1, x2, y2, comp, col);
+});
+
+// ── Op-Amp ──────────────────────────────────────────────────────────
+registerComponent('opamp', 'point', (g, ll, x, y, comp, terms, col) => {
+  const w = comp.w || 60, h = comp.h || 50;
+  const color = comp.color || 'var(--text)';
+  const pinLen = 15;
+
+  // Triangle body pointing right
+  const left = x - w / 2, right = x + w / 2;
+  const top = y - h / 2, bot = y + h / 2;
+  const points = `${left},${top} ${right},${y} ${left},${bot}`;
+  g.appendChild(svgEl('polygon', {
+    points, fill: 'var(--panel)', stroke: color, 'stroke-width': 2, 'stroke-linejoin': 'round'
+  }));
+  col.addRect({ x: left, y: top, w, h });
+
+  // + and - labels inside
+  const inOffset = w * 0.25;
+  g.appendChild(textEl(left + inOffset, y - h * 0.22, '\u2212', { size: 12, color }));
+  g.appendChild(textEl(left + inOffset, y + h * 0.28, '+', { size: 12, color }));
+
+  // Input leads
+  const inY_neg = y - h / 3;
+  const inY_pos = y + h / 3;
+  g.appendChild(lineEl(left - pinLen, inY_neg, left, inY_neg, 'var(--text)', 2));
+  g.appendChild(lineEl(left - pinLen, inY_pos, left, inY_pos, 'var(--text)', 2));
+  // Output lead
+  g.appendChild(lineEl(right, y, right + pinLen, y, 'var(--text)', 2));
+
+  // Terminals
+  terms.set(comp.id, 'in-', left - pinLen, inY_neg);
+  terms.set(comp.id, 'in+', left - pinLen, inY_pos);
+  terms.set(comp.id, 'out', right + pinLen, y);
+
+  // Optional V+ / V- power pins
+  if (comp.showPower) {
+    g.appendChild(lineEl(x, top, x, top - pinLen, 'var(--text)', 2));
+    g.appendChild(lineEl(x, bot, x, bot + pinLen, 'var(--text)', 2));
+    terms.set(comp.id, 'V+', x, top - pinLen);
+    terms.set(comp.id, 'V-', x, bot + pinLen);
+  }
+
+  // Labels
+  if (comp.label) {
+    const [lx, ly] = col.findClear(x, top - 8, comp.label, 12, 'middle');
+    ll.appendChild(textEl(lx, ly, comp.label, { size: 12, weight: '600' }));
+  }
+  if (comp.value) {
+    const [vx, vy] = col.findClear(x, bot + 14, comp.value, 11, 'middle');
+    ll.appendChild(textEl(vx, vy, comp.value, { size: 11, color: 'var(--muted)' }));
+  }
+});
+
+// ── Current Arrow ───────────────────────────────────────────────────
+function drawCurrentArrow(layer, x, y, dir, color) {
+  const s = 6, c = color || '#e67e22';
+  const rots = { right: 0, down: 90, left: 180, up: 270 };
+  const path = pathEl(`M${-s},${-s / 2} L0,0 L${-s},${s / 2} Z`, c, 1.5, c);
+  path.setAttribute('transform', `translate(${x},${y}) rotate(${rots[dir] || 0})`);
+  layer.appendChild(path);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// MAIN RENDERER
+// ═══════════════════════════════════════════════════════════════════════
+
+function drawCircuit(containerId, config) {
+  const container = document.getElementById(containerId);
+  if (!container) { console.warn(`circuit-draw: #${containerId} not found`); return; }
+
+  const w = config.width || 500;
+  const h = config.height || 300;
+  const grid = config.grid || 0;
+  const terms = new TerminalMap();
+  const collisions = new CollisionMap();
+
+  const svg = svgEl('svg', {
+    viewBox: `0 0 ${w} ${h}`,
+    style: `width:100%;max-width:${w}px`,
+    xmlns: 'http://www.w3.org/2000/svg'
+  });
+
+  // Layers (z-order: grid → wires → components → labels → debug)
+  const gridLayer = svgEl('g', { 'data-layer': 'grid' });
+  const wireLayer = svgEl('g', { 'data-layer': 'wires' });
+  const compLayer = svgEl('g', { 'data-layer': 'components' });
+  const labelLayer = svgEl('g', { 'data-layer': 'labels' });
+  const debugLayer = svgEl('g', { 'data-layer': 'debug' });
+
+  svg.appendChild(gridLayer);
+  svg.appendChild(wireLayer);
+  svg.appendChild(compLayer);
+  svg.appendChild(labelLayer);
+  svg.appendChild(debugLayer);
+
+  if (config.showGrid) drawGrid(gridLayer, w, h, grid);
+
+  // ── Phase 1: Render components (populates terminal map) ──────────
+  (config.components || []).forEach(c => {
+    if (!c.id) { console.warn('circuit-draw: component missing id', c); return; }
+    const reg = _registry[c.type];
+    if (!reg) { console.warn(`circuit-draw: unknown type "${c.type}"`); return; }
+
+    if (reg.mode === 'twoterm') {
+      const x1 = snap(c.x || c.x1, grid), y1 = snap(c.y || c.y1, grid);
+      const x2 = snap(c.toX || c.x2, grid), y2 = snap(c.toY || c.y2, grid);
+      if (x1 === x2 && y1 === y2) {
+        console.warn(`circuit-draw: component "${c.id}" has zero length`);
+        return;
+      }
+      reg.render(compLayer, labelLayer, x1, y1, x2, y2, c, terms, collisions);
+    } else {
+      const x = snap(c.x, grid), y = snap(c.y, grid);
+      reg.render(compLayer, labelLayer, x, y, c, terms, collisions);
+    }
+  });
+
+  // ── Phase 2: Wires (now terminals are known) ─────────────────────
+  (config.wires || []).forEach(pts => {
+    if (!pts || pts.length < 2) return;
+    const snapped = snapPath(pts, grid);
+    const resolved = snapped.map(p => terms.resolve(p, grid));
+    const d = resolved.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0]},${p[1]}`).join(' ');
+    wireLayer.appendChild(pathEl(d, 'var(--text)', 2, 'none', { opacity: 0.8 }));
+  });
+
+  // ── Phase 3: Junctions ───────────────────────────────────────────
+  (config.junctions || []).forEach(j => {
+    const [x, y] = terms.resolve(j, grid);
+    compLayer.appendChild(circleEl(x, y, 4, 'var(--text)'));
+  });
+
+  // ── Phase 4: Current arrows ──────────────────────────────────────
+  (config.currentArrows || []).forEach(a => {
+    const [x, y] = a.at ? terms.resolve(a.at, grid) : [a.x, a.y];
+    drawCurrentArrow(labelLayer, x, y, a.dir || 'right', a.color);
+  });
+
+  // ── Phase 5: Labels & annotations (collision-aware) ────────────
+  (config.labels || []).forEach(l => {
+    const [rx, ry] = l.at ? terms.resolve(l.at, grid) : [l.x, l.y];
+    const sz = l.size || 12;
+    const anch = l.anchor || 'middle';
+    const [fx, fy] = collisions.findClear(rx, ry, l.text, sz, anch);
+    labelLayer.appendChild(textEl(fx, fy, l.text, {
+      size: sz, color: l.color || 'var(--text)',
+      anchor: anch, weight: l.weight || 'normal'
+    }));
+  });
+
+  (config.annotations || []).forEach(a => {
+    const [rx, ry] = a.at ? terms.resolve(a.at, grid) : [a.x, a.y];
+    const sz = a.size || 10;
+    const anch = a.anchor || 'middle';
+    const [fx, fy] = collisions.findClear(rx, ry, a.text, sz, anch);
+    labelLayer.appendChild(textEl(fx, fy, a.text, {
+      size: sz, color: 'var(--muted)', anchor: anch
+    }));
+  });
+
+  // ── Debug: show all terminals as red dots ─────────────────────────
+  if (config.showTerminals) {
+    const all = terms.all();
+    for (const [name, [tx, ty]] of Object.entries(all)) {
+      debugLayer.appendChild(circleEl(tx, ty, 3, 'red'));
+      debugLayer.appendChild(textEl(tx, ty - 6, name, { size: 8, color: 'red' }));
+    }
+  }
+
+  // ── Debug: show collision rects ──────────────────────────────────
+  if (config.showCollisions) {
+    collisions._rects.forEach(r => {
+      debugLayer.appendChild(rectEl(r.x, r.y, r.w, r.h, 'rgba(255,0,0,0.1)', 'red', 0.5));
+    });
+  }
+
+  // ── Validation ───────────────────────────────────────────────────
+  // Always validate and log errors/warnings to console.
+  // With showValidation: true, also render them on the diagram.
+  const issues = validateCircuit(config);
+  if (issues.length > 0) {
+    issues.forEach(issue => {
+      const fn = issue.level === 'error' ? 'error' : issue.level === 'warn' ? 'warn' : 'info';
+      console[fn](`circuit-draw [${containerId}]: ${issue.msg}`);
+    });
+    if (config.showValidation !== false) {
+      renderValidationIssues(debugLayer, issues, w);
+    }
+  }
+
+  container.innerHTML = '';
+  container.appendChild(svg);
+  return svg;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// VALIDATION ENGINE
+// ═══════════════════════════════════════════════════════════════════════
+// Validates a circuit config and returns issues.
+// Levels: 'error' (will break), 'warn' (may look wrong), 'info' (suggestion)
+
+function validateCircuit(config) {
+  const issues = [];
+  const w = config.width || 500;
+  const h = config.height || 300;
+  const ids = new Set();
+  const componentTerminals = new Set(); // all terminals that components register
+  const referencedTerminals = new Set(); // all terminals referenced by wires
+
+  // ── Validate components ──────────────────────────────────────────
+  (config.components || []).forEach((c, i) => {
+    const loc = `components[${i}]`;
+
+    // ID checks
+    if (!c.id) {
+      issues.push({ level: 'error', msg: `${loc}: missing required "id" property` });
+      return;
+    }
+    if (ids.has(c.id)) {
+      issues.push({ level: 'error', msg: `${loc}: duplicate id "${c.id}" — terminals will be overwritten` });
+    }
+    ids.add(c.id);
+
+    // Type check
+    if (!c.type) {
+      issues.push({ level: 'error', msg: `${loc} (${c.id}): missing "type" property` });
+      return;
+    }
+    if (!_registry[c.type]) {
+      issues.push({ level: 'error', msg: `${loc} (${c.id}): unknown type "${c.type}"` });
+      return;
+    }
+
+    const reg = _registry[c.type];
+
+    // Position checks
+    if (reg.mode === 'twoterm') {
+      const x1 = c.x || c.x1, y1 = c.y || c.y1;
+      const x2 = c.toX || c.x2, y2 = c.toY || c.y2;
+
+      if (x1 === undefined || y1 === undefined || x2 === undefined || y2 === undefined) {
+        issues.push({ level: 'error', msg: `${loc} (${c.id}): missing coordinates (need x/y + toX/toY or x1/y1 + x2/y2)` });
+      } else {
+        if (x1 === x2 && y1 === y2) {
+          issues.push({ level: 'error', msg: `${loc} (${c.id}): zero-length component (start = end)` });
+        }
+        // Boundary check
+        _checkBounds(issues, c.id, x1, y1, w, h);
+        _checkBounds(issues, c.id, x2, y2, w, h);
+      }
+
+      // Register expected terminals
+      componentTerminals.add(`${c.id}.1`);
+      componentTerminals.add(`${c.id}.2`);
+      if (c.type === 'pot') componentTerminals.add(`${c.id}.wiper`);
+
+    } else if (reg.mode === 'point') {
+      if (c.x === undefined || c.y === undefined) {
+        issues.push({ level: 'error', msg: `${loc} (${c.id}): missing x or y coordinate` });
+      } else {
+        _checkBounds(issues, c.id, c.x, c.y, w, h);
+      }
+
+      // Register expected terminals for point components
+      if (c.type === 'battery' || c.type === 'voltage_source') {
+        componentTerminals.add(`${c.id}.+`);
+        componentTerminals.add(`${c.id}.-`);
+      } else if (c.type === 'ground') {
+        componentTerminals.add(`${c.id}.gnd`);
+      } else if (c.type === 'ic') {
+        for (const name of Object.keys(c.pins || {})) {
+          componentTerminals.add(`${c.id}.${name}`);
+        }
+      } else if (c.type === 'opamp') {
+        componentTerminals.add(`${c.id}.in+`);
+        componentTerminals.add(`${c.id}.in-`);
+        componentTerminals.add(`${c.id}.out`);
+        if (c.showPower) {
+          componentTerminals.add(`${c.id}.V+`);
+          componentTerminals.add(`${c.id}.V-`);
+        }
+      }
+    }
+
+    // Label/value: allow explicit empty string, warn if undefined and no label at all
+    // (user sets label: '' to explicitly suppress — that's fine)
+    // Only info-level, not a real problem
+  });
+
+  // ── Validate wires ───────────────────────────────────────────────
+  (config.wires || []).forEach((pts, i) => {
+    if (!pts || pts.length < 2) {
+      issues.push({ level: 'warn', msg: `wires[${i}]: needs at least 2 points` });
+      return;
+    }
+
+    pts.forEach((p, j) => {
+      if (typeof p === 'string') {
+        referencedTerminals.add(p);
+        // Check if terminal exists (can only fully verify after components render,
+        // but we can check against expected terminals)
+        if (!componentTerminals.has(p)) {
+          issues.push({ level: 'error', msg: `wires[${i}][${j}]: terminal "${p}" does not match any component — available: ${[...componentTerminals].join(', ')}` });
+        }
+      } else if (Array.isArray(p)) {
+        _checkBounds(issues, `wires[${i}][${j}]`, p[0], p[1], w, h);
+      } else {
+        issues.push({ level: 'error', msg: `wires[${i}][${j}]: invalid point — must be "id.terminal" string or [x,y] array` });
+      }
+    });
+  });
+
+  // ── Validate junctions ───────────────────────────────────────────
+  (config.junctions || []).forEach((j, i) => {
+    if (typeof j === 'string' && !componentTerminals.has(j)) {
+      issues.push({ level: 'warn', msg: `junctions[${i}]: terminal "${j}" not found` });
+    } else if (Array.isArray(j)) {
+      _checkBounds(issues, `junctions[${i}]`, j[0], j[1], w, h);
+    }
+  });
+
+  // ── Validate labels & annotations ────────────────────────────────
+  (config.labels || []).forEach((l, i) => {
+    if (!l.text) {
+      issues.push({ level: 'warn', msg: `labels[${i}]: missing "text" property` });
+    }
+    if (!l.at && (l.x === undefined || l.y === undefined)) {
+      issues.push({ level: 'error', msg: `labels[${i}]: needs "at" or "x"/"y" position` });
+    }
+    if (l.x !== undefined && l.y !== undefined && l.text) {
+      _checkLabelBounds(issues, `labels[${i}]`, l.x, l.y, l.text, l.size || 12, l.anchor || 'middle', w, h);
+    }
+  });
+
+  (config.annotations || []).forEach((a, i) => {
+    if (!a.text) {
+      issues.push({ level: 'warn', msg: `annotations[${i}]: missing "text" property` });
+    }
+    if (!a.at && (a.x === undefined || a.y === undefined)) {
+      issues.push({ level: 'error', msg: `annotations[${i}]: needs "at" or "x"/"y" position` });
+    }
+    if (a.x !== undefined && a.y !== undefined && a.text) {
+      _checkLabelBounds(issues, `annotations[${i}]`, a.x, a.y, a.text, a.size || 10, a.anchor || 'middle', w, h);
+    }
+  });
+
+  // ── Component label/value clipping check ──────────────────────────
+  // Estimate where component labels will be placed and check bounds
+  (config.components || []).forEach((c, i) => {
+    if (!c.id) return;
+    const reg = _registry[c.type];
+    if (!reg) return;
+
+    if (reg.mode === 'point' && (c.type === 'battery' || c.type === 'voltage_source')) {
+      const isV = (c.orient || 'vertical') === 'vertical';
+      const lx = isV ? (c.x - 22) : c.x;
+      if (c.value) {
+        _checkLabelBounds(issues, `${c.id} value`, lx, isV ? c.y + 14 : c.y + 36, c.value, 11, 'middle', w, h);
+      }
+    }
+  });
+
+  // ── Orphan detection ─────────────────────────────────────────────
+  componentTerminals.forEach(t => {
+    if (!referencedTerminals.has(t)) {
+      const parts = t.split('.');
+      const termName = parts[parts.length - 1];
+      if (['1', '2', '+', '-', 'gnd'].includes(termName)) {
+        issues.push({ level: 'warn', msg: `terminal "${t}" has no wire connected` });
+      }
+    }
+  });
+
+  // ── Near-miss proximity detection ─────────────────────────────────
+  // Detect raw [x,y] wire points that are close to a terminal but not
+  // using the terminal reference. This catches the common mistake of
+  // manually placing a wire endpoint near a component instead of
+  // referencing its terminal by name.
+  // Skipped for auto-generated configs (skipNearMiss: true) since the
+  // auto-layout engine guarantees correct terminal connections.
+  if (config.skipNearMiss) return issues;
+
+  const termPositions = _estimateTerminalPositions(config);
+  const NEAR_THRESHOLD = 20; // pixels
+
+  (config.wires || []).forEach((pts, i) => {
+    (pts || []).forEach((p, j) => {
+      // Only check raw [x,y] points, not terminal references
+      if (!Array.isArray(p)) return;
+      const [px, py] = p;
+
+      for (const [termName, [tx, ty]] of Object.entries(termPositions)) {
+        const d = Math.hypot(px - tx, py - ty);
+        if (d > 0 && d <= NEAR_THRESHOLD) {
+          issues.push({
+            level: 'warn',
+            msg: `wires[${i}][${j}]: point [${px},${py}] is ${Math.round(d)}px from terminal "${termName}" at [${tx},${ty}] — did you mean to use "${termName}" instead?`
+          });
+        }
+      }
+    });
+  });
+
+  return issues;
+}
+
+/**
+ * Estimate terminal positions from config without rendering.
+ * Used for proximity detection in validation.
+ */
+function _estimateTerminalPositions(config) {
+  const positions = {};
+  const grid = config.grid || 0;
+
+  (config.components || []).forEach(c => {
+    if (!c.id || !c.type) return;
+    const reg = _registry[c.type];
+    if (!reg) return;
+
+    if (reg.mode === 'twoterm') {
+      const x1 = snap(c.x || c.x1, grid), y1 = snap(c.y || c.y1, grid);
+      const x2 = snap(c.toX || c.x2, grid), y2 = snap(c.toY || c.y2, grid);
+      positions[`${c.id}.1`] = [x1, y1];
+      positions[`${c.id}.2`] = [x2, y2];
+    } else if (reg.mode === 'point') {
+      const x = snap(c.x, grid), y = snap(c.y, grid);
+
+      if (c.type === 'battery' || c.type === 'voltage_source') {
+        const isV = (c.orient || 'vertical') === 'vertical';
+        if (c.type === 'battery') {
+          const sp = 6;
+          const top = y - sp * 1.5;
+          if (isV) {
+            positions[`${c.id}.+`] = [x, top - 10];
+            positions[`${c.id}.-`] = [x, top + sp * 3 + 10];
+          } else {
+            const left = x - sp * 1.5;
+            positions[`${c.id}.+`] = [left - 10, y];
+            positions[`${c.id}.-`] = [left + sp * 3 + 10, y];
+          }
+        } else {
+          // voltage_source
+          const r = 16;
+          if (isV) {
+            positions[`${c.id}.+`] = [x, y - r - 10];
+            positions[`${c.id}.-`] = [x, y + r + 10];
+          } else {
+            positions[`${c.id}.+`] = [x - r - 10, y];
+            positions[`${c.id}.-`] = [x + r + 10, y];
+          }
+        }
+      } else if (c.type === 'ground') {
+        positions[`${c.id}.gnd`] = [x, y];
+      } else if (c.type === 'ic') {
+        const cw = c.w || 80, ch = c.h || 50;
+        const rx = x - cw / 2, ry = y - ch / 2;
+        const pinLen = 15;
+        for (const [name, side] of Object.entries(c.pins || {})) {
+          switch (side) {
+            case 'left':   positions[`${c.id}.${name}`] = [rx - pinLen, y]; break;
+            case 'right':  positions[`${c.id}.${name}`] = [rx + cw + pinLen, y]; break;
+            case 'top':    positions[`${c.id}.${name}`] = [x, ry - pinLen]; break;
+            case 'bottom': positions[`${c.id}.${name}`] = [x, ry + ch + pinLen]; break;
+          }
+        }
+      } else if (c.type === 'opamp') {
+        const ow = c.w || 60, oh = c.h || 50;
+        const pinLen = 15;
+        positions[`${c.id}.in-`] = [x - ow / 2 - pinLen, y - oh / 3];
+        positions[`${c.id}.in+`] = [x - ow / 2 - pinLen, y + oh / 3];
+        positions[`${c.id}.out`] = [x + ow / 2 + pinLen, y];
+      }
+    }
+  });
+
+  return positions;
+}
+
+function _checkBounds(issues, context, x, y, w, h, level = 'warn') {
+  const margin = 5;
+  if (x < -margin || x > w + margin || y < -margin || y > h + margin) {
+    issues.push({ level, msg: `${context}: position (${x}, ${y}) is outside viewBox (${w}×${h})` });
+  }
+}
+
+/** Check if a label's estimated bounding box is clipped by the viewBox edges */
+function _checkLabelBounds(issues, context, x, y, text, size, anchor, w, h) {
+  const textW = text.length * size * 0.55;
+  const textH = size * 1.3;
+  let left;
+  if (anchor === 'start') left = x;
+  else if (anchor === 'end') left = x - textW;
+  else left = x - textW / 2;
+  const right = left + textW;
+  const top = y - textH;
+  const bottom = y + 2;
+
+  if (left < 0) {
+    issues.push({ level: 'warn', msg: `${context}: label "${text}" is clipped on the left (starts at x=${Math.round(left)})` });
+  }
+  if (right > w) {
+    issues.push({ level: 'warn', msg: `${context}: label "${text}" is clipped on the right (ends at x=${Math.round(right)}, viewBox width=${w})` });
+  }
+  if (top < 0) {
+    issues.push({ level: 'warn', msg: `${context}: label "${text}" is clipped on the top (starts at y=${Math.round(top)})` });
+  }
+  if (bottom > h) {
+    issues.push({ level: 'warn', msg: `${context}: label "${text}" is clipped on the bottom (ends at y=${Math.round(bottom)}, viewBox height=${h})` });
+  }
+}
+
+/**
+ * Render validation issues visually on the debug layer.
+ * Red text at top of diagram listing each issue.
+ */
+function renderValidationIssues(debugLayer, issues, w) {
+  if (issues.length === 0) return;
+
+  // Background overlay
+  const bg = rectEl(4, 4, w - 8, issues.length * 14 + 10, 'rgba(255,240,240,0.95)', '#c0392b', 1, 4);
+  debugLayer.appendChild(bg);
+
+  issues.forEach((issue, i) => {
+    const color = issue.level === 'error' ? '#c0392b' : issue.level === 'warn' ? '#e67e22' : '#7f8c8d';
+    const prefix = issue.level === 'error' ? '✗' : issue.level === 'warn' ? '⚠' : 'ℹ';
+    debugLayer.appendChild(textEl(10, 18 + i * 14, `${prefix} ${issue.msg}`, {
+      size: 9, color, anchor: 'start', font: 'monospace'
+    }));
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// EXPORTS
+// ═══════════════════════════════════════════════════════════════════════
+
+if (typeof window !== 'undefined') {
+  window.drawCircuit = drawCircuit;
+  window.validateCircuit = validateCircuit;
+  window.registerCircuitComponent = registerComponent;
+}

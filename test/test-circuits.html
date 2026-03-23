@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Circuit Library Test Suite</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .test-section { margin: 2rem 0; padding: 1.5rem; border: 1px solid var(--border); border-radius: 8px; }
+    .test-section h2 { margin-top: 0; color: var(--accent); font-size: 1.1rem; }
+    .test-section h3 { color: var(--text); font-size: 0.95rem; margin-top: 1.5rem; }
+    .test-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1rem; }
+    .test-card { border: 1px solid var(--border); border-radius: 6px; padding: 1rem; }
+    .test-card h4 { margin: 0 0 0.5rem 0; font-size: 0.85rem; color: var(--muted); }
+    .test-status { font-size: 0.75rem; margin-top: 0.5rem; padding: 4px 8px; border-radius: 4px; }
+    .pass { background: #d4edda; color: #155724; }
+    .fail { background: #f8d7da; color: #721c24; }
+    .info { background: #d1ecf1; color: #0c5460; }
+    code { background: var(--bg); padding: 2px 6px; border-radius: 3px; font-size: 0.8rem; }
+    pre { background: var(--bg); padding: 0.75rem; border-radius: 6px; font-size: 0.75rem; overflow-x: auto; border: 1px solid var(--border); }
+    @media (max-width: 700px) { .test-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="container" style="max-width:1000px">
+    <header>
+      <h1>Circuit Library Test Suite</h1>
+      <p class="subtitle">Testing circuit-draw.js v3.1 + circuit-auto.js</p>
+      <p style="font-size:0.85rem; color:var(--muted)">
+        Validation is ON by default. Errors/warnings appear as overlays on diagrams and in the browser console.
+      </p>
+    </header>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- SECTION 1: AUTO-LAYOUT TEMPLATES -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div class="test-section">
+      <h2>1. Auto-Layout Templates</h2>
+      <p>Each diagram generated with <code>autoTemplate()</code> — zero manual coordinates.</p>
+
+      <div class="test-grid">
+        <div class="test-card">
+          <h4>1.1 Simple (battery + resistor)</h4>
+          <div id="t-simple"></div>
+          <pre>autoTemplate('simple', 'id', {
+  source: { value: '9V' },
+  component: { type: 'resistor', label: 'R', value: '330Ω' },
+  showCurrent: true
+});</pre>
+        </div>
+
+        <div class="test-card">
+          <h4>1.2 Series (3 resistors)</h4>
+          <div id="t-series"></div>
+          <pre>autoTemplate('series', 'id', {
+  source: { value: '12V' },
+  components: [
+    { type: 'resistor', label: 'R1', value: '100Ω' },
+    { type: 'resistor', label: 'R2', value: '220Ω' },
+    { type: 'resistor', label: 'R3', value: '470Ω' },
+  ],
+  showCurrent: true
+});</pre>
+        </div>
+
+        <div class="test-card">
+          <h4>1.3 Parallel (2 resistors)</h4>
+          <div id="t-parallel"></div>
+          <pre>autoTemplate('parallel', 'id', {
+  source: { value: '12V' },
+  components: [
+    { type: 'resistor', label: 'R1', value: '100Ω' },
+    { type: 'resistor', label: 'R2', value: '200Ω' },
+  ]
+});</pre>
+        </div>
+
+        <div class="test-card">
+          <h4>1.4 LED Circuit</h4>
+          <div id="t-led"></div>
+          <pre>autoTemplate('led', 'id', {
+  source: { value: '5V' },
+  resistor: '150Ω',
+  led: 'Red 2V',
+  showCurrent: true
+});</pre>
+        </div>
+
+        <div class="test-card">
+          <h4>1.5 RC Circuit</h4>
+          <div id="t-rc"></div>
+          <pre>autoTemplate('rc', 'id', {
+  source: { value: '5V' },
+  resistor: '10kΩ',
+  capacitor: '100µF'
+});</pre>
+        </div>
+
+        <div class="test-card">
+          <h4>1.6 RL Circuit</h4>
+          <div id="t-rl"></div>
+          <pre>autoTemplate('rl', 'id', {
+  source: { value: '12V' },
+  resistor: '100Ω',
+  inductor: '10mH'
+});</pre>
+        </div>
+
+        <div class="test-card">
+          <h4>1.7 Voltage Divider</h4>
+          <div id="t-vdiv"></div>
+          <pre>autoTemplate('voltage-divider', 'id', {
+  source: { value: '12V' },
+  r1: '10kΩ',
+  r2: '4.7kΩ'
+});</pre>
+        </div>
+
+        <div class="test-card">
+          <h4>1.8 Voltage Regulator</h4>
+          <div id="t-reg"></div>
+          <pre>autoTemplate('regulator', 'id', {
+  source: { value: '12V' },
+  ic: 'LM7805',
+  load: '5Ω'
+});</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- SECTION 2: AUTO-LAYOUT NETLIST -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div class="test-section">
+      <h2>2. Auto-Layout from Netlist</h2>
+      <p>Custom circuits using <code>autoCircuit()</code> with connection strings.</p>
+
+      <div class="test-grid">
+        <div class="test-card">
+          <h4>2.1 RLC Series</h4>
+          <div id="t-rlc"></div>
+          <pre>autoCircuit('id', {
+  components: [
+    { id: 'bat', type: 'battery', value: '24V' },
+    { id: 'R1', type: 'resistor', label: 'R', value: '100Ω' },
+    { id: 'L1', type: 'inductor', label: 'L', value: '10mH' },
+    { id: 'C1', type: 'capacitor', label: 'C', value: '47µF' },
+  ],
+  connections: ['bat.+ → R1 → L1 → C1 → bat.-'],
+  showCurrent: true
+});</pre>
+        </div>
+
+        <div class="test-card">
+          <h4>2.2 Series-Parallel Combo</h4>
+          <div id="t-combo"></div>
+          <pre>autoCircuit('id', {
+  components: [
+    { id: 'bat', type: 'battery', value: '24V' },
+    { id: 'R1', type: 'resistor', label: 'R1', value: '10Ω' },
+    { id: 'R2', type: 'resistor', label: 'R2', value: '20Ω' },
+    { id: 'R3', type: 'resistor', label: 'R3', value: '30Ω' },
+  ],
+  connections: [
+    'bat.+ → R1 → R2 → bat.-',
+    'R1.2 → R3 → R2.2',
+  ],
+  showCurrent: true
+});</pre>
+        </div>
+
+        <div class="test-card">
+          <h4>2.3 Mixed Components</h4>
+          <div id="t-mixed"></div>
+          <pre>autoCircuit('id', {
+  components: [
+    { id: 'bat', type: 'battery', value: '9V' },
+    { id: 'SW', type: 'switch', label: 'S1' },
+    { id: 'R1', type: 'resistor', label: 'R1', value: '1kΩ' },
+    { id: 'D1', type: 'led', label: 'LED' },
+  ],
+  connections: ['bat.+ → SW → R1 → D1 → bat.-'],
+  showCurrent: true
+});</pre>
+        </div>
+
+        <div class="test-card">
+          <h4>2.4 Two LEDs in Parallel</h4>
+          <div id="t-2led"></div>
+          <pre>autoCircuit('id', {
+  components: [
+    { id: 'bat', type: 'battery', value: '5V' },
+    { id: 'R1', type: 'resistor', label: 'R1', value: '150Ω' },
+    { id: 'D1', type: 'led', label: 'LED1' },
+    { id: 'R2', type: 'resistor', label: 'R2', value: '220Ω' },
+    { id: 'D2', type: 'led', label: 'LED2' },
+  ],
+  connections: [
+    'bat.+ → R1 → D1 → bat.-',
+    'bat.+ → R2 → D2 → bat.-',
+  ]
+});</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- SECTION 3: MANUAL API (v3.1 terminal-based) -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div class="test-section">
+      <h2>3. Manual API (Terminal-Based)</h2>
+      <p>Traditional <code>drawCircuit()</code> with explicit coordinates and terminal references.</p>
+
+      <div class="test-grid">
+        <div class="test-card">
+          <h4>3.1 Wheatstone Bridge</h4>
+          <div id="t-wheatstone"></div>
+        </div>
+
+        <div class="test-card">
+          <h4>3.2 Op-Amp Inverting</h4>
+          <div id="t-opamp"></div>
+        </div>
+
+        <div class="test-card">
+          <h4>3.3 Full-Wave Rectifier</h4>
+          <div id="t-rectifier"></div>
+        </div>
+
+        <div class="test-card">
+          <h4>3.4 Potentiometer as Voltage Divider</h4>
+          <div id="t-pot"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- SECTION 4: ALL COMPONENT TYPES -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div class="test-section">
+      <h2>4. Component Catalog</h2>
+      <p>Every built-in component type rendered individually.</p>
+
+      <div class="test-grid">
+        <div class="test-card">
+          <h4>Resistor</h4>
+          <div id="t-comp-r"></div>
+        </div>
+        <div class="test-card">
+          <h4>Capacitor</h4>
+          <div id="t-comp-c"></div>
+        </div>
+        <div class="test-card">
+          <h4>Inductor</h4>
+          <div id="t-comp-l"></div>
+        </div>
+        <div class="test-card">
+          <h4>LED</h4>
+          <div id="t-comp-led"></div>
+        </div>
+        <div class="test-card">
+          <h4>Diode</h4>
+          <div id="t-comp-diode"></div>
+        </div>
+        <div class="test-card">
+          <h4>Switch</h4>
+          <div id="t-comp-sw"></div>
+        </div>
+        <div class="test-card">
+          <h4>Potentiometer</h4>
+          <div id="t-comp-pot"></div>
+        </div>
+        <div class="test-card">
+          <h4>Battery</h4>
+          <div id="t-comp-bat"></div>
+        </div>
+        <div class="test-card">
+          <h4>Voltage Source</h4>
+          <div id="t-comp-vs"></div>
+        </div>
+        <div class="test-card">
+          <h4>Ground</h4>
+          <div id="t-comp-gnd"></div>
+        </div>
+        <div class="test-card">
+          <h4>IC / Box</h4>
+          <div id="t-comp-ic"></div>
+        </div>
+        <div class="test-card">
+          <h4>Op-Amp</h4>
+          <div id="t-comp-opamp"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- SECTION 5: VALIDATION TESTS -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div class="test-section">
+      <h2>5. Validation Tests</h2>
+      <p>Intentional errors to verify the validator catches them.</p>
+
+      <div class="test-grid">
+        <div class="test-card">
+          <h4>5.1 Missing ID (should show error)</h4>
+          <div id="t-val-noid"></div>
+        </div>
+        <div class="test-card">
+          <h4>5.2 Duplicate ID (should show error)</h4>
+          <div id="t-val-dupid"></div>
+        </div>
+        <div class="test-card">
+          <h4>5.3 Bad Terminal Reference (should show error)</h4>
+          <div id="t-val-badterm"></div>
+        </div>
+        <div class="test-card">
+          <h4>5.4 Orphan Component (should show warning)</h4>
+          <div id="t-val-orphan"></div>
+        </div>
+        <div class="test-card">
+          <h4>5.5 Out of Bounds (should show warning)</h4>
+          <div id="t-val-oob"></div>
+        </div>
+        <div class="test-card">
+          <h4>5.6 Near-Miss Wire (should show warning)</h4>
+          <div id="t-val-nearmiss"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- SECTION 6: DEBUG MODES -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div class="test-section">
+      <h2>6. Debug Modes</h2>
+
+      <div class="test-grid">
+        <div class="test-card">
+          <h4>6.1 showTerminals: true</h4>
+          <div id="t-dbg-terms"></div>
+        </div>
+        <div class="test-card">
+          <h4>6.2 showCollisions: true</h4>
+          <div id="t-dbg-coll"></div>
+        </div>
+        <div class="test-card">
+          <h4>6.3 showGrid: true</h4>
+          <div id="t-dbg-grid"></div>
+        </div>
+        <div class="test-card">
+          <h4>6.4 All Debug On</h4>
+          <div id="t-dbg-all"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="js/circuit-draw.js?v=25"></script>
+  <script src="js/circuit-auto.js?v=25"></script>
+  <script>
+
+    // ═════════════════════════════════════════════════════════════════
+    // SECTION 1: AUTO-LAYOUT TEMPLATES
+    // ═════════════════════════════════════════════════════════════════
+
+    autoTemplate('simple', 'test-simple' in {} ? '' : 't-simple', {
+      source: { value: '9V' },
+      component: { type: 'resistor', label: 'R', value: '330Ω' },
+      showCurrent: true
+    });
+
+    autoTemplate('series', 't-series', {
+      source: { value: '12V' },
+      components: [
+        { type: 'resistor', label: 'R1', value: '100Ω' },
+        { type: 'resistor', label: 'R2', value: '220Ω' },
+        { type: 'resistor', label: 'R3', value: '470Ω' },
+      ],
+      showCurrent: true
+    });
+
+    autoTemplate('parallel', 't-parallel', {
+      source: { value: '12V' },
+      components: [
+        { type: 'resistor', label: 'R1', value: '100Ω' },
+        { type: 'resistor', label: 'R2', value: '200Ω' },
+      ],
+      showPoints: true
+    });
+
+    autoTemplate('led', 't-led', {
+      source: { value: '5V' },
+      resistor: '150Ω',
+      led: 'Red 2V',
+      showCurrent: true
+    });
+
+    autoTemplate('rc', 't-rc', {
+      source: { value: '5V' },
+      resistor: '10kΩ',
+      capacitor: '100µF'
+    });
+
+    autoTemplate('rl', 't-rl', {
+      source: { value: '12V' },
+      resistor: '100Ω',
+      inductor: '10mH'
+    });
+
+    autoTemplate('voltage-divider', 't-vdiv', {
+      source: { value: '12V' },
+      r1: '10kΩ',
+      r2: '4.7kΩ'
+    });
+
+    autoTemplate('regulator', 't-reg', {
+      source: { value: '12V' },
+      ic: 'LM7805',
+      load: '5Ω',
+      showPoints: true
+    });
+
+    // ═════════════════════════════════════════════════════════════════
+    // SECTION 2: AUTO-LAYOUT NETLIST
+    // ═════════════════════════════════════════════════════════════════
+
+    autoCircuit('t-rlc', {
+      components: [
+        { id: 'bat', type: 'battery', value: '24V' },
+        { id: 'R1', type: 'resistor', label: 'R', value: '100Ω' },
+        { id: 'L1', type: 'inductor', label: 'L', value: '10mH' },
+        { id: 'C1', type: 'capacitor', label: 'C', value: '47µF' },
+      ],
+      connections: ['bat.+ → R1 → L1 → C1 → bat.-'],
+      showCurrent: true
+    });
+
+    autoCircuit('t-combo', {
+      components: [
+        { id: 'bat', type: 'battery', value: '24V' },
+        { id: 'R1', type: 'resistor', label: 'R1', value: '10Ω' },
+        { id: 'R2', type: 'resistor', label: 'R2', value: '20Ω' },
+        { id: 'R3', type: 'resistor', label: 'R3', value: '30Ω' },
+      ],
+      connections: [
+        'bat.+ → R1 → R2 → bat.-',
+        'R1.2 → R3 → R2.2',
+      ],
+      showCurrent: true
+    });
+
+    autoCircuit('t-mixed', {
+      components: [
+        { id: 'bat', type: 'battery', value: '9V' },
+        { id: 'SW', type: 'switch', label: 'S1' },
+        { id: 'R1', type: 'resistor', label: 'R1', value: '1kΩ' },
+        { id: 'D1', type: 'led', label: 'LED' },
+      ],
+      connections: ['bat.+ → SW → R1 → D1 → bat.-'],
+      showCurrent: true
+    });
+
+    autoCircuit('t-2led', {
+      components: [
+        { id: 'bat', type: 'battery', value: '5V' },
+        { id: 'R1', type: 'resistor', label: 'R1', value: '150Ω' },
+        { id: 'D1', type: 'led', label: 'LED1' },
+        { id: 'R2', type: 'resistor', label: 'R2', value: '220Ω' },
+        { id: 'D2', type: 'led', label: 'LED2' },
+      ],
+      connections: [
+        'bat.+ → R1 → D1 → bat.-',
+        'bat.+ → R2 → D2 → bat.-',
+      ],
+      showPoints: true
+    });
+
+    // ═════════════════════════════════════════════════════════════════
+    // SECTION 3: MANUAL API
+    // ═════════════════════════════════════════════════════════════════
+
+    // Wheatstone Bridge
+    drawCircuit('t-wheatstone', {
+      width: 350, height: 300,
+      grid: 10,
+      components: [
+        { id: 'bat', type: 'battery', x: 175, y: 150, orient: 'horizontal', value: '12V' },
+        { id: 'R1', type: 'resistor', x: 80, y: 50, toX: 175, toY: 50, label: 'R1', value: '100Ω' },
+        { id: 'R2', type: 'resistor', x: 175, y: 50, toX: 270, toY: 50, label: 'R2', value: '200Ω' },
+        { id: 'R3', type: 'resistor', x: 80, y: 250, toX: 175, toY: 250, label: 'R3', value: '300Ω' },
+        { id: 'R4', type: 'resistor', x: 175, y: 250, toX: 270, toY: 250, label: 'R4', value: '600Ω', labelPos: 'bottom' },
+      ],
+      wires: [
+        ['bat.+', [80, 150], [80, 50]],
+        [[80, 50], 'R1.1'],
+        ['R1.2', 'R2.1'],
+        ['R2.2', [270, 50], [270, 150]],
+        [[270, 150], 'bat.-'],
+        [[80, 150], [80, 250]],
+        [[80, 250], 'R3.1'],
+        ['R3.2', 'R4.1'],
+        ['R4.2', [270, 250], [270, 150]],
+      ],
+      junctions: [[80, 150], [270, 150], [175, 50], [175, 250]],
+      showValidation: false,
+    });
+
+    // Op-Amp Inverting Amplifier
+    // U1 in- at (150,105), in+ at (150,145), out at (250,125)
+    // pinLen=15, so in- lead starts at x=165-35-15=150
+    drawCircuit('t-opamp', {
+      width: 420, height: 260,
+      grid: 10,
+      components: [
+        { id: 'U1', type: 'opamp', x: 220, y: 130, w: 70, h: 60 },
+        { id: 'Rin', type: 'resistor', x: 30, y: 110, toX: 155, toY: 110, label: 'Rin', value: '10kΩ' },
+        { id: 'Rf', type: 'resistor', x: 155, y: 50, toX: 300, toY: 50, label: 'Rf', value: '100kΩ' },
+        { id: 'G1', type: 'ground', x: 155, y: 210 },
+      ],
+      wires: [
+        // Vin → Rin
+        [[20, 110], 'Rin.1'],
+        // Rin → junction at Rin.2 → horizontal to in-
+        ['Rin.2', 'U1.in-'],
+        // Junction at Rin.2 → vertical up to Rf
+        ['Rin.2', [155, 50], 'Rf.1'],
+        // Rf end → vertical down to output
+        ['Rf.2', [300, 50], [300, 130], 'U1.out'],
+        // in+ → left to x=155 → down to ground
+        ['U1.in+', [155, 150], 'G1.gnd'],
+        // Output → Vout
+        ['U1.out', [380, 130]],
+      ],
+      junctions: ['Rin.2'],
+      labels: [
+        { x: 10, y: 100, text: 'Vin', size: 11, anchor: 'start' },
+        { x: 380, y: 120, text: 'Vout', size: 11, anchor: 'start' },
+      ],
+      showValidation: false,
+    });
+
+    // Full-Wave Bridge Rectifier
+    //
+    // 4 nodes: A (AC1), B (AC2), C (DC+), D (DC-)
+    //
+    //              C (DC+)
+    //             ╱      ╲
+    //          D3↑         D1↑
+    //           ╱            ╲
+    //    A (AC1)              B (AC2)
+    //           ╲            ╱
+    //          D2↓         D4↓
+    //             ╲      ╱
+    //              D (DC-)
+    //
+    // Diodes: D3: A→C, D1: B→C, D2: D→A, D4: D→B
+    // AC connects to A and B
+    // DC output across C and D, RL between them
+    //
+    // Laid out with vertical diodes:
+    //   Left column: Node A — D3 up to C, D2 down from D
+    //   Right column: Node B — D1 up to C, D4 down from D
+    //
+    drawCircuit('t-rectifier', {
+      width: 420, height: 290,
+      grid: 10,
+      components: [
+        { id: 'V1', type: 'voltage_source', x: 50, y: 200, orient: 'vertical', value: 'Vin' },
+        // Left column: D3 (A→C, points up) and D2 (D→A, points up)
+        { id: 'D3', type: 'diode', x: 160, y: 55, toX: 160, toY: 120, label: 'D3', value: '', labelPos: 'left' },
+        { id: 'D2', type: 'diode', x: 160, y: 160, toX: 160, toY: 225, label: 'D2', value: '', labelPos: 'left' },
+        // Right column: D1 (B→C, points up) and D4 (D→B, points up)
+        { id: 'D1', type: 'diode', x: 260, y: 55, toX: 260, toY: 120, label: 'D1', value: '', labelPos: 'right' },
+        { id: 'D4', type: 'diode', x: 260, y: 160, toX: 260, toY: 225, label: 'D4', value: '', labelPos: 'right' },
+        // Load resistor between DC+ and DC-
+        { id: 'RL', type: 'resistor', x: 350, y: 80, toX: 350, toY: 200, label: 'RL', value: '1kΩ', labelPos: 'right' },
+      ],
+      wires: [
+        // === AC source to nodes A and B ===
+        // V1.+ → node A (left mid-point at y=140)
+        ['V1.+', [50, 140], [160, 140]],
+        // V1.- → node B: route far right to avoid D4 label
+        ['V1.-', [50, 270], [320, 270], [320, 140], [260, 140]],
+
+        // === Node A (x=160, y=140): connects D3 bottom and D2 top ===
+        [[160, 140], 'D3.2'],
+        [[160, 140], 'D2.1'],
+
+        // === Node B (x=260, y=140): connects D1 bottom and D4 top ===
+        [[260, 140], 'D1.2'],
+        [[260, 140], 'D4.1'],
+
+        // === Node C (DC+, y=40): D3 top and D1 top meet, connect to RL ===
+        ['D3.1', [160, 40], [260, 40], 'D1.1'],
+        [[260, 40], [350, 40], 'RL.1'],
+
+        // === Node D (DC-, y=240): D2 bottom and D4 bottom meet, connect to RL ===
+        ['D2.2', [160, 240], [260, 240], 'D4.2'],
+        ['RL.2', [350, 240], [260, 240]],
+      ],
+      junctions: [
+        [160, 140],  // Node A: AC1 / D3.2 / D2.1
+        [260, 140],  // Node B: AC2 / D1.2 / D4.1
+        [260, 40],   // Node C: DC+ / D3.1 / D1.1 / RL.1
+        [260, 240],  // Node D: DC- / D2.2 / D4.2 / RL.2
+      ],
+      labels: [
+        { x: 375, y: 35, text: 'DC+', color: '#c0392b', size: 11, anchor: 'start' },
+        { x: 375, y: 248, text: 'DC−', color: '#2980b9', size: 11, anchor: 'start' },
+        { x: 205, y: 38, text: 'Vout', size: 11 },
+      ],
+      annotations: [
+        { x: 110, y: 135, text: 'Node A' },
+        { x: 300, y: 135, text: 'Node B' },
+      ],
+      showValidation: false,
+      showTerminals: true,
+    });
+
+    // Potentiometer
+    drawCircuit('t-pot', {
+      width: 350, height: 200,
+      grid: 10,
+      components: [
+        { id: 'bat', type: 'battery', x: 40, y: 100, value: '9V', orient: 'vertical' },
+        { id: 'P1', type: 'pot', x: 130, y: 40, toX: 270, toY: 40, label: 'P1', value: '10kΩ' },
+      ],
+      wires: [
+        ['bat.+', [40, 40], 'P1.1'],
+        ['P1.2', [310, 40], [310, 160], [40, 160], 'bat.-'],
+      ],
+      labels: [
+        { x: 200, y: 15, text: 'Wiper → Vout', color: 'var(--muted)', size: 10 },
+      ],
+    });
+
+    // ═════════════════════════════════════════════════════════════════
+    // SECTION 4: COMPONENT CATALOG
+    // ═════════════════════════════════════════════════════════════════
+
+    const catalogComps = [
+      ['t-comp-r',     'resistor',       'R1', '4.7kΩ'],
+      ['t-comp-c',     'capacitor',      'C1', '100nF'],
+      ['t-comp-l',     'inductor',       'L1', '10mH'],
+      ['t-comp-led',   'led',            'D1', 'Red'],
+      ['t-comp-diode', 'diode',          'D2', '1N4148'],
+      ['t-comp-sw',    'switch',         'S1', ''],
+      ['t-comp-pot',   'pot',            'P1', '10kΩ'],
+    ];
+
+    catalogComps.forEach(([id, type, label, value]) => {
+      drawCircuit(id, {
+        width: 200, height: 80,
+        components: [
+          { id: 'X', type, x: 30, y: 40, toX: 170, toY: 40, label, value }
+        ],
+        wires: [],
+        showValidation: false,
+      });
+    });
+
+    // Point components
+    drawCircuit('t-comp-bat', {
+      width: 200, height: 100,
+      components: [{ id: 'B', type: 'battery', x: 100, y: 50, value: '12V', orient: 'vertical' }],
+      wires: [], showValidation: false,
+    });
+
+    drawCircuit('t-comp-vs', {
+      width: 200, height: 100,
+      components: [{ id: 'V', type: 'voltage_source', x: 100, y: 50, value: 'AC', orient: 'vertical' }],
+      wires: [], showValidation: false,
+    });
+
+    drawCircuit('t-comp-gnd', {
+      width: 200, height: 80,
+      components: [{ id: 'G', type: 'ground', x: 100, y: 30, label: 'GND' }],
+      wires: [], showValidation: false,
+    });
+
+    drawCircuit('t-comp-ic', {
+      width: 250, height: 120,
+      components: [{ id: 'U', type: 'ic', x: 125, y: 60, w: 100, h: 60,
+        label: 'NE555', sublabel: 'Timer IC', color: '#2980b9',
+        pins: { IN: 'left', OUT: 'right', GND: 'bottom', VCC: 'top' }
+      }],
+      wires: [], showValidation: false,
+    });
+
+    drawCircuit('t-comp-opamp', {
+      width: 250, height: 120,
+      components: [{ id: 'A', type: 'opamp', x: 125, y: 60, w: 70, h: 60, label: 'LM741' }],
+      wires: [], showValidation: false,
+    });
+
+    // ═════════════════════════════════════════════════════════════════
+    // SECTION 5: VALIDATION TESTS
+    // ═════════════════════════════════════════════════════════════════
+
+    // 5.1 Missing ID
+    drawCircuit('t-val-noid', {
+      width: 300, height: 100,
+      components: [
+        { type: 'resistor', x: 50, y: 50, toX: 250, toY: 50, label: 'R1', value: '100Ω' }
+      ],
+      wires: [],
+    });
+
+    // 5.2 Duplicate ID
+    drawCircuit('t-val-dupid', {
+      width: 300, height: 100,
+      components: [
+        { id: 'R1', type: 'resistor', x: 50, y: 30, toX: 250, toY: 30, label: 'R1', value: '100Ω' },
+        { id: 'R1', type: 'resistor', x: 50, y: 70, toX: 250, toY: 70, label: 'R1 dup', value: '200Ω' },
+      ],
+      wires: [],
+    });
+
+    // 5.3 Bad terminal reference
+    drawCircuit('t-val-badterm', {
+      width: 300, height: 100,
+      components: [
+        { id: 'R1', type: 'resistor', x: 50, y: 50, toX: 250, toY: 50, label: 'R1', value: '100Ω' },
+      ],
+      wires: [['R1.1', 'R1.3']],  // R1.3 doesn't exist
+    });
+
+    // 5.4 Orphan component (no wires)
+    drawCircuit('t-val-orphan', {
+      width: 300, height: 100,
+      components: [
+        { id: 'R1', type: 'resistor', x: 50, y: 50, toX: 250, toY: 50, label: 'R1 (orphan)', value: '100Ω' },
+      ],
+      wires: [],
+    });
+
+    // 5.5 Out of bounds
+    drawCircuit('t-val-oob', {
+      width: 200, height: 80,
+      components: [
+        { id: 'R1', type: 'resistor', x: -20, y: 40, toX: 220, toY: 40, label: 'R1', value: '100Ω' },
+      ],
+      wires: [],
+    });
+
+    // 5.6 Near-miss wire
+    drawCircuit('t-val-nearmiss', {
+      width: 300, height: 120,
+      components: [
+        { id: 'bat', type: 'battery', x: 50, y: 60, value: '9V', orient: 'vertical' },
+        { id: 'R1', type: 'resistor', x: 120, y: 30, toX: 250, toY: 30, label: 'R1', value: '100Ω' },
+      ],
+      wires: [
+        ['bat.+', [50, 30], 'R1.1'],
+        ['R1.2', [280, 30], [280, 95], [50, 95]],  // near bat.- but not using terminal
+      ],
+    });
+
+    // ═════════════════════════════════════════════════════════════════
+    // SECTION 6: DEBUG MODES
+    // ═════════════════════════════════════════════════════════════════
+
+    const debugCircuit = {
+      components: [
+        { id: 'bat', type: 'battery', x: 50, y: 100, value: '5V', orient: 'vertical' },
+        { id: 'R1', type: 'resistor', x: 120, y: 30, toX: 250, toY: 30, label: 'R1', value: '1kΩ' },
+        { id: 'D1', type: 'led', x: 290, y: 30, toX: 350, toY: 30, label: 'LED' },
+      ],
+      wires: [
+        ['bat.+', [50, 30], 'R1.1'],
+        ['R1.2', 'D1.1'],
+        ['D1.2', [390, 30], [390, 170], [50, 170], 'bat.-'],
+      ],
+    };
+
+    drawCircuit('t-dbg-terms', { width: 420, height: 200, grid: 10, ...debugCircuit, showTerminals: true, showValidation: false });
+    drawCircuit('t-dbg-coll', { width: 420, height: 200, grid: 10, ...debugCircuit, showCollisions: true, showValidation: false });
+    drawCircuit('t-dbg-grid', { width: 420, height: 200, grid: 20, ...debugCircuit, showGrid: true, showValidation: false });
+    drawCircuit('t-dbg-all', { width: 420, height: 200, grid: 20, ...debugCircuit, showTerminals: true, showCollisions: true, showGrid: true, showValidation: false });
+
+  </script>
+</body>
+</html>

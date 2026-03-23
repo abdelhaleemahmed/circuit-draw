@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>circuit-draw.js — Documentation</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    article { max-width: 900px; margin: 0 auto; }
+    article h2 { margin-top: 2.5rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.5rem; color: var(--accent); }
+    article h3 { margin-top: 1.8rem; color: var(--text); }
+    article h4 { margin-top: 1.2rem; color: var(--muted); font-size: 0.95rem; }
+    article p, article li { line-height: 1.7; }
+    pre { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 1rem; overflow-x: auto; font-size: 0.82rem; line-height: 1.5; }
+    code { background: var(--bg); padding: 2px 6px; border-radius: 3px; font-size: 0.85rem; }
+    .api-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.85rem; }
+    .api-table th { background: var(--bg); padding: 8px 12px; text-align: left; border-bottom: 2px solid var(--border); }
+    .api-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .api-table td:first-child { font-family: monospace; font-weight: 600; white-space: nowrap; }
+    .api-table tr:hover { background: var(--bg); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+    .badge-twoterm { background: #d4edda; color: #155724; }
+    .badge-point { background: #d1ecf1; color: #0c5460; }
+    .badge-new { background: #fff3cd; color: #856404; }
+    .badge-auto { background: #e2d5f1; color: #4a235a; }
+    .callout { border-left: 4px solid var(--accent); padding: 0.75rem 1rem; background: var(--bg); border-radius: 0 6px 6px 0; margin: 1rem 0; font-size: 0.9rem; }
+    .callout-warn { border-left-color: #e67e22; }
+    .callout-tip { border-left-color: #27ae60; }
+    .term-table td:nth-child(2) { font-family: monospace; }
+    .demo { border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+    .toc { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.5rem; margin: 1.5rem 0; }
+    .toc ol { padding-left: 1.2rem; }
+    .toc li { margin: 0.3rem 0; }
+    .toc a { text-decoration: none; color: var(--accent); }
+    .toc a:hover { text-decoration: underline; }
+    .arch-diagram { text-align: center; font-family: monospace; background: var(--bg); padding: 1rem; border-radius: 8px; line-height: 1.4; white-space: pre; overflow-x: auto; margin: 1rem 0; font-size: 0.8rem; }
+    .mermaid { margin: 1.5rem 0; }
+  </style>
+</head>
+<body>
+  <main class="container" style="max-width:960px">
+    <a href="learn.html" style="text-decoration:none; color:var(--accent)">← Back to Learning Center</a>
+
+    <article>
+      <h1>circuit-draw.js</h1>
+      <p class="subtitle" style="color:var(--muted); margin-top:-0.5rem">
+        Lightweight SVG circuit schematic renderer — Documentation v3.1
+      </p>
+
+      <div class="toc">
+        <strong>Contents</strong>
+        <ol>
+          <li><a href="#overview">Overview & Architecture</a></li>
+          <li><a href="#quickstart">Quick Start</a></li>
+          <li><a href="#manual-api">Manual API (drawCircuit)</a></li>
+          <li><a href="#auto-api">Auto-Layout API (autoCircuit)</a></li>
+          <li><a href="#templates">Templates (autoTemplate)</a></li>
+          <li><a href="#components">Component Reference</a></li>
+          <li><a href="#terminals">Terminal Reference</a></li>
+          <li><a href="#wiring">Wiring Guide</a></li>
+          <li><a href="#labels">Labels & Annotations</a></li>
+          <li><a href="#validation">Validation System</a></li>
+          <li><a href="#debug">Debug Modes</a></li>
+          <li><a href="#collision">Collision Detection</a></li>
+          <li><a href="#plugins">Custom Components (Plugins)</a></li>
+          <li><a href="#best-practices">Best Practices</a></li>
+          <li><a href="#roadmap">Roadmap & Future Enhancements</a></li>
+        </ol>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════════ -->
+      <h2 id="overview">1. Overview & Architecture</h2>
+
+      <p><strong>circuit-draw.js</strong> is a zero-dependency SVG circuit schematic renderer for educational documentation. It provides two APIs:</p>
+
+      <ul>
+        <li><strong>Manual API</strong> (<code>drawCircuit</code>) — full control over component positions and wire routing</li>
+        <li><strong>Auto-Layout API</strong> (<code>autoCircuit</code>) — describe connections, engine positions everything</li>
+      </ul>
+
+      <h3>Architecture</h3>
+
+      <div class="mermaid">
+graph TD
+    subgraph AUTO["circuit-auto.js"]
+        CP["Connection Parser"] --> TA["Topology Analyzer"]
+        TA --> ZL["Zone-Based Layout Engine"]
+        ZL --> CG["Config Generator"]
+    end
+
+    CG -->|"drawCircuit(config)"| DRAW
+
+    subgraph DRAW["circuit-draw.js"]
+        TM["Terminal Map"] --> SVG["SVG Renderer"]
+        CR["Component Registry"] --> SVG
+        CD["Collision Detection"] --> SVG
+        SVG --> VE["Validation Engine"]
+    end
+
+    SVG -->|"Layered output"| OUT["grid → wires → components → labels"]
+    VE -->|"Errors & warnings"| DBG["Console + Overlay"]
+
+    style AUTO fill:#e8f4fd,stroke:#2980b9,color:#1a1a2e
+    style DRAW fill:#e8f8e8,stroke:#27ae60,color:#1a1a2e
+    style CP fill:#fff,stroke:#2980b9
+    style TA fill:#fff,stroke:#2980b9
+    style ZL fill:#fff,stroke:#2980b9
+    style CG fill:#fff,stroke:#2980b9
+    style TM fill:#fff,stroke:#27ae60
+    style CR fill:#fff,stroke:#27ae60
+    style CD fill:#fff,stroke:#27ae60
+    style SVG fill:#fff,stroke:#27ae60
+    style VE fill:#fff,stroke:#e67e22
+      </div>
+
+      <h3>Key Features</h3>
+      <ul>
+        <li>13 built-in IEEE-standard component symbols</li>
+        <li>Terminal-aware connectivity (no more guessing pin positions)</li>
+        <li>Label collision detection with auto-nudge</li>
+        <li>Validation with visual error overlay</li>
+        <li>Zone-based auto-layout for common circuit types</li>
+        <li>8 pre-built templates (series, parallel, LED, RC, RL, etc.)</li>
+        <li>Dark mode compatible (CSS variables)</li>
+        <li>Zero dependencies, ~2600 lines total</li>
+      </ul>
+
+      <h3>Rendering Pipeline</h3>
+      <div class="mermaid">
+flowchart LR
+    P1["Phase 1\nComponents"] --> P2["Phase 2\nWires"]
+    P2 --> P3["Phase 3\nJunctions"]
+    P3 --> P4["Phase 4\nCurrent Arrows"]
+    P4 --> P5["Phase 5\nLabels"]
+    P5 --> P6["Phase 6\nValidation"]
+
+    P1 -->|"Populates"| TM["Terminal Map"]
+    P1 -->|"Registers"| CM["Collision Map"]
+    TM -->|"Resolves positions"| P2
+    CM -->|"Nudges overlaps"| P5
+
+    style P1 fill:#e8f4fd,stroke:#2980b9
+    style P2 fill:#e8f4fd,stroke:#2980b9
+    style P3 fill:#e8f4fd,stroke:#2980b9
+    style P4 fill:#e8f4fd,stroke:#2980b9
+    style P5 fill:#e8f4fd,stroke:#2980b9
+    style P6 fill:#fef3e2,stroke:#e67e22
+    style TM fill:#d4edda,stroke:#27ae60
+    style CM fill:#d4edda,stroke:#27ae60
+      </div>
+
+      <h3>Component Type Hierarchy</h3>
+      <div class="mermaid">
+graph TD
+    COMP["Component"] --> TT["Two-Terminal\n(x,y → toX,toY)"]
+    COMP --> PT["Point\n(x,y center)"]
+
+    TT --> R["resistor"]
+    TT --> C["capacitor"]
+    TT --> L["inductor"]
+    TT --> LED["led"]
+    TT --> DI["diode"]
+    TT --> SW["switch"]
+    TT --> POT["pot"]
+
+    PT --> BAT["battery"]
+    PT --> VS["voltage_source"]
+    PT --> GND["ground"]
+    PT --> IC["ic"]
+    PT --> OP["opamp"]
+
+    style COMP fill:#fff,stroke:#333
+    style TT fill:#e8f4fd,stroke:#2980b9
+    style PT fill:#fde8e8,stroke:#c0392b
+    style R fill:#dbeafe,stroke:#2980b9
+    style C fill:#d1fae5,stroke:#27ae60
+    style L fill:#ede9fe,stroke:#8e44ad
+    style LED fill:#fee2e2,stroke:#e74c3c
+    style DI fill:#ffedd5,stroke:#e67e22
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════════ -->
+      <h2 id="quickstart">2. Quick Start</h2>
+
+      <h3>Include the scripts</h3>
+      <pre>&lt;script src="js/circuit-draw.js"&gt;&lt;/script&gt;
+&lt;script src="js/circuit-auto.js"&gt;&lt;/script&gt;  &lt;!-- optional, for auto-layout --&gt;</pre>
+
+      <h3>Which API should I use?</h3>
+      <div class="mermaid">
+flowchart TD
+    Q1{"Common circuit type?\n(LED, series, parallel,\nRC, divider)"}
+    Q1 -->|Yes| T["Use autoTemplate()"]
+    Q1 -->|No| Q2{"Custom topology but\ndon't want to manage\ncoordinates?"}
+    Q2 -->|Yes| A["Use autoCircuit()"]
+    Q2 -->|No| Q3{"Need precise control\nover every position?"}
+    Q3 -->|Yes| M["Use drawCircuit()"]
+    Q3 -->|No| A
+
+    style T fill:#d4edda,stroke:#27ae60
+    style A fill:#e8f4fd,stroke:#2980b9
+    style M fill:#fef3e2,stroke:#e67e22
+    style Q1 fill:#fff,stroke:#333
+    style Q2 fill:#fff,stroke:#333
+    style Q3 fill:#fff,stroke:#333
+      </div>
+
+      <h3>Method 1: Template (easiest)</h3>
+      <pre>&lt;div id="my-circuit"&gt;&lt;/div&gt;
+&lt;script&gt;
+autoTemplate('led', 'my-circuit', {
+  source: { value: '5V' },
+  resistor: '330Ω',
+  led: 'Red',
+  showCurrent: true
+});
+&lt;/script&gt;</pre>
+
+      <h3>Method 2: Auto-layout (flexible)</h3>
+      <pre>&lt;div id="my-circuit"&gt;&lt;/div&gt;
+&lt;script&gt;
+autoCircuit('my-circuit', {
+  components: [
+    { id: 'bat', type: 'battery', value: '12V' },
+    { id: 'R1', type: 'resistor', label: 'R1', value: '100Ω' },
+    { id: 'R2', type: 'resistor', label: 'R2', value: '200Ω' },
+  ],
+  connections: ['bat.+ → R1 → R2 → bat.-'],
+  showCurrent: true
+});
+&lt;/script&gt;</pre>
+
+      <h3>Method 3: Manual (full control)</h3>
+      <pre>&lt;div id="my-circuit"&gt;&lt;/div&gt;
+&lt;script&gt;
+drawCircuit('my-circuit', {
+  width: 400, height: 200,
+  components: [
+    { id: 'bat', type: 'battery', x: 50, y: 100, value: '9V', orient: 'vertical' },
+    { id: 'R1', type: 'resistor', x: 120, y: 40, toX: 300, toY: 40, label: 'R1', value: '330Ω' },
+  ],
+  wires: [
+    ['bat.+', [50, 40], 'R1.1'],
+    ['R1.2', [350, 40], [350, 160], [50, 160], 'bat.-'],
+  ],
+});
+&lt;/script&gt;</pre>
+
+      <div class="callout callout-tip">
+        <strong>Tip:</strong> Use <code>showTerminals: true</code> to see red dots at all pin positions while developing.
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════════ -->
+      <h2 id="manual-api">3. Manual API — <code>drawCircuit()</code></h2>
+
+      <pre>drawCircuit(containerId, config)</pre>
+
+      <h3>Config properties</h3>
+      <table class="api-table">
+        <tr><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        <tr><td>width</td><td>number</td><td>500</td><td>SVG viewBox width</td></tr>
+        <tr><td>height</td><td>number</td><td>300</td><td>SVG viewBox height</td></tr>
+        <tr><td>grid</td><td>number</td><td>0</td><td>Grid snap size (0 = off)</td></tr>
+        <tr><td>components</td><td>array</td><td>[]</td><td>Component objects (see §6)</td></tr>
+        <tr><td>wires</td><td>array</td><td>[]</td><td>Wire paths (see §8)</td></tr>
+        <tr><td>junctions</td><td>array</td><td>[]</td><td>Junction dots: <code>[x,y]</code> or <code>'R1.2'</code></td></tr>
+        <tr><td>currentArrows</td><td>array</td><td>[]</td><td><code>{ x, y, dir: 'right' }</code> or <code>{ at: 'R1.1', dir }</code></td></tr>
+        <tr><td>labels</td><td>array</td><td>[]</td><td><code>{ x, y, text, color, size, anchor }</code></td></tr>
+        <tr><td>annotations</td><td>array</td><td>[]</td><td>Same as labels, rendered in muted color</td></tr>
+        <tr><td>showValidation</td><td>bool</td><td>true</td><td>Show validation error overlay</td></tr>
+        <tr><td>showTerminals</td><td>bool</td><td>false</td><td>Red dots at all pin positions</td></tr>
+        <tr><td>showCollisions</td><td>bool</td><td>false</td><td>Red overlay on collision rects</td></tr>
+        <tr><td>showGrid</td><td>bool</td><td>false</td><td>Visible grid lines</td></tr>
+        <tr><td>skipNearMiss</td><td>bool</td><td>false</td><td>Skip near-miss proximity warnings</td></tr>
+      </table>
+
+      <!-- ═══════════════════════════════════════════════════════════ -->
+      <h2 id="auto-api">4. Auto-Layout API — <code>autoCircuit()</code></h2>
+
+      <pre>autoCircuit(containerId, desc)</pre>
+
+      <p>No coordinates needed. Describe components and connections — the zone-based engine handles positioning.</p>
+
+      <h3>Desc properties</h3>
+      <table class="api-table">
+        <tr><th>Property</th><th>Type</th><th>Description</th></tr>
+        <tr><td>components</td><td>array</td><td>Component objects with <code>id</code> and <code>type</code> (no x/y needed)</td></tr>
+        <tr><td>connections</td><td>array</td><td>Connection strings: <code>'bat.+ → R1 → R2 → bat.-'</code></td></tr>
+        <tr><td>showCurrent</td><td>bool</td><td>Show current direction arrow</td></tr>
+        <tr><td>showPoints</td><td>bool</td><td>Debug: numbered dots + connection table</td></tr>
+        <tr><td>labels</td><td>array</td><td>Extra labels (positioned by x/y)</td></tr>
+        <tr><td>annotations</td><td>array</td><td>Extra annotations</td></tr>
+      </table>
+
+      <h3>Connection string syntax</h3>
+      <pre>// Component IDs auto-resolve to default terminals:
+'bat.+ → R1 → R2 → bat.-'
+// R1 → resolves to R1.1 (input) when receiving, R1.2 (output) when sending
+
+// Explicit terminal references:
+'R1.2 → R3 → R2.2'
+
+// IC pins use their configured names:
+'bat.+ → U1.IN'
+'U1.OUT → RL → bat.-'
+'U1.GND → G1.gnd'</pre>
+
+      <h3>Zone-based layout</h3>
+      <div class="mermaid">
+block-beta
+    columns 5
+    LABEL["LABEL ZONE"]:5
+    BAT["BAT\nZONE"]:1 SPLIT["S\nP\nL\nI\nT"]:1 ROW0["ROW 0 — main path\nR1 ── R2 ── R3"]:1 REJOIN["R\nE\nJ\nO\nI\nN"]:1 RETURN["RETURN\nWIRE"]:1
+    space:2 ROW1["ROW 1 — branch\nR4 ── R5"]:1 space:2
+    BOTTOM["BOTTOM ZONE — return wire"]:5
+
+    style LABEL fill:#f0f0f0,stroke:#aaa,color:#666
+    style BAT fill:#fde8e8,stroke:#c0392b
+    style SPLIT fill:#e8f4fd,stroke:#2980b9
+    style ROW0 fill:#fff,stroke:#2980b9
+    style REJOIN fill:#e8f4fd,stroke:#2980b9
+    style RETURN fill:#fef3e2,stroke:#e67e22
+    style ROW1 fill:#fff,stroke:#8e44ad
+    style BOTTOM fill:#f0f0f0,stroke:#aaa,color:#666
+      </div>
+
+      <h3>Row hints</h3>
+      <p>Override auto-detection by specifying which row each component belongs to:</p>
+      <pre>components: [
+  { id: 'R1', type: 'resistor', label: 'R1', value: '100Ω', row: 0 },
+  { id: 'R2', type: 'resistor', label: 'R2', value: '200Ω', row: 1 },
+]</pre>
+
+      <!-- ═══════════════════════════════════════════════════════════ -->
+      <h2 id="templates">5. Templates — <code>autoTemplate()</code></h2>
+
+      <pre>autoTemplate(templateName, containerId, params)</pre>
+
+      <table class="api-table">
+        <tr><th>Template</th><th>Params</th><th>Description</th></tr>
+        <tr><td>simple</td><td><code>source, component</code></td><td>Battery + one component</td></tr>
+        <tr><td>series</td><td><code>source, components[]</code></td><td>Battery + N components in series</td></tr>
+        <tr><td>parallel</td><td><code>source, components[]</code></td><td>Battery + N components in parallel</td></tr>
+        <tr><td>voltage-divider</td><td><code>source, r1, r2</code></td><td>R1-R2 voltage divider</td></tr>
+        <tr><td>led</td><td><code>source, resistor, led</code></td><td>LED with current-limiting resistor</td></tr>
+        <tr><td>rc</td><td><code>source, resistor, capacitor</code></td><td>RC time constant circuit</td></tr>
+        <tr><td>rl</td><td><code>source, resistor, inductor</code></td><td>RL time constant circuit</td></tr>
+        <tr><td>regulator</td><td><code>source, ic, load</code></td><td>Voltage regulator with load</td></tr>
+      </table>
+
+      <p>All templates accept <code>showCurrent: true</code> and <code>showPoints: true</code>.</p>
+
+      <!-- ═══════════════════════════════════════════════════════════ -->
+      <h2 id="components">6. Component Reference</h2>
+
+      <h3>Two-terminal components <span class="badge badge-twoterm">twoterm</span></h3>
+      <p>Positioned by start and end points: <code>x, y, toX, toY</code></p>
+
+      <table class="api-table">
+        <tr><th>Type</th><th>Color</th><th>Terminals</th><th>Properties</th></tr>
+        <tr><td>resistor</td><td>#2980b9 (blue)</td><td>1, 2</td><td>label, value, color, labelPos</td></tr>
+        <tr><td>capacitor</td><td>#27ae60 (green)</td><td>1, 2</td><td>label, value, color, labelPos</td></tr>
+        <tr><td>inductor</td><td>#8e44ad (purple)</td><td>1, 2</td><td>label, value, color, labelPos</td></tr>
+        <tr><td>led</td><td>#e74c3c (red)</td><td>1, 2</td><td>label, value, color, labelPos</td></tr>
+        <tr><td>diode</td><td>#e67e22 (orange)</td><td>1, 2</td><td>label, value, color, labelPos</td></tr>
+        <tr><td>switch</td><td>var(--text)</td><td>1, 2</td><td>label, value, labelPos</td></tr>
+        <tr><td>pot</td><td>#2980b9 (blue)</td><td>1, 2, wiper</td><td>label, value, labelPos</td></tr>
+      </table>
+
+      <h3>Point components <span class="badge badge-point">point</span></h3>
+      <p>Positioned by center: <code>x, y</code></p>
+
+      <table class="api-table">
+        <tr><th>Type</th><th>Terminals</th><th>Properties</th></tr>
+        <tr><td>battery</td><td>+, -</td><td>value, orient ('vertical'|'horizontal'), label</td></tr>
+        <tr><td>voltage_source</td><td>+, -</td><td>value, orient, label</td></tr>
+        <tr><td>ground</td><td>gnd</td><td>orient, label</td></tr>
+        <tr><td>ic</td><td><em>from pins config</em></td><td>label, sublabel, color, w, h, pins: {name: side}</td></tr>
+        <tr><td>opamp</td><td>in+, in-, out (V+, V-)</td><td>label, value, w, h, showPower</td></tr>
+      </table>
+
+      <h3>Common properties (all components)</h3>
+      <table class="api-table">
+        <tr><th>Property</th><th>Required</th><th>Description</th></tr>
+        <tr><td>id</td><td>Yes</td><td>Unique identifier, used for terminal references</td></tr>
+        <tr><td>type</td><td>Yes</td><td>Component type name</td></tr>
+        <tr><td>label</td><td>No</td><td>Display label (set <code>''</code> to explicitly hide)</td></tr>
+        <tr><td>value</td><td>No</td><td>Component value shown below label</td></tr>
+        <tr><td>labelPos</td><td>No</td><td>'top' (default horizontal), 'bottom', 'left', 'right'</td></tr>
+        <tr><td>color</td><td>No</td><td>Override component color</td></tr>
+        <tr><td>row</td><td>No</td><td>Auto-layout hint: which parallel row (0, 1, 2...)</td></tr>
+      </table>
+
+      <!-- ═══════════════════════════════════════════════════════════ -->
+      <h2 id="terminals">7. Terminal Reference</h2>
+
+      <p>Terminals are the exact connection points of each component. Reference them as <code>componentId.terminalName</code>.</p>
+
+      <table class="api-table term-table">
+        <tr><th>Component</th><th>Terminals</th><th>Description</th></tr>
+        <tr><td>Resistor, Capacitor, Inductor, LED, Diode, Switch</td><td>R1.1, R1.2</td><td>Pin 1 = input/start, Pin 2 = output/end</td></tr>
+        <tr><td>Potentiometer</td><td>P1.1, P1.2, P1.wiper</td><td>End terminals + adjustable wiper</td></tr>
+        <tr><td>Battery, Voltage Source</td><td>bat.+, bat.-</td><td>Positive and negative terminals</td></tr>
+        <tr><td>Ground</td><td>G1.gnd</td><td>Ground connection point</td></tr>
+        <tr><td>IC</td><td>U1.IN, U1.OUT, U1.GND</td><td>Named from <code>pins</code> config</td></tr>
+        <tr><td>Op-Amp</td><td>U1.in+, U1.in-, U1.out</td><td>Optional: U1.V+, U1.V- with showPower</td></tr>
+      </table>
+
+      <div class="callout callout-tip">
+        <strong>Tip:</strong> Use <code>showTerminals: true</code> to see all terminal positions as red dots with names.
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════════ -->
+      <h2 id="wiring">8. Wiring Guide</h2>
+
+      <h3>Wire syntax</h3>
+      <pre>wires: [
+  // Terminal references (recommended — guaranteed correct position)
+  ['bat.+', 'R1.1'],
+
+  // Mix of terminals and coordinates (for corners)
+  ['R1.2', [350, 40], [350, 160], 'bat.-'],
+
+  // Pure coordinates (not recommended — use terminals instead)
+  [[50, 40], [350, 40]],
+]</pre>
+
+      <h3>Rules for clean wiring</h3>
+      <ul>
+        <li><strong>Always use terminal references</strong> for component connections — never guess coordinates</li>
+        <li><strong>Use raw [x,y] only for corners</strong> where the wire bends</li>
+        <li><strong>Keep wires orthogonal</strong> — horizontal or vertical segments only, no diagonals</li>
+        <li><strong>Place junctions</strong> where 3+ wires meet at the same point</li>
+      </ul>
+
+      <h3>Junction placement rules</h3>
+      <table class="api-table">
+        <tr><th>Scenario</th><th>Junction needed?</th></tr>
+        <tr><td>3+ wires meet (T-junction or cross)</td><td>Yes ✓</td></tr>
+        <tr><td>Wire turns a corner (2 segments)</td><td>No ✗</td></tr>
+        <tr><td>Wire connects to component terminal</td><td>No ✗ (terminal is the connection)</td></tr>
+        <tr><td>Two wires cross without connecting</td><td>No ✗ (but avoid crossings)</td></tr>
+      </table>
+
+      <!-- ═══════════════════════════════════════════════════════════ -->
+      <h2 id="labels">9. Labels & Annotations</h2>
+
+      <pre>labels: [
+  { x: 200, y: 30, text: 'Vout = 5V', color: '#c0392b', size: 13 },
+  { at: 'R1.2', text: 'I = 25mA', color: '#e67e22' },  // position at terminal
+],
+annotations: [
+  { x: 150, y: 80, text: 'current limiter' },  // muted color, smaller
+]</pre>
+
+      <p>Labels and annotations are <strong>collision-aware</strong> — they auto-nudge to avoid overlapping components and other labels.</p>
+
+      <h3>Label properties</h3>
+      <table class="api-table">
+        <tr><th>Property</th><th>Default</th><th>Description</th></tr>
+        <tr><td>x, y</td><td>—</td><td>Position (or use <code>at</code> for terminal reference)</td></tr>
+        <tr><td>at</td><td>—</td><td>Terminal reference for position: <code>'R1.2'</code></td></tr>
+        <tr><td>text</td><td>—</td><td>Label text content</td></tr>
+        <tr><td>color</td><td>var(--text)</td><td>Text color</td></tr>
+        <tr><td>size</td><td>12</td><td>Font size in px</td></tr>
+        <tr><td>anchor</td><td>'middle'</td><td>'start', 'middle', 'end'</td></tr>
+        <tr><td>weight</td><td>'normal'</td><td>'bold', '600', etc.</td></tr>
+      </table>
+
+      <!-- ═══════════════════════════════════════════════════════════ -->
+      <h2 id="validation">10. Validation System</h2>
+
+      <p>Validation runs automatically and logs to the browser console. With <code>showValidation: true</code> (default), errors and warnings appear as an overlay on the diagram.</p>
+
+      <h3>What it catches</h3>
+      <table class="api-table">
+        <tr><th>Level</th><th>Check</th></tr>
+        <tr><td style="color:#c0392b">✗ Error</td><td>Missing component <code>id</code></td></tr>
+        <tr><td style="color:#c0392b">✗ Error</td><td>Duplicate component <code>id</code></td></tr>
+        <tr><td style="color:#c0392b">✗ Error</td><td>Unknown component <code>type</code></td></tr>
+        <tr><td style="color:#c0392b">✗ Error</td><td>Zero-length component (start = end)</td></tr>
+        <tr><td style="color:#c0392b">✗ Error</td><td>Wire references non-existent terminal</td></tr>
+        <tr><td style="color:#e67e22">⚠ Warning</td><td>Component or label outside viewBox</td></tr>
+        <tr><td style="color:#e67e22">⚠ Warning</td><td>Label text clipped by viewBox edge</td></tr>
+        <tr><td style="color:#e67e22">⚠ Warning</td><td>Orphan terminal (no wire connected)</td></tr>
+        <tr><td style="color:#e67e22">⚠ Warning</td><td>Near-miss: wire point within 20px of terminal (should use terminal reference)</td></tr>
+      </table>
+
+      <h3>Validation Flow</h3>
+      <div class="mermaid">
+flowchart TD
+    V1["Check component IDs"] -->|"missing/duplicate"| ERR["✗ Error"]
+    V1 -->|OK| V2["Check types & positions"]
+    V2 -->|"unknown/zero-length/OOB"| ERR
+    V2 -->|OK| V3["Check wire terminal refs"]
+    V3 -->|"non-existent terminal"| ERR
+    V3 -->|OK| V4["Check orphan terminals"]
+    V4 -->|"unconnected pin"| WARN["⚠ Warning"]
+    V4 -->|OK| V5["Check label bounds"]
+    V5 -->|"clipped by viewBox"| WARN
+    V5 -->|OK| V6{"skipNearMiss?"}
+    V6 -->|Yes| DONE["✓ Done"]
+    V6 -->|No| V7["Near-miss proximity check"]
+    V7 -->|"wire point near terminal"| WARN
+    V7 -->|OK| DONE
+
+    style ERR fill:#fde8e8,stroke:#c0392b,color:#721c24
+    style WARN fill:#fff3cd,stroke:#e67e22,color:#856404
+    style DONE fill:#d4edda,stroke:#27ae60,color:#155724
+      </div>
+
+      <div class="callout callout-warn">
+        <strong>Note:</strong> Auto-generated circuits (<code>autoCircuit</code>) set <code>skipNearMiss: true</code> to avoid false positives from routing corners near terminals.
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════════ -->
+      <h2 id="debug">11. Debug Modes</h2>
+
+      <table class="api-table">
+        <tr><th>Flag</th><th>Effect</th></tr>
+        <tr><td>showTerminals: true</td><td>Red dots with names at every component pin</td></tr>
+        <tr><td>showCollisions: true</td><td>Red overlay showing collision detection bounding boxes</td></tr>
+        <tr><td>showGrid: true</td><td>Visible grid lines (requires <code>grid</code> > 0)</td></tr>
+        <tr><td>showValidation: true</td><td>Error/warning overlay on diagram (default: on)</td></tr>
+        <tr><td>showPoints: true</td><td><span class="badge badge-auto">auto only</span> Numbered dots on SVG + HTML connection table</td></tr>
+      </table>
+
+      <p>Combine multiple flags for comprehensive debugging:</p>
+      <pre>drawCircuit('id', {
+  ...config,
+  showTerminals: true,
+  showCollisions: true,
+  showGrid: true,
+  grid: 20,
+});</pre>
+
+      <!-- ═══════════════════════════════════════════════════════════ -->
+      <h2 id="collision">12. Collision Detection</h2>
+
+      <p>The <code>CollisionMap</code> tracks bounding boxes of all placed labels and component bodies. Each new label checks for overlap and auto-nudges to a clear position.</p>
+
+      <h3>How it works</h3>
+
+      <div class="mermaid">
+flowchart TD
+    A["Component renders"] --> B["Register body rect\nas occupied"]
+    B --> C["Try to place label\nat preferred position"]
+    C --> D{"Overlaps\nexisting rect?"}
+    D -->|No| E["Place label\nRegister rect"]
+    D -->|Yes| F["Try 12 nudge\ndirections"]
+    F --> G{"Found clear\nposition?"}
+    G -->|Yes| E
+    G -->|No| H["Place at original\nposition (fallback)"]
+    H --> E
+    E --> I["Next label/component"]
+
+    style A fill:#e8f4fd,stroke:#2980b9
+    style D fill:#fef3e2,stroke:#e67e22
+    style G fill:#fef3e2,stroke:#e67e22
+    style E fill:#d4edda,stroke:#27ae60
+    style H fill:#fde8e8,stroke:#c0392b
+      </div>
+
+      <h3>Component-specific padding</h3>
+      <table class="api-table">
+        <tr><th>Component</th><th>Padding</th><th>Why</th></tr>
+        <tr><td>Resistor</td><td>12px</td><td>Zigzag amplitude 8px + margin</td></tr>
+        <tr><td>LED</td><td>18px</td><td>Triangle 10px + emission arrows</td></tr>
+        <tr><td>Diode</td><td>14px</td><td>Triangle height + margin</td></tr>
+        <tr><td>Capacitor, Inductor</td><td>12px</td><td>Plate/bump height + margin</td></tr>
+        <tr><td>Switch</td><td>16px</td><td>Diagonal arm extends 12px</td></tr>
+        <tr><td>IC</td><td>exact rect</td><td>Box dimensions from config</td></tr>
+      </table>
+
+      <!-- ═══════════════════════════════════════════════════════════ -->
+      <h2 id="plugins">13. Custom Components (Plugins)</h2>
+
+      <p>Register new component types using the plugin API:</p>
+
+      <pre>registerCircuitComponent('transformer', 'twoterm',
+  (g, labelLayer, x1, y1, x2, y2, comp, terminals, collisions) => {
+    // Draw your component using SVG helpers
+    // ...
+
+    // Register terminals so wires can connect
+    terminals.set(comp.id, '1', x1, y1);
+    terminals.set(comp.id, '2', x2, y2);
+
+    // Register body for collision detection
+    collisions.addComponent(x1, y1, x2, y2, 12);
+
+    // Add labels (collision-aware)
+    // Use addLabels helper or place manually
+});
+</pre>
+
+      <h3>Component modes</h3>
+      <table class="api-table">
+        <tr><th>Mode</th><th>Positioned by</th><th>Renderer signature</th></tr>
+        <tr><td>twoterm</td><td>x, y → toX, toY</td><td>(g, ll, x1, y1, x2, y2, comp, terms, col)</td></tr>
+        <tr><td>point</td><td>x, y (center)</td><td>(g, ll, x, y, comp, terms, col)</td></tr>
+      </table>
+
+      <!-- ═══════════════════════════════════════════════════════════ -->
+      <h2 id="best-practices">14. Best Practices</h2>
+
+      <h3>For manual circuits</h3>
+      <ul>
+        <li><strong>Always use terminal references</strong> for wire endpoints — <code>'R1.2'</code> not <code>[270, 40]</code></li>
+        <li><strong>Use raw [x,y] only for routing corners</strong> where the wire turns</li>
+        <li><strong>Keep corners >20px from terminals</strong> to avoid near-miss warnings</li>
+        <li><strong>Use <code>showTerminals: true</code></strong> during development to verify pin positions</li>
+        <li><strong>Give every component a unique <code>id</code></strong></li>
+        <li><strong>Set <code>label: ''</code></strong> explicitly if you want no label (don't omit it and get confused)</li>
+      </ul>
+
+      <h3>For auto-layout circuits</h3>
+      <ul>
+        <li><strong>Use row hints</strong> (<code>row: 0</code>, <code>row: 1</code>) when auto-detection fails</li>
+        <li><strong>Use <code>showPoints: true</code></strong> to see the connection point table for debugging</li>
+        <li><strong>Keep connection strings simple</strong> — one path per string</li>
+        <li><strong>Use explicit terminal names</strong> for IC pins: <code>'U1.IN'</code> not just <code>'U1'</code></li>
+      </ul>
+
+      <h3>General</h3>
+      <ul>
+        <li><strong>Start with templates</strong> for common circuits, then customize</li>
+        <li><strong>Use the test page</strong> (<code>test-circuits.html</code>) as a reference for working examples</li>
+        <li><strong>Check the browser console</strong> for validation warnings even when the overlay is hidden</li>
+        <li><strong>Design the layout structure first</strong> — define zones, rows, columns before placing components</li>
+      </ul>
+
+      <!-- ═══════════════════════════════════════════════════════════ -->
+      <h2 id="roadmap">15. Roadmap & Future Enhancements</h2>
+
+      <h3>Short-term (library improvements)</h3>
+      <table class="api-table">
+        <tr><th>Enhancement</th><th>Impact</th><th>Complexity</th></tr>
+        <tr><td>Automatic junction detection (3+ wires at same point)</td><td>High</td><td>Low</td></tr>
+        <tr><td>Wire crossing avoidance</td><td>High</td><td>Medium</td></tr>
+        <tr><td>Animated current flow (CSS dash animation)</td><td>Medium</td><td>Low</td></tr>
+        <tr><td>Hover tooltips on components</td><td>Medium</td><td>Low</td></tr>
+        <tr><td>Component click events</td><td>Medium</td><td>Low</td></tr>
+        <tr><td>Net detection and highlighting</td><td>Medium</td><td>Medium</td></tr>
+        <tr><td>More templates (555 timer, H-bridge, op-amp filters)</td><td>High</td><td>Low</td></tr>
+        <tr><td>Symmetry optimization for parallel branches</td><td>Low</td><td>Medium</td></tr>
+      </table>
+
+      <h3>Medium-term (new components)</h3>
+      <table class="api-table">
+        <tr><th>Component</th><th>Use case</th></tr>
+        <tr><td>Transformer</td><td>AC power circuits, isolation</td></tr>
+        <tr><td>Transistor (NPN/PNP/MOSFET)</td><td>Amplifier and switching circuits</td></tr>
+        <tr><td>Relay</td><td>Control circuits</td></tr>
+        <tr><td>Fuse</td><td>Protection circuits</td></tr>
+        <tr><td>Crystal oscillator</td><td>Clock circuits</td></tr>
+        <tr><td>Speaker / microphone</td><td>Audio circuits</td></tr>
+        <tr><td>Motor</td><td>Motor driver circuits</td></tr>
+      </table>
+
+      <h3>Long-term (advanced features)</h3>
+      <table class="api-table">
+        <tr><th>Feature</th><th>Description</th></tr>
+        <tr><td>Interactive editor</td><td>Drag-and-drop components, draw wires by clicking</td></tr>
+        <tr><td>SPICE netlist export</td><td>Export circuit for simulation in LTSpice/ngspice</td></tr>
+        <tr><td>KiCad schematic import</td><td>Render KiCad .kicad_sch files as SVGs</td></tr>
+        <tr><td>Multi-page schematics</td><td>Hierarchical sheets with off-page connectors</td></tr>
+        <tr><td>Waveform annotation</td><td>Show voltage/current waveforms at nodes</td></tr>
+        <tr><td>Dark/light theme presets</td><td>Pre-built color schemes (default, monochrome, colorblind-safe)</td></tr>
+        <tr><td>A* wire routing</td><td>Grid-based pathfinding for complex circuits with many obstacles</td></tr>
+        <tr><td>Real-time simulation</td><td>Ohm's Law / Kirchhoff's at every node, display V/I values</td></tr>
+      </table>
+
+      <h3>Architecture improvements</h3>
+      <ul>
+        <li><strong>Relative positioning API</strong> — <code>{ after: 'R1', direction: 'right', gap: 30 }</code></li>
+        <li><strong>Net-based layout</strong> — group by electrical nets, auto-assign bus wires (VCC, GND rails)</li>
+        <li><strong>Alignment constraints</strong> — <code>{ align: 'R1', axis: 'horizontal' }</code></li>
+        <li><strong>Component groups</strong> — group related components into a labeled box</li>
+        <li><strong>Orthogonal wire router with bend penalties</strong> — minimize turns, prefer straight lines</li>
+        <li><strong>Spatial index (quadtree)</strong> — for collision detection with 100+ components</li>
+      </ul>
+
+      <div class="callout">
+        <strong>Contributing:</strong> The library is designed for extensibility.
+        Add new components with <code>registerCircuitComponent()</code>,
+        new templates with <code>registerTemplate()</code>.
+        All rendering uses standard SVG — no build tools or transpilation needed.
+      </div>
+
+    </article>
+  </main>
+
+  <!-- Mermaid.js (local) -->
+  <script src="js/vendor/mermaid.min.js"></script>
+  <script>
+    // Theme toggle (sync with main app)
+    const saved = localStorage.getItem('circuitpedia_theme');
+    const isDark = saved === 'dark';
+    if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
+
+    // Initialize Mermaid with theme matching the app
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: isDark ? 'dark' : 'default',
+      flowchart: { curve: 'basis', padding: 15 },
+      themeVariables: isDark ? {
+        primaryColor: '#2980b9',
+        primaryTextColor: '#e0e0e8',
+        lineColor: '#5dade2',
+        secondaryColor: '#222240',
+        tertiaryColor: '#3a3a5c',
+      } : {
+        primaryColor: '#2980b9',
+        primaryTextColor: '#1f2933',
+        lineColor: '#2980b9',
+      }
+    });
+  </script>
+</body>
+</html>
