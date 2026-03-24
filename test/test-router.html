@@ -399,20 +399,37 @@
       return results.find(r => r.id === id);
     }
 
-    // Helper: compute component-only obstacle rects from config
-    // (avoids using CollisionMap which includes label text rects)
+    // Helper: compute component BODY obstacles from config.
+    // Only blocks the visual body (plates/zigzag), NOT the lead wires
+    // that extend to terminals. This ensures terminals are routable.
     function componentObstacles(components) {
       const rects = [];
       for (const c of components) {
         if (c.type === 'battery' || c.type === 'voltage_source') {
+          // Battery plates only (not leads to terminals)
+          // Vertical: plates span sp*3 = 18px tall, lw = 16px wide, centered at c.y
           const isV = (c.orient || 'vertical') === 'vertical';
-          if (isV) rects.push({ x: c.x - 12, y: c.y - 22, w: 24, h: 44 });
-          else     rects.push({ x: c.x - 22, y: c.y - 12, w: 44, h: 24 });
+          if (isV) rects.push({ x: c.x - 10, y: c.y - 10, w: 20, h: 20 });
+          else     rects.push({ x: c.x - 10, y: c.y - 10, w: 20, h: 20 });
         } else if (c.toX !== undefined) {
-          // Two-terminal: bounding box from (x,y) to (toX,toY)
-          const minX = Math.min(c.x, c.toX), maxX = Math.max(c.x, c.toX);
-          const minY = Math.min(c.y, c.toY), maxY = Math.max(c.y, c.toY);
-          rects.push({ x: minX, y: minY - 10, w: maxX - minX, h: Math.max(maxY - minY, 20) });
+          // Two-terminal: body only (middle 70%), not the 15% leads on each side
+          const dx = c.toX - c.x, dy = c.toY - c.y;
+          const len = Math.hypot(dx, dy);
+          const lead = len * 0.15;
+          const amp = 10; // zigzag/plate amplitude
+          if (Math.abs(dy) < Math.abs(dx)) {
+            // Horizontal component
+            const left = Math.min(c.x, c.toX) + lead;
+            const right = Math.max(c.x, c.toX) - lead;
+            const cy = (c.y + c.toY) / 2;
+            rects.push({ x: left, y: cy - amp, w: right - left, h: amp * 2 });
+          } else {
+            // Vertical component
+            const top = Math.min(c.y, c.toY) + lead;
+            const bottom = Math.max(c.y, c.toY) - lead;
+            const cx = (c.x + c.toX) / 2;
+            rects.push({ x: cx - amp, y: top, w: amp * 2, h: bottom - top });
+          }
         }
       }
       return rects;
@@ -420,15 +437,15 @@
 
     // 3.1 Battery + Resistor with A* routed wires
     (function() {
-      const w = 400, h = 200;
+      const w = 400, h = 240;
 
       const config = {
         width: w, height: h, grid: 10,
         showValidation: true,
         skipNearMiss: true,
         components: [
-          { id: 'bat', type: 'battery', x: 50, y: 100, orient: 'vertical', value: '9V' },
-          { id: 'R1', type: 'resistor', x: 120, y: 50, toX: 300, toY: 50, label: 'R1', value: '330\u03A9' },
+          { id: 'bat', type: 'battery', x: 50, y: 130, orient: 'vertical', value: '9V' },
+          { id: 'R1', type: 'resistor', x: 120, y: 80, toX: 300, toY: 80, label: 'R1', value: '330\u03A9' },
         ],
         wires: [],
         junctions: [],
@@ -470,16 +487,16 @@
 
     // 3.2 Series circuit with A* routed wires
     (function() {
-      const w = 500, h = 250;
+      const w = 500, h = 280;
 
       const config = {
         width: w, height: h, grid: 10,
         showValidation: true,
         skipNearMiss: true,
         components: [
-          { id: 'bat', type: 'battery', x: 50, y: 120, orient: 'vertical', value: '12V' },
-          { id: 'R1', type: 'resistor', x: 120, y: 50, toX: 230, toY: 50, label: 'R1', value: '100\u03A9' },
-          { id: 'R2', type: 'resistor', x: 280, y: 50, toX: 390, toY: 50, label: 'R2', value: '220\u03A9' },
+          { id: 'bat', type: 'battery', x: 50, y: 150, orient: 'vertical', value: '12V' },
+          { id: 'R1', type: 'resistor', x: 120, y: 80, toX: 230, toY: 80, label: 'R1', value: '100\u03A9' },
+          { id: 'R2', type: 'resistor', x: 280, y: 80, toX: 390, toY: 80, label: 'R2', value: '220\u03A9' },
         ],
         wires: [],
         junctions: [],
