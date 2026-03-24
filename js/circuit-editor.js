@@ -390,20 +390,7 @@ class CircuitEditor {
       return;
     }
 
-    // Finish wiring
-    if (this._wiring) {
-      // Check if mouse is over a terminal
-      const termEl = e.target.closest('.ce-terminal-dot');
-      if (termEl && termEl.dataset.term !== this._wiring.fromTerm) {
-        const toTerm = termEl.dataset.term;
-        this._addConnection(this._wiring.fromTerm, toTerm);
-      }
-      this._wiring = null;
-      this._canvasEl.classList.remove('wiring');
-      this._clearWirePreview();
-      this.render();
-      return;
-    }
+    // Wiring is handled entirely in _onMouseDown — nothing to do here
   }
 
   _onKeyDown(e) {
