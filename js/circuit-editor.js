@@ -84,7 +84,7 @@ class CircuitEditor {
     this.selected = null;       // component id or null
     this.selectedWire = null;   // connection index or null
     this._dragging = null;      // {id, startX, startY, origX, origY}
-    this._wiring = null;        // {fromTerm, startX, startY, hFirst: bool} or null
+    this._wiring = null;        // {fromTerm, points: [[x,y],...]} or null
     this._canvasW = 800;
     this._canvasH = 500;
     this._grid = 10;
@@ -256,6 +256,9 @@ class CircuitEditor {
     const termEl = e.target.closest('.ce-terminal-dot');
     if (termEl) {
       const term = termEl.dataset.term;
+      const svg = this._canvasEl.querySelector('svg');
+      const terms = svg && svg._terminals ? svg._terminals.all() : {};
+      const termPx = terms[term];
 
       // If already wiring, complete the connection
       if (this._wiring && term !== this._wiring.fromTerm) {
@@ -267,17 +270,22 @@ class CircuitEditor {
         return;
       }
 
-      // Start new wiring (horizontal-first by default)
-      this._wiring = { fromTerm: term, startX: pt.x, startY: pt.y, hFirst: true };
+      // Start new wiring — pin the terminal position as first point
+      this._wiring = {
+        fromTerm: term,
+        points: termPx ? [[termPx[0], termPx[1]]] : [[pt.x, pt.y]],
+      };
       this._canvasEl.classList.add('wiring');
-      this._setStatus('Wiring from ' + term + ' — click terminal to connect, click canvas to toggle direction, ESC to cancel');
+      this._setStatus('Wire mode — click to pin corners, click a terminal to connect, ESC to cancel');
       return;
     }
 
-    // If wiring but clicked on empty space, toggle direction
+    // If wiring, click on empty space pins a waypoint
     if (this._wiring) {
-      this._wiring.hFirst = !this._wiring.hFirst;
-      this._setStatus('Wire direction: ' + (this._wiring.hFirst ? 'horizontal first' : 'vertical first'));
+      const sx = this._snap(pt.x);
+      const sy = this._snap(pt.y);
+      this._wiring.points.push([sx, sy]);
+      this._setStatus(`Waypoint pinned (${this._wiring.points.length - 1} corners) — click terminal to finish`);
       return;
     }
 
@@ -948,31 +956,37 @@ class CircuitEditor {
 
   _renderWirePreview(mx, my) {
     const svg = this._canvasEl.querySelector('svg');
-    if (!svg || !svg._terminals) return;
+    if (!svg) return;
 
     this._clearWirePreview();
 
-    const terms = svg._terminals.all();
-    const startPx = terms[this._wiring.fromTerm];
-    if (!startPx) return;
+    const pts = this._wiring.points;
+    if (!pts || pts.length === 0) return;
 
-    const sx = startPx[0], sy = startPx[1];
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.id = 'ce-wire-preview-line';
 
-    // Manhattan L-shape: direction controlled by hFirst flag
-    let d;
-    if (this._wiring.hFirst) {
-      // Horizontal first, then vertical
-      d = `M${sx},${sy} L${mx},${sy} L${mx},${my}`;
-    } else {
-      // Vertical first, then horizontal
-      d = `M${sx},${sy} L${sx},${my} L${mx},${my}`;
-    }
+    // Build path: all pinned points + current mouse position
+    const allPts = [...pts, [mx, my]];
+    const d = allPts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0]},${p[1]}`).join(' ');
 
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('d', d);
     path.classList.add('ce-wire-preview');
-    path.id = 'ce-wire-preview-line';
-    svg.appendChild(path);
+    g.appendChild(path);
+
+    // Draw dots at each pinned waypoint
+    for (let i = 1; i < pts.length; i++) {
+      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      dot.setAttribute('cx', pts[i][0]);
+      dot.setAttribute('cy', pts[i][1]);
+      dot.setAttribute('r', 3);
+      dot.setAttribute('fill', 'var(--accent)');
+      dot.setAttribute('opacity', '0.8');
+      g.appendChild(dot);
+    }
+
+    svg.appendChild(g);
   }
 
   _clearWirePreview() {
