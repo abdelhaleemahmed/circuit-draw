@@ -209,6 +209,8 @@ class CircuitEditor {
       <button class="ce-btn" data-action="undo" title="Undo (Ctrl+Z)">Undo</button>
       <button class="ce-btn" data-action="redo" title="Redo (Ctrl+Y)">Redo</button>
       <span class="ce-toolbar-sep"></span>
+      <button class="ce-btn" data-action="rotate" title="Rotate 90° (R)">Rotate</button>
+      <button class="ce-btn" data-action="flip" title="Flip (F)">Flip</button>
       <button class="ce-btn" data-action="delete" title="Delete selected">Delete</button>
       <button class="ce-btn" data-action="auto-arrange" title="Auto-arrange">Auto-arrange</button>
       <button class="ce-btn ce-btn-toggle active" data-action="snap-grid" title="Snap to grid (hold Alt to free-position)">Snap</button>
@@ -320,6 +322,8 @@ class CircuitEditor {
       const action = btn.dataset.action;
       if (action === 'undo') this.undo();
       else if (action === 'redo') this.redo();
+      else if (action === 'rotate') this.rotateSelected();
+      else if (action === 'flip') this.flipSelected();
       else if (action === 'delete') this.deleteSelected();
       else if (action === 'auto-arrange') this.autoArrange();
       else if (action === 'get-code') this.getCode();
@@ -687,6 +691,14 @@ class CircuitEditor {
       this._clearWirePreview();
       this.render();
     }
+    if (e.key === 'r' && !e.ctrlKey && !e.metaKey && this.selected) {
+      this.rotateSelected();
+      e.preventDefault();
+    }
+    if (e.key === 'f' && !e.ctrlKey && !e.metaKey && this.selected) {
+      this.flipSelected();
+      e.preventDefault();
+    }
   }
 
   // ═══════════════════════════════════════════════════════════════════
@@ -899,6 +911,57 @@ class CircuitEditor {
   }
 
   // ═══════════════════════════════════════════════════════════════════
+  // ROTATE + FLIP
+  // ═══════════════════════════════════════════════════════════════════
+
+  rotateSelected() {
+    if (!this.selected) return;
+    const comp = this.components.find(c => c.id === this.selected);
+    if (!comp) return;
+
+    if (CE_TWO_TERM.has(comp.type)) {
+      // Rotate 90°: swap dx/dy around center
+      const cx = (comp.x + comp.toX) / 2;
+      const cy = (comp.y + comp.toY) / 2;
+      const dx = comp.toX - comp.x;
+      const dy = comp.toY - comp.y;
+      comp.x  = this._snap(cx - dy / 2);
+      comp.y  = this._snap(cy + dx / 2);
+      comp.toX = this._snap(cx + dy / 2);
+      comp.toY = this._snap(cy - dx / 2);
+    } else {
+      // Point components: toggle orient
+      comp.orient = comp.orient === 'horizontal' ? 'vertical' : 'horizontal';
+    }
+
+    this._clearWaypointsForComponent(comp.id);
+    this._pushUndo({ type: 'rotate', id: comp.id });
+    this.render();
+    this._setStatus('Rotated ' + comp.id);
+  }
+
+  flipSelected() {
+    if (!this.selected) return;
+    const comp = this.components.find(c => c.id === this.selected);
+    if (!comp) return;
+
+    if (CE_TWO_TERM.has(comp.type)) {
+      // Flip: swap pin 1 and pin 2 (reverse direction)
+      const tmpX = comp.x, tmpY = comp.y;
+      comp.x = comp.toX; comp.y = comp.toY;
+      comp.toX = tmpX; comp.toY = tmpY;
+    } else {
+      // Point components: toggle orient
+      comp.orient = comp.orient === 'horizontal' ? 'vertical' : 'horizontal';
+    }
+
+    this._clearWaypointsForComponent(comp.id);
+    this._pushUndo({ type: 'flip', id: comp.id });
+    this.render();
+    this._setStatus('Flipped ' + comp.id);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
   // SELECTION + PROPERTIES
   // ═══════════════════════════════════════════════════════════════════
 
@@ -952,36 +1015,82 @@ class CircuitEditor {
     const comp = this.components.find(c => c.id === this.selected);
     if (!comp) return;
 
-    this._propsEl.innerHTML = `
-      <h3>Properties</h3>
-      <div class="ce-prop-row">
-        <label>ID</label>
-        <input type="text" data-prop="id" value="${comp.id}">
-      </div>
-      <div class="ce-prop-row">
-        <label>Type</label>
-        <input type="text" value="${comp.type}" disabled>
-      </div>
-      <div class="ce-prop-row">
-        <label>Label</label>
-        <input type="text" data-prop="label" value="${comp.label || ''}">
-      </div>
-      <div class="ce-prop-row">
-        <label>Value</label>
-        <input type="text" data-prop="value" value="${comp.value || ''}">
-      </div>
-    `;
+    let html = `<h3>Properties</h3>`;
 
-    // Bind input changes
-    this._propsEl.querySelectorAll('input[data-prop]').forEach(input => {
-      input.addEventListener('change', () => {
-        const prop = input.dataset.prop;
+    // Common fields
+    html += this._propField('ID', 'id', comp.id);
+    html += `<div class="ce-prop-row"><label>Type</label><input type="text" value="${comp.type}" disabled></div>`;
+    html += this._propField('Label', 'label', comp.label || '');
+    html += this._propField('Value', 'value', comp.value || '');
+
+    // Type-specific fields
+    if (comp.type === 'battery' || comp.type === 'voltage_source' || comp.type === 'ground') {
+      html += this._propSelect('Orientation', 'orient', comp.orient || 'vertical', ['vertical', 'horizontal']);
+    }
+
+    if (comp.type === 'led' || comp.type === 'diode' || comp.type === 'resistor' ||
+        comp.type === 'capacitor' || comp.type === 'inductor') {
+      html += this._propField('Color', 'color', comp.color || '', 'color');
+    }
+
+    if (comp.type === 'ic' || comp.type === 'opamp') {
+      html += this._propField('Width', 'w', comp.w || '', 'number');
+      html += this._propField('Height', 'h', comp.h || '', 'number');
+      html += this._propField('Color', 'color', comp.color || '', 'color');
+    }
+
+    if (comp.type === 'ic') {
+      html += this._propField('Sub-label', 'sublabel', comp.sublabel || '');
+    }
+
+    if (comp.type === 'opamp') {
+      html += this._propCheck('Show Power Pins', 'showPower', !!comp.showPower);
+    }
+
+    // Position info
+    html += `<div class="ce-prop-row" style="margin-top:12px;border-top:1px solid var(--border);padding-top:8px;">
+      <label>Position</label>
+      <span style="font-size:0.75rem;color:var(--muted)">x: ${Math.round(comp.x)}, y: ${Math.round(comp.y)}`;
+    if (comp.toX !== undefined) html += ` → ${Math.round(comp.toX)}, ${Math.round(comp.toY)}`;
+    html += `</span></div>`;
+
+    this._propsEl.innerHTML = html;
+
+    // Bind input/select changes
+    this._propsEl.querySelectorAll('[data-prop]').forEach(el => {
+      const eventType = el.tagName === 'SELECT' ? 'change' : 'change';
+      el.addEventListener(eventType, () => {
+        const prop = el.dataset.prop;
         const oldVal = comp[prop];
-        comp[prop] = input.value;
-        this._pushUndo({ type: 'edit', id: comp.id, prop, oldVal, newVal: input.value });
+        let newVal = el.value;
+
+        // Type conversion for numeric/boolean fields
+        if (el.type === 'number' && newVal !== '') newVal = parseFloat(newVal);
+        if (el.type === 'checkbox') newVal = el.checked;
+        // Color input: empty means remove custom color
+        if (el.dataset.inputtype === 'color' && newVal === '') { delete comp[prop]; }
+        else { comp[prop] = newVal; }
+
+        this._clearWaypointsForComponent(comp.id);
+        this._pushUndo({ type: 'edit', id: comp.id, prop, oldVal, newVal });
         this.render();
       });
     });
+  }
+
+  _propField(label, prop, value, type) {
+    const inputType = type === 'number' ? 'number' : type === 'color' ? 'text' : 'text';
+    const extra = type === 'color' ? ` data-inputtype="color" placeholder="#2980b9"` : '';
+    return `<div class="ce-prop-row"><label>${label}</label><input type="${inputType}" data-prop="${prop}" value="${value}"${extra}></div>`;
+  }
+
+  _propSelect(label, prop, value, options) {
+    const opts = options.map(o => `<option value="${o}"${o === value ? ' selected' : ''}>${o}</option>`).join('');
+    return `<div class="ce-prop-row"><label>${label}</label><select data-prop="${prop}">${opts}</select></div>`;
+  }
+
+  _propCheck(label, prop, checked) {
+    return `<div class="ce-prop-row"><label style="display:inline;cursor:pointer"><input type="checkbox" data-prop="${prop}"${checked ? ' checked' : ''} style="width:auto;margin-right:6px"> ${label}</label></div>`;
   }
 
   // ═══════════════════════════════════════════════════════════════════
@@ -1032,6 +1141,31 @@ class CircuitEditor {
     } else if (cmd.type === 'wire-move') {
       const conn = this.connections[cmd.connIdx];
       if (conn) conn.waypoints = cmd.oldWaypoints ? cmd.oldWaypoints.map(wp => [...wp]) : undefined;
+    } else if (cmd.type === 'rotate' || cmd.type === 'flip') {
+      // Reverse by doing the same operation again (both are their own inverse)
+      const comp = this.components.find(c => c.id === cmd.id);
+      if (comp) {
+        if (cmd.type === 'rotate') {
+          // Rotate 3 more times = undo 1 rotation (or just rotate -90)
+          if (CE_TWO_TERM.has(comp.type)) {
+            const cx = (comp.x + comp.toX) / 2, cy = (comp.y + comp.toY) / 2;
+            const dx = comp.toX - comp.x, dy = comp.toY - comp.y;
+            comp.x = Math.round(cx + dy / 2); comp.y = Math.round(cy - dx / 2);
+            comp.toX = Math.round(cx - dy / 2); comp.toY = Math.round(cy + dx / 2);
+          } else {
+            comp.orient = comp.orient === 'horizontal' ? 'vertical' : 'horizontal';
+          }
+        } else {
+          // Flip is its own inverse
+          if (CE_TWO_TERM.has(comp.type)) {
+            const t = comp.x; comp.x = comp.toX; comp.toX = t;
+            const t2 = comp.y; comp.y = comp.toY; comp.toY = t2;
+          } else {
+            comp.orient = comp.orient === 'horizontal' ? 'vertical' : 'horizontal';
+          }
+        }
+        this._clearWaypointsForComponent(comp.id);
+      }
     } else if (cmd.type === 'edit') {
       const comp = this.components.find(c => c.id === cmd.id);
       if (comp) comp[cmd.prop] = cmd.oldVal;
@@ -1065,6 +1199,29 @@ class CircuitEditor {
     } else if (cmd.type === 'wire-move') {
       const conn = this.connections[cmd.connIdx];
       if (conn) conn.waypoints = cmd.newWaypoints ? cmd.newWaypoints.map(wp => [...wp]) : undefined;
+    } else if (cmd.type === 'rotate' || cmd.type === 'flip') {
+      // Redo = apply the same transform again
+      const comp = this.components.find(c => c.id === cmd.id);
+      if (comp) {
+        if (cmd.type === 'rotate') {
+          if (CE_TWO_TERM.has(comp.type)) {
+            const cx = (comp.x + comp.toX) / 2, cy = (comp.y + comp.toY) / 2;
+            const dx = comp.toX - comp.x, dy = comp.toY - comp.y;
+            comp.x = Math.round(cx - dy / 2); comp.y = Math.round(cy + dx / 2);
+            comp.toX = Math.round(cx + dy / 2); comp.toY = Math.round(cy - dx / 2);
+          } else {
+            comp.orient = comp.orient === 'horizontal' ? 'vertical' : 'horizontal';
+          }
+        } else {
+          if (CE_TWO_TERM.has(comp.type)) {
+            const t = comp.x; comp.x = comp.toX; comp.toX = t;
+            const t2 = comp.y; comp.y = comp.toY; comp.toY = t2;
+          } else {
+            comp.orient = comp.orient === 'horizontal' ? 'vertical' : 'horizontal';
+          }
+        }
+        this._clearWaypointsForComponent(comp.id);
+      }
     } else if (cmd.type === 'edit') {
       const comp = this.components.find(c => c.id === cmd.id);
       if (comp) comp[cmd.prop] = cmd.newVal;
