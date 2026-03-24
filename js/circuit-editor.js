@@ -170,6 +170,17 @@ class CircuitEditor {
     this._codeStatusEl = this._rightEl.querySelector('.ce-code-status');
     this.container.appendChild(this._rightEl);
 
+    // Code panel action buttons (Apply / Reset)
+    this._rightEl.addEventListener('click', e => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      if (btn.dataset.action === 'apply-code') this._applyCode();
+      else if (btn.dataset.action === 'reset-code') {
+        this._codeManuallyEdited = false;
+        this._updateCodeView();
+      }
+    });
+
     // Track manual code edits
     this._codeManuallyEdited = false;
     this._codeEl.addEventListener('input', () => {
@@ -313,8 +324,6 @@ class CircuitEditor {
       else if (action === 'download-svg') this.downloadSVG();
       else if (action === 'save-file') this.saveToFile();
       else if (action === 'load-file') this._fileInput.click();
-      else if (action === 'apply-code') this._applyCode();
-      else if (action === 'reset-code') this._updateCodeView();
     });
   }
 
