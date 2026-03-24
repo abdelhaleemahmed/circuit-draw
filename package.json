@@ -8,8 +8,8 @@
     "test": "test"
   },
   "scripts": {
-    "test": "node test/test-router-node.js && node test/test-browser.js --page test-router.html",
-    "test:node": "node test/test-router-node.js",
+    "test": "node test/test-router-node.js && node test/test-nets-node.js && node test/test-browser.js --page test-router.html",
+    "test:node": "node test/test-router-node.js && node test/test-nets-node.js",
     "test:browser": "node test/test-browser.js"
   },
   "keywords": [],
