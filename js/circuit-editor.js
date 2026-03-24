@@ -482,18 +482,16 @@ class CircuitEditor {
       return;
     }
 
-    // Dragging a wire
+    // Dragging a wire — smooth movement from original positions
     if (this._dragging && this._dragging.type === 'wire') {
-      const dx = pt.x - this._dragging.lastX;
-      const dy = pt.y - this._dragging.lastY;
+      const dx = pt.x - this._dragging.startX;
+      const dy = pt.y - this._dragging.startY;
       const conn = this.connections[this._dragging.connIdx];
-      if (conn && conn.waypoints) {
-        conn.waypoints = conn.waypoints.map(wp => [
-          this._snap(wp[0] + dx),
-          this._snap(wp[1] + dy),
+      if (conn && this._dragging.origWaypoints) {
+        conn.waypoints = this._dragging.origWaypoints.map(wp => [
+          wp[0] + dx,
+          wp[1] + dy,
         ]);
-        this._dragging.lastX = pt.x;
-        this._dragging.lastY = pt.y;
         this._renderThrottled();
       }
       return;
@@ -531,12 +529,17 @@ class CircuitEditor {
     if (this._dragging) {
       if (this._dragging.type === 'wire') {
         const conn = this.connections[this._dragging.connIdx];
-        if (conn) {
+        if (conn && conn.waypoints) {
+          // Snap to grid on release
+          conn.waypoints = conn.waypoints.map(wp => [
+            this._snap(wp[0]),
+            this._snap(wp[1]),
+          ]);
           this._pushUndo({
             type: 'wire-move',
             connIdx: this._dragging.connIdx,
             oldWaypoints: this._dragging.origWaypoints,
-            newWaypoints: conn.waypoints ? conn.waypoints.map(wp => [...wp]) : null,
+            newWaypoints: conn.waypoints.map(wp => [...wp]),
           });
         }
         this._dragging = null;
