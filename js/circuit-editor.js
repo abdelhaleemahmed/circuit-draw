@@ -1,0 +1,923 @@
+/**
+ * circuit-editor.js v1.0 — Interactive circuit editor
+ * ────────────────────────────────────────────────────
+ * Visual drag-and-drop circuit builder on top of circuit-draw.js.
+ *
+ * Dependencies:
+ *   - circuit-draw.js (rendering)
+ *   - circuit-router.js (live wire re-routing)
+ *   - circuit-nets.js (auto-arrange) [optional]
+ *
+ * Usage:
+ *   const editor = new CircuitEditor('container-id');
+ *   // or with initial circuit:
+ *   const editor = new CircuitEditor('container-id', {
+ *     components: [...],
+ *     connections: [...],
+ *   });
+ */
+
+// ═══════════════════════════════════════════════════════════════════════
+// PALETTE DEFINITIONS
+// ═══════════════════════════════════════════════════════════════════════
+
+const CE_PALETTE = [
+  {
+    group: 'Sources',
+    items: [
+      { type: 'battery',        label: 'Battery',        icon: 'bat',  defaults: { value: '9V', orient: 'vertical' } },
+      { type: 'voltage_source', label: 'Voltage Source',  icon: 'vs',   defaults: { value: '5V', orient: 'vertical' } },
+      { type: 'ground',         label: 'Ground',          icon: 'gnd',  defaults: {} },
+    ],
+  },
+  {
+    group: 'Passive',
+    items: [
+      { type: 'resistor',   label: 'Resistor',   icon: 'res', defaults: { value: '1k\u03A9' } },
+      { type: 'capacitor',  label: 'Capacitor',  icon: 'cap', defaults: { value: '100\u00B5F' } },
+      { type: 'inductor',   label: 'Inductor',   icon: 'ind', defaults: { value: '10mH' } },
+      { type: 'pot',        label: 'Potentiometer', icon: 'pot', defaults: { value: '10k\u03A9' } },
+    ],
+  },
+  {
+    group: 'Semiconductors',
+    items: [
+      { type: 'led',   label: 'LED',   icon: 'led', defaults: { value: 'Red' } },
+      { type: 'diode', label: 'Diode', icon: 'dio', defaults: {} },
+    ],
+  },
+  {
+    group: 'Other',
+    items: [
+      { type: 'switch', label: 'Switch', icon: 'sw',  defaults: {} },
+      { type: 'ic',     label: 'IC',     icon: 'ic',  defaults: { label: 'IC', w: 100, h: 60, pins: { IN: 'left', OUT: 'right' } } },
+      { type: 'opamp',  label: 'Op-Amp', icon: 'op',  defaults: {} },
+    ],
+  },
+];
+
+// Two-terminal types that need (x,y)→(toX,toY)
+const CE_TWO_TERM = new Set([
+  'resistor', 'capacitor', 'inductor', 'led', 'diode', 'switch', 'pot'
+]);
+
+// ═══════════════════════════════════════════════════════════════════════
+// CIRCUIT EDITOR
+// ═══════════════════════════════════════════════════════════════════════
+
+class CircuitEditor {
+  /**
+   * @param {string} containerId — DOM element ID for the editor
+   * @param {object} [initial] — initial circuit { components, connections }
+   */
+  constructor(containerId, initial = {}) {
+    this.containerId = containerId;
+    this.container = document.getElementById(containerId);
+    if (!this.container) throw new Error(`CircuitEditor: #${containerId} not found`);
+
+    // Circuit state
+    this._nextId = 1;
+    this.components = [];
+    this.connections = [];  // [{from: 'bat.+', to: 'R1.1'}, ...]
+
+    // Editor state
+    this.selected = null;       // component id or null
+    this._dragging = null;      // {id, startX, startY, origX, origY}
+    this._wiring = null;        // {fromTerm, startX, startY} or null
+    this._canvasW = 800;
+    this._canvasH = 500;
+    this._grid = 10;
+
+    // Undo stack
+    this._undoStack = [];
+    this._redoStack = [];
+
+    // Build UI
+    this._buildUI();
+    this._bindEvents();
+
+    // Load initial circuit
+    if (initial.components) {
+      initial.components.forEach(c => {
+        c.id = c.id || this._genId(c.type);
+        this.components.push({ ...c });
+        this._nextId = Math.max(this._nextId, parseInt(c.id.replace(/\D/g, '') || '0') + 1);
+      });
+    }
+    if (initial.connections) {
+      this._parseInitialConnections(initial.connections);
+    }
+
+    this.render();
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // UI BUILDING
+  // ═══════════════════════════════════════════════════════════════════
+
+  _buildUI() {
+    this.container.innerHTML = '';
+    this.container.classList.add('ce-editor');
+
+    // Palette
+    this._paletteEl = document.createElement('div');
+    this._paletteEl.className = 'ce-palette';
+    this._buildPalette();
+    this.container.appendChild(this._paletteEl);
+
+    // Canvas
+    this._canvasEl = document.createElement('div');
+    this._canvasEl.className = 'ce-canvas';
+    this._svgContainerId = this.containerId + '-svg';
+    this._canvasEl.innerHTML = `<div id="${this._svgContainerId}"></div>`;
+    this.container.appendChild(this._canvasEl);
+
+    // Property panel
+    this._propsEl = document.createElement('div');
+    this._propsEl.className = 'ce-props';
+    this._propsEl.innerHTML = '<h3>Properties</h3><div class="ce-props-empty">Select a component</div>';
+    this.container.appendChild(this._propsEl);
+
+    // Toolbar
+    this._toolbarEl = document.createElement('div');
+    this._toolbarEl.className = 'ce-toolbar';
+    this._toolbarEl.innerHTML = `
+      <button class="ce-btn" data-action="undo" title="Undo (Ctrl+Z)">Undo</button>
+      <button class="ce-btn" data-action="redo" title="Redo (Ctrl+Y)">Redo</button>
+      <span class="ce-toolbar-sep"></span>
+      <button class="ce-btn" data-action="delete" title="Delete selected">Delete</button>
+      <button class="ce-btn" data-action="auto-arrange" title="Auto-arrange">Auto-arrange</button>
+      <span class="ce-toolbar-sep"></span>
+      <button class="ce-btn ce-btn-primary" data-action="get-code">Get Code</button>
+      <button class="ce-btn" data-action="download-svg">SVG</button>
+      <span class="ce-toolbar-status" id="${this.containerId}-status"></span>
+    `;
+    this.container.appendChild(this._toolbarEl);
+  }
+
+  _buildPalette() {
+    this._paletteEl.innerHTML = '';
+    CE_PALETTE.forEach(group => {
+      const h = document.createElement('h3');
+      h.textContent = group.group;
+      this._paletteEl.appendChild(h);
+
+      group.items.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'ce-palette-item';
+        div.dataset.type = item.type;
+        div.innerHTML = `<span class="ce-palette-icon">${this._paletteIcon(item.icon)}</span>${item.label}`;
+        div.addEventListener('click', () => this._addComponent(item));
+        this._paletteEl.appendChild(div);
+      });
+    });
+  }
+
+  _paletteIcon(icon) {
+    // Simple SVG icons for each component type
+    const s = {
+      bat: '<svg viewBox="0 0 28 20"><line x1="8" y1="4" x2="8" y2="16" stroke="currentColor" stroke-width="2"/><line x1="12" y1="7" x2="12" y2="13" stroke="currentColor" stroke-width="2"/><line x1="16" y1="4" x2="16" y2="16" stroke="currentColor" stroke-width="2"/><line x1="20" y1="7" x2="20" y2="13" stroke="currentColor" stroke-width="2"/><line x1="2" y1="10" x2="8" y2="10" stroke="currentColor" stroke-width="1.5"/><line x1="20" y1="10" x2="26" y2="10" stroke="currentColor" stroke-width="1.5"/></svg>',
+      vs:  '<svg viewBox="0 0 28 20"><circle cx="14" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="14" y="12" text-anchor="middle" font-size="8" fill="currentColor">V</text></svg>',
+      gnd: '<svg viewBox="0 0 28 20"><line x1="14" y1="4" x2="14" y2="10" stroke="currentColor" stroke-width="1.5"/><line x1="7" y1="10" x2="21" y2="10" stroke="currentColor" stroke-width="1.5"/><line x1="9" y1="13" x2="19" y2="13" stroke="currentColor" stroke-width="1.5"/><line x1="11" y1="16" x2="17" y2="16" stroke="currentColor" stroke-width="1.5"/></svg>',
+      res: '<svg viewBox="0 0 28 20"><path d="M2,10 L6,10 L8,4 L10,16 L12,4 L14,16 L16,4 L18,16 L20,4 L22,10 L26,10" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+      cap: '<svg viewBox="0 0 28 20"><line x1="2" y1="10" x2="12" y2="10" stroke="currentColor" stroke-width="1.5"/><line x1="12" y1="4" x2="12" y2="16" stroke="currentColor" stroke-width="1.5"/><line x1="16" y1="4" x2="16" y2="16" stroke="currentColor" stroke-width="1.5"/><line x1="16" y1="10" x2="26" y2="10" stroke="currentColor" stroke-width="1.5"/></svg>',
+      ind: '<svg viewBox="0 0 28 20"><path d="M2,10 L6,10 A3,3 0 0,1 12,10 A3,3 0 0,1 18,10 A3,3 0 0,1 24,10 L26,10" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+      pot: '<svg viewBox="0 0 28 20"><path d="M2,12 L6,12 L8,6 L10,18 L12,6 L14,18 L16,6 L18,12 L22,12" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="12" y1="2" x2="12" y2="6" stroke="currentColor" stroke-width="1" marker-end="none"/></svg>',
+      led: '<svg viewBox="0 0 28 20"><polygon points="8,4 8,16 18,10" fill="none" stroke="#e74c3c" stroke-width="1.5"/><line x1="18" y1="4" x2="18" y2="16" stroke="#e74c3c" stroke-width="1.5"/><line x1="2" y1="10" x2="8" y2="10" stroke="currentColor" stroke-width="1.5"/><line x1="18" y1="10" x2="26" y2="10" stroke="currentColor" stroke-width="1.5"/></svg>',
+      dio: '<svg viewBox="0 0 28 20"><polygon points="8,4 8,16 18,10" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="18" y1="4" x2="18" y2="16" stroke="currentColor" stroke-width="1.5"/><line x1="2" y1="10" x2="8" y2="10" stroke="currentColor" stroke-width="1.5"/><line x1="18" y1="10" x2="26" y2="10" stroke="currentColor" stroke-width="1.5"/></svg>',
+      sw:  '<svg viewBox="0 0 28 20"><circle cx="8" cy="12" r="2" fill="currentColor"/><circle cx="20" cy="12" r="2" fill="currentColor"/><line x1="8" y1="12" x2="20" y2="5" stroke="currentColor" stroke-width="1.5"/><line x1="2" y1="12" x2="8" y2="12" stroke="currentColor" stroke-width="1.5"/><line x1="20" y1="12" x2="26" y2="12" stroke="currentColor" stroke-width="1.5"/></svg>',
+      ic:  '<svg viewBox="0 0 28 20"><rect x="6" y="3" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="14" y="13" text-anchor="middle" font-size="7" fill="currentColor">IC</text></svg>',
+      op:  '<svg viewBox="0 0 28 20"><polygon points="4,2 4,18 24,10" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+    };
+    return s[icon] || '<svg viewBox="0 0 28 20"><rect x="4" y="4" width="20" height="12" fill="none" stroke="currentColor" stroke-width="1"/></svg>';
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // EVENT BINDING
+  // ═══════════════════════════════════════════════════════════════════
+
+  _bindEvents() {
+    // Canvas mouse events
+    this._canvasEl.addEventListener('mousedown', e => this._onMouseDown(e));
+    this._canvasEl.addEventListener('mousemove', e => this._onMouseMove(e));
+    this._canvasEl.addEventListener('mouseup', e => this._onMouseUp(e));
+
+    // Keyboard
+    document.addEventListener('keydown', e => this._onKeyDown(e));
+
+    // Toolbar buttons
+    this._toolbarEl.addEventListener('click', e => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      if (action === 'undo') this.undo();
+      else if (action === 'redo') this.redo();
+      else if (action === 'delete') this.deleteSelected();
+      else if (action === 'auto-arrange') this.autoArrange();
+      else if (action === 'get-code') this.getCode();
+      else if (action === 'download-svg') this.downloadSVG();
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // SVG COORDINATE HELPERS
+  // ═══════════════════════════════════════════════════════════════════
+
+  _svgPoint(e) {
+    const svgEl = this._canvasEl.querySelector('svg');
+    if (!svgEl) return { x: 0, y: 0 };
+    const rect = svgEl.getBoundingClientRect();
+    const vb = svgEl.viewBox.baseVal;
+    const scaleX = vb.width / rect.width;
+    const scaleY = vb.height / rect.height;
+    return {
+      x: (e.clientX - rect.left) * scaleX + vb.x,
+      y: (e.clientY - rect.top) * scaleY + vb.y,
+    };
+  }
+
+  _snap(v) {
+    return Math.round(v / this._grid) * this._grid;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // MOUSE HANDLERS
+  // ═══════════════════════════════════════════════════════════════════
+
+  _onMouseDown(e) {
+    if (e.button !== 0) return;
+    const pt = this._svgPoint(e);
+
+    // Check if clicking a terminal dot (for wiring)
+    const termEl = e.target.closest('.ce-terminal-dot');
+    if (termEl) {
+      const term = termEl.dataset.term;
+      this._wiring = { fromTerm: term, startX: pt.x, startY: pt.y };
+      this._canvasEl.classList.add('wiring');
+      return;
+    }
+
+    // Check if clicking a component (for select + drag)
+    const compId = this._hitTest(pt.x, pt.y);
+    if (compId) {
+      this._select(compId);
+      const comp = this.components.find(c => c.id === compId);
+      if (comp) {
+        this._dragging = {
+          id: compId,
+          startX: pt.x,
+          startY: pt.y,
+          origX: comp.x,
+          origY: comp.y,
+          origToX: comp.toX,
+          origToY: comp.toY,
+        };
+        this._canvasEl.classList.add('dragging');
+      }
+      return;
+    }
+
+    // Clicked on empty space — deselect
+    this._select(null);
+  }
+
+  _onMouseMove(e) {
+    const pt = this._svgPoint(e);
+
+    // Dragging a component
+    if (this._dragging) {
+      const dx = pt.x - this._dragging.startX;
+      const dy = pt.y - this._dragging.startY;
+      const comp = this.components.find(c => c.id === this._dragging.id);
+      if (!comp) return;
+
+      comp.x = this._snap(this._dragging.origX + dx);
+      comp.y = this._snap(this._dragging.origY + dy);
+      if (comp.toX !== undefined) {
+        comp.toX = this._snap(this._dragging.origToX + dx);
+        comp.toY = this._snap(this._dragging.origToY + dy);
+      }
+
+      this._renderThrottled();
+      return;
+    }
+
+    // Wiring preview
+    if (this._wiring) {
+      this._renderWirePreview(pt.x, pt.y);
+      return;
+    }
+  }
+
+  _onMouseUp(e) {
+    const pt = this._svgPoint(e);
+
+    // Finish drag
+    if (this._dragging) {
+      const comp = this.components.find(c => c.id === this._dragging.id);
+      if (comp) {
+        // Record undo
+        this._pushUndo({
+          type: 'move',
+          id: this._dragging.id,
+          fromX: this._dragging.origX, fromY: this._dragging.origY,
+          fromToX: this._dragging.origToX, fromToY: this._dragging.origToY,
+          toX: comp.x, toY: comp.y,
+          toToX: comp.toX, toToY: comp.toY,
+        });
+      }
+      this._dragging = null;
+      this._canvasEl.classList.remove('dragging');
+      this.render();
+      return;
+    }
+
+    // Finish wiring
+    if (this._wiring) {
+      // Check if mouse is over a terminal
+      const termEl = e.target.closest('.ce-terminal-dot');
+      if (termEl && termEl.dataset.term !== this._wiring.fromTerm) {
+        const toTerm = termEl.dataset.term;
+        this._addConnection(this._wiring.fromTerm, toTerm);
+      }
+      this._wiring = null;
+      this._canvasEl.classList.remove('wiring');
+      this._clearWirePreview();
+      this.render();
+      return;
+    }
+  }
+
+  _onKeyDown(e) {
+    // Only handle if editor is focused (or no other input focused)
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+
+    if (e.key === 'Delete' || e.key === 'Backspace') {
+      this.deleteSelected();
+      e.preventDefault();
+    }
+    if (e.key === 'z' && (e.ctrlKey || e.metaKey) && !e.shiftKey) {
+      this.undo();
+      e.preventDefault();
+    }
+    if ((e.key === 'y' && (e.ctrlKey || e.metaKey)) ||
+        (e.key === 'z' && (e.ctrlKey || e.metaKey) && e.shiftKey)) {
+      this.redo();
+      e.preventDefault();
+    }
+    if (e.key === 'Escape' && this._wiring) {
+      this._wiring = null;
+      this._canvasEl.classList.remove('wiring');
+      this._clearWirePreview();
+      this.render();
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // HIT TESTING
+  // ═══════════════════════════════════════════════════════════════════
+
+  _hitTest(px, py) {
+    // Check components in reverse order (top-most first)
+    for (let i = this.components.length - 1; i >= 0; i--) {
+      const c = this.components[i];
+      const bounds = this._compBounds(c);
+      if (bounds && px >= bounds.x && px <= bounds.x + bounds.w &&
+          py >= bounds.y && py <= bounds.y + bounds.h) {
+        return c.id;
+      }
+    }
+    return null;
+  }
+
+  _compBounds(c) {
+    if (CE_TWO_TERM.has(c.type)) {
+      const x1 = Math.min(c.x, c.toX || c.x);
+      const y1 = Math.min(c.y, c.toY || c.y) - 15;
+      const x2 = Math.max(c.x, c.toX || c.x);
+      const y2 = Math.max(c.y, c.toY || c.y) + 15;
+      return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+    }
+    if (c.type === 'battery' || c.type === 'voltage_source') {
+      return { x: c.x - 20, y: c.y - 25, w: 40, h: 50 };
+    }
+    if (c.type === 'ic') {
+      const w = c.w || 80, h = c.h || 50;
+      return { x: c.x - w / 2, y: c.y - h / 2, w, h };
+    }
+    if (c.type === 'opamp') {
+      const w = c.w || 60, h = c.h || 50;
+      return { x: c.x - w / 2, y: c.y - h / 2, w, h };
+    }
+    if (c.type === 'ground') {
+      return { x: c.x - 10, y: c.y - 5, w: 20, h: 25 };
+    }
+    return { x: c.x - 15, y: c.y - 15, w: 30, h: 30 };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // AUTO-FIT CANVAS
+  // ═══════════════════════════════════════════════════════════════════
+
+  _autoFitCanvas() {
+    if (this.components.length === 0) {
+      this._canvasW = 600;
+      this._canvasH = 400;
+      return;
+    }
+
+    const PAD = 80;
+    let maxX = 0, maxY = 0;
+
+    this.components.forEach(c => {
+      const b = this._compBounds(c);
+      if (b) {
+        maxX = Math.max(maxX, b.x + b.w);
+        maxY = Math.max(maxY, b.y + b.h);
+      }
+    });
+
+    // Add padding for return wires and labels
+    this._canvasW = Math.max(600, Math.ceil((maxX + PAD) / 10) * 10);
+    this._canvasH = Math.max(400, Math.ceil((maxY + PAD + 60) / 10) * 10);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // COMPONENT MANAGEMENT
+  // ═══════════════════════════════════════════════════════════════════
+
+  _genId(type) {
+    const prefix = {
+      battery: 'bat', voltage_source: 'VS', ground: 'GND',
+      resistor: 'R', capacitor: 'C', inductor: 'L',
+      led: 'LED', diode: 'D', switch: 'SW', pot: 'POT',
+      ic: 'U', opamp: 'OP',
+    };
+    const p = prefix[type] || 'X';
+    const id = p + this._nextId;
+    this._nextId++;
+    return id;
+  }
+
+  _addComponent(paletteItem) {
+    const id = this._genId(paletteItem.type);
+    const cx = this._canvasW / 2;
+    const cy = this._canvasH / 2;
+
+    const comp = {
+      id,
+      type: paletteItem.type,
+      label: id,
+      ...paletteItem.defaults,
+    };
+
+    if (CE_TWO_TERM.has(paletteItem.type)) {
+      comp.x = this._snap(cx - 60);
+      comp.y = this._snap(cy);
+      comp.toX = this._snap(cx + 60);
+      comp.toY = this._snap(cy);
+    } else {
+      comp.x = this._snap(cx);
+      comp.y = this._snap(cy);
+    }
+
+    this.components.push(comp);
+    this._pushUndo({ type: 'add', comp: { ...comp } });
+    this._select(id);
+    this.render();
+  }
+
+  _addConnection(fromTerm, toTerm) {
+    // Avoid duplicate connections
+    const exists = this.connections.some(
+      c => (c.from === fromTerm && c.to === toTerm) ||
+           (c.from === toTerm && c.to === fromTerm)
+    );
+    if (exists) return;
+
+    this.connections.push({ from: fromTerm, to: toTerm });
+    this._pushUndo({ type: 'connect', from: fromTerm, to: toTerm });
+    this._setStatus(`Connected ${fromTerm} to ${toTerm}`);
+  }
+
+  deleteSelected() {
+    if (!this.selected) return;
+    const comp = this.components.find(c => c.id === this.selected);
+    if (!comp) return;
+
+    // Remove connections involving this component
+    const removedConns = this.connections.filter(
+      c => c.from.startsWith(comp.id + '.') || c.to.startsWith(comp.id + '.')
+    );
+    this.connections = this.connections.filter(
+      c => !c.from.startsWith(comp.id + '.') && !c.to.startsWith(comp.id + '.')
+    );
+
+    // Remove component
+    this.components = this.components.filter(c => c.id !== comp.id);
+
+    this._pushUndo({ type: 'delete', comp: { ...comp }, connections: removedConns });
+    this._select(null);
+    this.render();
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // SELECTION + PROPERTIES
+  // ═══════════════════════════════════════════════════════════════════
+
+  _select(id) {
+    this.selected = id;
+    this._updateProps();
+    this.render();
+  }
+
+  _updateProps() {
+    if (!this.selected) {
+      this._propsEl.innerHTML = '<h3>Properties</h3><div class="ce-props-empty">Select a component</div>';
+      return;
+    }
+
+    const comp = this.components.find(c => c.id === this.selected);
+    if (!comp) return;
+
+    this._propsEl.innerHTML = `
+      <h3>Properties</h3>
+      <div class="ce-prop-row">
+        <label>ID</label>
+        <input type="text" data-prop="id" value="${comp.id}">
+      </div>
+      <div class="ce-prop-row">
+        <label>Type</label>
+        <input type="text" value="${comp.type}" disabled>
+      </div>
+      <div class="ce-prop-row">
+        <label>Label</label>
+        <input type="text" data-prop="label" value="${comp.label || ''}">
+      </div>
+      <div class="ce-prop-row">
+        <label>Value</label>
+        <input type="text" data-prop="value" value="${comp.value || ''}">
+      </div>
+    `;
+
+    // Bind input changes
+    this._propsEl.querySelectorAll('input[data-prop]').forEach(input => {
+      input.addEventListener('change', () => {
+        const prop = input.dataset.prop;
+        const oldVal = comp[prop];
+        comp[prop] = input.value;
+        this._pushUndo({ type: 'edit', id: comp.id, prop, oldVal, newVal: input.value });
+        this.render();
+      });
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // UNDO / REDO
+  // ═══════════════════════════════════════════════════════════════════
+
+  _pushUndo(cmd) {
+    this._undoStack.push(cmd);
+    this._redoStack = []; // clear redo on new action
+  }
+
+  undo() {
+    if (this._undoStack.length === 0) return;
+    const cmd = this._undoStack.pop();
+    this._redoStack.push(cmd);
+    this._reverseCommand(cmd);
+    this.render();
+  }
+
+  redo() {
+    if (this._redoStack.length === 0) return;
+    const cmd = this._redoStack.pop();
+    this._undoStack.push(cmd);
+    this._applyCommand(cmd);
+    this.render();
+  }
+
+  _reverseCommand(cmd) {
+    if (cmd.type === 'add') {
+      this.components = this.components.filter(c => c.id !== cmd.comp.id);
+    } else if (cmd.type === 'delete') {
+      this.components.push({ ...cmd.comp });
+      cmd.connections.forEach(c => this.connections.push({ ...c }));
+    } else if (cmd.type === 'move') {
+      const comp = this.components.find(c => c.id === cmd.id);
+      if (comp) {
+        comp.x = cmd.fromX; comp.y = cmd.fromY;
+        if (cmd.fromToX !== undefined) { comp.toX = cmd.fromToX; comp.toY = cmd.fromToY; }
+      }
+    } else if (cmd.type === 'connect') {
+      this.connections = this.connections.filter(
+        c => !(c.from === cmd.from && c.to === cmd.to)
+      );
+    } else if (cmd.type === 'edit') {
+      const comp = this.components.find(c => c.id === cmd.id);
+      if (comp) comp[cmd.prop] = cmd.oldVal;
+    }
+  }
+
+  _applyCommand(cmd) {
+    if (cmd.type === 'add') {
+      this.components.push({ ...cmd.comp });
+    } else if (cmd.type === 'delete') {
+      this.components = this.components.filter(c => c.id !== cmd.comp.id);
+      cmd.connections.forEach(rc => {
+        this.connections = this.connections.filter(
+          c => !(c.from === rc.from && c.to === rc.to)
+        );
+      });
+    } else if (cmd.type === 'move') {
+      const comp = this.components.find(c => c.id === cmd.id);
+      if (comp) {
+        comp.x = cmd.toX; comp.y = cmd.toY;
+        if (cmd.toToX !== undefined) { comp.toX = cmd.toToX; comp.toY = cmd.toToY; }
+      }
+    } else if (cmd.type === 'connect') {
+      this.connections.push({ from: cmd.from, to: cmd.to });
+    } else if (cmd.type === 'edit') {
+      const comp = this.components.find(c => c.id === cmd.id);
+      if (comp) comp[cmd.prop] = cmd.newVal;
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // RENDERING
+  // ═══════════════════════════════════════════════════════════════════
+
+  render() {
+    // Auto-fit viewBox to component positions
+    this._autoFitCanvas();
+
+    // Build drawCircuit config
+    const config = {
+      width: this._canvasW,
+      height: this._canvasH,
+      grid: this._grid,
+      showGrid: true,
+      skipNearMiss: true,
+      showValidation: false,
+      components: this.components.map(c => ({ ...c })),
+      wires: [],
+      junctions: [],
+    };
+
+    // Route wires via A*
+    if (this.connections.length > 0 && typeof CircuitRouter !== 'undefined') {
+      // Probe render to get terminals
+      const probeConfig = { ...config, skipValidation: true };
+      const probeSvg = drawCircuit(this._svgContainerId, probeConfig);
+      if (probeSvg && probeSvg._terminals) {
+        const terms = probeSvg._terminals.all();
+        const router = new CircuitRouter(this._canvasW, this._canvasH, {
+          cellSize: this._grid,
+          componentPadding: 4,
+        });
+
+        // Add obstacles from body bounds
+        config.components.forEach(comp => {
+          if (typeof getComponentBodyBounds === 'function') {
+            const bounds = getComponentBodyBounds(comp);
+            if (bounds) router.addObstacle(bounds, 0);
+          }
+        });
+
+        // Add nets
+        this.connections.forEach(conn => {
+          const fp = terms[conn.from];
+          const tp = terms[conn.to];
+          if (fp && tp) {
+            router.addNet(`${conn.from}->${conn.to}`, { x: fp[0], y: fp[1] }, { x: tp[0], y: tp[1] });
+          }
+        });
+
+        const results = router.route();
+        results.forEach(r => {
+          if (!r.success || !r.pixelPath) return;
+          const parts = r.id.split('->');
+          const wire = [parts[0]];
+          for (let i = 1; i < r.pixelPath.length - 1; i++) wire.push(r.pixelPath[i]);
+          wire.push(parts[1]);
+          config.wires.push(wire);
+        });
+
+        // Junctions
+        const termCount = {};
+        this.connections.forEach(c => {
+          termCount[c.from] = (termCount[c.from] || 0) + 1;
+          termCount[c.to] = (termCount[c.to] || 0) + 1;
+        });
+        Object.entries(termCount).forEach(([term, count]) => {
+          if (count > 1 && terms[term]) config.junctions.push(terms[term]);
+        });
+      }
+    }
+
+    // Render
+    const svg = drawCircuit(this._svgContainerId, config);
+    if (!svg) return;
+
+    // Add interactive overlays
+    this._addTerminalDots(svg);
+    this._addSelectionHighlight(svg);
+
+    this._setStatus(`${this.components.length} components, ${this.connections.length} connections`);
+  }
+
+  _renderThrottled() {
+    if (this._renderRAF) return;
+    this._renderRAF = requestAnimationFrame(() => {
+      this._renderRAF = null;
+      this.render();
+    });
+  }
+
+  _addTerminalDots(svg) {
+    if (!svg._terminals) return;
+    const terms = svg._terminals.all();
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('data-layer', 'editor-terminals');
+
+    for (const [name, [x, y]] of Object.entries(terms)) {
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', x);
+      circle.setAttribute('cy', y);
+      circle.setAttribute('r', 4);
+      circle.setAttribute('fill', 'transparent');
+      circle.setAttribute('stroke', 'var(--accent)');
+      circle.setAttribute('stroke-width', '1');
+      circle.setAttribute('opacity', '0.4');
+      circle.classList.add('ce-terminal-dot');
+      circle.dataset.term = name;
+
+      // Highlight connected terminals
+      const isConnected = this.connections.some(c => c.from === name || c.to === name);
+      if (isConnected) {
+        circle.setAttribute('fill', 'var(--accent)');
+        circle.setAttribute('opacity', '0.6');
+      }
+
+      g.appendChild(circle);
+    }
+    svg.appendChild(g);
+  }
+
+  _addSelectionHighlight(svg) {
+    if (!this.selected) return;
+    const comp = this.components.find(c => c.id === this.selected);
+    if (!comp) return;
+    const bounds = this._compBounds(comp);
+    if (!bounds) return;
+
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rect.setAttribute('x', bounds.x - 4);
+    rect.setAttribute('y', bounds.y - 4);
+    rect.setAttribute('width', bounds.w + 8);
+    rect.setAttribute('height', bounds.h + 8);
+    rect.setAttribute('fill', 'none');
+    rect.setAttribute('stroke', 'var(--accent)');
+    rect.setAttribute('stroke-width', '2');
+    rect.setAttribute('stroke-dasharray', '4 2');
+    rect.setAttribute('rx', '4');
+    rect.setAttribute('opacity', '0.7');
+    svg.appendChild(rect);
+  }
+
+  _renderWirePreview(mx, my) {
+    const svg = this._canvasEl.querySelector('svg');
+    if (!svg || !svg._terminals) return;
+
+    this._clearWirePreview();
+
+    const terms = svg._terminals.all();
+    const startPx = terms[this._wiring.fromTerm];
+    if (!startPx) return;
+
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', startPx[0]);
+    line.setAttribute('y1', startPx[1]);
+    line.setAttribute('x2', mx);
+    line.setAttribute('y2', my);
+    line.classList.add('ce-wire-preview');
+    line.id = 'ce-wire-preview-line';
+    svg.appendChild(line);
+  }
+
+  _clearWirePreview() {
+    const el = this._canvasEl.querySelector('#ce-wire-preview-line');
+    if (el) el.remove();
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // INITIAL CONNECTION PARSING
+  // ═══════════════════════════════════════════════════════════════════
+
+  _parseInitialConnections(connStrings) {
+    const compMap = {};
+    this.components.forEach(c => { compMap[c.id] = c; });
+
+    connStrings.forEach(s => {
+      const parts = s.split(/\s*(?:\u2192|->)\s*/).map(t => t.trim()).filter(Boolean);
+      for (let i = 0; i < parts.length - 1; i++) {
+        const from = this._resolveRef(parts[i], compMap, 'src');
+        const to = this._resolveRef(parts[i + 1], compMap, 'dst');
+        this.connections.push({ from, to });
+      }
+    });
+  }
+
+  _resolveRef(ref, compMap, role) {
+    if (ref.includes('.')) return ref;
+    const c = compMap[ref];
+    if (!c) return ref;
+    if (c.type === 'battery' || c.type === 'voltage_source')
+      return ref + (role === 'src' ? '.+' : '.-');
+    if (c.type === 'ground') return ref + '.gnd';
+    if (CE_TWO_TERM.has(c.type)) return ref + (role === 'src' ? '.2' : '.1');
+    return ref;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // EXPORT
+  // ═══════════════════════════════════════════════════════════════════
+
+  getCode() {
+    const conns = this.connections.map(c => `'${c.from} \u2192 ${c.to}'`);
+    const compsStr = this.components.map(c => {
+      const props = Object.entries(c)
+        .filter(([k, v]) => v !== undefined && v !== null && v !== '')
+        .map(([k, v]) => `${k}: ${typeof v === 'string' ? `'${v}'` : JSON.stringify(v)}`)
+        .join(', ');
+      return `    { ${props} }`;
+    }).join(',\n');
+
+    const code = `autoCircuit('my-circuit', {\n  components: [\n${compsStr}\n  ],\n  connections: [${conns.join(', ')}],\n});`;
+
+    // Copy to clipboard
+    navigator.clipboard.writeText(code).then(() => {
+      this._setStatus('Code copied to clipboard!');
+    }).catch(() => {
+      // Fallback: show in prompt
+      prompt('Copy this code:', code);
+    });
+  }
+
+  downloadSVG() {
+    const svg = this._canvasEl.querySelector('svg');
+    if (!svg) return;
+    const svgData = new XMLSerializer().serializeToString(svg);
+    const blob = new Blob([svgData], { type: 'image/svg+xml' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'circuit.svg';
+    a.click();
+    URL.revokeObjectURL(url);
+    this._setStatus('SVG downloaded');
+  }
+
+  autoArrange() {
+    if (typeof NetLayout === 'undefined' || this.components.length === 0) return;
+
+    // Build connection strings from connections
+    const connStrs = this.connections.map(c => `${c.from} \u2192 ${c.to}`);
+    const nl = new NetLayout(this.components, connStrs);
+    nl.compute();
+    const { positions } = nl.toZonePositions();
+
+    // Apply positions
+    this.components.forEach(comp => {
+      const p = positions[comp.id];
+      if (!p) return;
+      comp.x = p.x;
+      comp.y = p.y;
+      if (p.toX !== undefined) { comp.toX = p.toX; comp.toY = p.toY; }
+      if (p.orient) comp.orient = p.orient;
+    });
+
+    this._canvasW = Math.max(this._canvasW, ...Object.values(positions).map(p => (p.toX || p.x || 0) + 100));
+    this._canvasH = Math.max(this._canvasH, ...Object.values(positions).map(p => (p.toY || p.y || 0) + 100));
+
+    this._setStatus('Auto-arranged');
+    this.render();
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // STATUS
+  // ═══════════════════════════════════════════════════════════════════
+
+  _setStatus(text) {
+    const el = document.getElementById(this.containerId + '-status');
+    if (el) el.textContent = text;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// EXPORTS
+// ═══════════════════════════════════════════════════════════════════════
+
+if (typeof window !== 'undefined') {
+  window.CircuitEditor = CircuitEditor;
+}

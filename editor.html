@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Circuit Editor — circuit-draw.js</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/editor.css">
+  <style>
+    body { margin: 0; padding: 16px; height: 100vh; box-sizing: border-box; }
+    .header { margin-bottom: 12px; }
+    .header h1 { margin: 0; font-size: 1.3rem; }
+    .header p { margin: 4px 0 0; font-size: 0.8rem; color: var(--muted); }
+    #editor { height: calc(100vh - 80px); }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Circuit Editor</h1>
+    <p>Click components in the palette to add. Drag to move. Click terminal dots to wire. Delete key to remove.</p>
+  </div>
+  <div id="editor"></div>
+
+  <script src="js/circuit-draw.js"></script>
+  <script src="js/circuit-auto.js"></script>
+  <script src="js/circuit-router.js"></script>
+  <script src="js/circuit-nets.js"></script>
+  <script src="js/circuit-editor.js"></script>
+  <script>
+    // Initialize editor with a sample circuit
+    const editor = new CircuitEditor('editor', {
+      components: [
+        { id: 'bat', type: 'battery', x: 60, y: 160, orient: 'vertical', value: '9V' },
+        { id: 'R1', type: 'resistor', x: 150, y: 100, toX: 300, toY: 100, label: 'R1', value: '330\u03A9' },
+        { id: 'D1', type: 'led', x: 350, y: 100, toX: 450, toY: 100, label: 'LED', value: 'Red' },
+      ],
+      connections: [
+        'bat.+ \u2192 R1.1',
+        'R1.2 \u2192 D1.1',
+        'D1.2 \u2192 bat.-',
+      ],
+    });
+  </script>
+</body>
+</html>
