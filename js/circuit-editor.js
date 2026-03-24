@@ -95,6 +95,10 @@ class CircuitEditor {
     this._dragging = null;      // {id, startX, startY, origX, origY}
     this._wiring = null;        // {fromTerm, points: [[x,y],...]} or null
     this._snapEnabled = true;   // grid snapping on/off
+    this._zoom = 1;             // zoom level (1 = 100%)
+    this._panX = 0;             // viewport pan offset X
+    this._panY = 0;             // viewport pan offset Y
+    this._panning = false;      // middle-click or ctrl+drag panning
     this._canvasW = 800;
     this._canvasH = 500;
     this._grid = 10;
@@ -223,6 +227,7 @@ class CircuitEditor {
       <button class="ce-btn" data-action="delete" title="Delete selected">Delete</button>
       <button class="ce-btn" data-action="auto-arrange" title="Auto-arrange">Auto-arrange</button>
       <button class="ce-btn ce-btn-toggle active" data-action="snap-grid" title="Snap to grid (hold Alt to free-position)">Snap</button>
+      <button class="ce-btn" data-action="zoom-fit" title="Fit to view (reset zoom)">Fit</button>
       <span class="ce-toolbar-sep"></span>
       <button class="ce-btn" data-action="save-file" title="Save circuit to JSON file">Save</button>
       <button class="ce-btn" data-action="load-file" title="Load circuit from JSON file">Load</button>
@@ -298,6 +303,48 @@ class CircuitEditor {
     this._canvasEl.addEventListener('mousemove', e => this._onMouseMove(e));
     this._canvasEl.addEventListener('mouseup', e => this._onMouseUp(e));
 
+    // Mouse wheel zoom
+    this._canvasEl.addEventListener('wheel', e => {
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? 0.9 : 1.1;
+      const newZoom = Math.max(0.2, Math.min(5, this._zoom * delta));
+
+      // Zoom toward cursor position
+      const pt = this._svgPoint(e);
+      this._panX += pt.x * (1 - 1 / delta) * (this._zoom / newZoom);
+      this._panY += pt.y * (1 - 1 / delta) * (this._zoom / newZoom);
+      this._zoom = newZoom;
+      this._applyViewBox();
+    }, { passive: false });
+
+    // Middle-click pan
+    this._canvasEl.addEventListener('mousedown', e => {
+      if (e.button === 1 || (e.button === 0 && e.ctrlKey && !this._wiring)) {
+        e.preventDefault();
+        this._panning = { startX: e.clientX, startY: e.clientY, origPanX: this._panX, origPanY: this._panY };
+        this._canvasEl.style.cursor = 'move';
+      }
+    });
+    document.addEventListener('mousemove', e => {
+      if (this._panning) {
+        const svgEl = this._canvasEl.querySelector('svg');
+        if (!svgEl) return;
+        const rect = svgEl.getBoundingClientRect();
+        const vb = svgEl.viewBox.baseVal;
+        const scaleX = vb.width / rect.width;
+        const scaleY = vb.height / rect.height;
+        this._panX = this._panning.origPanX - (e.clientX - this._panning.startX) * scaleX;
+        this._panY = this._panning.origPanY - (e.clientY - this._panning.startY) * scaleY;
+        this._applyViewBox();
+      }
+    });
+    document.addEventListener('mouseup', e => {
+      if (this._panning) {
+        this._panning = false;
+        this._canvasEl.style.cursor = 'default';
+      }
+    });
+
     // Keyboard
     document.addEventListener('keydown', e => this._onKeyDown(e));
 
@@ -348,6 +395,7 @@ class CircuitEditor {
       else if (action === 'download-svg') this.downloadSVG();
       else if (action === 'download-png') this.downloadPNG();
       else if (action === 'snap-grid') this._toggleSnap(btn);
+      else if (action === 'zoom-fit') this.zoomFit();
       else if (action === 'save-file') this.saveToFile();
       else if (action === 'load-file') this._fileInput.click();
     });
@@ -770,6 +818,26 @@ class CircuitEditor {
       return { x: c.x - 15, y: c.y - 10, w: 30, h: 35 };
     }
     return { x: c.x - 20, y: c.y - 20, w: 40, h: 40 };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // ZOOM / PAN
+  // ═══════════════════════════════════════════════════════════════════
+
+  _applyViewBox() {
+    const svg = this._canvasEl.querySelector('svg');
+    if (!svg) return;
+    const vw = this._canvasW / this._zoom;
+    const vh = this._canvasH / this._zoom;
+    svg.setAttribute('viewBox', `${this._panX} ${this._panY} ${vw} ${vh}`);
+  }
+
+  zoomFit() {
+    this._zoom = 1;
+    this._panX = 0;
+    this._panY = 0;
+    this.render();
+    this._setStatus('Zoom: 100%');
   }
 
   // ═══════════════════════════════════════════════════════════════════
@@ -1438,6 +1506,11 @@ class CircuitEditor {
 
     // Align SVG content to top-left for accurate mouse coordinates
     svg.setAttribute('preserveAspectRatio', 'xMinYMin meet');
+
+    // Apply zoom/pan
+    if (this._zoom !== 1 || this._panX !== 0 || this._panY !== 0) {
+      this._applyViewBox();
+    }
 
     // Add interactive overlays
     this._addWireHitAreas(svg);
