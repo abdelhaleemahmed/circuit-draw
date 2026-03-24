@@ -4,7 +4,7 @@
 
 .ce-editor {
   display: grid;
-  grid-template-columns: 180px 1fr 200px;
+  grid-template-columns: 180px 1fr 6px 240px;
   grid-template-rows: 1fr auto;
   gap: 0;
   height: 100%;
@@ -131,8 +131,22 @@
 
 /* ── Right panel (tabs: Properties / Code) ───────────────────────── */
 
-.ce-right {
+.ce-resize-handle {
   grid-column: 3;
+  grid-row: 1;
+  width: 6px;
+  cursor: col-resize;
+  background: var(--border);
+  transition: background 0.15s;
+}
+
+.ce-resize-handle:hover,
+.ce-resize-handle:active {
+  background: var(--accent);
+}
+
+.ce-right {
+  grid-column: 4;
   grid-row: 1;
   background: var(--panel);
   border-left: 1px solid var(--border);
@@ -203,6 +217,16 @@
   overflow-x: auto;
 }
 
+.ce-code-highlight {
+  background: rgba(41, 128, 185, 0.15);
+  display: inline-block;
+  width: 100%;
+  margin: -1px 0;
+  padding: 1px 0;
+  border-left: 3px solid var(--accent);
+  padding-left: 5px;
+}
+
 .ce-prop-row {
   margin-bottom: 10px;
 }
@@ -238,7 +262,7 @@
 /* ── Toolbar (bottom) ────────────────────────────────────────────── */
 
 .ce-toolbar {
-  grid-column: 2 / 4;
+  grid-column: 2 / 5;
   display: flex;
   align-items: center;
   gap: 8px;

@@ -139,6 +139,11 @@ class CircuitEditor {
     this._canvasEl.innerHTML = `<div id="${this._svgContainerId}"></div>`;
     this.container.appendChild(this._canvasEl);
 
+    // Resize handle between canvas and right panel
+    this._resizeHandle = document.createElement('div');
+    this._resizeHandle.className = 'ce-resize-handle';
+    this.container.appendChild(this._resizeHandle);
+
     // Right panel — tabs: Properties / Code
     this._rightEl = document.createElement('div');
     this._rightEl.className = 'ce-right';
@@ -246,6 +251,24 @@ class CircuitEditor {
 
     // Keyboard
     document.addEventListener('keydown', e => this._onKeyDown(e));
+
+    // Resize handle for right panel
+    this._resizeHandle.addEventListener('mousedown', e => {
+      e.preventDefault();
+      const startX = e.clientX;
+      const startW = this._rightEl.offsetWidth;
+      const onMove = ev => {
+        const dx = startX - ev.clientX;
+        const newW = Math.max(150, Math.min(500, startW + dx));
+        this.container.style.gridTemplateColumns = `180px 1fr ${newW}px`;
+      };
+      const onUp = () => {
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+      };
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+    });
 
     // Toolbar buttons
     this._toolbarEl.addEventListener('click', e => {
@@ -1093,7 +1116,8 @@ class CircuitEditor {
   // ═══════════════════════════════════════════════════════════════════
 
   getCode() {
-    const code = this._generateCode();
+    const { lines } = this._generateCodeLines();
+    const code = lines.join('\n');
     navigator.clipboard.writeText(code).then(() => {
       this._setStatus('Code copied to clipboard!');
     }).catch(() => {
@@ -1250,30 +1274,55 @@ class CircuitEditor {
   // LIVE CODE VIEW
   // ═══════════════════════════════════════════════════════════════════
 
-  _generateCode() {
-    if (this.components.length === 0) return '// Add components to see code';
+  _generateCodeLines() {
+    if (this.components.length === 0) return { lines: ['// Add components to see code'], compLineIdx: {} };
 
-    const conns = this.connections.map(c => `    '${c.from} \u2192 ${c.to}'`);
-    const comps = this.components.map(c => {
+    const lines = [];
+    const compLineIdx = {}; // component id → line index
+
+    lines.push(`drawCircuit('my-circuit', {`);
+    lines.push(`  components: [`);
+    this.components.forEach((c, i) => {
       const props = Object.entries(c)
         .filter(([k, v]) => v !== undefined && v !== null && v !== '' && k !== 'waypoints')
         .map(([k, v]) => `${k}: ${typeof v === 'string' ? `'${v}'` : JSON.stringify(v)}`)
         .join(', ');
-      return `    { ${props} }`;
+      const comma = i < this.components.length - 1 ? ',' : '';
+      compLineIdx[c.id] = lines.length;
+      lines.push(`    { ${props} }${comma}`);
     });
+    lines.push(`  ],`);
 
-    let code = `drawCircuit('my-circuit', {\n`;
-    code += `  components: [\n${comps.join(',\n')}\n  ],\n`;
-    if (conns.length > 0) {
-      code += `  connections: [\n${conns.join(',\n')}\n  ],\n`;
+    if (this.connections.length > 0) {
+      lines.push(`  connections: [`);
+      this.connections.forEach((c, i) => {
+        const comma = i < this.connections.length - 1 ? ',' : '';
+        lines.push(`    '${c.from} \u2192 ${c.to}'${comma}`);
+      });
+      lines.push(`  ],`);
     }
-    code += `});`;
-    return code;
+
+    lines.push(`});`);
+    return { lines, compLineIdx };
   }
 
   _updateCodeView() {
-    if (this._codeEl) {
-      this._codeEl.textContent = this._generateCode();
+    if (!this._codeEl) return;
+    const { lines, compLineIdx } = this._generateCodeLines();
+    const highlightIdx = this.selected ? compLineIdx[this.selected] : -1;
+
+    this._codeEl.innerHTML = lines.map((line, i) => {
+      const escaped = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      if (i === highlightIdx) {
+        return `<span class="ce-code-highlight">${escaped}</span>`;
+      }
+      return escaped;
+    }).join('\n');
+
+    // Scroll highlighted line into view
+    if (highlightIdx >= 0) {
+      const highlighted = this._codeEl.querySelector('.ce-code-highlight');
+      if (highlighted) highlighted.scrollIntoView({ block: 'nearest' });
     }
   }
 
