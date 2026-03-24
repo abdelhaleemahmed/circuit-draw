@@ -514,34 +514,59 @@ class CircuitEditor {
       const origAll = this._dragging.allPtsOrig;
       const segIdx = this._dragging.segIdx;
       const segDir = this._dragging.segDir;
+      const last = origAll.length - 1;
 
-      // Rebuild waypoints from original, shifting only the dragged segment
-      // A segment is between allPts[segIdx] and allPts[segIdx+1]
-      // For a horizontal segment: shift Y of both endpoints
-      // For a vertical segment: shift X of both endpoints
-      // But endpoints 0 and last are terminals (fixed), so we adjust the
-      // adjacent waypoints instead.
+      // Build new waypoints list (excluding terminal endpoints)
+      // Start from original waypoints
+      const wps = this._dragging.origWaypoints.map(wp => [...wp]);
 
-      const newAll = origAll.map(p => [...p]);
+      // Segment endpoints in the full point list:
+      // segIdx=0 means first terminal to first waypoint
+      // segIdx=last-1 means last waypoint to last terminal
+      // Otherwise it's between two waypoints
+
+      // wpIdx: index into waypoints array (0-based, offset by 1 from allPts)
+      // segIdx in allPts → waypoint indices are segIdx-1 and segIdx
 
       if (segDir === 'h') {
-        // Horizontal segment → shift up/down (change Y)
-        // Adjust the two points of this segment
-        if (segIdx > 0) newAll[segIdx][1] = origAll[segIdx][1] + dy;
-        if (segIdx + 1 < newAll.length - 1) newAll[segIdx + 1][1] = origAll[segIdx + 1][1] + dy;
-        // If segment touches a terminal (idx 0 or last), only move the waypoint end
-        if (segIdx === 0) newAll[1][1] = origAll[1][1] + dy;
-        if (segIdx + 1 === newAll.length - 1) newAll[newAll.length - 2][1] = origAll[newAll.length - 2][1] + dy;
+        // Horizontal → shift Y
+        const shift = dy;
+
+        if (segIdx === 0) {
+          // Segment from terminal[0] to wp[0]
+          // Terminal is fixed — insert bridge waypoint
+          wps[0][1] = origAll[1][1] + shift;
+          // Add bridge: from terminal position, go to shifted Y
+          wps.unshift([origAll[0][0], origAll[1][1] + shift]);
+        } else if (segIdx === last - 1) {
+          // Segment from wp[last] to terminal[end]
+          const wpIdx = segIdx - 1;
+          wps[wpIdx][1] = origAll[segIdx][1] + shift;
+          // Add bridge: at terminal X, shifted Y
+          wps.push([origAll[last][0], origAll[segIdx][1] + shift]);
+        } else {
+          // Between two waypoints
+          wps[segIdx - 1][1] = origAll[segIdx][1] + shift;
+          wps[segIdx][1] = origAll[segIdx + 1][1] + shift;
+        }
       } else {
-        // Vertical segment → shift left/right (change X)
-        if (segIdx > 0) newAll[segIdx][0] = origAll[segIdx][0] + dx;
-        if (segIdx + 1 < newAll.length - 1) newAll[segIdx + 1][0] = origAll[segIdx + 1][0] + dx;
-        if (segIdx === 0) newAll[1][0] = origAll[1][0] + dx;
-        if (segIdx + 1 === newAll.length - 1) newAll[newAll.length - 2][0] = origAll[newAll.length - 2][0] + dx;
+        // Vertical → shift X
+        const shift = dx;
+
+        if (segIdx === 0) {
+          wps[0][0] = origAll[1][0] + shift;
+          wps.unshift([origAll[1][0] + shift, origAll[0][1]]);
+        } else if (segIdx === last - 1) {
+          const wpIdx = segIdx - 1;
+          wps[wpIdx][0] = origAll[segIdx][0] + shift;
+          wps.push([origAll[segIdx][0] + shift, origAll[last][1]]);
+        } else {
+          wps[segIdx - 1][0] = origAll[segIdx][0] + shift;
+          wps[segIdx][0] = origAll[segIdx + 1][0] + shift;
+        }
       }
 
-      // Extract waypoints (skip first and last which are terminals)
-      conn.waypoints = newAll.slice(1, -1);
+      conn.waypoints = wps;
       this._renderThrottled();
       return;
     }
