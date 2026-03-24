@@ -605,37 +605,78 @@ class NetLayout {
   toZonePositions(layoutOptions = {}) {
     if (!this._computed) this.compute();
 
-    const padX = layoutOptions.padX || 60;
-    const padY = layoutOptions.padY || 60;
+    const PAD   = layoutOptions.padX    || 50;
+    const TOP   = layoutOptions.padY    || 70;
     const compW = layoutOptions.compWidth || 120;
-    const compGap = layoutOptions.compGap || 40;
-    const rowGap = layoutOptions.rowGap || 100;
+    const GAP   = layoutOptions.compGap  || 40;
+    const ROW_H = layoutOptions.rowGap   || 100;
+    const BAT_COL_W = 50;  // width reserved for battery column
+    const RET_PAD   = 50;  // space below components for return wire
 
     const positions = {};
 
-    for (const cell of this.grid.grid) {
-      const comp = this._compMap[cell.id];
-      if (!comp) continue;
+    // Separate sources (col 0) from other components
+    // Sources go in a left column; other components flow right
+    const sourceIds = new Set(
+      this.components
+        .filter(c => c.type === 'battery' || c.type === 'voltage_source')
+        .map(c => c.id)
+    );
 
-      const x = padX + cell.col * (compW + compGap);
-      const y = padY + cell.row * rowGap;
+    // Compute sub-circuit rows: each sub-circuit occupies a vertical band
+    const subCircuits = this.multiSource.subCircuits;
+    let currentY = TOP;
 
-      if (comp.type === 'battery' || comp.type === 'voltage_source') {
-        positions[cell.id] = { mode: 'src', x, y: y + 20, orient: 'vertical' };
-      } else if (comp.type === 'ground') {
-        positions[cell.id] = { mode: 'pt', x, y: y + 60 };
-      } else if (comp.type === 'ic') {
-        positions[cell.id] = { mode: 'ic', x: x + (comp.w || 120) / 2, y, w: comp.w || 120, h: comp.h || 70 };
-      } else if (comp.type === 'opamp') {
-        positions[cell.id] = { mode: 'ic', x: x + (comp.w || 60) / 2, y, w: comp.w || 60, h: comp.h || 50 };
-      } else {
-        // Two-terminal: horizontal layout
-        positions[cell.id] = { mode: '2t', x, y, toX: x + compW, toY: y };
-      }
+    for (let sci = 0; sci < subCircuits.length; sci++) {
+      const scMembers = subCircuits[sci];
+      const scComps = this.components.filter(c => scMembers.has(c.id));
+      const scSources = scComps.filter(c => sourceIds.has(c.id));
+      const scOthers = scComps.filter(c => !sourceIds.has(c.id));
+
+      // Place components left-to-right (following stage order)
+      const stageOrder = this.stages.flat().filter(id => scMembers.has(id) && !sourceIds.has(id));
+
+      const wireY = currentY; // horizontal wire level for this sub-circuit
+
+      // Place non-source components along the wire
+      let x = PAD + BAT_COL_W + GAP;
+      stageOrder.forEach(id => {
+        const comp = this._compMap[id];
+        if (!comp) return;
+        if (comp.type === 'ic') {
+          positions[id] = { mode: 'ic', x: x + (comp.w || 120) / 2, y: wireY, w: comp.w || 120, h: comp.h || 70 };
+          x += (comp.w || 120) + GAP;
+        } else if (comp.type === 'ground') {
+          positions[id] = { mode: 'pt', x, y: wireY + 40 };
+          x += GAP;
+        } else {
+          positions[id] = { mode: '2t', x, y: wireY, toX: x + compW, toY: wireY };
+          x += compW + GAP;
+        }
+      });
+
+      // Place battery so bat.+ aligns with wireY.
+      // Vertical battery: bat.+ is at y - 19, so y = wireY + 19.
+      scSources.forEach(src => {
+        positions[src.id] = { mode: 'src', x: PAD, y: wireY + 19, orient: 'vertical' };
+      });
+
+      currentY += ROW_H + RET_PAD;
     }
 
-    const width = padX * 2 + this.grid.cols * (compW + compGap);
-    const height = padY * 2 + this.grid.rows * rowGap;
+    // Handle components not in any sub-circuit (orphans)
+    this.components.forEach(c => {
+      if (positions[c.id]) return;
+      positions[c.id] = { mode: '2t', x: PAD, y: currentY, toX: PAD + compW, toY: currentY };
+      currentY += ROW_H;
+    });
+
+    const maxX = Math.max(
+      ...Object.values(positions).map(p => (p.toX || p.x || 0) + GAP),
+      PAD * 2 + BAT_COL_W + compW
+    );
+    const width = maxX + PAD;
+    const height = currentY + TOP;
 
     return { positions, width, height };
   }
