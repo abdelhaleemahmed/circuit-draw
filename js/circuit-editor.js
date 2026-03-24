@@ -230,6 +230,18 @@ class CircuitEditor {
   _svgPoint(e) {
     const svgEl = this._canvasEl.querySelector('svg');
     if (!svgEl) return { x: 0, y: 0 };
+
+    // Use SVG's built-in coordinate transform for accurate conversion
+    const pt = svgEl.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    const ctm = svgEl.getScreenCTM();
+    if (ctm) {
+      const svgPt = pt.matrixTransform(ctm.inverse());
+      return { x: svgPt.x, y: svgPt.y };
+    }
+
+    // Fallback: manual calculation
     const rect = svgEl.getBoundingClientRect();
     const vb = svgEl.viewBox.baseVal;
     const scaleX = vb.width / rect.width;
@@ -821,6 +833,9 @@ class CircuitEditor {
     const svg = drawCircuit(this._svgContainerId, config);
     if (!svg) return;
 
+    // Align SVG content to top-left for accurate mouse coordinates
+    svg.setAttribute('preserveAspectRatio', 'xMinYMin meet');
+
     // Add interactive overlays
     this._addWireHitAreas(svg);
     this._addTerminalDots(svg);
@@ -952,6 +967,7 @@ class CircuitEditor {
 
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     g.id = 'ce-wire-preview-line';
+    g.setAttribute('pointer-events', 'none');
 
     // Build path: all pinned points + current mouse position
     const allPts = [...pts, [mx, my]];
