@@ -627,7 +627,16 @@ function autoCircuit(containerId, desc) {
   const compMap = {};
   components.forEach(c => { compMap[c.id] = c; });
 
-  const sourceComp = components.find(c => c.type === 'battery' || c.type === 'voltage_source');
+  // Detect if net-based layout should be used
+  const sources = components.filter(c => c.type === 'battery' || c.type === 'voltage_source');
+  const useNetLayout = desc.netLayout === true
+    || (typeof NetLayout !== 'undefined' && sources.length > 1);
+
+  if (useNetLayout && typeof NetLayout !== 'undefined') {
+    return _netAutoCircuit(containerId, desc, components, compMap);
+  }
+
+  const sourceComp = sources[0];
   if (!sourceComp) { console.error('circuit-auto: no battery/voltage_source'); return; }
 
   const edges = parseConns(desc.connections || [], compMap);
@@ -767,6 +776,77 @@ function _renderPointTable(containerId, points) {
   table.appendChild(tbody);
 
   container.appendChild(table);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// NET-BASED AUTO CIRCUIT (uses circuit-nets.js)
+// ═══════════════════════════════════════════════════════════════════════
+
+/**
+ * Auto-layout using net-based engine for complex topologies.
+ * Handles multi-source circuits, cycles, and advanced topologies
+ * that the zone-based layout can't handle.
+ */
+function _netAutoCircuit(containerId, desc, components, compMap) {
+  const nl = new NetLayout(components, desc.connections || [], desc.netLayoutOptions || {});
+  nl.compute();
+
+  const summary = nl.getSummary();
+  const { positions, width, height } = nl.toZonePositions(desc.netLayoutOptions || {});
+
+  // Build config with positioned components
+  const config = {
+    width:  Math.ceil(width / GRID) * GRID,
+    height: Math.ceil(height / GRID) * GRID,
+    grid: GRID,
+    showValidation: desc.showValidation !== false,
+    skipNearMiss: true,
+    components: [],
+    wires: [],
+    junctions: [],
+    currentArrows: [],
+    labels: desc.labels || [],
+    annotations: desc.annotations || [],
+  };
+
+  // Position components
+  components.forEach(c => {
+    const p = positions[c.id];
+    if (!p) return;
+    const comp = { ...c };
+    if (p.mode === '2t') {
+      comp.x = p.x; comp.y = p.y; comp.toX = p.toX; comp.toY = p.toY;
+    } else if (p.mode === 'ic') {
+      comp.x = p.x; comp.y = p.y;
+    } else {
+      comp.x = p.x; comp.y = p.y;
+      if (p.orient) comp.orient = p.orient;
+    }
+    config.components.push(comp);
+  });
+
+  // Route wires using A* if available
+  if (typeof CircuitRouter !== 'undefined') {
+    const edges = nl._edges;
+    const astarResult = routeWiresAStar(config, edges, containerId, desc.router || {});
+    if (astarResult) {
+      config.wires = astarResult.wires;
+      config.junctions = astarResult.junctions;
+    }
+  }
+
+  // Add annotations for multi-source and buses
+  if (summary.subCircuitCount > 1) {
+    config.annotations.push({
+      x: 60, y: config.height - 10,
+      text: `${summary.subCircuitCount} sub-circuits`,
+      size: 9,
+      anchor: 'start',
+    });
+  }
+
+  const svg = drawCircuit(containerId, config);
+  return svg;
 }
 
 // ═══════════════════════════════════════════════════════════════════════
