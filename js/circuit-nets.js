@@ -611,7 +611,7 @@ class NetLayout {
     const GAP   = layoutOptions.compGap  || 40;
     const ROW_H = layoutOptions.rowGap   || 100;
     const BAT_COL_W = 50;  // width reserved for battery column
-    const RET_PAD   = 50;  // space below components for return wire
+    const RET_PAD   = 60;  // space below components for return wire
 
     const positions = {};
 
@@ -638,6 +638,11 @@ class NetLayout {
 
       const wireY = currentY; // horizontal wire level for this sub-circuit
 
+      // Scale component width: shorter for fewer components
+      const cw = stageOrder.length <= 1 ? 80
+               : stageOrder.length <= 2 ? 100
+               : compW;
+
       // Place non-source components along the wire
       let x = PAD + BAT_COL_W + GAP;
       stageOrder.forEach(id => {
@@ -650,8 +655,8 @@ class NetLayout {
           positions[id] = { mode: 'pt', x, y: wireY + 40 };
           x += GAP;
         } else {
-          positions[id] = { mode: '2t', x, y: wireY, toX: x + compW, toY: wireY };
-          x += compW + GAP;
+          positions[id] = { mode: '2t', x, y: wireY, toX: x + cw, toY: wireY };
+          x += cw + GAP;
         }
       });
 
@@ -676,7 +681,7 @@ class NetLayout {
       PAD * 2 + BAT_COL_W + compW
     );
     const width = maxX + PAD;
-    const height = currentY + TOP;
+    const height = currentY;
 
     return { positions, width, height };
   }
