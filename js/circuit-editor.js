@@ -409,11 +409,28 @@ class CircuitEditor {
       return;
     }
 
-    // Check if clicking a wire (for wire selection)
+    // Check if clicking a wire (select or start drag)
     const wireEl = e.target.closest('.ce-wire-hit');
     if (wireEl) {
       const idx = parseInt(wireEl.dataset.wireIdx);
-      this._selectWire(idx);
+      const conn = this.connections[idx];
+      if (conn && conn.waypoints) {
+        // Start wire drag
+        this._selectWire(idx);
+        this._dragging = {
+          type: 'wire',
+          connIdx: idx,
+          startX: pt.x,
+          startY: pt.y,
+          lastX: pt.x,
+          lastY: pt.y,
+          origWaypoints: conn.waypoints.map(wp => [...wp]),
+        };
+        this._canvasEl.classList.add('dragging');
+        this._canvasEl.style.cursor = 'grabbing';
+      } else {
+        this._selectWire(idx);
+      }
       return;
     }
 
@@ -446,7 +463,7 @@ class CircuitEditor {
     const pt = this._svgPoint(e);
 
     // Dragging a component
-    if (this._dragging) {
+    if (this._dragging && this._dragging.type !== 'wire') {
       const dx = pt.x - this._dragging.startX;
       const dy = pt.y - this._dragging.startY;
       const comp = this.components.find(c => c.id === this._dragging.id);
@@ -459,7 +476,26 @@ class CircuitEditor {
         comp.toY = this._snap(this._dragging.origToY + dy);
       }
 
+      // Clear cached waypoints so A* re-routes live
+      this._clearWaypointsForComponent(comp.id);
       this._renderThrottled();
+      return;
+    }
+
+    // Dragging a wire
+    if (this._dragging && this._dragging.type === 'wire') {
+      const dx = pt.x - this._dragging.lastX;
+      const dy = pt.y - this._dragging.lastY;
+      const conn = this.connections[this._dragging.connIdx];
+      if (conn && conn.waypoints) {
+        conn.waypoints = conn.waypoints.map(wp => [
+          this._snap(wp[0] + dx),
+          this._snap(wp[1] + dy),
+        ]);
+        this._dragging.lastX = pt.x;
+        this._dragging.lastY = pt.y;
+        this._renderThrottled();
+      }
       return;
     }
 
@@ -478,7 +514,9 @@ class CircuitEditor {
 
     const wireEl = e.target.closest('.ce-wire-hit');
     if (wireEl) {
-      this._canvasEl.style.cursor = 'pointer';
+      const wIdx = parseInt(wireEl.dataset.wireIdx);
+      const conn = this.connections[wIdx];
+      this._canvasEl.style.cursor = (conn && conn.waypoints) ? 'grab' : 'pointer';
       return;
     }
 
@@ -491,6 +529,23 @@ class CircuitEditor {
 
     // Finish drag
     if (this._dragging) {
+      if (this._dragging.type === 'wire') {
+        const conn = this.connections[this._dragging.connIdx];
+        if (conn) {
+          this._pushUndo({
+            type: 'wire-move',
+            connIdx: this._dragging.connIdx,
+            oldWaypoints: this._dragging.origWaypoints,
+            newWaypoints: conn.waypoints ? conn.waypoints.map(wp => [...wp]) : null,
+          });
+        }
+        this._dragging = null;
+        this._canvasEl.classList.remove('dragging');
+        this._canvasEl.style.cursor = 'default';
+        this.render();
+        return;
+      }
+
       const comp = this.components.find(c => c.id === this._dragging.id);
       if (comp) {
         // Record undo
@@ -502,6 +557,9 @@ class CircuitEditor {
           toX: comp.x, toY: comp.y,
           toToX: comp.toX, toToY: comp.toY,
         });
+
+        // Clear cached waypoints on wires connected to this component
+        this._clearWaypointsForComponent(comp.id);
       }
       this._dragging = null;
       this._canvasEl.classList.remove('dragging');
@@ -579,6 +637,19 @@ class CircuitEditor {
       return { x: c.x - 15, y: c.y - 10, w: 30, h: 35 };
     }
     return { x: c.x - 20, y: c.y - 20, w: 40, h: 40 };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // WIRE WAYPOINT MANAGEMENT
+  // ═══════════════════════════════════════════════════════════════════
+
+  /** Clear cached waypoints on all connections involving a component */
+  _clearWaypointsForComponent(compId) {
+    this.connections.forEach(conn => {
+      if (conn.from.startsWith(compId + '.') || conn.to.startsWith(compId + '.')) {
+        delete conn.waypoints;
+      }
+    });
   }
 
   // ═══════════════════════════════════════════════════════════════════
@@ -828,6 +899,9 @@ class CircuitEditor {
       const conn = { from: cmd.from, to: cmd.to };
       if (cmd.waypoints) conn.waypoints = cmd.waypoints;
       this.connections.splice(cmd.idx, 0, conn);
+    } else if (cmd.type === 'wire-move') {
+      const conn = this.connections[cmd.connIdx];
+      if (conn) conn.waypoints = cmd.oldWaypoints ? cmd.oldWaypoints.map(wp => [...wp]) : undefined;
     } else if (cmd.type === 'edit') {
       const comp = this.components.find(c => c.id === cmd.id);
       if (comp) comp[cmd.prop] = cmd.oldVal;
@@ -858,6 +932,9 @@ class CircuitEditor {
       this.connections = this.connections.filter(
         c => !(c.from === cmd.from && c.to === cmd.to)
       );
+    } else if (cmd.type === 'wire-move') {
+      const conn = this.connections[cmd.connIdx];
+      if (conn) conn.waypoints = cmd.newWaypoints ? cmd.newWaypoints.map(wp => [...wp]) : undefined;
     } else if (cmd.type === 'edit') {
       const comp = this.components.find(c => c.id === cmd.id);
       if (comp) comp[cmd.prop] = cmd.newVal;
@@ -908,7 +985,7 @@ class CircuitEditor {
           }
         });
 
-        // Build wires: use waypoints if hand-drawn, A* router otherwise
+        // Build wires: use cached waypoints if available, A* router otherwise
         const netIdToConnIdx = {};
 
         this.connections.forEach((conn, idx) => {
@@ -917,10 +994,11 @@ class CircuitEditor {
           if (!fp || !tp) return;
 
           if (conn.waypoints) {
-            // Hand-drawn: waypoints are the path
+            // Cached/hand-drawn waypoints — use directly
             config.wires.push([conn.from, ...conn.waypoints, conn.to]);
             this._wireToConnIdx.push(idx);
           } else {
+            // No cached path — route via A*
             const netId = `${conn.from}->${conn.to}`;
             router.addNet(netId, { x: fp[0], y: fp[1] }, { x: tp[0], y: tp[1] });
             netIdToConnIdx[netId] = idx;
@@ -931,12 +1009,18 @@ class CircuitEditor {
         results.forEach(r => {
           if (!r.success || !r.pixelPath) return;
           const parts = r.id.split('->');
-          const wire = [parts[0]];
-          for (let i = 1; i < r.pixelPath.length - 1; i++) wire.push(r.pixelPath[i]);
-          wire.push(parts[1]);
+          const connIdx = netIdToConnIdx[r.id];
+
+          // Cache A* waypoints on the connection (intermediate points only)
+          const waypoints = [];
+          for (let i = 1; i < r.pixelPath.length - 1; i++) waypoints.push(r.pixelPath[i]);
+          if (connIdx !== undefined && connIdx >= 0) {
+            this.connections[connIdx].waypoints = waypoints.length > 0 ? waypoints : undefined;
+          }
+
+          const wire = [parts[0], ...waypoints, parts[1]];
           config.wires.push(wire);
-          // Map this wire's SVG index to the original connection index
-          this._wireToConnIdx.push(netIdToConnIdx[r.id] ?? -1);
+          this._wireToConnIdx.push(connIdx ?? -1);
         });
 
         // Junctions
