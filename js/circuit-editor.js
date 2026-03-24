@@ -257,15 +257,29 @@ class CircuitEditor {
       e.preventDefault();
       const startX = e.clientX;
       const startW = this._rightEl.offsetWidth;
+      let pendingW = null;
+
+      this.container.classList.add('resizing');
+
+      const applyResize = () => {
+        if (pendingW !== null) {
+          this.container.style.gridTemplateColumns = `180px 1fr 8px ${pendingW}px`;
+          pendingW = null;
+        }
+      };
+
       const onMove = ev => {
         const dx = startX - ev.clientX;
-        const newW = Math.max(150, Math.min(500, startW + dx));
-        this.container.style.gridTemplateColumns = `180px 1fr ${newW}px`;
+        pendingW = Math.max(150, Math.min(500, startW + dx));
+        requestAnimationFrame(applyResize);
       };
+
       const onUp = () => {
+        this.container.classList.remove('resizing');
         document.removeEventListener('mousemove', onMove);
         document.removeEventListener('mouseup', onUp);
       };
+
       document.addEventListener('mousemove', onMove);
       document.addEventListener('mouseup', onUp);
     });

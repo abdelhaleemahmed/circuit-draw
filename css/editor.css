@@ -4,7 +4,7 @@
 
 .ce-editor {
   display: grid;
-  grid-template-columns: 180px 1fr 6px 240px;
+  grid-template-columns: 180px 1fr 8px 240px;
   grid-template-rows: 1fr auto;
   gap: 0;
   height: 100%;
@@ -134,15 +134,40 @@
 .ce-resize-handle {
   grid-column: 3;
   grid-row: 1;
-  width: 6px;
+  width: 8px;
   cursor: col-resize;
   background: var(--border);
-  transition: background 0.15s;
+  position: relative;
+  z-index: 10;
+}
+
+.ce-resize-handle::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 2px;
+  height: 30px;
+  background: var(--muted);
+  border-radius: 1px;
+  opacity: 0.5;
 }
 
 .ce-resize-handle:hover,
 .ce-resize-handle:active {
   background: var(--accent);
+}
+
+.ce-resize-handle:hover::after,
+.ce-resize-handle:active::after {
+  background: white;
+  opacity: 0.8;
+}
+
+.ce-editor.resizing {
+  user-select: none;
+  cursor: col-resize;
 }
 
 .ce-right {
