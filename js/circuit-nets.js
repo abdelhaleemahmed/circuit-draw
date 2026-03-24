@@ -154,7 +154,7 @@ function classifyNets(nets, components) {
 
 /** Known two-terminal types */
 const TWO_TERM_NETS = new Set([
-  'resistor', 'capacitor', 'inductor', 'led', 'diode', 'switch', 'pot'
+  'resistor', 'capacitor', 'inductor', 'led', 'diode', 'switch', 'pot', 'fuse'
 ]);
 
 /**

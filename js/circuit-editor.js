@@ -44,21 +44,29 @@ const CE_PALETTE = [
     items: [
       { type: 'led',   label: 'LED',   icon: 'led', defaults: { value: 'Red' } },
       { type: 'diode', label: 'Diode', icon: 'dio', defaults: {} },
+      { type: 'npn',   label: 'NPN',   icon: 'npn', defaults: {} },
+      { type: 'pnp',   label: 'PNP',   icon: 'pnp', defaults: {} },
+      { type: 'nmos',  label: 'N-MOS', icon: 'nmos', defaults: {} },
+      { type: 'pmos',  label: 'P-MOS', icon: 'pmos', defaults: {} },
     ],
   },
   {
     group: 'Other',
     items: [
-      { type: 'switch', label: 'Switch', icon: 'sw',  defaults: {} },
-      { type: 'ic',     label: 'IC',     icon: 'ic',  defaults: { label: 'IC', w: 100, h: 60, pins: { IN: 'left', OUT: 'right' } } },
-      { type: 'opamp',  label: 'Op-Amp', icon: 'op',  defaults: {} },
+      { type: 'switch',      label: 'Switch',      icon: 'sw',   defaults: {} },
+      { type: 'fuse',        label: 'Fuse',         icon: 'fuse', defaults: { value: '1A' } },
+      { type: 'motor',       label: 'Motor',        icon: 'mtr',  defaults: {} },
+      { type: 'transformer', label: 'Transformer',  icon: 'xfmr', defaults: {} },
+      { type: 'relay',       label: 'Relay',        icon: 'rly',  defaults: {} },
+      { type: 'ic',          label: 'IC',           icon: 'ic',   defaults: { label: 'IC', w: 100, h: 60, pins: { IN: 'left', OUT: 'right' } } },
+      { type: 'opamp',       label: 'Op-Amp',       icon: 'op',   defaults: {} },
     ],
   },
 ];
 
 // Two-terminal types that need (x,y)→(toX,toY)
 const CE_TWO_TERM = new Set([
-  'resistor', 'capacitor', 'inductor', 'led', 'diode', 'switch', 'pot'
+  'resistor', 'capacitor', 'inductor', 'led', 'diode', 'switch', 'pot', 'fuse'
 ]);
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -265,6 +273,14 @@ class CircuitEditor {
       dio: '<svg viewBox="0 0 28 20"><polygon points="8,4 8,16 18,10" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="18" y1="4" x2="18" y2="16" stroke="currentColor" stroke-width="1.5"/><line x1="2" y1="10" x2="8" y2="10" stroke="currentColor" stroke-width="1.5"/><line x1="18" y1="10" x2="26" y2="10" stroke="currentColor" stroke-width="1.5"/></svg>',
       sw:  '<svg viewBox="0 0 28 20"><circle cx="8" cy="12" r="2" fill="currentColor"/><circle cx="20" cy="12" r="2" fill="currentColor"/><line x1="8" y1="12" x2="20" y2="5" stroke="currentColor" stroke-width="1.5"/><line x1="2" y1="12" x2="8" y2="12" stroke="currentColor" stroke-width="1.5"/><line x1="20" y1="12" x2="26" y2="12" stroke="currentColor" stroke-width="1.5"/></svg>',
       ic:  '<svg viewBox="0 0 28 20"><rect x="6" y="3" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="14" y="13" text-anchor="middle" font-size="7" fill="currentColor">IC</text></svg>',
+      npn: '<svg viewBox="0 0 28 20"><circle cx="16" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1"/><line x1="2" y1="10" x2="8" y2="10" stroke="currentColor" stroke-width="1.5"/><line x1="12" y1="6" x2="12" y2="14" stroke="currentColor" stroke-width="1.5"/><line x1="12" y1="7" x2="20" y2="3" stroke="currentColor" stroke-width="1.2"/><line x1="12" y1="13" x2="20" y2="17" stroke="currentColor" stroke-width="1.2"/></svg>',
+      pnp: '<svg viewBox="0 0 28 20"><circle cx="16" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1"/><line x1="2" y1="10" x2="8" y2="10" stroke="currentColor" stroke-width="1.5"/><line x1="12" y1="6" x2="12" y2="14" stroke="currentColor" stroke-width="1.5"/><line x1="12" y1="7" x2="20" y2="3" stroke="currentColor" stroke-width="1.2"/><line x1="12" y1="13" x2="20" y2="17" stroke="currentColor" stroke-width="1.2"/></svg>',
+      nmos: '<svg viewBox="0 0 28 20"><circle cx="16" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1"/><line x1="2" y1="10" x2="10" y2="10" stroke="currentColor" stroke-width="1.5"/><line x1="12" y1="5" x2="12" y2="15" stroke="currentColor" stroke-width="1.5"/><line x1="14" y1="5" x2="14" y2="8" stroke="currentColor" stroke-width="1.2"/><line x1="14" y1="9" x2="14" y2="11" stroke="currentColor" stroke-width="1.2"/><line x1="14" y1="12" x2="14" y2="15" stroke="currentColor" stroke-width="1.2"/></svg>',
+      pmos: '<svg viewBox="0 0 28 20"><circle cx="16" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1"/><line x1="2" y1="10" x2="10" y2="10" stroke="currentColor" stroke-width="1.5"/><line x1="12" y1="5" x2="12" y2="15" stroke="currentColor" stroke-width="1.5"/><line x1="14" y1="5" x2="14" y2="8" stroke="currentColor" stroke-width="1.2"/><line x1="14" y1="9" x2="14" y2="11" stroke="currentColor" stroke-width="1.2"/><line x1="14" y1="12" x2="14" y2="15" stroke="currentColor" stroke-width="1.2"/></svg>',
+      fuse: '<svg viewBox="0 0 28 20"><line x1="2" y1="10" x2="8" y2="10" stroke="currentColor" stroke-width="1.5"/><rect x="8" y="6" width="12" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="20" y1="10" x2="26" y2="10" stroke="currentColor" stroke-width="1.5"/></svg>',
+      mtr: '<svg viewBox="0 0 28 20"><circle cx="14" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="14" y="13" text-anchor="middle" font-size="10" font-weight="bold" fill="currentColor">M</text></svg>',
+      xfmr: '<svg viewBox="0 0 28 20"><path d="M8,4 A3,3 0 0,0 8,10 A3,3 0 0,0 8,16" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M20,4 A3,3 0 0,1 20,10 A3,3 0 0,1 20,16" fill="none" stroke="currentColor" stroke-width="1.3"/><line x1="13" y1="3" x2="13" y2="17" stroke="currentColor" stroke-width="1"/><line x1="15" y1="3" x2="15" y2="17" stroke="currentColor" stroke-width="1"/></svg>',
+      rly: '<svg viewBox="0 0 28 20"><rect x="3" y="4" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="9" y="13" text-anchor="middle" font-size="7" fill="currentColor">RLY</text><line x1="18" y1="14" x2="24" y2="6" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="14" r="1.5" fill="currentColor"/></svg>',
       op:  '<svg viewBox="0 0 28 20"><polygon points="4,2 4,18 24,10" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
     };
     return s[icon] || '<svg viewBox="0 0 28 20"><rect x="4" y="4" width="20" height="12" fill="none" stroke="currentColor" stroke-width="1"/></svg>';
