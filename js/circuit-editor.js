@@ -744,6 +744,9 @@ class CircuitEditor {
     };
 
     // Route wires via A*
+    // _wireToConnIdx maps SVG wire path index → this.connections index
+    this._wireToConnIdx = [];
+
     if (this.connections.length > 0 && typeof CircuitRouter !== 'undefined') {
       // Probe render to get terminals
       const probeConfig = { ...config, skipValidation: true };
@@ -763,12 +766,15 @@ class CircuitEditor {
           }
         });
 
-        // Add nets
-        this.connections.forEach(conn => {
+        // Add nets — track which connection index each net corresponds to
+        const netIdToConnIdx = {};
+        this.connections.forEach((conn, idx) => {
           const fp = terms[conn.from];
           const tp = terms[conn.to];
           if (fp && tp) {
-            router.addNet(`${conn.from}->${conn.to}`, { x: fp[0], y: fp[1] }, { x: tp[0], y: tp[1] });
+            const netId = `${conn.from}->${conn.to}`;
+            router.addNet(netId, { x: fp[0], y: fp[1] }, { x: tp[0], y: tp[1] });
+            netIdToConnIdx[netId] = idx;
           }
         });
 
@@ -780,6 +786,8 @@ class CircuitEditor {
           for (let i = 1; i < r.pixelPath.length - 1; i++) wire.push(r.pixelPath[i]);
           wire.push(parts[1]);
           config.wires.push(wire);
+          // Map this wire's SVG index to the original connection index
+          this._wireToConnIdx.push(netIdToConnIdx[r.id] ?? -1);
         });
 
         // Junctions
@@ -872,9 +880,13 @@ class CircuitEditor {
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     g.setAttribute('data-layer', 'editor-wire-hits');
 
-    wirePaths.forEach((wirePath, idx) => {
+    wirePaths.forEach((wirePath, svgIdx) => {
       const d = wirePath.getAttribute('d');
       if (!d) return;
+      // Map SVG path index to actual connection index
+      const connIdx = this._wireToConnIdx[svgIdx] ?? -1;
+      if (connIdx < 0) return;
+
       const hit = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       hit.setAttribute('d', d);
       hit.setAttribute('stroke', 'transparent');
@@ -883,7 +895,7 @@ class CircuitEditor {
       hit.setAttribute('stroke-linecap', 'round');
       hit.setAttribute('stroke-linejoin', 'round');
       hit.classList.add('ce-wire-hit');
-      hit.dataset.wireIdx = idx;
+      hit.dataset.wireIdx = connIdx;
       g.appendChild(hit);
     });
 
@@ -892,8 +904,11 @@ class CircuitEditor {
 
   _addWireSelectionHighlight(svg) {
     if (this.selectedWire === null) return;
+    // Find which SVG path index corresponds to the selected connection
+    const svgIdx = this._wireToConnIdx.indexOf(this.selectedWire);
+    if (svgIdx < 0) return;
     const wirePaths = svg.querySelectorAll('[data-layer="wires"] path');
-    const target = wirePaths[this.selectedWire];
+    const target = wirePaths[svgIdx];
     if (!target) return;
 
     const d = target.getAttribute('d');
