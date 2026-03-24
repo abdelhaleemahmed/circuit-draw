@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inline Edit Mode Test — circuit-editor.js</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/editor.css">
+  <style>
+    .demo-section { margin: 2rem 0; padding: 1.5rem; border: 1px solid var(--border); border-radius: 8px; }
+    .demo-section h2 { margin-top: 0; color: var(--accent); font-size: 1.1rem; }
+    .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1rem; }
+    .demo-card { border: 1px solid var(--border); border-radius: 6px; padding: 1rem; }
+    .demo-card h4 { margin: 0 0 0.5rem 0; font-size: 0.85rem; color: var(--muted); }
+    code { background: var(--bg); padding: 2px 6px; border-radius: 3px; font-size: 0.8rem; }
+    @media (max-width: 700px) { .demo-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="container" style="max-width:1000px">
+    <header>
+      <h1>Inline Edit Mode Test</h1>
+      <p style="font-size:0.85rem; color:var(--muted)">
+        Hover over any circuit diagram to see the pencil edit button. Click it to enter the full editor in-place.
+        Click "Done" to exit and return to the static diagram.
+      </p>
+    </header>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- SECTION 1: TEMPLATE CIRCUITS -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div class="demo-section">
+      <h2>1. Template circuits (autoTemplate)</h2>
+      <p>Standard templates — hover to see the edit button on each.</p>
+
+      <div class="demo-grid">
+        <div class="demo-card">
+          <h4>LED Circuit</h4>
+          <div id="inline-led"></div>
+        </div>
+
+        <div class="demo-card">
+          <h4>Series Resistors</h4>
+          <div id="inline-series"></div>
+        </div>
+
+        <div class="demo-card">
+          <h4>Parallel Resistors</h4>
+          <div id="inline-parallel"></div>
+        </div>
+
+        <div class="demo-card">
+          <h4>Voltage Divider</h4>
+          <div id="inline-vdiv"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- SECTION 2: MANUAL CIRCUITS -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div class="demo-section">
+      <h2>2. Manual circuits (drawCircuit)</h2>
+      <p>Hand-positioned components — edit button works the same way.</p>
+
+      <div class="demo-grid">
+        <div class="demo-card">
+          <h4>RC Filter</h4>
+          <div id="inline-rc"></div>
+        </div>
+
+        <div class="demo-card">
+          <h4>Battery + Resistor</h4>
+          <div id="inline-simple"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- SECTION 3: DOCUMENTATION EXAMPLE -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div class="demo-section">
+      <h2>3. Documentation example</h2>
+      <p>This is how inline editing would work in a real documentation page. The circuit is embedded in text, and the user can edit it without leaving the page.</p>
+
+      <p>The LED circuit below uses a <strong>330 ohm</strong> resistor to limit current. Hover over the diagram and click the pencil to change the resistor value or swap the LED color:</p>
+
+      <div id="inline-doc" style="max-width:500px; margin: 1rem auto;"></div>
+
+      <p>After editing, click "Done" and the diagram updates in-place. Your changes persist across page refreshes (saved to localStorage).</p>
+    </div>
+  </main>
+
+  <script src="../js/circuit-draw.js"></script>
+  <script src="../js/circuit-auto.js"></script>
+  <script src="../js/circuit-router.js"></script>
+  <script src="../js/circuit-nets.js"></script>
+  <script src="../js/circuit-editor.js"></script>
+  <script>
+    // ═══════════════════════════════════════════════════════════════════
+    // Render circuits
+    // ═══════════════════════════════════════════════════════════════════
+
+    // 1. Templates
+    autoTemplate('led', 'inline-led', {
+      source: { value: '5V' },
+      resistor: '330\u03A9',
+      led: 'Red',
+      showCurrent: true,
+    });
+
+    autoTemplate('series', 'inline-series', {
+      source: { value: '12V' },
+      components: [
+        { type: 'resistor', label: 'R1', value: '100\u03A9' },
+        { type: 'resistor', label: 'R2', value: '220\u03A9' },
+      ],
+    });
+
+    autoTemplate('parallel', 'inline-parallel', {
+      source: { value: '9V' },
+      components: [
+        { type: 'resistor', label: 'R1', value: '1k\u03A9' },
+        { type: 'resistor', label: 'R2', value: '2.2k\u03A9' },
+      ],
+    });
+
+    autoTemplate('voltage-divider', 'inline-vdiv', {
+      source: { value: '12V' },
+      r1: '10k\u03A9',
+      r2: '10k\u03A9',
+    });
+
+    // 2. Manual circuits
+    autoTemplate('rc', 'inline-rc', {
+      source: { value: '5V' },
+      resistor: '10k\u03A9',
+      capacitor: '100\u00B5F',
+    });
+
+    drawCircuit('inline-simple', {
+      width: 400, height: 200, grid: 10,
+      skipNearMiss: true,
+      components: [
+        { id: 'bat', type: 'battery', x: 50, y: 120, orient: 'vertical', value: '9V' },
+        { id: 'R1', type: 'resistor', x: 130, y: 70, toX: 300, toY: 70, label: 'R1', value: '470\u03A9' },
+      ],
+      wires: [
+        ['bat.+', [50, 70], 'R1.1'],
+        ['R1.2', [300, 70], [300, 170], [50, 170], 'bat.-'],
+      ],
+    });
+
+    // 3. Documentation example
+    autoTemplate('led', 'inline-doc', {
+      source: { value: '5V' },
+      resistor: '330\u03A9',
+      led: 'Red',
+    });
+
+    // ═══════════════════════════════════════════════════════════════════
+    // Enable inline editing on ALL diagrams
+    // ═══════════════════════════════════════════════════════════════════
+    CircuitEditor.enableInline();
+  </script>
+</body>
+</html>
