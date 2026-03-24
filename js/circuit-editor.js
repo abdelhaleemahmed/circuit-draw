@@ -1791,24 +1791,64 @@ CircuitEditor._startInline = function(container, svg) {
     overlay.remove();
     document.body.style.overflow = '';
 
-    // Re-render the original diagram with updated components
+    // Re-render the original diagram using exact positions + A* routing
+    // (same logic as the editor's render, but without interactive overlays)
     if (editor.components.length > 0) {
-      // Use autoCircuit if we have connections, drawCircuit otherwise
-      const connStrs = editor.connections.map(c => `${c.from} \u2192 ${c.to}`);
-      if (connStrs.length > 0 && typeof autoCircuit !== 'undefined') {
-        autoCircuit(containerId, {
-          components: editor.components,
-          connections: connStrs,
-          skipNearMiss: true,
-        });
-      } else {
-        drawCircuit(containerId, {
-          width: 500, height: 300, grid: 10,
-          skipNearMiss: true,
-          components: editor.components,
-          wires: [], junctions: [],
-        });
+      // Auto-fit canvas to components
+      let maxX = 0, maxY = 0;
+      editor.components.forEach(c => {
+        maxX = Math.max(maxX, c.toX || c.x || 0, c.x || 0);
+        maxY = Math.max(maxY, c.toY || c.y || 0, c.y || 0);
+      });
+      const w = Math.ceil((maxX + 80) / 10) * 10;
+      const h = Math.ceil((maxY + 80) / 10) * 10;
+
+      const config = {
+        width: Math.max(400, w), height: Math.max(200, h), grid: 10,
+        skipNearMiss: true, showValidation: false,
+        components: editor.components.map(c => ({ ...c })),
+        wires: [], junctions: [],
+      };
+
+      // Route wires via A*
+      if (editor.connections.length > 0 && typeof CircuitRouter !== 'undefined') {
+        const probeSvg = drawCircuit(containerId, { ...config, skipValidation: true });
+        if (probeSvg && probeSvg._terminals) {
+          const terms = probeSvg._terminals.all();
+          const router = new CircuitRouter(config.width, config.height, { componentPadding: 4 });
+          config.components.forEach(comp => {
+            if (typeof getComponentBodyBounds === 'function') {
+              const b = getComponentBodyBounds(comp);
+              if (b) router.addObstacle(b, 0);
+            }
+          });
+          editor.connections.forEach(conn => {
+            const fp = terms[conn.from], tp = terms[conn.to];
+            if (fp && tp) {
+              router.addNet(`${conn.from}->${conn.to}`,
+                { x: fp[0], y: fp[1] }, { x: tp[0], y: tp[1] });
+            }
+          });
+          router.route().forEach(r => {
+            if (!r.success) return;
+            const parts = r.id.split('->');
+            const wire = [parts[0]];
+            for (let i = 1; i < r.pixelPath.length - 1; i++) wire.push(r.pixelPath[i]);
+            wire.push(parts[1]);
+            config.wires.push(wire);
+          });
+          // Junctions
+          const tc = {};
+          editor.connections.forEach(c => {
+            tc[c.from] = (tc[c.from] || 0) + 1;
+            tc[c.to] = (tc[c.to] || 0) + 1;
+          });
+          Object.entries(tc).forEach(([t, n]) => {
+            if (n > 1 && terms[t]) config.junctions.push(terms[t]);
+          });
+        }
       }
+      drawCircuit(containerId, config);
     }
 
     // Re-add inline edit buttons
