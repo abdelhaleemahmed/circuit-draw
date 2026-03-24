@@ -388,6 +388,51 @@
   color: var(--muted);
 }
 
+/* ── Inline overlay (full-screen editor) ──────────────────────── */
+
+.ce-inline-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ce-inline-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.ce-inline-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ce-inline-done {
+  font-size: 0.8rem;
+}
+
+.ce-inline-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  padding: 8px;
+}
+
+.ce-inline-editor-wrap .ce-editor {
+  height: 100%;
+}
+
 /* ── Inline edit button (pencil overlay on diagrams) ─────────── */
 
 .ce-inline-btn {

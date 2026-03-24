@@ -864,9 +864,10 @@ function drawCircuit(containerId, config) {
   container.innerHTML = '';
   container.appendChild(svg);
 
-  // Expose internal state for router integration
+  // Expose internal state for router integration and inline editing
   svg._terminals  = terms;
   svg._collisions = collisions;
+  svg._lastConfig = config;
 
   return svg;
 }

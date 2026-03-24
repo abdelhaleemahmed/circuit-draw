@@ -1700,6 +1700,11 @@ CircuitEditor.enableInline = function() {
     // Check if this SVG was rendered by circuit-draw (has data-layer)
     if (!svg.querySelector('[data-layer]')) return;
 
+    // Store the SVG's circuit data for inline editing
+    if (svg._terminals && svg._collisions) {
+      container._circuitSvg = svg;
+    }
+
     // Add pencil button
     container.style.position = 'relative';
     const btn = document.createElement('button');
@@ -1715,98 +1720,99 @@ CircuitEditor.enableInline = function() {
 
 /**
  * Start inline editing on a specific container.
+ * Opens a full-screen overlay with the editor, preserving the original diagram.
  */
 CircuitEditor._startInline = function(container, svg) {
   const containerId = container.id;
 
-  // Extract current circuit state from the SVG
-  const terms = svg._terminals ? svg._terminals.all() : {};
-  const components = [];
-  const connections = [];
-
-  // Try to recover components from SVG data
-  // The SVG has component groups but not full config.
-  // Best approach: check if there's stored state in localStorage
+  // Try to recover state: localStorage first, then from the SVG's last render config
   const storageKey = 'circuit-editor-' + containerId;
   let initial = {};
-
   try {
     const saved = localStorage.getItem(storageKey);
     if (saved) {
-      initial = JSON.parse(saved);
+      const parsed = JSON.parse(saved);
+      if (parsed.components && parsed.components.length > 0) initial = parsed;
     }
   } catch (e) {}
 
-  // Store original HTML to restore on exit
-  const originalHTML = container.innerHTML;
-  const originalStyle = container.getAttribute('style') || '';
+  // If no saved state, extract from the rendered SVG's config
+  if (!initial.components && svg._lastConfig) {
+    initial = {
+      components: svg._lastConfig.components || [],
+      connections: (svg._lastConfig.wires || []).map(w => {
+        // Convert wire format to connection strings
+        const from = typeof w[0] === 'string' ? w[0] : null;
+        const to = typeof w[w.length - 1] === 'string' ? w[w.length - 1] : null;
+        if (from && to) return from + ' \u2192 ' + to;
+        return null;
+      }).filter(Boolean),
+    };
+  }
 
-  // Set minimum height
-  container.style.minHeight = Math.max(400, container.offsetHeight) + 'px';
+  // Create overlay
+  const overlay = document.createElement('div');
+  overlay.className = 'ce-inline-overlay';
+  overlay.innerHTML = `
+    <div class="ce-inline-header">
+      <span class="ce-inline-title">Editing: ${containerId}</span>
+      <button class="ce-btn ce-btn-primary ce-inline-done">Done</button>
+    </div>
+    <div class="ce-inline-editor-wrap" id="${containerId}-inline-editor"></div>
+  `;
+  document.body.appendChild(overlay);
 
-  // Create editor
-  const editor = new CircuitEditor(containerId, initial);
+  // Prevent body scroll
+  document.body.style.overflow = 'hidden';
 
-  // Add a "Done" button to exit inline mode
-  const doneBtn = document.createElement('button');
-  doneBtn.className = 'ce-btn ce-btn-primary';
-  doneBtn.textContent = 'Done';
-  doneBtn.style.cssText = 'position:absolute;top:8px;right:8px;z-index:20;';
-  doneBtn.addEventListener('click', () => {
-    // Save state
-    editor._autoSave();
+  // Create editor inside the overlay
+  const editorWrap = overlay.querySelector('.ce-inline-editor-wrap');
+  const editor = new CircuitEditor(containerId + '-inline-editor', initial);
 
-    // Restore original view
-    container.innerHTML = originalHTML;
-    container.setAttribute('style', originalStyle);
+  // Done button — exit inline mode
+  overlay.querySelector('.ce-inline-done').addEventListener('click', () => {
+    // Save state under the ORIGINAL container's key
+    try {
+      const data = { components: editor.components, connections: editor.connections };
+      localStorage.setItem(storageKey, JSON.stringify(data));
+    } catch (e) {}
 
-    // Re-render the circuit with updated data (if we have components)
+    // Remove overlay
+    overlay.remove();
+    document.body.style.overflow = '';
+
+    // Re-render the original diagram with updated components
     if (editor.components.length > 0) {
-      const config = {
-        width: 500, height: 300, grid: 10,
-        skipNearMiss: true,
-        components: editor.components,
-        wires: [],
-        junctions: [],
-      };
-      // Route wires
-      if (editor.connections.length > 0 && typeof CircuitRouter !== 'undefined') {
-        const probeSvg = drawCircuit(containerId, { ...config, skipValidation: true });
-        if (probeSvg && probeSvg._terminals) {
-          const t = probeSvg._terminals.all();
-          const router = new CircuitRouter(config.width, config.height, { componentPadding: 4 });
-          config.components.forEach(comp => {
-            if (typeof getComponentBodyBounds === 'function') {
-              const b = getComponentBodyBounds(comp);
-              if (b) router.addObstacle(b, 0);
-            }
-          });
-          editor.connections.forEach(conn => {
-            const fp = t[conn.from], tp = t[conn.to];
-            if (fp && tp) router.addNet(`${conn.from}->${conn.to}`, { x: fp[0], y: fp[1] }, { x: tp[0], y: tp[1] });
-          });
-          router.route().forEach(r => {
-            if (!r.success) return;
-            const parts = r.id.split('->');
-            const wire = [parts[0]];
-            for (let i = 1; i < r.pixelPath.length - 1; i++) wire.push(r.pixelPath[i]);
-            wire.push(parts[1]);
-            config.wires.push(wire);
-          });
-        }
+      // Use autoCircuit if we have connections, drawCircuit otherwise
+      const connStrs = editor.connections.map(c => `${c.from} \u2192 ${c.to}`);
+      if (connStrs.length > 0 && typeof autoCircuit !== 'undefined') {
+        autoCircuit(containerId, {
+          components: editor.components,
+          connections: connStrs,
+          skipNearMiss: true,
+        });
+      } else {
+        drawCircuit(containerId, {
+          width: 500, height: 300, grid: 10,
+          skipNearMiss: true,
+          components: editor.components,
+          wires: [], junctions: [],
+        });
       }
-      drawCircuit(containerId, config);
     }
 
-    // Re-add inline edit button
+    // Re-add inline edit buttons
     CircuitEditor.enableInline();
   });
 
-  // Append done button after editor builds
-  setTimeout(() => {
-    const editorEl = document.getElementById(containerId);
-    if (editorEl) editorEl.appendChild(doneBtn);
-  }, 100);
+  // Close on Escape
+  const onKey = e => {
+    if (e.key === 'Escape') {
+      overlay.querySelector('.ce-inline-done').click();
+      document.removeEventListener('keydown', onKey);
+    }
+  };
+  document.addEventListener('keydown', onKey);
 };
 
 // ═══════════════════════════════════════════════════════════════════════
