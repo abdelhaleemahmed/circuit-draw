@@ -82,6 +82,7 @@ class CircuitEditor {
 
     // Editor state
     this.selected = null;       // component id or null
+    this.selectedWire = null;   // connection index or null
     this._dragging = null;      // {id, startX, startY, origX, origY}
     this._wiring = null;        // {fromTerm, startX, startY} or null
     this._canvasW = 800;
@@ -95,6 +96,9 @@ class CircuitEditor {
     // Build UI
     this._buildUI();
     this._bindEvents();
+
+    // Store reference for inline handlers
+    this.container.__editor = this;
 
     // Load initial circuit
     if (initial.components) {
@@ -257,6 +261,14 @@ class CircuitEditor {
       return;
     }
 
+    // Check if clicking a wire (for wire selection)
+    const wireEl = e.target.closest('.ce-wire-hit');
+    if (wireEl) {
+      const idx = parseInt(wireEl.dataset.wireIdx);
+      this._selectWire(idx);
+      return;
+    }
+
     // Check if clicking a component (for select + drag)
     const compId = this._hitTest(pt.x, pt.y);
     if (compId) {
@@ -273,6 +285,7 @@ class CircuitEditor {
           origToY: comp.toY,
         };
         this._canvasEl.classList.add('dragging');
+        this._canvasEl.style.cursor = 'grabbing';
       }
       return;
     }
@@ -307,6 +320,22 @@ class CircuitEditor {
       this._renderWirePreview(pt.x, pt.y);
       return;
     }
+
+    // Hover cursor: show grab when over a component, crosshair over terminal
+    const termEl = e.target.closest('.ce-terminal-dot');
+    if (termEl) {
+      this._canvasEl.style.cursor = 'crosshair';
+      return;
+    }
+
+    const wireEl = e.target.closest('.ce-wire-hit');
+    if (wireEl) {
+      this._canvasEl.style.cursor = 'pointer';
+      return;
+    }
+
+    const hoverId = this._hitTest(pt.x, pt.y);
+    this._canvasEl.style.cursor = hoverId ? 'grab' : 'default';
   }
 
   _onMouseUp(e) {
@@ -328,6 +357,7 @@ class CircuitEditor {
       }
       this._dragging = null;
       this._canvasEl.classList.remove('dragging');
+      this._canvasEl.style.cursor = 'default';
       this.render();
       return;
     }
@@ -503,6 +533,12 @@ class CircuitEditor {
   }
 
   deleteSelected() {
+    // Delete selected wire
+    if (this.selectedWire !== null) {
+      this.deleteSelectedWire();
+      return;
+    }
+
     if (!this.selected) return;
     const comp = this.components.find(c => c.id === this.selected);
     if (!comp) return;
@@ -529,8 +565,43 @@ class CircuitEditor {
 
   _select(id) {
     this.selected = id;
+    this.selectedWire = null;
     this._updateProps();
     this.render();
+  }
+
+  _selectWire(idx) {
+    if (idx < 0 || idx >= this.connections.length) return;
+    this.selected = null;
+    this.selectedWire = idx;
+    const conn = this.connections[idx];
+    this._propsEl.innerHTML = `
+      <h3>Wire</h3>
+      <div class="ce-prop-row">
+        <label>From</label>
+        <input type="text" value="${conn.from}" disabled>
+      </div>
+      <div class="ce-prop-row">
+        <label>To</label>
+        <input type="text" value="${conn.to}" disabled>
+      </div>
+      <div style="margin-top:12px;">
+        <button class="ce-btn" onclick="document.getElementById('${this.containerId}').__editor.deleteSelectedWire()">Delete wire</button>
+      </div>
+    `;
+    this.render();
+  }
+
+  deleteSelectedWire() {
+    if (this.selectedWire === null) return;
+    const conn = this.connections[this.selectedWire];
+    if (!conn) return;
+    this.connections.splice(this.selectedWire, 1);
+    this._pushUndo({ type: 'disconnect', from: conn.from, to: conn.to, idx: this.selectedWire });
+    this.selectedWire = null;
+    this._updateProps();
+    this.render();
+    this._setStatus('Wire deleted');
   }
 
   _updateProps() {
@@ -615,6 +686,8 @@ class CircuitEditor {
       this.connections = this.connections.filter(
         c => !(c.from === cmd.from && c.to === cmd.to)
       );
+    } else if (cmd.type === 'disconnect') {
+      this.connections.splice(cmd.idx, 0, { from: cmd.from, to: cmd.to });
     } else if (cmd.type === 'edit') {
       const comp = this.components.find(c => c.id === cmd.id);
       if (comp) comp[cmd.prop] = cmd.oldVal;
@@ -639,6 +712,10 @@ class CircuitEditor {
       }
     } else if (cmd.type === 'connect') {
       this.connections.push({ from: cmd.from, to: cmd.to });
+    } else if (cmd.type === 'disconnect') {
+      this.connections = this.connections.filter(
+        c => !(c.from === cmd.from && c.to === cmd.to)
+      );
     } else if (cmd.type === 'edit') {
       const comp = this.components.find(c => c.id === cmd.id);
       if (comp) comp[cmd.prop] = cmd.newVal;
@@ -722,8 +799,10 @@ class CircuitEditor {
     if (!svg) return;
 
     // Add interactive overlays
+    this._addWireHitAreas(svg);
     this._addTerminalDots(svg);
     this._addSelectionHighlight(svg);
+    this._addWireSelectionHighlight(svg);
 
     this._setStatus(`${this.components.length} components, ${this.connections.length} connections`);
   }
@@ -785,6 +864,51 @@ class CircuitEditor {
     rect.setAttribute('rx', '4');
     rect.setAttribute('opacity', '0.7');
     svg.appendChild(rect);
+  }
+
+  _addWireHitAreas(svg) {
+    // Add invisible thick paths over each wire for easy click selection
+    const wirePaths = svg.querySelectorAll('[data-layer="wires"] path');
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('data-layer', 'editor-wire-hits');
+
+    wirePaths.forEach((wirePath, idx) => {
+      const d = wirePath.getAttribute('d');
+      if (!d) return;
+      const hit = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      hit.setAttribute('d', d);
+      hit.setAttribute('stroke', 'transparent');
+      hit.setAttribute('stroke-width', '14');
+      hit.setAttribute('fill', 'none');
+      hit.setAttribute('stroke-linecap', 'round');
+      hit.setAttribute('stroke-linejoin', 'round');
+      hit.classList.add('ce-wire-hit');
+      hit.dataset.wireIdx = idx;
+      g.appendChild(hit);
+    });
+
+    svg.appendChild(g);
+  }
+
+  _addWireSelectionHighlight(svg) {
+    if (this.selectedWire === null) return;
+    const wirePaths = svg.querySelectorAll('[data-layer="wires"] path');
+    const target = wirePaths[this.selectedWire];
+    if (!target) return;
+
+    const d = target.getAttribute('d');
+    if (!d) return;
+
+    const highlight = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    highlight.setAttribute('d', d);
+    highlight.setAttribute('stroke', 'var(--accent)');
+    highlight.setAttribute('stroke-width', '4');
+    highlight.setAttribute('fill', 'none');
+    highlight.setAttribute('stroke-linecap', 'round');
+    highlight.setAttribute('stroke-linejoin', 'round');
+    highlight.setAttribute('opacity', '0.6');
+    highlight.setAttribute('stroke-dasharray', '6 3');
+    svg.appendChild(highlight);
   }
 
   _renderWirePreview(mx, my) {
