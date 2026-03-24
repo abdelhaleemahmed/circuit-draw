@@ -235,6 +235,8 @@ class CircuitEditor {
       <button class="ce-btn ce-btn-primary" data-action="get-code">Copy Code</button>
       <button class="ce-btn" data-action="download-svg">SVG</button>
       <button class="ce-btn" data-action="download-png">PNG</button>
+      <button class="ce-btn" data-action="dark-mode" title="Toggle dark mode">Dark</button>
+      <button class="ce-btn" data-action="help" title="Keyboard shortcuts (?)">?</button>
       <span class="ce-toolbar-status" id="${this.containerId}-status"></span>
     `;
     this.container.appendChild(this._toolbarEl);
@@ -250,19 +252,47 @@ class CircuitEditor {
 
   _buildPalette() {
     this._paletteEl.innerHTML = '';
+
+    // Search box
+    const search = document.createElement('input');
+    search.type = 'text';
+    search.placeholder = 'Search components...';
+    search.className = 'ce-palette-search';
+    search.addEventListener('input', () => this._filterPalette(search.value));
+    this._paletteEl.appendChild(search);
+
     CE_PALETTE.forEach(group => {
       const h = document.createElement('h3');
       h.textContent = group.group;
+      h.dataset.group = group.group;
       this._paletteEl.appendChild(h);
 
       group.items.forEach(item => {
         const div = document.createElement('div');
         div.className = 'ce-palette-item';
         div.dataset.type = item.type;
+        div.dataset.searchText = (item.label + ' ' + item.type).toLowerCase();
         div.innerHTML = `<span class="ce-palette-icon">${this._paletteIcon(item.icon)}</span>${item.label}`;
         div.addEventListener('click', () => this._addComponent(item));
         this._paletteEl.appendChild(div);
       });
+    });
+  }
+
+  _filterPalette(query) {
+    const q = query.toLowerCase().trim();
+    this._paletteEl.querySelectorAll('.ce-palette-item').forEach(el => {
+      el.style.display = !q || el.dataset.searchText.includes(q) ? '' : 'none';
+    });
+    // Hide empty group headers
+    this._paletteEl.querySelectorAll('h3[data-group]').forEach(h => {
+      let next = h.nextElementSibling;
+      let hasVisible = false;
+      while (next && !next.matches('h3')) {
+        if (next.style.display !== 'none') hasVisible = true;
+        next = next.nextElementSibling;
+      }
+      h.style.display = hasVisible ? '' : 'none';
     });
   }
 
@@ -396,6 +426,8 @@ class CircuitEditor {
       else if (action === 'download-png') this.downloadPNG();
       else if (action === 'snap-grid') this._toggleSnap(btn);
       else if (action === 'zoom-fit') this.zoomFit();
+      else if (action === 'dark-mode') this._toggleDarkMode(btn);
+      else if (action === 'help') this._toggleHelp();
       else if (action === 'save-file') this.saveToFile();
       else if (action === 'load-file') this._fileInput.click();
     });
@@ -773,6 +805,9 @@ class CircuitEditor {
     if (e.key === 'v' && (e.ctrlKey || e.metaKey) && this._clipboard) {
       this.paste();
       e.preventDefault();
+    }
+    if (e.key === '?' || (e.key === '/' && e.shiftKey)) {
+      this._toggleHelp();
     }
   }
 
@@ -2077,6 +2112,51 @@ class CircuitEditor {
     this._snapEnabled = !this._snapEnabled;
     if (btn) btn.classList.toggle('active', this._snapEnabled);
     this._setStatus('Snap to grid: ' + (this._snapEnabled ? 'ON' : 'OFF'));
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // DARK MODE
+  // ═══════════════════════════════════════════════════════════════════
+
+  _toggleDarkMode(btn) {
+    document.body.classList.toggle('dark');
+    const isDark = document.body.classList.contains('dark');
+    if (btn) btn.textContent = isDark ? 'Light' : 'Dark';
+    this._setStatus('Theme: ' + (isDark ? 'dark' : 'light'));
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // KEYBOARD SHORTCUTS HELP
+  // ═══════════════════════════════════════════════════════════════════
+
+  _toggleHelp() {
+    let overlay = this.container.querySelector('.ce-help-overlay');
+    if (overlay) { overlay.remove(); return; }
+
+    overlay = document.createElement('div');
+    overlay.className = 'ce-help-overlay';
+    overlay.innerHTML = `
+      <div class="ce-help-box">
+        <h3>Keyboard Shortcuts</h3>
+        <table>
+          <tr><td><kbd>R</kbd></td><td>Rotate selected</td></tr>
+          <tr><td><kbd>F</kbd></td><td>Flip selected</td></tr>
+          <tr><td><kbd>Del</kbd></td><td>Delete selected</td></tr>
+          <tr><td><kbd>Ctrl+Z</kbd></td><td>Undo</td></tr>
+          <tr><td><kbd>Ctrl+Y</kbd></td><td>Redo</td></tr>
+          <tr><td><kbd>Ctrl+C</kbd></td><td>Copy selected</td></tr>
+          <tr><td><kbd>Ctrl+V</kbd></td><td>Paste</td></tr>
+          <tr><td><kbd>Shift+Click</kbd></td><td>Multi-select</td></tr>
+          <tr><td><kbd>Scroll</kbd></td><td>Zoom in/out</td></tr>
+          <tr><td><kbd>Middle drag</kbd></td><td>Pan canvas</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Cancel wire / deselect</td></tr>
+          <tr><td><kbd>?</kbd></td><td>Toggle this help</td></tr>
+        </table>
+        <button class="ce-btn" onclick="this.closest('.ce-help-overlay').remove()">Close</button>
+      </div>
+    `;
+    overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+    this.container.appendChild(overlay);
   }
 
   // ═══════════════════════════════════════════════════════════════════

@@ -476,6 +476,84 @@
   opacity: 0.2 !important;
 }
 
+/* ── Palette search ──────────────────────────────────────────────── */
+
+.ce-palette-search {
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-family: inherit;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+}
+
+.ce-palette-search:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* ── Help overlay ────────────────────────────────────────────────── */
+
+.ce-help-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.ce-help-box {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  max-width: 360px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+.ce-help-box h3 {
+  margin: 0 0 12px 0;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.ce-help-box table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 12px;
+}
+
+.ce-help-box td {
+  padding: 4px 8px;
+  font-size: 0.8rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.ce-help-box kbd {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-size: 0.75rem;
+  font-family: inherit;
+}
+
+/* ── Print ───────────────────────────────────────────────────────── */
+
+@media print {
+  .ce-palette, .ce-right, .ce-toolbar, .ce-resize-handle,
+  .ce-inline-btn, .ce-help-overlay { display: none !important; }
+  .ce-editor { grid-template-columns: 1fr !important; }
+  .ce-canvas { border: none !important; }
+  .ce-canvas svg { max-width: 100% !important; }
+}
+
 /* ── Wire preview (during wiring) ────────────────────────────────── */
 
 .ce-wire-preview {
