@@ -272,9 +272,13 @@ class CircuitEditor {
       const terms = svg && svg._terminals ? svg._terminals.all() : {};
       const termPx = terms[term];
 
-      // If already wiring, complete the connection
+      // If already wiring, complete the connection with waypoints
       if (this._wiring && term !== this._wiring.fromTerm) {
-        this._addConnection(this._wiring.fromTerm, term);
+        // Collect waypoints (skip the first point which is the start terminal position)
+        const waypoints = this._wiring.points.length > 1
+          ? this._wiring.points.slice(1)
+          : null;
+        this._addConnection(this._wiring.fromTerm, term, waypoints);
         this._wiring = null;
         this._canvasEl.classList.remove('wiring');
         this._clearWirePreview();
@@ -546,7 +550,7 @@ class CircuitEditor {
     this.render();
   }
 
-  _addConnection(fromTerm, toTerm) {
+  _addConnection(fromTerm, toTerm, waypoints) {
     // Avoid duplicate connections
     const exists = this.connections.some(
       c => (c.from === fromTerm && c.to === toTerm) ||
@@ -554,9 +558,13 @@ class CircuitEditor {
     );
     if (exists) return;
 
-    this.connections.push({ from: fromTerm, to: toTerm });
-    this._pushUndo({ type: 'connect', from: fromTerm, to: toTerm });
-    this._setStatus(`Connected ${fromTerm} to ${toTerm}`);
+    const conn = { from: fromTerm, to: toTerm };
+    if (waypoints && waypoints.length > 0) {
+      conn.waypoints = waypoints;
+    }
+    this.connections.push(conn);
+    this._pushUndo({ type: 'connect', from: fromTerm, to: toTerm, waypoints: conn.waypoints });
+    this._setStatus(`Connected ${fromTerm} to ${toTerm}` + (waypoints ? ` (${waypoints.length} waypoints)` : ''));
   }
 
   deleteSelected() {
@@ -624,7 +632,7 @@ class CircuitEditor {
     const conn = this.connections[this.selectedWire];
     if (!conn) return;
     this.connections.splice(this.selectedWire, 1);
-    this._pushUndo({ type: 'disconnect', from: conn.from, to: conn.to, idx: this.selectedWire });
+    this._pushUndo({ type: 'disconnect', from: conn.from, to: conn.to, waypoints: conn.waypoints, idx: this.selectedWire });
     this.selectedWire = null;
     this._updateProps();
     this.render();
@@ -714,7 +722,9 @@ class CircuitEditor {
         c => !(c.from === cmd.from && c.to === cmd.to)
       );
     } else if (cmd.type === 'disconnect') {
-      this.connections.splice(cmd.idx, 0, { from: cmd.from, to: cmd.to });
+      const conn = { from: cmd.from, to: cmd.to };
+      if (cmd.waypoints) conn.waypoints = cmd.waypoints;
+      this.connections.splice(cmd.idx, 0, conn);
     } else if (cmd.type === 'edit') {
       const comp = this.components.find(c => c.id === cmd.id);
       if (comp) comp[cmd.prop] = cmd.oldVal;
@@ -738,7 +748,9 @@ class CircuitEditor {
         if (cmd.toToX !== undefined) { comp.toX = cmd.toToX; comp.toY = cmd.toToY; }
       }
     } else if (cmd.type === 'connect') {
-      this.connections.push({ from: cmd.from, to: cmd.to });
+      const conn = { from: cmd.from, to: cmd.to };
+      if (cmd.waypoints) conn.waypoints = cmd.waypoints;
+      this.connections.push(conn);
     } else if (cmd.type === 'disconnect') {
       this.connections = this.connections.filter(
         c => !(c.from === cmd.from && c.to === cmd.to)
@@ -793,12 +805,19 @@ class CircuitEditor {
           }
         });
 
-        // Add nets — track which connection index each net corresponds to
+        // Build wires: use waypoints if hand-drawn, A* router otherwise
         const netIdToConnIdx = {};
+
         this.connections.forEach((conn, idx) => {
           const fp = terms[conn.from];
           const tp = terms[conn.to];
-          if (fp && tp) {
+          if (!fp || !tp) return;
+
+          if (conn.waypoints) {
+            // Hand-drawn: waypoints are the path
+            config.wires.push([conn.from, ...conn.waypoints, conn.to]);
+            this._wireToConnIdx.push(idx);
+          } else {
             const netId = `${conn.from}->${conn.to}`;
             router.addNet(netId, { x: fp[0], y: fp[1] }, { x: tp[0], y: tp[1] });
             netIdToConnIdx[netId] = idx;
@@ -1031,6 +1050,7 @@ class CircuitEditor {
   // ═══════════════════════════════════════════════════════════════════
 
   getCode() {
+    // Export strips waypoints — A* router handles paths in generated code
     const conns = this.connections.map(c => `'${c.from} \u2192 ${c.to}'`);
     const compsStr = this.components.map(c => {
       const props = Object.entries(c)
