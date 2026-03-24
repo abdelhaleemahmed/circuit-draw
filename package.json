@@ -1,20 +1,43 @@
 {
   "name": "circuit-draw",
   "version": "1.0.0",
-  "description": "Lightweight SVG circuit schematic renderer — zero dependencies, IEEE-standard component symbols.",
+  "description": "Lightweight SVG circuit schematic renderer with interactive editor, A* wire routing, and net-based auto-layout.",
   "main": "index.js",
-  "directories": {
-    "doc": "docs",
-    "test": "test"
-  },
+  "files": [
+    "index.js",
+    "js/circuit-draw.js",
+    "js/circuit-auto.js",
+    "js/circuit-router.js",
+    "js/circuit-nets.js",
+    "js/circuit-editor.js",
+    "css/style.css",
+    "css/editor.css",
+    "README.md"
+  ],
   "scripts": {
     "test": "node test/test-router-node.js && node test/test-nets-node.js && node test/test-browser.js --page test-router.html",
     "test:node": "node test/test-router-node.js && node test/test-nets-node.js",
     "test:browser": "node test/test-browser.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": [
+    "circuit",
+    "schematic",
+    "svg",
+    "electronics",
+    "diagram",
+    "editor",
+    "resistor",
+    "capacitor",
+    "transistor",
+    "opamp"
+  ],
+  "author": "Ahmed Abdelhaleem <ahmedhal@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ahmedhal/circuit-draw"
+  },
+  "homepage": "https://github.com/ahmedhal/circuit-draw#readme",
   "devDependencies": {
     "playwright": "^1.58.2"
   }
