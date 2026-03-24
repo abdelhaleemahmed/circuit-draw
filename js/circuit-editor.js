@@ -391,28 +391,30 @@ class CircuitEditor {
   }
 
   _compBounds(c) {
+    // Generous hit areas for easy selection
+    const PAD = 12;
     if (CE_TWO_TERM.has(c.type)) {
-      const x1 = Math.min(c.x, c.toX || c.x);
-      const y1 = Math.min(c.y, c.toY || c.y) - 15;
-      const x2 = Math.max(c.x, c.toX || c.x);
-      const y2 = Math.max(c.y, c.toY || c.y) + 15;
+      const x1 = Math.min(c.x, c.toX || c.x) - PAD;
+      const y1 = Math.min(c.y, c.toY || c.y) - 25;
+      const x2 = Math.max(c.x, c.toX || c.x) + PAD;
+      const y2 = Math.max(c.y, c.toY || c.y) + 25;
       return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
     }
     if (c.type === 'battery' || c.type === 'voltage_source') {
-      return { x: c.x - 20, y: c.y - 25, w: 40, h: 50 };
+      return { x: c.x - 25, y: c.y - 30, w: 50, h: 60 };
     }
     if (c.type === 'ic') {
-      const w = c.w || 80, h = c.h || 50;
+      const w = (c.w || 80) + PAD * 2, h = (c.h || 50) + PAD * 2;
       return { x: c.x - w / 2, y: c.y - h / 2, w, h };
     }
     if (c.type === 'opamp') {
-      const w = c.w || 60, h = c.h || 50;
+      const w = (c.w || 60) + PAD * 2, h = (c.h || 50) + PAD * 2;
       return { x: c.x - w / 2, y: c.y - h / 2, w, h };
     }
     if (c.type === 'ground') {
-      return { x: c.x - 10, y: c.y - 5, w: 20, h: 25 };
+      return { x: c.x - 15, y: c.y - 10, w: 30, h: 35 };
     }
-    return { x: c.x - 15, y: c.y - 15, w: 30, h: 30 };
+    return { x: c.x - 20, y: c.y - 20, w: 40, h: 40 };
   }
 
   // ═══════════════════════════════════════════════════════════════════
@@ -867,7 +869,41 @@ class CircuitEditor {
   downloadSVG() {
     const svg = this._canvasEl.querySelector('svg');
     if (!svg) return;
-    const svgData = new XMLSerializer().serializeToString(svg);
+
+    // Clone SVG and resolve CSS variables so it works standalone
+    const clone = svg.cloneNode(true);
+    const style = getComputedStyle(document.body);
+    const cssVars = {
+      '--text':   style.getPropertyValue('--text').trim()   || '#333',
+      '--muted':  style.getPropertyValue('--muted').trim()  || '#888',
+      '--panel':  style.getPropertyValue('--panel').trim()   || '#fff',
+      '--bg':     style.getPropertyValue('--bg').trim()      || '#f5f5f5',
+      '--accent': style.getPropertyValue('--accent').trim()  || '#2980b9',
+      '--border': style.getPropertyValue('--border').trim()  || '#ddd',
+    };
+
+    // Replace var(--xxx) in all attributes
+    clone.querySelectorAll('*').forEach(el => {
+      for (const attr of el.attributes) {
+        let val = attr.value;
+        for (const [varName, resolved] of Object.entries(cssVars)) {
+          val = val.replace(new RegExp('var\\(' + varName.replace(/[-]/g, '\\$&') + '\\)', 'g'), resolved);
+        }
+        if (val !== attr.value) el.setAttribute(attr.name, val);
+      }
+    });
+
+    // Remove editor-only layers (terminal dots, selection)
+    clone.querySelectorAll('[data-layer="editor-terminals"]').forEach(el => el.remove());
+
+    // Add white background rect
+    const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    bg.setAttribute('width', '100%');
+    bg.setAttribute('height', '100%');
+    bg.setAttribute('fill', 'white');
+    clone.insertBefore(bg, clone.firstChild);
+
+    const svgData = new XMLSerializer().serializeToString(clone);
     const blob = new Blob([svgData], { type: 'image/svg+xml' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
