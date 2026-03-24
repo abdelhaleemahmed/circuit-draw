@@ -406,7 +406,6 @@ class CircuitEditor {
       return;
     }
 
-    // Wiring is handled entirely in _onMouseDown — nothing to do here
   }
 
   _onKeyDown(e) {
