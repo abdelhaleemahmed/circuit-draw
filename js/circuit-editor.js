@@ -252,12 +252,33 @@ class CircuitEditor {
     if (e.button !== 0) return;
     const pt = this._svgPoint(e);
 
-    // Check if clicking a terminal dot (for wiring)
+    // Check if clicking a terminal dot
     const termEl = e.target.closest('.ce-terminal-dot');
     if (termEl) {
       const term = termEl.dataset.term;
+
+      // If already wiring, complete the connection
+      if (this._wiring && term !== this._wiring.fromTerm) {
+        this._addConnection(this._wiring.fromTerm, term);
+        this._wiring = null;
+        this._canvasEl.classList.remove('wiring');
+        this._clearWirePreview();
+        this.render();
+        return;
+      }
+
+      // Start new wiring
       this._wiring = { fromTerm: term, startX: pt.x, startY: pt.y };
       this._canvasEl.classList.add('wiring');
+      return;
+    }
+
+    // If wiring but clicked on empty space, cancel
+    if (this._wiring) {
+      this._wiring = null;
+      this._canvasEl.classList.remove('wiring');
+      this._clearWirePreview();
+      this.render();
       return;
     }
 
@@ -936,14 +957,15 @@ class CircuitEditor {
     const startPx = terms[this._wiring.fromTerm];
     if (!startPx) return;
 
-    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    line.setAttribute('x1', startPx[0]);
-    line.setAttribute('y1', startPx[1]);
-    line.setAttribute('x2', mx);
-    line.setAttribute('y2', my);
-    line.classList.add('ce-wire-preview');
-    line.id = 'ce-wire-preview-line';
-    svg.appendChild(line);
+    const sx = startPx[0], sy = startPx[1];
+
+    // Manhattan L-shape: horizontal first, then vertical
+    const d = `M${sx},${sy} L${mx},${sy} L${mx},${my}`;
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    path.classList.add('ce-wire-preview');
+    path.id = 'ce-wire-preview-line';
+    svg.appendChild(path);
   }
 
   _clearWirePreview() {
