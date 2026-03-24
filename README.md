@@ -1,98 +1,209 @@
 # circuit-draw.js
 
-Lightweight SVG circuit schematic renderer — zero dependencies, IEEE-standard component symbols.
+Lightweight SVG circuit schematic renderer with interactive editor, A* wire routing, and net-based auto-layout. Zero framework dependencies, IEEE-standard component symbols.
 
 ## Features
 
-- **13 built-in components**: resistor, capacitor, inductor, LED, diode, switch, potentiometer, battery, ground, voltage source, IC, op-amp
-- **Terminal-aware connectivity**: components expose named pins (`bat.+`, `R1.1`, `U1.IN`)
+- **20 built-in components**: resistor, capacitor, inductor, LED, diode, switch, potentiometer, battery, ground, voltage source, IC, op-amp, NPN, PNP, N-MOSFET, P-MOSFET, fuse, motor, transformer, relay
+- **A* grid-based wire routing**: automatic Manhattan routing with turn/crossing/proximity penalties
+- **Net-based layout engine**: topological sort, crossing minimization, multi-source support, bus detection
+- **Interactive visual editor**: drag-and-drop circuit builder with palette, wiring, undo/redo, live code panel
+- **11 pre-built templates**: simple, series, parallel, LED, RC, RL, voltage divider, regulator, common-emitter, Wheatstone bridge, motor driver
+- **Terminal-aware connectivity**: components expose named pins (`bat.+`, `R1.1`, `Q1.B`, `U1.IN`)
+- **Animated current flow**: CSS dash animation on wires
+- **Hover tooltips**: component info on hover (type, value, pin names)
 - **Label collision detection**: auto-nudge to avoid overlaps
-- **Validation engine**: catches missing IDs, orphan terminals, near-miss wires, out-of-bounds
-- **Zone-based auto-layout**: describe connections, engine positions everything
-- **8 pre-built templates**: series, parallel, LED, RC, RL, voltage divider, regulator
-- **Dark mode compatible**: CSS variables
-- **Debug modes**: showTerminals, showCollisions, showGrid, showValidation, showPoints
+- **Validation engine**: missing IDs, orphan terminals, near-miss wires, out-of-bounds
+- **Export**: SVG, PNG (2x resolution), copyable JS code
+- **Persistence**: localStorage auto-save, JSON file save/load
+- **Inline edit mode**: add a pencil button to any existing diagram — edit in-place
+- **Dark mode compatible**: CSS variables throughout
 
 ## Quick Start
+
+### Template (easiest)
 
 ```html
 <script src="js/circuit-draw.js"></script>
 <script src="js/circuit-auto.js"></script>
+<script src="js/circuit-router.js"></script>
 
 <div id="my-circuit"></div>
 <script>
-// Template (easiest)
 autoTemplate('led', 'my-circuit', {
   source: { value: '5V' },
   resistor: '330Ω',
   led: 'Red',
-  showCurrent: true
+  showCurrent: true,
+  animateCurrent: true,
 });
+</script>
+```
 
-// Auto-layout (flexible)
+### Auto-layout (flexible)
+
+```html
+<script>
 autoCircuit('my-circuit', {
   components: [
     { id: 'bat', type: 'battery', value: '12V' },
-    { id: 'R1', type: 'resistor', label: 'R1', value: '100Ω' },
+    { id: 'R1', type: 'resistor', label: 'R1', value: '1kΩ' },
+    { id: 'Q1', type: 'npn', label: 'Q1' },
   ],
-  connections: ['bat.+ → R1 → bat.-'],
+  connections: ['bat.+ → R1 → Q1.C', 'Q1.E → bat.-'],
 });
+</script>
+```
 
-// Manual (full control)
+### Manual placement (full control)
+
+```html
+<script>
 drawCircuit('my-circuit', {
-  width: 400, height: 200,
+  width: 500, height: 250,
   components: [
-    { id: 'bat', type: 'battery', x: 50, y: 100, value: '9V', orient: 'vertical' },
-    { id: 'R1', type: 'resistor', x: 120, y: 40, toX: 300, toY: 40, label: 'R1', value: '330Ω' },
+    { id: 'bat', type: 'battery', x: 50, y: 130, orient: 'vertical', value: '9V' },
+    { id: 'R1', type: 'resistor', x: 150, y: 80, toX: 300, toY: 80, label: 'R1', value: '330Ω' },
   ],
   wires: [
-    ['bat.+', [50, 40], 'R1.1'],
-    ['R1.2', [350, 40], [350, 160], [50, 160], 'bat.-'],
+    ['bat.+', [50, 80], 'R1.1'],
+    ['R1.2', [300, 80], [300, 180], [50, 180], 'bat.-'],
   ],
 });
 </script>
 ```
+
+### Interactive Editor
+
+```html
+<script src="js/circuit-draw.js"></script>
+<script src="js/circuit-auto.js"></script>
+<script src="js/circuit-router.js"></script>
+<script src="js/circuit-nets.js"></script>
+<script src="js/circuit-editor.js"></script>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/editor.css">
+
+<div id="editor" style="height:600px"></div>
+<script>
+const editor = new CircuitEditor('editor');
+</script>
+```
+
+Or open `editor.html` for the full standalone editor.
+
+### Inline Edit Mode
+
+Add editable pencil buttons to any existing circuit diagrams:
+
+```html
+<script src="js/circuit-editor.js"></script>
+<link rel="stylesheet" href="css/editor.css">
+<script>
+// Call after all circuits are rendered
+CircuitEditor.enableInline();
+</script>
+```
+
+## Components
+
+| Category | Types | Terminals |
+|----------|-------|-----------|
+| **Sources** | `battery`, `voltage_source`, `ground` | `+` `-` / `gnd` |
+| **Passive** | `resistor`, `capacitor`, `inductor`, `pot`, `fuse` | `1` `2` (+ `wiper` for pot) |
+| **Semiconductors** | `led`, `diode`, `npn`, `pnp`, `nmos`, `pmos` | `1` `2` / `B` `C` `E` / `G` `D` `S` |
+| **Other** | `switch`, `motor`, `transformer`, `relay`, `ic`, `opamp` | varies |
+
+## Templates
+
+| Name | Description |
+|------|-------------|
+| `simple` | Battery + single component |
+| `series` | Multiple components in series |
+| `parallel` | Multiple components in parallel |
+| `led` | Battery + resistor + LED |
+| `rc` | RC filter |
+| `rl` | RL filter |
+| `voltage-divider` | Two-resistor voltage divider |
+| `regulator` | IC voltage regulator with load |
+| `common-emitter` | NPN amplifier with biasing resistors |
+| `wheatstone` | 4-resistor Wheatstone bridge |
+| `motor-driver` | NPN switch driving a DC motor |
 
 ## Project Structure
 
 ```
 circuit-draw/
 ├── js/
-│   ├── circuit-draw.js    # Core renderer (v3.1) — components, terminals, validation
-│   ├── circuit-auto.js    # Auto-layout engine (v4) — zone-based, templates
+│   ├── circuit-draw.js     # Core SVG renderer — 20 components, terminals, validation
+│   ├── circuit-auto.js     # Auto-layout engine — zones, templates, A* integration
+│   ├── circuit-router.js   # A* grid-based wire router
+│   ├── circuit-nets.js     # Net-based layout engine — topo sort, crossing minimization
+│   ├── circuit-editor.js   # Interactive visual editor
 │   └── vendor/
-│       └── mermaid.min.js # For documentation diagrams
+│       └── mermaid.min.js
 ├── css/
-│   └── style.css          # Shared styles (CSS variables for theming)
+│   ├── style.css           # Shared styles (CSS variables for theming)
+│   └── editor.css          # Editor-specific styles
+├── editor.html             # Standalone editor page
 ├── docs/
-│   ├── index.html         # Full API documentation
-│   └── astar-router-plan.txt  # A* router upgrade plan
+│   ├── index.html          # API documentation
+│   └── big-three-plan.md   # Architecture plan
 ├── test/
-│   └── test-circuits.html # 42 test diagrams (6 sections)
+│   ├── test-router.html    # Visual routing + integration tests
+│   ├── test-inline.html    # Inline edit mode test page
+│   ├── test-circuits.html  # Original circuit test suite
+│   ├── test-router-node.js # 73 Node.js router unit tests
+│   ├── test-nets-node.js   # 55 Node.js net layout unit tests
+│   └── test-browser.js     # Playwright headless browser runner
+├── package.json
 └── README.md
 ```
 
-## Documentation
+## Editor Features
 
-Open `docs/index.html` for the complete API reference with:
-- Component catalog with terminals and colors
-- Wiring guide with junction rules
-- Auto-layout zone architecture
-- Validation system details
-- Plugin API for custom components
-- Debug mode descriptions
+- **Component palette**: 20 types with SVG icons, grouped by category
+- **Drag and drop**: click palette to add, drag to move, grid snapping
+- **Wire drawing**: click terminals to start, click to pin corners, click terminal to finish
+- **Wire dragging**: segment-aware — horizontal moves up/down, vertical moves left/right
+- **Selection**: click components or wires, Delete to remove
+- **Rotate/Flip**: R key rotates 90°, F key flips direction
+- **Property panel**: edit ID, label, value, color, orientation per component type
+- **Live code panel**: see and edit the circuit config in real time, Apply/Reset
+- **Undo/Redo**: Ctrl+Z / Ctrl+Y for all operations
+- **Persistence**: auto-saves to localStorage, Save/Load JSON files
+- **Export**: Copy Code (JS), download SVG, download PNG (2x)
+- **Auto-arrange**: repositions components using net layout engine
+- **Inline mode**: `CircuitEditor.enableInline()` adds edit buttons to existing diagrams
 
-## Roadmap
+## Config Options
 
-See `docs/astar-router-plan.txt` for the A* router upgrade plan.
+```js
+drawCircuit('id', {
+  width: 500,
+  height: 300,
+  grid: 10,
+  showGrid: true,
+  showTerminals: false,      // debug: show terminal dots
+  showCollisions: false,     // debug: show label collision rects
+  showValidation: true,      // show validation warnings
+  skipValidation: false,     // skip validation entirely
+  skipNearMiss: false,       // skip near-miss wire warnings
+  showTooltips: true,        // hover tooltips on components
+  animateCurrent: false,     // animated current flow on wires
+  components: [...],
+  wires: [...],
+  junctions: [...],
+});
+```
 
-### Planned Features
-- A* grid-based wire routing with turn/crossing penalties
-- Animated current flow (CSS dash animation)
-- Hover tooltips on components
-- New components: transistor, transformer, relay, fuse, motor
-- Relative positioning API
-- Net-based layout with bus wires
+## Testing
+
+```bash
+npm test              # Run all tests (Node.js + Playwright)
+npm run test:node     # 128 unit tests (router + nets)
+npm run test:browser  # Headless browser tests
+```
 
 ## Author
 
