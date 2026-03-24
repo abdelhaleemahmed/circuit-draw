@@ -100,16 +100,19 @@ class CircuitEditor {
     // Store reference for inline handlers
     this.container.__editor = this;
 
-    // Load initial circuit
-    if (initial.components) {
-      initial.components.forEach(c => {
-        c.id = c.id || this._genId(c.type);
-        this.components.push({ ...c });
-        this._nextId = Math.max(this._nextId, parseInt(c.id.replace(/\D/g, '') || '0') + 1);
-      });
-    }
-    if (initial.connections) {
-      this._parseInitialConnections(initial.connections);
+    // Load circuit: try localStorage first, fall back to initial config
+    const loaded = this._autoLoad();
+    if (!loaded) {
+      if (initial.components) {
+        initial.components.forEach(c => {
+          c.id = c.id || this._genId(c.type);
+          this.components.push({ ...c });
+          this._nextId = Math.max(this._nextId, parseInt(c.id.replace(/\D/g, '') || '0') + 1);
+        });
+      }
+      if (initial.connections) {
+        this._parseInitialConnections(initial.connections);
+      }
     }
 
     this.render();
@@ -136,11 +139,35 @@ class CircuitEditor {
     this._canvasEl.innerHTML = `<div id="${this._svgContainerId}"></div>`;
     this.container.appendChild(this._canvasEl);
 
-    // Property panel
-    this._propsEl = document.createElement('div');
-    this._propsEl.className = 'ce-props';
-    this._propsEl.innerHTML = '<h3>Properties</h3><div class="ce-props-empty">Select a component</div>';
-    this.container.appendChild(this._propsEl);
+    // Right panel — tabs: Properties / Code
+    this._rightEl = document.createElement('div');
+    this._rightEl.className = 'ce-right';
+    this._rightEl.innerHTML = `
+      <div class="ce-right-tabs">
+        <button class="ce-tab active" data-tab="props">Properties</button>
+        <button class="ce-tab" data-tab="code">Code</button>
+      </div>
+      <div class="ce-right-body">
+        <div class="ce-tab-panel active" data-panel="props"></div>
+        <div class="ce-tab-panel" data-panel="code">
+          <pre class="ce-code-view"></pre>
+        </div>
+      </div>
+    `;
+    this._propsEl = this._rightEl.querySelector('[data-panel="props"]');
+    this._propsEl.innerHTML = '<div class="ce-props-empty">Select a component</div>';
+    this._codeEl = this._rightEl.querySelector('.ce-code-view');
+    this.container.appendChild(this._rightEl);
+
+    // Tab switching
+    this._rightEl.querySelectorAll('.ce-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        this._rightEl.querySelectorAll('.ce-tab').forEach(t => t.classList.remove('active'));
+        this._rightEl.querySelectorAll('.ce-tab-panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        this._rightEl.querySelector(`[data-panel="${tab.dataset.tab}"]`).classList.add('active');
+      });
+    });
 
     // Toolbar
     this._toolbarEl = document.createElement('div');
@@ -152,11 +179,22 @@ class CircuitEditor {
       <button class="ce-btn" data-action="delete" title="Delete selected">Delete</button>
       <button class="ce-btn" data-action="auto-arrange" title="Auto-arrange">Auto-arrange</button>
       <span class="ce-toolbar-sep"></span>
-      <button class="ce-btn ce-btn-primary" data-action="get-code">Get Code</button>
+      <button class="ce-btn" data-action="save-file" title="Save circuit to JSON file">Save</button>
+      <button class="ce-btn" data-action="load-file" title="Load circuit from JSON file">Load</button>
+      <span class="ce-toolbar-sep"></span>
+      <button class="ce-btn ce-btn-primary" data-action="get-code">Copy Code</button>
       <button class="ce-btn" data-action="download-svg">SVG</button>
       <span class="ce-toolbar-status" id="${this.containerId}-status"></span>
     `;
     this.container.appendChild(this._toolbarEl);
+
+    // Hidden file input for Load
+    this._fileInput = document.createElement('input');
+    this._fileInput.type = 'file';
+    this._fileInput.accept = '.json';
+    this._fileInput.style.display = 'none';
+    this._fileInput.addEventListener('change', e => this._loadFromFile(e));
+    this.container.appendChild(this._fileInput);
   }
 
   _buildPalette() {
@@ -220,6 +258,8 @@ class CircuitEditor {
       else if (action === 'auto-arrange') this.autoArrange();
       else if (action === 'get-code') this.getCode();
       else if (action === 'download-svg') this.downloadSVG();
+      else if (action === 'save-file') this.saveToFile();
+      else if (action === 'load-file') this._fileInput.click();
     });
   }
 
@@ -861,6 +901,10 @@ class CircuitEditor {
     this._addWireSelectionHighlight(svg);
 
     this._setStatus(`${this.components.length} components, ${this.connections.length} connections`);
+
+    // Update live code view and auto-save
+    this._updateCodeView();
+    this._autoSave();
   }
 
   _renderThrottled() {
@@ -1049,23 +1093,10 @@ class CircuitEditor {
   // ═══════════════════════════════════════════════════════════════════
 
   getCode() {
-    // Export strips waypoints — A* router handles paths in generated code
-    const conns = this.connections.map(c => `'${c.from} \u2192 ${c.to}'`);
-    const compsStr = this.components.map(c => {
-      const props = Object.entries(c)
-        .filter(([k, v]) => v !== undefined && v !== null && v !== '')
-        .map(([k, v]) => `${k}: ${typeof v === 'string' ? `'${v}'` : JSON.stringify(v)}`)
-        .join(', ');
-      return `    { ${props} }`;
-    }).join(',\n');
-
-    const code = `autoCircuit('my-circuit', {\n  components: [\n${compsStr}\n  ],\n  connections: [${conns.join(', ')}],\n});`;
-
-    // Copy to clipboard
+    const code = this._generateCode();
     navigator.clipboard.writeText(code).then(() => {
       this._setStatus('Code copied to clipboard!');
     }).catch(() => {
-      // Fallback: show in prompt
       prompt('Copy this code:', code);
     });
   }
@@ -1142,6 +1173,108 @@ class CircuitEditor {
 
     this._setStatus('Auto-arranged');
     this.render();
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // PERSISTENCE — localStorage + JSON file
+  // ═══════════════════════════════════════════════════════════════════
+
+  _storageKey() { return 'circuit-editor-' + this.containerId; }
+
+  _autoSave() {
+    try {
+      const data = { components: this.components, connections: this.connections };
+      localStorage.setItem(this._storageKey(), JSON.stringify(data));
+    } catch (e) { /* quota exceeded or private mode — ignore */ }
+  }
+
+  _autoLoad() {
+    try {
+      const raw = localStorage.getItem(this._storageKey());
+      if (!raw) return false;
+      const data = JSON.parse(raw);
+      if (!data.components || !Array.isArray(data.components)) return false;
+      this.components = data.components;
+      this.connections = data.connections || [];
+      // Update _nextId
+      this.components.forEach(c => {
+        const num = parseInt((c.id || '').replace(/\D/g, '') || '0');
+        if (num >= this._nextId) this._nextId = num + 1;
+      });
+      return true;
+    } catch (e) { return false; }
+  }
+
+  saveToFile() {
+    const data = { components: this.components, connections: this.connections };
+    const json = JSON.stringify(data, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'circuit.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    this._setStatus('Circuit saved to file');
+  }
+
+  _loadFromFile(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (!data.components) throw new Error('Invalid circuit file');
+        this.components = data.components;
+        this.connections = data.connections || [];
+        this.components.forEach(c => {
+          const num = parseInt((c.id || '').replace(/\D/g, '') || '0');
+          if (num >= this._nextId) this._nextId = num + 1;
+        });
+        this.selected = null;
+        this.selectedWire = null;
+        this._undoStack = [];
+        this._redoStack = [];
+        this.render();
+        this._setStatus('Circuit loaded from ' + file.name);
+      } catch (err) {
+        this._setStatus('Error loading file: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = ''; // reset so same file can be loaded again
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // LIVE CODE VIEW
+  // ═══════════════════════════════════════════════════════════════════
+
+  _generateCode() {
+    if (this.components.length === 0) return '// Add components to see code';
+
+    const conns = this.connections.map(c => `    '${c.from} \u2192 ${c.to}'`);
+    const comps = this.components.map(c => {
+      const props = Object.entries(c)
+        .filter(([k, v]) => v !== undefined && v !== null && v !== '' && k !== 'waypoints')
+        .map(([k, v]) => `${k}: ${typeof v === 'string' ? `'${v}'` : JSON.stringify(v)}`)
+        .join(', ');
+      return `    { ${props} }`;
+    });
+
+    let code = `drawCircuit('my-circuit', {\n`;
+    code += `  components: [\n${comps.join(',\n')}\n  ],\n`;
+    if (conns.length > 0) {
+      code += `  connections: [\n${conns.join(',\n')}\n  ],\n`;
+    }
+    code += `});`;
+    return code;
+  }
+
+  _updateCodeView() {
+    if (this._codeEl) {
+      this._codeEl.textContent = this._generateCode();
+    }
   }
 
   // ═══════════════════════════════════════════════════════════════════

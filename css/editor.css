@@ -129,25 +129,78 @@
 
 /* ── Property panel (right sidebar) ──────────────────────────────── */
 
-.ce-props {
+/* ── Right panel (tabs: Properties / Code) ───────────────────────── */
+
+.ce-right {
   grid-column: 3;
   grid-row: 1;
   background: var(--panel);
   border-left: 1px solid var(--border);
-  padding: 12px;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
-.ce-props h3 {
-  font-size: 0.8rem;
-  margin: 0 0 12px 0;
-  color: var(--text);
+.ce-right-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.ce-tab {
+  flex: 1;
+  padding: 6px 0;
+  border: none;
+  background: none;
+  font-size: 0.75rem;
+  font-family: inherit;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.ce-tab:hover { color: var(--text); }
+
+.ce-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.ce-right-body {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.ce-tab-panel {
+  display: none;
+  padding: 12px;
+}
+
+.ce-tab-panel.active {
+  display: block;
 }
 
 .ce-props-empty {
   font-size: 0.8rem;
   color: var(--muted);
   font-style: italic;
+}
+
+.ce-code-view {
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 8px;
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-all;
+  overflow-x: auto;
 }
 
 .ce-prop-row {
