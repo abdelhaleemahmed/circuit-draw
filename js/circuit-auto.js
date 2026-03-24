@@ -665,8 +665,17 @@ function autoCircuit(containerId, desc) {
   const config = buildConfig(components, pos, zones, wires, junctions, arrows, desc);
 
   // Try A* routing if enabled (default: use if router is available)
-  const useRouter = desc.router !== false && typeof CircuitRouter !== 'undefined';
-  if (useRouter) {
+  // Skip A* for parallel circuits (multiple rows) — zone routing handles
+  // fork/merge topology better. A* excels at complex/non-standard layouts.
+  const hasParallelBranches = rows.length > 1;
+  const useRouter = desc.router !== false
+    && desc.router !== undefined  // explicit {} means force A*
+    && typeof CircuitRouter !== 'undefined'
+    && !hasParallelBranches;
+  // Allow explicit opt-in for parallel: { router: {} } or { router: { force: true } }
+  const forceRouter = desc.router && typeof desc.router === 'object'
+    && typeof CircuitRouter !== 'undefined';
+  if (useRouter || forceRouter) {
     const astarResult = routeWiresAStar(config, edges, containerId, desc.router || {});
     if (astarResult) {
       config.wires = astarResult.wires;
