@@ -1200,22 +1200,32 @@ class CircuitEditor {
     g.setAttribute('data-layer', 'editor-terminals');
 
     for (const [name, [x, y]] of Object.entries(terms)) {
+      // Invisible large hit area for easy clicking
+      const hitArea = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      hitArea.setAttribute('cx', x);
+      hitArea.setAttribute('cy', y);
+      hitArea.setAttribute('r', 12);
+      hitArea.setAttribute('fill', 'transparent');
+      hitArea.classList.add('ce-terminal-dot');
+      hitArea.dataset.term = name;
+      g.appendChild(hitArea);
+
+      // Visible dot
       const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       circle.setAttribute('cx', x);
       circle.setAttribute('cy', y);
       circle.setAttribute('r', 4);
       circle.setAttribute('fill', 'transparent');
       circle.setAttribute('stroke', 'var(--accent)');
-      circle.setAttribute('stroke-width', '1');
-      circle.setAttribute('opacity', '0.4');
-      circle.classList.add('ce-terminal-dot');
-      circle.dataset.term = name;
+      circle.setAttribute('stroke-width', '1.5');
+      circle.setAttribute('opacity', '0.5');
+      circle.setAttribute('pointer-events', 'none');
 
       // Highlight connected terminals
       const isConnected = this.connections.some(c => c.from === name || c.to === name);
       if (isConnected) {
         circle.setAttribute('fill', 'var(--accent)');
-        circle.setAttribute('opacity', '0.6');
+        circle.setAttribute('opacity', '0.7');
       }
 
       g.appendChild(circle);
@@ -1805,9 +1815,12 @@ CircuitEditor._startInline = function(container, svg) {
     CircuitEditor.enableInline();
   });
 
-  // Close on Escape
+  // Close on Escape — but not if the editor is in wiring mode
+  const editorRef = document.getElementById(containerId + '-inline-editor').__editor;
   const onKey = e => {
     if (e.key === 'Escape') {
+      // If editor is wiring, let the editor handle ESC (cancel wire)
+      if (editorRef && editorRef._wiring) return;
       overlay.querySelector('.ce-inline-done').click();
       document.removeEventListener('keydown', onKey);
     }
