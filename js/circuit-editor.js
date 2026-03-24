@@ -416,32 +416,43 @@ class CircuitEditor {
       const conn = this.connections[idx];
       if (!conn) { this._selectWire(idx); return; }
 
-      // If no waypoints, synthesize from terminal positions
-      if (!conn.waypoints) {
-        const svg = this._canvasEl.querySelector('svg');
-        const terms = svg && svg._terminals ? svg._terminals.all() : {};
-        const fp = terms[conn.from];
-        const tp = terms[conn.to];
-        if (fp && tp) {
-          // Create a midpoint waypoint so the wire becomes draggable
+      // Get terminal positions for full point list
+      const svg = this._canvasEl.querySelector('svg');
+      const terms = svg && svg._terminals ? svg._terminals.all() : {};
+      const fp = terms[conn.from];
+      const tp = terms[conn.to];
+      if (!fp || !tp) { this._selectWire(idx); return; }
+
+      // If no waypoints, synthesize a Manhattan path so it's draggable
+      if (!conn.waypoints || conn.waypoints.length === 0) {
+        // Create L-shape: horizontal then vertical (or just midpoints)
+        if (fp[0] !== tp[0] && fp[1] !== tp[1]) {
+          conn.waypoints = [[tp[0], fp[1]]]; // corner: go horizontal to tp.x, then vertical
+        } else {
+          // Already aligned — create a midpoint
           conn.waypoints = [[(fp[0] + tp[0]) / 2, (fp[1] + tp[1]) / 2]];
         }
       }
 
-      if (conn.waypoints) {
-        this._selectWire(idx);
-        this._dragging = {
-          type: 'wire',
-          connIdx: idx,
-          startX: pt.x,
-          startY: pt.y,
-          origWaypoints: conn.waypoints.map(wp => [...wp]),
-        };
-        this._canvasEl.classList.add('dragging');
-        this._canvasEl.style.cursor = 'grabbing';
-      } else {
-        this._selectWire(idx);
-      }
+      // Build full point list: [terminal start, ...waypoints, terminal end]
+      const allPts = [fp, ...conn.waypoints, tp];
+
+      // Find which segment was clicked
+      const seg = this._findNearestSegment(pt.x, pt.y, allPts);
+
+      this._selectWire(idx);
+      this._dragging = {
+        type: 'wire',
+        connIdx: idx,
+        startX: pt.x,
+        startY: pt.y,
+        segIdx: seg.idx,            // which segment (0-based)
+        segDir: seg.dir,            // 'h' or 'v'
+        origWaypoints: conn.waypoints.map(wp => [...wp]),
+        allPtsOrig: allPts.map(p => [...p]),
+      };
+      this._canvasEl.classList.add('dragging');
+      this._canvasEl.style.cursor = seg.dir === 'h' ? 'ns-resize' : 'ew-resize';
       return;
     }
 
@@ -493,18 +504,45 @@ class CircuitEditor {
       return;
     }
 
-    // Dragging a wire — smooth movement from original positions
+    // Dragging a wire segment — move perpendicular to segment direction
     if (this._dragging && this._dragging.type === 'wire') {
       const dx = pt.x - this._dragging.startX;
       const dy = pt.y - this._dragging.startY;
       const conn = this.connections[this._dragging.connIdx];
-      if (conn && this._dragging.origWaypoints) {
-        conn.waypoints = this._dragging.origWaypoints.map(wp => [
-          wp[0] + dx,
-          wp[1] + dy,
-        ]);
-        this._renderThrottled();
+      if (!conn || !this._dragging.origWaypoints) return;
+
+      const origAll = this._dragging.allPtsOrig;
+      const segIdx = this._dragging.segIdx;
+      const segDir = this._dragging.segDir;
+
+      // Rebuild waypoints from original, shifting only the dragged segment
+      // A segment is between allPts[segIdx] and allPts[segIdx+1]
+      // For a horizontal segment: shift Y of both endpoints
+      // For a vertical segment: shift X of both endpoints
+      // But endpoints 0 and last are terminals (fixed), so we adjust the
+      // adjacent waypoints instead.
+
+      const newAll = origAll.map(p => [...p]);
+
+      if (segDir === 'h') {
+        // Horizontal segment → shift up/down (change Y)
+        // Adjust the two points of this segment
+        if (segIdx > 0) newAll[segIdx][1] = origAll[segIdx][1] + dy;
+        if (segIdx + 1 < newAll.length - 1) newAll[segIdx + 1][1] = origAll[segIdx + 1][1] + dy;
+        // If segment touches a terminal (idx 0 or last), only move the waypoint end
+        if (segIdx === 0) newAll[1][1] = origAll[1][1] + dy;
+        if (segIdx + 1 === newAll.length - 1) newAll[newAll.length - 2][1] = origAll[newAll.length - 2][1] + dy;
+      } else {
+        // Vertical segment → shift left/right (change X)
+        if (segIdx > 0) newAll[segIdx][0] = origAll[segIdx][0] + dx;
+        if (segIdx + 1 < newAll.length - 1) newAll[segIdx + 1][0] = origAll[segIdx + 1][0] + dx;
+        if (segIdx === 0) newAll[1][0] = origAll[1][0] + dx;
+        if (segIdx + 1 === newAll.length - 1) newAll[newAll.length - 2][0] = origAll[newAll.length - 2][0] + dx;
       }
+
+      // Extract waypoints (skip first and last which are terminals)
+      conn.waypoints = newAll.slice(1, -1);
+      this._renderThrottled();
       return;
     }
 
@@ -523,6 +561,21 @@ class CircuitEditor {
 
     const wireEl = e.target.closest('.ce-wire-hit');
     if (wireEl) {
+      // Show directional cursor based on segment orientation
+      const wIdx = parseInt(wireEl.dataset.wireIdx);
+      const conn = this.connections[wIdx];
+      if (conn) {
+        const svg = this._canvasEl.querySelector('svg');
+        const terms = svg && svg._terminals ? svg._terminals.all() : {};
+        const fp = terms[conn.from];
+        const tp = terms[conn.to];
+        if (fp && tp) {
+          const allPts = [fp, ...(conn.waypoints || []), tp];
+          const seg = this._findNearestSegment(pt.x, pt.y, allPts);
+          this._canvasEl.style.cursor = seg.dir === 'h' ? 'ns-resize' : 'ew-resize';
+          return;
+        }
+      }
       this._canvasEl.style.cursor = 'grab';
       return;
     }
@@ -654,6 +707,42 @@ class CircuitEditor {
   // ═══════════════════════════════════════════════════════════════════
   // WIRE WAYPOINT MANAGEMENT
   // ═══════════════════════════════════════════════════════════════════
+
+  /**
+   * Find which segment of a point list is nearest to (px, py).
+   * Returns { idx, dir } where idx is the segment index and
+   * dir is 'h' (horizontal) or 'v' (vertical).
+   */
+  _findNearestSegment(px, py, pts) {
+    let bestDist = Infinity;
+    let bestIdx = 0;
+
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x1, y1] = pts[i];
+      const [x2, y2] = pts[i + 1];
+      const dist = this._pointToSegmentDist(px, py, x1, y1, x2, y2);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = i;
+      }
+    }
+
+    const [x1, y1] = pts[bestIdx];
+    const [x2, y2] = pts[bestIdx + 1];
+    const dir = Math.abs(x2 - x1) >= Math.abs(y2 - y1) ? 'h' : 'v';
+
+    return { idx: bestIdx, dir };
+  }
+
+  /** Distance from point (px,py) to line segment (x1,y1)-(x2,y2) */
+  _pointToSegmentDist(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+    let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
 
   /** Clear cached waypoints on all connections involving a component */
   _clearWaypointsForComponent(compId) {
