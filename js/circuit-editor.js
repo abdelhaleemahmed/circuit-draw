@@ -228,6 +228,7 @@ class CircuitEditor {
       <span class="ce-toolbar-sep"></span>
       <button class="ce-btn ce-btn-primary" data-action="get-code">Copy Code</button>
       <button class="ce-btn" data-action="download-svg">SVG</button>
+      <button class="ce-btn" data-action="download-png">PNG</button>
       <span class="ce-toolbar-status" id="${this.containerId}-status"></span>
     `;
     this.container.appendChild(this._toolbarEl);
@@ -344,6 +345,7 @@ class CircuitEditor {
       else if (action === 'auto-arrange') this.autoArrange();
       else if (action === 'get-code') this.getCode();
       else if (action === 'download-svg') this.downloadSVG();
+      else if (action === 'download-png') this.downloadPNG();
       else if (action === 'snap-grid') this._toggleSnap(btn);
       else if (action === 'save-file') this.saveToFile();
       else if (action === 'load-file') this._fileInput.click();
@@ -1609,6 +1611,65 @@ class CircuitEditor {
     a.click();
     URL.revokeObjectURL(url);
     this._setStatus('SVG downloaded');
+  }
+
+  downloadPNG() {
+    const svg = this._canvasEl.querySelector('svg');
+    if (!svg) return;
+
+    // Clone and resolve CSS variables (same as SVG export)
+    const clone = svg.cloneNode(true);
+    const style = getComputedStyle(document.body);
+    const cssVars = {
+      '--text':   style.getPropertyValue('--text').trim()   || '#333',
+      '--muted':  style.getPropertyValue('--muted').trim()  || '#888',
+      '--panel':  style.getPropertyValue('--panel').trim()   || '#fff',
+      '--bg':     style.getPropertyValue('--bg').trim()      || '#f5f5f5',
+      '--accent': style.getPropertyValue('--accent').trim()  || '#2980b9',
+      '--border': style.getPropertyValue('--border').trim()  || '#ddd',
+    };
+    clone.querySelectorAll('*').forEach(el => {
+      for (const attr of el.attributes) {
+        let val = attr.value;
+        for (const [varName, resolved] of Object.entries(cssVars)) {
+          val = val.replace(new RegExp('var\\(' + varName.replace(/[-]/g, '\\$&') + '\\)', 'g'), resolved);
+        }
+        if (val !== attr.value) el.setAttribute(attr.name, val);
+      }
+    });
+    clone.querySelectorAll('[data-layer="editor-terminals"], [data-layer="editor-wire-hits"]').forEach(el => el.remove());
+
+    // Set explicit dimensions
+    const vb = svg.viewBox.baseVal;
+    clone.setAttribute('width', vb.width);
+    clone.setAttribute('height', vb.height);
+
+    const svgData = new XMLSerializer().serializeToString(clone);
+    const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const scale = 2; // 2x for crisp output
+      canvas.width = vb.width * scale;
+      canvas.height = vb.height * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+
+      canvas.toBlob(pngBlob => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(pngBlob);
+        a.download = 'circuit.png';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        this._setStatus('PNG downloaded (2x)');
+      }, 'image/png');
+    };
+    img.src = url;
   }
 
   autoArrange() {

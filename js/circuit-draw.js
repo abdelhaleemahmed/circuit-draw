@@ -1080,6 +1080,16 @@ function drawCircuit(containerId, config) {
 
   if (config.showGrid) drawGrid(gridLayer, w, h, grid);
 
+  // Inject CSS animation for current flow (inside SVG so it works standalone)
+  if (config.animateCurrent) {
+    const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+    style.textContent = `
+      @keyframes current-flow { to { stroke-dashoffset: -28; } }
+      .circuit-current-flow { animation: current-flow 0.6s linear infinite; }
+    `;
+    svg.insertBefore(style, svg.firstChild);
+  }
+
   // ── Phase 1: Render components (populates terminal map) ──────────
   (config.components || []).forEach(c => {
     if (!c.id) { console.warn('circuit-draw: component missing id', c); return; }
@@ -1100,13 +1110,55 @@ function drawCircuit(containerId, config) {
     }
   });
 
+  // ── Phase 1.5: Tooltips ──────────────────────────────────────────
+  if (config.showTooltips !== false) {
+    const allTerms = terms.all();
+    (config.components || []).forEach(c => {
+      // Find terminal names for this component
+      const pins = Object.keys(allTerms)
+        .filter(t => t.startsWith(c.id + '.'))
+        .map(t => t.split('.')[1]);
+
+      const lines = [c.type.toUpperCase()];
+      if (c.label) lines[0] += ': ' + c.label;
+      if (c.value) lines.push(c.value);
+      if (pins.length > 0) lines.push('Pins: ' + pins.join(', '));
+
+      // Find the component's visual elements and add tooltip
+      const bounds = _registry[c.type]?.bodyBounds?.(c);
+      if (bounds) {
+        const hitRect = svgEl('rect', {
+          x: bounds.x - 5, y: bounds.y - 5,
+          width: bounds.w + 10, height: bounds.h + 10,
+          fill: 'transparent', stroke: 'none', 'pointer-events': 'all',
+        });
+        const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+        title.textContent = lines.join('\n');
+        hitRect.appendChild(title);
+        compLayer.appendChild(hitRect);
+      }
+    });
+  }
+
   // ── Phase 2: Wires (now terminals are known) ─────────────────────
+  const animateCurrent = config.animateCurrent || false;
   (config.wires || []).forEach(pts => {
     if (!pts || pts.length < 2) return;
     const snapped = snapPath(pts, grid);
     const resolved = snapped.map(p => terms.resolve(p, grid));
     const d = resolved.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0]},${p[1]}`).join(' ');
     wireLayer.appendChild(pathEl(d, 'var(--text)', 2, 'none', { opacity: 0.8 }));
+
+    // Animated current flow overlay
+    if (animateCurrent) {
+      const anim = pathEl(d, 'var(--accent)', 2, 'none', {
+        opacity: 0.6,
+        'stroke-dasharray': '6 8',
+        'stroke-linecap': 'round',
+      });
+      anim.setAttribute('class', 'circuit-current-flow');
+      wireLayer.appendChild(anim);
+    }
   });
 
   // ── Phase 3: Junctions ───────────────────────────────────────────

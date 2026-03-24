@@ -943,6 +943,57 @@ registerTemplate('regulator', p => ({
   showCurrent: p.showCurrent,
 }));
 
+// ── Common-Emitter Amplifier ──────────────────────────────────────
+registerTemplate('common-emitter', p => ({
+  netLayout: true,
+  components: [
+    { id: 'bat', type: 'battery', value: p.source?.value || '12V' },
+    { id: 'Q1', type: 'npn', label: p.transistor || 'Q1' },
+    { id: 'RC', type: 'resistor', label: 'RC', value: p.rc || '1kΩ' },
+    { id: 'RB', type: 'resistor', label: 'RB', value: p.rb || '100kΩ' },
+    { id: 'RE', type: 'resistor', label: 'RE', value: p.re || '100Ω' },
+  ],
+  connections: [
+    'bat.+ → RC.1', 'RC.2 → Q1.C',
+    'bat.+ → RB.1', 'RB.2 → Q1.B',
+    'Q1.E → RE.1', 'RE.2 → bat.-',
+  ],
+}));
+
+// ── Wheatstone Bridge ────────────────────────────────────────────
+registerTemplate('wheatstone', p => ({
+  netLayout: true,
+  components: [
+    { id: 'bat', type: 'battery', value: p.source?.value || '9V' },
+    { id: 'R1', type: 'resistor', label: 'R1', value: p.r1 || '1kΩ' },
+    { id: 'R2', type: 'resistor', label: 'R2', value: p.r2 || '1kΩ' },
+    { id: 'R3', type: 'resistor', label: 'R3', value: p.r3 || '1kΩ' },
+    { id: 'R4', type: 'resistor', label: 'R4', value: p.r4 || '1kΩ' },
+  ],
+  connections: [
+    'bat.+ → R1.1', 'R1.2 → R2.1', 'R2.2 → bat.-',
+    'bat.+ → R3.1', 'R3.2 → R4.1', 'R4.2 → bat.-',
+  ],
+}));
+
+// ── Motor Driver (NPN switch) ────────────────────────────────────
+registerTemplate('motor-driver', p => ({
+  netLayout: true,
+  components: [
+    { id: 'bat', type: 'battery', value: p.source?.value || '12V' },
+    { id: 'Q1', type: 'npn', label: 'Q1' },
+    { id: 'M1', type: 'motor', label: 'M1', value: p.motor || 'DC Motor' },
+    { id: 'RB', type: 'resistor', label: 'RB', value: p.rb || '1kΩ' },
+    { id: 'D1', type: 'diode', label: 'D1', value: 'Flyback' },
+  ],
+  connections: [
+    'bat.+ → M1.+', 'M1.- → Q1.C',
+    'Q1.E → bat.-',
+    'RB.2 → Q1.B',
+    'bat.+ → D1.2', 'D1.1 → Q1.C',
+  ],
+}));
+
 // ═══════════════════════════════════════════════════════════════════════
 // EXPORTS
 // ═══════════════════════════════════════════════════════════════════════
