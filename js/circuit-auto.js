@@ -520,6 +520,105 @@ function buildConfig(components, pos, zones, wires, junctions, arrows, options) 
 }
 
 // ═══════════════════════════════════════════════════════════════════════
+// A* WIRE ROUTING (uses circuit-router.js when available)
+// ═══════════════════════════════════════════════════════════════════════
+
+/**
+ * Route wires using A* instead of zone-based routing.
+ * Requires circuit-router.js to be loaded.
+ *
+ * @param {object} config — built config with positioned components
+ * @param {Array} edges — parsed connection edges [{from, to}, ...]
+ * @param {string} containerId — container for probe render
+ * @param {object} routerOpts — router options from desc.router
+ * @returns {{wires, junctions}|null} — null if router unavailable
+ */
+function routeWiresAStar(config, edges, containerId, routerOpts) {
+  // Check if router is available
+  if (typeof CircuitRouter === 'undefined') return null;
+
+  const opts = routerOpts || {};
+  const w = config.width;
+  const h = config.height;
+
+  // Probe render to get actual terminal positions
+  const probeConfig = { ...config, wires: [], junctions: [], skipValidation: true };
+  const svg = drawCircuit(containerId, probeConfig);
+  if (!svg || !svg._terminals) return null;
+
+  const terms = svg._terminals.all();
+  const router = new CircuitRouter(w, h, {
+    cellSize:         opts.cellSize         || GRID,
+    turnPenalty:      opts.turnPenalty       ?? 5,
+    crossingPenalty:  opts.crossingPenalty   ?? 20,
+    proximityPenalty: opts.proximityPenalty  ?? 2,
+    componentPadding: opts.componentPadding  ?? 4,
+  });
+
+  // Add obstacles from component body bounds
+  config.components.forEach(comp => {
+    if (typeof getComponentBodyBounds === 'function') {
+      const bounds = getComponentBodyBounds(comp);
+      if (bounds) router.addObstacle(bounds, 0);
+    }
+  });
+
+  // Build nets from edges — each edge becomes a routable net
+  // Group edges that share the same terminal (e.g., bat.+ → split → R1, R2)
+  const netWires = [];
+  const netJunctions = [];
+
+  edges.forEach((e, idx) => {
+    const fromPx = terms[e.from];
+    const toPx   = terms[e.to];
+    if (!fromPx || !toPx) {
+      // Terminal not found — skip this edge
+      console.warn(`circuit-auto [A*]: terminal not found for edge ${e.from} → ${e.to}`);
+      return;
+    }
+
+    router.addNet(
+      `${e.from}->${e.to}`,
+      { x: fromPx[0], y: fromPx[1] },
+      { x: toPx[0],   y: toPx[1] }
+    );
+  });
+
+  const results = router.route();
+
+  // Convert results to wire format with terminal names at endpoints
+  results.forEach(r => {
+    if (!r.success || !r.pixelPath) return;
+
+    // Extract terminal names from net ID
+    const parts = r.id.split('->');
+    const startTerm = parts[0];
+    const endTerm   = parts[1];
+
+    const wire = [startTerm];
+    for (let i = 1; i < r.pixelPath.length - 1; i++) {
+      wire.push(r.pixelPath[i]);
+    }
+    wire.push(endTerm);
+    netWires.push(wire);
+  });
+
+  // Detect junctions: terminals that appear in more than one wire
+  const termUsage = {};
+  edges.forEach(e => {
+    termUsage[e.from] = (termUsage[e.from] || 0) + 1;
+    termUsage[e.to]   = (termUsage[e.to]   || 0) + 1;
+  });
+  Object.entries(termUsage).forEach(([term, count]) => {
+    if (count > 1 && terms[term]) {
+      netJunctions.push(terms[term]);
+    }
+  });
+
+  return { wires: netWires, junctions: netJunctions };
+}
+
+// ═══════════════════════════════════════════════════════════════════════
 // PUBLIC API
 // ═══════════════════════════════════════════════════════════════════════
 
@@ -536,7 +635,12 @@ function autoCircuit(containerId, desc) {
   const rows = buildRows(components, allPaths, sourceComp.id);
   const zones = calculateZones(rows, compMap);
   const pos = placeInZones(components, rows, zones, sourceComp.id, compMap);
-  const { wires, junctions, points } = routeWires(edges, rows, zones, pos, sourceComp.id, compMap);
+
+  // Zone-based routing (always compute — used as fallback and for points)
+  const zoneResult = routeWires(edges, rows, zones, pos, sourceComp.id, compMap);
+  let wires = zoneResult.wires;
+  let junctions = zoneResult.junctions;
+  const points = zoneResult.points;
 
   // Add terminal points
   components.forEach(c => {
@@ -546,7 +650,6 @@ function autoCircuit(containerId, desc) {
       points.push({ id: c.id + '.1', x: p.x, y: p.y, desc: c.id + ' pin 1 (input)', isJunction: false });
       points.push({ id: c.id + '.2', x: p.toX, y: p.toY, desc: c.id + ' pin 2 (output)', isJunction: false });
     } else if (p.mode === 'src') {
-      // Battery terminals estimated from geometry
       const sp = 6, top = p.y - sp * 1.5;
       points.push({ id: c.id + '.+', x: p.x, y: Math.round(top - 10), desc: c.id + ' positive terminal', isJunction: false });
       points.push({ id: c.id + '.-', x: p.x, y: Math.round(top + sp * 3 + 10), desc: c.id + ' negative terminal', isJunction: false });
@@ -560,6 +663,16 @@ function autoCircuit(containerId, desc) {
   }
 
   const config = buildConfig(components, pos, zones, wires, junctions, arrows, desc);
+
+  // Try A* routing if enabled (default: use if router is available)
+  const useRouter = desc.router !== false && typeof CircuitRouter !== 'undefined';
+  if (useRouter) {
+    const astarResult = routeWiresAStar(config, edges, containerId, desc.router || {});
+    if (astarResult) {
+      config.wires = astarResult.wires;
+      config.junctions = astarResult.junctions;
+    }
+  }
 
   // Show points overlay if enabled
   if (desc.showPoints) {

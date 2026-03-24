@@ -261,8 +261,89 @@ function addLabels(layer, x1, y1, x2, y2, comp, collisions) {
 
 const _registry = {};
 
-function registerComponent(type, mode, renderFn) {
-  _registry[type] = { mode, render: renderFn };
+/**
+ * Register a component type.
+ * @param {string} type — component type name
+ * @param {string} mode — 'twoterm' or 'point'
+ * @param {Function} renderFn — rendering function
+ * @param {Function} [bodyBoundsFn] — optional: (comp) => {x,y,w,h} body-only rect
+ *   Used by the router to build obstacle maps. Should return the visual body
+ *   bounds (zigzag, plates, etc.) NOT including lead wires to terminals.
+ */
+function registerComponent(type, mode, renderFn, bodyBoundsFn) {
+  _registry[type] = { mode, render: renderFn, bodyBounds: bodyBoundsFn || null };
+}
+
+/**
+ * Get the body bounds for a component config.
+ * Returns {x,y,w,h} or null if not available.
+ */
+function getComponentBodyBounds(comp) {
+  const reg = _registry[comp.type];
+  if (!reg || !reg.bodyBounds) return null;
+  return reg.bodyBounds(comp);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// BODY BOUNDS HELPERS — for router obstacle computation
+// ═══════════════════════════════════════════════════════════════════════
+// Each returns {x, y, w, h} covering the visual body only (not leads).
+
+/** Two-terminal body: middle portion, excluding lead wires (15% each side) */
+function _twoTermBody(comp, amp) {
+  const x1 = comp.x || comp.x1, y1 = comp.y || comp.y1;
+  const x2 = comp.toX || comp.x2, y2 = comp.toY || comp.y2;
+  const len = dist(x1, y1, x2, y2);
+  const lead = len * 0.15;
+  const a = amp || 10;
+  if (Math.abs(y2 - y1) < Math.abs(x2 - x1)) {
+    // Horizontal
+    const left = Math.min(x1, x2) + lead, right = Math.max(x1, x2) - lead;
+    const cy = (y1 + y2) / 2;
+    return { x: left, y: cy - a, w: right - left, h: a * 2 };
+  } else {
+    // Vertical
+    const top = Math.min(y1, y2) + lead, bottom = Math.max(y1, y2) - lead;
+    const cx = (x1 + x2) / 2;
+    return { x: cx - a, y: top, w: a * 2, h: bottom - top };
+  }
+}
+
+const _bodyResistor   = c => _twoTermBody(c, 10);
+const _bodyCapacitor  = c => _twoTermBody(c, 10);
+const _bodyInductor   = c => _twoTermBody(c, 10);
+const _bodyDiode      = c => _twoTermBody(c, 12);
+const _bodySwitch     = c => _twoTermBody(c, 14);
+const _bodyPot        = c => _twoTermBody(c, 14);
+
+function _bodyBattery(comp) {
+  const isV = (comp.orient || 'vertical') === 'vertical';
+  const sp = 6;
+  if (isV) {
+    // Plates span sp*3=18px, centered at comp.y, width ~16px
+    return { x: comp.x - 10, y: comp.y - sp * 1.5, w: 20, h: sp * 3 };
+  } else {
+    return { x: comp.x - sp * 1.5, y: comp.y - 10, w: sp * 3, h: 20 };
+  }
+}
+
+function _bodyVoltageSource(comp) {
+  const r = 16;
+  return { x: comp.x - r, y: comp.y - r, w: r * 2, h: r * 2 };
+}
+
+function _bodyGround(comp) {
+  return { x: comp.x - 8, y: comp.y, w: 16, h: 16 };
+}
+
+function _bodyIC(comp) {
+  const w = comp.w || 80, h = comp.h || 50;
+  return { x: comp.x - w / 2, y: comp.y - h / 2, w, h };
+}
+
+function _bodyOpamp(comp) {
+  const w = comp.w || 60, h = comp.h || 50;
+  return { x: comp.x - w / 2, y: comp.y - h / 2, w, h };
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -625,6 +706,20 @@ registerComponent('opamp', 'point', (g, ll, x, y, comp, terms, col) => {
     ll.appendChild(textEl(vx, vy, comp.value, { size: 11, color: 'var(--muted)' }));
   }
 });
+
+// ── Assign body bounds to registry ────────────────────────────────
+_registry['resistor'].bodyBounds   = _bodyResistor;
+_registry['capacitor'].bodyBounds  = _bodyCapacitor;
+_registry['inductor'].bodyBounds   = _bodyInductor;
+_registry['led'].bodyBounds        = _bodyDiode;
+_registry['diode'].bodyBounds      = _bodyDiode;
+_registry['switch'].bodyBounds     = _bodySwitch;
+_registry['pot'].bodyBounds        = _bodyPot;
+_registry['battery'].bodyBounds    = _bodyBattery;
+_registry['ground'].bodyBounds     = _bodyGround;
+_registry['voltage_source'].bodyBounds = _bodyVoltageSource;
+_registry['ic'].bodyBounds         = _bodyIC;
+_registry['opamp'].bodyBounds      = _bodyOpamp;
 
 // ── Current Arrow ───────────────────────────────────────────────────
 function drawCurrentArrow(layer, x, y, dir, color) {
@@ -1120,4 +1215,5 @@ if (typeof window !== 'undefined') {
   window.drawCircuit = drawCircuit;
   window.validateCircuit = validateCircuit;
   window.registerCircuitComponent = registerComponent;
+  window.getComponentBodyBounds = getComponentBodyBounds;
 }

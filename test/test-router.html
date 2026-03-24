@@ -108,6 +108,46 @@
         </div>
       </div>
     </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- SECTION 4: autoCircuit() WITH A* ROUTING -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <div class="test-section">
+      <h2>4. autoCircuit() with A* routing</h2>
+      <p>Templates rendered by <code>autoCircuit()</code> / <code>autoTemplate()</code> with A* router enabled automatically.</p>
+
+      <div class="test-grid">
+        <div class="test-card">
+          <h4>4.1 LED template (A* routed)</h4>
+          <div id="auto-led"></div>
+          <div id="auto-led-stats" class="stats"></div>
+        </div>
+
+        <div class="test-card">
+          <h4>4.2 Series template (A* routed)</h4>
+          <div id="auto-series"></div>
+          <div id="auto-series-stats" class="stats"></div>
+        </div>
+
+        <div class="test-card">
+          <h4>4.3 Parallel template (A* routed)</h4>
+          <div id="auto-parallel"></div>
+          <div id="auto-parallel-stats" class="stats"></div>
+        </div>
+
+        <div class="test-card">
+          <h4>4.4 Voltage divider (A* routed)</h4>
+          <div id="auto-vdiv"></div>
+          <div id="auto-vdiv-stats" class="stats"></div>
+        </div>
+
+        <div class="test-card">
+          <h4>4.5 Zone routing fallback (router: false)</h4>
+          <div id="auto-zone"></div>
+          <div id="auto-zone-stats" class="stats"></div>
+        </div>
+      </div>
+    </div>
   </main>
 
   <script src="../js/circuit-draw.js"></script>
@@ -538,6 +578,57 @@
         statsEl.textContent = `${results.length} nets | ${ok ? 'all routed' : 'FAILED'}`;
       }
     })();
+
+    // ═══════════════════════════════════════════════════════════════════
+    // SECTION 4: autoCircuit() WITH A* ROUTING
+    // ═══════════════════════════════════════════════════════════════════
+
+    // 4.1 LED template
+    autoTemplate('led', 'auto-led', {
+      source: { value: '5V' },
+      resistor: '330\u03A9',
+      led: 'Red',
+      showCurrent: true,
+    });
+    document.getElementById('auto-led-stats').textContent = 'LED template with A* routing';
+
+    // 4.2 Series template
+    autoTemplate('series', 'auto-series', {
+      source: { value: '12V' },
+      components: [
+        { type: 'resistor', label: 'R1', value: '100\u03A9' },
+        { type: 'resistor', label: 'R2', value: '220\u03A9' },
+        { type: 'resistor', label: 'R3', value: '470\u03A9' },
+      ],
+    });
+    document.getElementById('auto-series-stats').textContent = 'Series 3 resistors with A* routing';
+
+    // 4.3 Parallel template
+    autoTemplate('parallel', 'auto-parallel', {
+      source: { value: '9V' },
+      components: [
+        { type: 'resistor', label: 'R1', value: '1k\u03A9' },
+        { type: 'resistor', label: 'R2', value: '2.2k\u03A9' },
+      ],
+    });
+    document.getElementById('auto-parallel-stats').textContent = 'Parallel 2 resistors with A* routing';
+
+    // 4.4 Voltage divider
+    autoTemplate('voltage-divider', 'auto-vdiv', {
+      source: { value: '12V' },
+      r1: '10k\u03A9',
+      r2: '10k\u03A9',
+    });
+    document.getElementById('auto-vdiv-stats').textContent = 'Voltage divider with A* routing';
+
+    // 4.5 Zone routing fallback (router explicitly disabled)
+    autoTemplate('led', 'auto-zone', {
+      source: { value: '5V' },
+      resistor: '470\u03A9',
+      led: 'Green',
+      router: false,
+    });
+    document.getElementById('auto-zone-stats').textContent = 'LED template with zone routing (router: false)';
 
     // ═══════════════════════════════════════════════════════════════════
     // SUMMARY

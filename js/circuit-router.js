@@ -569,8 +569,10 @@ class CircuitRouter {
       proximity: this.options.proximityPenalty,
     });
 
-    // For nets that used snapped start/end cells, prepend/append
-    // the original pixel coords so wires connect exactly to terminals
+    // Connect terminal pixels to routed path with axis-aligned lead-ins.
+    // If terminal doesn't align with the first/last waypoint, insert a
+    // corner point so the connection is always horizontal + vertical
+    // (never diagonal).
     for (let i = 0; i < this._results.length; i++) {
       const res = this._results[i];
       if (!res.success || !res.pixelPath) continue;
@@ -579,16 +581,29 @@ class CircuitRouter {
       if (!net) continue;
 
       const path = res.pixelPath;
+      const sx = net.startPx.x, sy = net.startPx.y;
+      const ex = net.endPx.x,   ey = net.endPx.y;
 
-      // If first waypoint doesn't match terminal, prepend terminal
-      if (path[0][0] !== net.startPx.x || path[0][1] !== net.startPx.y) {
-        path.unshift([net.startPx.x, net.startPx.y]);
+      // Start lead-in: terminal → first waypoint
+      if (path[0][0] !== sx || path[0][1] !== sy) {
+        const wp = path[0];
+        if (wp[0] !== sx && wp[1] !== sy) {
+          // Neither axis aligned — insert corner (match x of waypoint, y of terminal)
+          path.unshift([sx, sy], [wp[0], sy]);
+        } else {
+          path.unshift([sx, sy]);
+        }
       }
 
-      // If last waypoint doesn't match terminal, append terminal
+      // End lead-in: last waypoint → terminal
       const last = path[path.length - 1];
-      if (last[0] !== net.endPx.x || last[1] !== net.endPx.y) {
-        path.push([net.endPx.x, net.endPx.y]);
+      if (last[0] !== ex || last[1] !== ey) {
+        if (last[0] !== ex && last[1] !== ey) {
+          // Neither axis aligned — insert corner
+          path.push([ex, last[1]], [ex, ey]);
+        } else {
+          path.push([ex, ey]);
+        }
       }
     }
 
