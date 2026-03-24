@@ -84,7 +84,7 @@ class CircuitEditor {
     this.selected = null;       // component id or null
     this.selectedWire = null;   // connection index or null
     this._dragging = null;      // {id, startX, startY, origX, origY}
-    this._wiring = null;        // {fromTerm, startX, startY} or null
+    this._wiring = null;        // {fromTerm, startX, startY, hFirst: bool} or null
     this._canvasW = 800;
     this._canvasH = 500;
     this._grid = 10;
@@ -267,18 +267,17 @@ class CircuitEditor {
         return;
       }
 
-      // Start new wiring
-      this._wiring = { fromTerm: term, startX: pt.x, startY: pt.y };
+      // Start new wiring (horizontal-first by default)
+      this._wiring = { fromTerm: term, startX: pt.x, startY: pt.y, hFirst: true };
       this._canvasEl.classList.add('wiring');
+      this._setStatus('Wiring from ' + term + ' — click terminal to connect, click canvas to toggle direction, ESC to cancel');
       return;
     }
 
-    // If wiring but clicked on empty space, cancel
+    // If wiring but clicked on empty space, toggle direction
     if (this._wiring) {
-      this._wiring = null;
-      this._canvasEl.classList.remove('wiring');
-      this._clearWirePreview();
-      this.render();
+      this._wiring.hFirst = !this._wiring.hFirst;
+      this._setStatus('Wire direction: ' + (this._wiring.hFirst ? 'horizontal first' : 'vertical first'));
       return;
     }
 
@@ -959,8 +958,16 @@ class CircuitEditor {
 
     const sx = startPx[0], sy = startPx[1];
 
-    // Manhattan L-shape: horizontal first, then vertical
-    const d = `M${sx},${sy} L${mx},${sy} L${mx},${my}`;
+    // Manhattan L-shape: direction controlled by hFirst flag
+    let d;
+    if (this._wiring.hFirst) {
+      // Horizontal first, then vertical
+      d = `M${sx},${sy} L${mx},${sy} L${mx},${my}`;
+    } else {
+      // Vertical first, then horizontal
+      d = `M${sx},${sy} L${sx},${my} L${mx},${my}`;
+    }
+
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('d', d);
     path.classList.add('ce-wire-preview');
