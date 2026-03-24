@@ -414,16 +414,27 @@ class CircuitEditor {
     if (wireEl) {
       const idx = parseInt(wireEl.dataset.wireIdx);
       const conn = this.connections[idx];
-      if (conn && conn.waypoints) {
-        // Start wire drag
+      if (!conn) { this._selectWire(idx); return; }
+
+      // If no waypoints, synthesize from terminal positions
+      if (!conn.waypoints) {
+        const svg = this._canvasEl.querySelector('svg');
+        const terms = svg && svg._terminals ? svg._terminals.all() : {};
+        const fp = terms[conn.from];
+        const tp = terms[conn.to];
+        if (fp && tp) {
+          // Create a midpoint waypoint so the wire becomes draggable
+          conn.waypoints = [[(fp[0] + tp[0]) / 2, (fp[1] + tp[1]) / 2]];
+        }
+      }
+
+      if (conn.waypoints) {
         this._selectWire(idx);
         this._dragging = {
           type: 'wire',
           connIdx: idx,
           startX: pt.x,
           startY: pt.y,
-          lastX: pt.x,
-          lastY: pt.y,
           origWaypoints: conn.waypoints.map(wp => [...wp]),
         };
         this._canvasEl.classList.add('dragging');
@@ -512,9 +523,7 @@ class CircuitEditor {
 
     const wireEl = e.target.closest('.ce-wire-hit');
     if (wireEl) {
-      const wIdx = parseInt(wireEl.dataset.wireIdx);
-      const conn = this.connections[wIdx];
-      this._canvasEl.style.cursor = (conn && conn.waypoints) ? 'grab' : 'pointer';
+      this._canvasEl.style.cursor = 'grab';
       return;
     }
 
