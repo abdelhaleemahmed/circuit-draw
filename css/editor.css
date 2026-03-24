@@ -208,17 +208,26 @@
 
 .ce-right-body {
   flex: 1;
-  overflow-y: auto;
+  overflow: hidden;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .ce-tab-panel {
   display: none;
   padding: 12px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
 }
 
 .ce-tab-panel.active {
   display: block;
+}
+
+.ce-tab-panel[data-panel="code"].active {
+  display: flex;
 }
 
 .ce-props-empty {
@@ -227,7 +236,7 @@
   font-style: italic;
 }
 
-.ce-code-view {
+.ce-code-edit {
   font-family: 'Consolas', 'Monaco', monospace;
   font-size: 0.7rem;
   line-height: 1.5;
@@ -237,19 +246,43 @@
   border-radius: 4px;
   padding: 8px;
   margin: 0;
-  white-space: pre-wrap;
-  word-break: break-all;
-  overflow-x: auto;
+  width: 100%;
+  box-sizing: border-box;
+  resize: none;
+  flex: 1;
+  min-height: 0;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
 }
 
-.ce-code-highlight {
-  background: rgba(41, 128, 185, 0.15);
-  display: inline-block;
-  width: 100%;
-  margin: -1px 0;
-  padding: 1px 0;
-  border-left: 3px solid var(--accent);
-  padding-left: 5px;
+.ce-code-edit:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.ce-code-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0 0;
+  flex-shrink: 0;
+}
+
+.ce-code-status {
+  font-size: 0.7rem;
+  margin-left: 4px;
+}
+
+/* Make code tab panel flex column so textarea fills available space */
+.ce-tab-panel[data-panel="code"] {
+  display: none;
+  flex-direction: column;
+  height: 100%;
+}
+
+.ce-tab-panel[data-panel="code"].active {
+  display: flex;
 }
 
 .ce-prop-row {

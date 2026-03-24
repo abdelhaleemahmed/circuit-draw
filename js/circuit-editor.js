@@ -155,14 +155,30 @@ class CircuitEditor {
       <div class="ce-right-body">
         <div class="ce-tab-panel active" data-panel="props"></div>
         <div class="ce-tab-panel" data-panel="code">
-          <pre class="ce-code-view"></pre>
+          <textarea class="ce-code-edit" spellcheck="false"></textarea>
+          <div class="ce-code-actions">
+            <button class="ce-btn ce-btn-primary" data-action="apply-code">Apply</button>
+            <button class="ce-btn" data-action="reset-code">Reset</button>
+            <span class="ce-code-status"></span>
+          </div>
         </div>
       </div>
     `;
     this._propsEl = this._rightEl.querySelector('[data-panel="props"]');
     this._propsEl.innerHTML = '<div class="ce-props-empty">Select a component</div>';
-    this._codeEl = this._rightEl.querySelector('.ce-code-view');
+    this._codeEl = this._rightEl.querySelector('.ce-code-edit');
+    this._codeStatusEl = this._rightEl.querySelector('.ce-code-status');
     this.container.appendChild(this._rightEl);
+
+    // Track manual code edits
+    this._codeManuallyEdited = false;
+    this._codeEl.addEventListener('input', () => {
+      this._codeManuallyEdited = true;
+      if (this._codeStatusEl) {
+        this._codeStatusEl.textContent = 'Modified — click Apply';
+        this._codeStatusEl.style.color = 'var(--muted)';
+      }
+    });
 
     // Tab switching
     this._rightEl.querySelectorAll('.ce-tab').forEach(tab => {
@@ -297,6 +313,8 @@ class CircuitEditor {
       else if (action === 'download-svg') this.downloadSVG();
       else if (action === 'save-file') this.saveToFile();
       else if (action === 'load-file') this._fileInput.click();
+      else if (action === 'apply-code') this._applyCode();
+      else if (action === 'reset-code') this._updateCodeView();
     });
   }
 
@@ -1322,21 +1340,97 @@ class CircuitEditor {
 
   _updateCodeView() {
     if (!this._codeEl) return;
+
     const { lines, compLineIdx } = this._generateCodeLines();
-    const highlightIdx = this.selected ? compLineIdx[this.selected] : -1;
+    const code = lines.join('\n');
 
-    this._codeEl.innerHTML = lines.map((line, i) => {
-      const escaped = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      if (i === highlightIdx) {
-        return `<span class="ce-code-highlight">${escaped}</span>`;
+    // Only update if user hasn't manually edited (avoid overwriting their changes)
+    if (!this._codeManuallyEdited) {
+      this._codeEl.value = code;
+    }
+
+    // Highlight selected component's line by selecting it in the textarea
+    if (this.selected && compLineIdx[this.selected] !== undefined) {
+      const idx = compLineIdx[this.selected];
+      const before = lines.slice(0, idx).join('\n').length + 1;
+      const lineLen = lines[idx].length;
+      this._codeEl.setSelectionRange(before, before + lineLen);
+      // Scroll to selection
+      this._codeEl.blur(); // prevent cursor jumping while working on canvas
+    }
+
+    if (this._codeStatusEl) this._codeStatusEl.textContent = '';
+  }
+
+  _applyCode() {
+    const code = this._codeEl.value;
+    try {
+      // Extract the config object from drawCircuit('...', { ... })
+      const match = code.match(/\{\s*\n?\s*components\s*:/s);
+      if (!match) throw new Error('Could not find components in code');
+
+      // Find the config object boundaries
+      const startIdx = code.indexOf('{', code.indexOf('components') - 20);
+      // Find matching closing brace
+      let depth = 0, endIdx = -1;
+      for (let i = startIdx; i < code.length; i++) {
+        if (code[i] === '{') depth++;
+        else if (code[i] === '}') { depth--; if (depth === 0) { endIdx = i; break; } }
       }
-      return escaped;
-    }).join('\n');
+      if (endIdx < 0) throw new Error('Unmatched braces in code');
 
-    // Scroll highlighted line into view
-    if (highlightIdx >= 0) {
-      const highlighted = this._codeEl.querySelector('.ce-code-highlight');
-      if (highlighted) highlighted.scrollIntoView({ block: 'nearest' });
+      const configStr = code.substring(startIdx, endIdx + 1);
+
+      // Parse using Function (safer than eval — no access to scope)
+      const config = new Function('return ' + configStr)();
+
+      if (!config.components || !Array.isArray(config.components)) {
+        throw new Error('components must be an array');
+      }
+
+      // Apply
+      this.components = config.components;
+      this.connections = [];
+
+      // Parse connections if present
+      if (config.connections && Array.isArray(config.connections)) {
+        const compMap = {};
+        this.components.forEach(c => { compMap[c.id] = c; });
+        config.connections.forEach(s => {
+          const parts = s.split(/\s*(?:\u2192|→|->)\s*/).map(t => t.trim()).filter(Boolean);
+          for (let i = 0; i < parts.length - 1; i++) {
+            this.connections.push({
+              from: this._resolveRef(parts[i], compMap, 'src'),
+              to: this._resolveRef(parts[i + 1], compMap, 'dst'),
+            });
+          }
+        });
+      }
+
+      // Update nextId
+      this.components.forEach(c => {
+        const num = parseInt((c.id || '').replace(/\D/g, '') || '0');
+        if (num >= this._nextId) this._nextId = num + 1;
+      });
+
+      this.selected = null;
+      this.selectedWire = null;
+      this._codeManuallyEdited = false;
+      this._undoStack = [];
+      this._redoStack = [];
+      this.render();
+
+      if (this._codeStatusEl) {
+        this._codeStatusEl.textContent = 'Applied!';
+        this._codeStatusEl.style.color = 'var(--accent)';
+      }
+      this._setStatus('Code applied — ' + this.components.length + ' components');
+
+    } catch (err) {
+      if (this._codeStatusEl) {
+        this._codeStatusEl.textContent = err.message;
+        this._codeStatusEl.style.color = '#e74c3c';
+      }
     }
   }
 
