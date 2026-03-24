@@ -89,8 +89,9 @@ class CircuitEditor {
     this.connections = [];  // [{from: 'bat.+', to: 'R1.1'}, ...]
 
     // Editor state
-    this.selected = null;       // component id or null
+    this.selected = new Set();  // selected component IDs
     this.selectedWire = null;   // connection index or null
+    this._clipboard = null;     // {components, connections} for copy/paste
     this._dragging = null;      // {id, startX, startY, origX, origY}
     this._wiring = null;        // {fromTerm, points: [[x,y],...]} or null
     this._snapEnabled = true;   // grid snapping on/off
@@ -485,7 +486,7 @@ class CircuitEditor {
     // Check if clicking a component (for select + drag)
     const compId = this._hitTest(pt.x, pt.y);
     if (compId) {
-      this._select(compId);
+      this._select(compId, e.shiftKey);
       const comp = this.components.find(c => c.id === compId);
       if (comp) {
         this._dragging = {
@@ -709,12 +710,20 @@ class CircuitEditor {
       this._clearWirePreview();
       this.render();
     }
-    if (e.key === 'r' && !e.ctrlKey && !e.metaKey && this.selected) {
+    if (e.key === 'r' && !e.ctrlKey && !e.metaKey && this.selected.size > 0) {
       this.rotateSelected();
       e.preventDefault();
     }
-    if (e.key === 'f' && !e.ctrlKey && !e.metaKey && this.selected) {
+    if (e.key === 'f' && !e.ctrlKey && !e.metaKey && this.selected.size > 0) {
       this.flipSelected();
+      e.preventDefault();
+    }
+    if (e.key === 'c' && (e.ctrlKey || e.metaKey) && this.selected.size > 0) {
+      this.copySelected();
+      e.preventDefault();
+    }
+    if (e.key === 'v' && (e.ctrlKey || e.metaKey) && this._clipboard) {
+      this.paste();
       e.preventDefault();
     }
   }
@@ -908,22 +917,26 @@ class CircuitEditor {
       return;
     }
 
-    if (!this.selected) return;
-    const comp = this.components.find(c => c.id === this.selected);
-    if (!comp) return;
+    if (this.selected.size === 0) return;
 
-    // Remove connections involving this component
-    const removedConns = this.connections.filter(
-      c => c.from.startsWith(comp.id + '.') || c.to.startsWith(comp.id + '.')
-    );
-    this.connections = this.connections.filter(
-      c => !c.from.startsWith(comp.id + '.') && !c.to.startsWith(comp.id + '.')
-    );
+    // Delete all selected components
+    const deletedComps = [];
+    const deletedConns = [];
+    for (const id of this.selected) {
+      const comp = this.components.find(c => c.id === id);
+      if (!comp) continue;
+      deletedComps.push({ ...comp });
+      const conns = this.connections.filter(
+        c => c.from.startsWith(id + '.') || c.to.startsWith(id + '.')
+      );
+      deletedConns.push(...conns);
+      this.connections = this.connections.filter(
+        c => !c.from.startsWith(id + '.') && !c.to.startsWith(id + '.')
+      );
+      this.components = this.components.filter(c => c.id !== id);
+    }
 
-    // Remove component
-    this.components = this.components.filter(c => c.id !== comp.id);
-
-    this._pushUndo({ type: 'delete', comp: { ...comp }, connections: removedConns });
+    this._pushUndo({ type: 'delete-multi', comps: deletedComps, connections: deletedConns });
     this._select(null);
     this.render();
   }
@@ -933,59 +946,113 @@ class CircuitEditor {
   // ═══════════════════════════════════════════════════════════════════
 
   rotateSelected() {
-    if (!this.selected) return;
-    const comp = this.components.find(c => c.id === this.selected);
-    if (!comp) return;
-
-    if (CE_TWO_TERM.has(comp.type)) {
-      // Rotate 90°: swap dx/dy around center
-      const cx = (comp.x + comp.toX) / 2;
-      const cy = (comp.y + comp.toY) / 2;
-      const dx = comp.toX - comp.x;
-      const dy = comp.toY - comp.y;
-      comp.x  = this._snap(cx - dy / 2);
-      comp.y  = this._snap(cy + dx / 2);
-      comp.toX = this._snap(cx + dy / 2);
-      comp.toY = this._snap(cy - dx / 2);
-    } else {
-      // Point components: toggle orient
-      comp.orient = comp.orient === 'horizontal' ? 'vertical' : 'horizontal';
+    if (this.selected.size === 0) return;
+    for (const id of this.selected) {
+      const comp = this.components.find(c => c.id === id);
+      if (!comp) continue;
+      if (CE_TWO_TERM.has(comp.type)) {
+        const cx = (comp.x + comp.toX) / 2, cy = (comp.y + comp.toY) / 2;
+        const dx = comp.toX - comp.x, dy = comp.toY - comp.y;
+        comp.x = this._snap(cx - dy / 2); comp.y = this._snap(cy + dx / 2);
+        comp.toX = this._snap(cx + dy / 2); comp.toY = this._snap(cy - dx / 2);
+      } else {
+        comp.orient = comp.orient === 'horizontal' ? 'vertical' : 'horizontal';
+      }
+      this._clearWaypointsForComponent(id);
     }
-
-    this._clearWaypointsForComponent(comp.id);
-    this._pushUndo({ type: 'rotate', id: comp.id });
+    this._pushUndo({ type: 'rotate', ids: [...this.selected] });
     this.render();
-    this._setStatus('Rotated ' + comp.id);
+    this._setStatus('Rotated ' + this.selected.size + ' component(s)');
   }
 
   flipSelected() {
-    if (!this.selected) return;
-    const comp = this.components.find(c => c.id === this.selected);
-    if (!comp) return;
-
-    if (CE_TWO_TERM.has(comp.type)) {
-      // Flip: swap pin 1 and pin 2 (reverse direction)
-      const tmpX = comp.x, tmpY = comp.y;
-      comp.x = comp.toX; comp.y = comp.toY;
-      comp.toX = tmpX; comp.toY = tmpY;
-    } else {
-      // Point components: toggle orient
-      comp.orient = comp.orient === 'horizontal' ? 'vertical' : 'horizontal';
+    if (this.selected.size === 0) return;
+    for (const id of this.selected) {
+      const comp = this.components.find(c => c.id === id);
+      if (!comp) continue;
+      if (CE_TWO_TERM.has(comp.type)) {
+        const t = comp.x; comp.x = comp.toX; comp.toX = t;
+        const t2 = comp.y; comp.y = comp.toY; comp.toY = t2;
+      } else {
+        comp.orient = comp.orient === 'horizontal' ? 'vertical' : 'horizontal';
+      }
+      this._clearWaypointsForComponent(id);
     }
-
-    this._clearWaypointsForComponent(comp.id);
-    this._pushUndo({ type: 'flip', id: comp.id });
+    this._pushUndo({ type: 'flip', ids: [...this.selected] });
     this.render();
-    this._setStatus('Flipped ' + comp.id);
+    this._setStatus('Flipped ' + this.selected.size + ' component(s)');
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // COPY / PASTE
+  // ═══════════════════════════════════════════════════════════════════
+
+  copySelected() {
+    if (this.selected.size === 0) return;
+    const ids = this.selected;
+    const comps = this.components.filter(c => ids.has(c.id)).map(c => ({ ...c }));
+    const conns = this.connections.filter(c => {
+      const fId = c.from.split('.')[0], tId = c.to.split('.')[0];
+      return ids.has(fId) && ids.has(tId);
+    }).map(c => ({ from: c.from, to: c.to }));
+    this._clipboard = { components: comps, connections: conns };
+    this._setStatus('Copied ' + comps.length + ' component(s)');
+  }
+
+  paste() {
+    if (!this._clipboard) return;
+    const offset = 30; // paste offset
+    const idMap = {}; // old id → new id
+
+    // Clone components with new IDs and offset positions
+    const newComps = this._clipboard.components.map(c => {
+      const newId = this._genId(c.type);
+      idMap[c.id] = newId;
+      const nc = { ...c, id: newId, label: newId };
+      nc.x = (nc.x || 0) + offset;
+      nc.y = (nc.y || 0) + offset;
+      if (nc.toX !== undefined) { nc.toX += offset; nc.toY += offset; }
+      return nc;
+    });
+
+    // Clone connections with remapped IDs
+    const newConns = this._clipboard.connections.map(c => {
+      const fParts = c.from.split('.');
+      const tParts = c.to.split('.');
+      return {
+        from: (idMap[fParts[0]] || fParts[0]) + '.' + fParts[1],
+        to: (idMap[tParts[0]] || tParts[0]) + '.' + tParts[1],
+      };
+    });
+
+    newComps.forEach(c => this.components.push(c));
+    newConns.forEach(c => this.connections.push(c));
+
+    this._pushUndo({ type: 'paste', comps: newComps.map(c => ({ ...c })), connections: newConns });
+
+    // Select the pasted components
+    this.selected.clear();
+    newComps.forEach(c => this.selected.add(c.id));
+
+    this.render();
+    this._setStatus('Pasted ' + newComps.length + ' component(s)');
   }
 
   // ═══════════════════════════════════════════════════════════════════
   // SELECTION + PROPERTIES
   // ═══════════════════════════════════════════════════════════════════
 
-  _select(id) {
-    this.selected = id;
+  _select(id, addToSelection) {
     this.selectedWire = null;
+    if (id === null) {
+      this.selected.clear();
+    } else if (addToSelection) {
+      if (this.selected.has(id)) this.selected.delete(id);
+      else this.selected.add(id);
+    } else {
+      this.selected.clear();
+      this.selected.add(id);
+    }
     this._updateProps();
     this.render();
   }
@@ -1025,12 +1092,17 @@ class CircuitEditor {
   }
 
   _updateProps() {
-    if (!this.selected) {
-      this._propsEl.innerHTML = '<h3>Properties</h3><div class="ce-props-empty">Select a component</div>';
+    if (this.selected.size === 0) {
+      this._propsEl.innerHTML = '<div class="ce-props-empty">Select a component</div>';
       return;
     }
 
-    const comp = this.components.find(c => c.id === this.selected);
+    if (this.selected.size > 1) {
+      this._propsEl.innerHTML = `<div class="ce-props-empty">${this.selected.size} components selected<br><small>R=rotate, F=flip, Del=delete<br>Ctrl+C=copy, Ctrl+V=paste</small></div>`;
+      return;
+    }
+
+    const comp = this.components.find(c => this.selected.has(c.id));
     if (!comp) return;
 
     let html = `<h3>Properties</h3>`;
@@ -1159,12 +1231,22 @@ class CircuitEditor {
     } else if (cmd.type === 'wire-move') {
       const conn = this.connections[cmd.connIdx];
       if (conn) conn.waypoints = cmd.oldWaypoints ? cmd.oldWaypoints.map(wp => [...wp]) : undefined;
+    } else if (cmd.type === 'delete-multi') {
+      cmd.comps.forEach(c => this.components.push({ ...c }));
+      cmd.connections.forEach(c => this.connections.push({ ...c }));
+    } else if (cmd.type === 'paste') {
+      cmd.comps.forEach(pc => {
+        this.components = this.components.filter(c => c.id !== pc.id);
+      });
+      cmd.connections.forEach(pc => {
+        this.connections = this.connections.filter(c => !(c.from === pc.from && c.to === pc.to));
+      });
     } else if (cmd.type === 'rotate' || cmd.type === 'flip') {
-      // Reverse by doing the same operation again (both are their own inverse)
-      const comp = this.components.find(c => c.id === cmd.id);
-      if (comp) {
+      const ids = cmd.ids || [cmd.id];
+      for (const id of ids) {
+        const comp = this.components.find(c => c.id === id);
+        if (!comp) continue;
         if (cmd.type === 'rotate') {
-          // Rotate 3 more times = undo 1 rotation (or just rotate -90)
           if (CE_TWO_TERM.has(comp.type)) {
             const cx = (comp.x + comp.toX) / 2, cy = (comp.y + comp.toY) / 2;
             const dx = comp.toX - comp.x, dy = comp.toY - comp.y;
@@ -1174,7 +1256,6 @@ class CircuitEditor {
             comp.orient = comp.orient === 'horizontal' ? 'vertical' : 'horizontal';
           }
         } else {
-          // Flip is its own inverse
           if (CE_TWO_TERM.has(comp.type)) {
             const t = comp.x; comp.x = comp.toX; comp.toX = t;
             const t2 = comp.y; comp.y = comp.toY; comp.toY = t2;
@@ -1182,7 +1263,7 @@ class CircuitEditor {
             comp.orient = comp.orient === 'horizontal' ? 'vertical' : 'horizontal';
           }
         }
-        this._clearWaypointsForComponent(comp.id);
+        this._clearWaypointsForComponent(id);
       }
     } else if (cmd.type === 'edit') {
       const comp = this.components.find(c => c.id === cmd.id);
@@ -1217,10 +1298,21 @@ class CircuitEditor {
     } else if (cmd.type === 'wire-move') {
       const conn = this.connections[cmd.connIdx];
       if (conn) conn.waypoints = cmd.newWaypoints ? cmd.newWaypoints.map(wp => [...wp]) : undefined;
+    } else if (cmd.type === 'delete-multi') {
+      cmd.comps.forEach(c => {
+        this.components = this.components.filter(x => x.id !== c.id);
+      });
+      cmd.connections.forEach(c => {
+        this.connections = this.connections.filter(x => !(x.from === c.from && x.to === c.to));
+      });
+    } else if (cmd.type === 'paste') {
+      cmd.comps.forEach(c => this.components.push({ ...c }));
+      cmd.connections.forEach(c => this.connections.push({ ...c }));
     } else if (cmd.type === 'rotate' || cmd.type === 'flip') {
-      // Redo = apply the same transform again
-      const comp = this.components.find(c => c.id === cmd.id);
-      if (comp) {
+      const ids = cmd.ids || [cmd.id];
+      for (const id of ids) {
+        const comp = this.components.find(c => c.id === id);
+        if (!comp) continue;
         if (cmd.type === 'rotate') {
           if (CE_TWO_TERM.has(comp.type)) {
             const cx = (comp.x + comp.toX) / 2, cy = (comp.y + comp.toY) / 2;
@@ -1238,7 +1330,7 @@ class CircuitEditor {
             comp.orient = comp.orient === 'horizontal' ? 'vertical' : 'horizontal';
           }
         }
-        this._clearWaypointsForComponent(comp.id);
+        this._clearWaypointsForComponent(id);
       }
     } else if (cmd.type === 'edit') {
       const comp = this.components.find(c => c.id === cmd.id);
@@ -1409,24 +1501,26 @@ class CircuitEditor {
   }
 
   _addSelectionHighlight(svg) {
-    if (!this.selected) return;
-    const comp = this.components.find(c => c.id === this.selected);
-    if (!comp) return;
-    const bounds = this._compBounds(comp);
-    if (!bounds) return;
+    if (this.selected.size === 0) return;
+    for (const id of this.selected) {
+      const comp = this.components.find(c => c.id === id);
+      if (!comp) continue;
+      const bounds = this._compBounds(comp);
+      if (!bounds) continue;
 
-    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    rect.setAttribute('x', bounds.x - 4);
-    rect.setAttribute('y', bounds.y - 4);
-    rect.setAttribute('width', bounds.w + 8);
-    rect.setAttribute('height', bounds.h + 8);
-    rect.setAttribute('fill', 'none');
-    rect.setAttribute('stroke', 'var(--accent)');
-    rect.setAttribute('stroke-width', '2');
-    rect.setAttribute('stroke-dasharray', '4 2');
-    rect.setAttribute('rx', '4');
-    rect.setAttribute('opacity', '0.7');
-    svg.appendChild(rect);
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('x', bounds.x - 4);
+      rect.setAttribute('y', bounds.y - 4);
+      rect.setAttribute('width', bounds.w + 8);
+      rect.setAttribute('height', bounds.h + 8);
+      rect.setAttribute('fill', 'none');
+      rect.setAttribute('stroke', 'var(--accent)');
+      rect.setAttribute('stroke-width', '2');
+      rect.setAttribute('stroke-dasharray', '4 2');
+      rect.setAttribute('rx', '4');
+      rect.setAttribute('opacity', '0.7');
+      svg.appendChild(rect);
+    }
   }
 
   _addWireHitAreas(svg) {
@@ -1755,7 +1849,7 @@ class CircuitEditor {
           const num = parseInt((c.id || '').replace(/\D/g, '') || '0');
           if (num >= this._nextId) this._nextId = num + 1;
         });
-        this.selected = null;
+        this.selected.clear();
         this.selectedWire = null;
         this._undoStack = [];
         this._redoStack = [];
@@ -1817,8 +1911,9 @@ class CircuitEditor {
     }
 
     // Highlight selected component's line by selecting it in the textarea
-    if (this.selected && compLineIdx[this.selected] !== undefined) {
-      const idx = compLineIdx[this.selected];
+    const firstSelected = this.selected.size === 1 ? [...this.selected][0] : null;
+    if (firstSelected && compLineIdx[firstSelected] !== undefined) {
+      const idx = compLineIdx[firstSelected];
       const before = lines.slice(0, idx).join('\n').length + 1;
       const lineLen = lines[idx].length;
       this._codeEl.setSelectionRange(before, before + lineLen);
@@ -1880,7 +1975,7 @@ class CircuitEditor {
         if (num >= this._nextId) this._nextId = num + 1;
       });
 
-      this.selected = null;
+      this.selected.clear();
       this.selectedWire = null;
       this._codeManuallyEdited = false;
       this._undoStack = [];
