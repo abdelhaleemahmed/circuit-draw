@@ -527,8 +527,9 @@ registerComponent('battery', 'point', (g, ll, x, y, comp, terms, col) => {
     grp.appendChild(lineEl(x - plateS / 2, top + sp * 3, x + plateS / 2, top + sp * 3, 'var(--text)', sw));
     grp.appendChild(lineEl(x, top + sp * 3, x, leadBot, 'var(--text)', sw));
     const symSize = _symSize(10, sw);
-    grp.appendChild(textEl(x + plateL / 2 + 6, top + 2, '+', { size: symSize, anchor: 'start' }));
-    grp.appendChild(textEl(x + plateS / 2 + 6, top + sp * 3 + 2, '\u2212', { size: symSize, anchor: 'start' }));
+    const symOff = 4 + sw;
+    grp.appendChild(textEl(x + plateL / 2 + symOff, top + 2, '+', { size: symSize, anchor: 'start' }));
+    grp.appendChild(textEl(x + plateS / 2 + symOff, top + sp * 3 + 2, '\u2212', { size: symSize, anchor: 'start' }));
     terms.set(comp.id, '+', x, leadTop);
     terms.set(comp.id, '-', x, leadBot);
   } else {
@@ -542,8 +543,9 @@ registerComponent('battery', 'point', (g, ll, x, y, comp, terms, col) => {
     grp.appendChild(lineEl(left + sp * 3, y - plateS / 2, left + sp * 3, y + plateS / 2, 'var(--text)', sw));
     grp.appendChild(lineEl(left + sp * 3, y, leadR, y, 'var(--text)', sw));
     const symSize = _symSize(10, sw);
-    grp.appendChild(textEl(left, y - plateL / 2 - 4, '+', { size: symSize }));
-    grp.appendChild(textEl(left + sp * 3, y - plateS / 2 - 4, '\u2212', { size: symSize }));
+    const symOff = 2 + sw;
+    grp.appendChild(textEl(left, y - plateL / 2 - symOff, '+', { size: symSize }));
+    grp.appendChild(textEl(left + sp * 3, y - plateS / 2 - symOff, '\u2212', { size: symSize }));
     terms.set(comp.id, '+', leadL, y);
     terms.set(comp.id, '-', leadR, y);
   }
@@ -719,11 +721,11 @@ registerComponent('opamp', 'point', (g, ll, x, y, comp, terms, col) => {
   }));
   col.addRect({ x: left, y: top, w, h });
 
-  // + and - labels inside
-  const inOffset = w * 0.25;
+  // + and - labels inside triangle
+  const inOffset = w * 0.2 + sw;
   const symSize = _symSize(12, sw);
-  g.appendChild(textEl(left + inOffset, y - h * 0.22, '\u2212', { size: symSize, color }));
-  g.appendChild(textEl(left + inOffset, y + h * 0.28, '+', { size: symSize, color }));
+  g.appendChild(textEl(left + inOffset, y - h * 0.15, '\u2212', { size: symSize, color }));
+  g.appendChild(textEl(left + inOffset, y + h * 0.2, '+', { size: symSize, color }));
 
   // Input leads
   const inY_neg = y - h / 3;
