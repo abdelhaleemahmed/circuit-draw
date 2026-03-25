@@ -526,10 +526,9 @@ registerComponent('battery', 'point', (g, ll, x, y, comp, terms, col) => {
     grp.appendChild(lineEl(x - plateL / 2, top + sp * 2, x + plateL / 2, top + sp * 2, 'var(--text)', sw));
     grp.appendChild(lineEl(x - plateS / 2, top + sp * 3, x + plateS / 2, top + sp * 3, 'var(--text)', sw));
     grp.appendChild(lineEl(x, top + sp * 3, x, leadBot, 'var(--text)', sw));
-    const symSize = _symSize(10, sw);
-    const symOff = 4 + sw;
-    grp.appendChild(textEl(x + plateL / 2 + symOff, top + 2, '+', { size: symSize, anchor: 'start' }));
-    grp.appendChild(textEl(x + plateS / 2 + symOff, top + sp * 3 + 2, '\u2212', { size: symSize, anchor: 'start' }));
+    const symX = x + plateL / 2 + 6;
+    grp.appendChild(textEl(symX, top + 5, '+', { size: 10, anchor: 'start' }));
+    grp.appendChild(textEl(symX, top + sp * 3 + 5, '\u2212', { size: 10, anchor: 'start' }));
     terms.set(comp.id, '+', x, leadTop);
     terms.set(comp.id, '-', x, leadBot);
   } else {
@@ -542,10 +541,9 @@ registerComponent('battery', 'point', (g, ll, x, y, comp, terms, col) => {
     grp.appendChild(lineEl(left + sp * 2, y - plateL / 2, left + sp * 2, y + plateL / 2, 'var(--text)', sw));
     grp.appendChild(lineEl(left + sp * 3, y - plateS / 2, left + sp * 3, y + plateS / 2, 'var(--text)', sw));
     grp.appendChild(lineEl(left + sp * 3, y, leadR, y, 'var(--text)', sw));
-    const symSize = _symSize(10, sw);
-    const symOff = 2 + sw;
-    grp.appendChild(textEl(left, y - plateL / 2 - symOff, '+', { size: symSize }));
-    grp.appendChild(textEl(left + sp * 3, y - plateS / 2 - symOff, '\u2212', { size: symSize }));
+    const symY = y - plateL / 2 - 4;
+    grp.appendChild(textEl(left, symY, '+', { size: 10 }));
+    grp.appendChild(textEl(left + sp * 3, symY, '\u2212', { size: 10 }));
     terms.set(comp.id, '+', leadL, y);
     terms.set(comp.id, '-', leadR, y);
   }
@@ -593,18 +591,17 @@ registerComponent('voltage_source', 'point', (g, ll, x, y, comp, terms, col) => 
   const isV = (comp.orient || 'vertical') === 'vertical';
 
   const sw = _sw(comp);
-  const symSize = _symSize(11, sw);
   grp.appendChild(circleEl(x, y, r, 'none', 'var(--text)', sw));
   if (isV) {
-    grp.appendChild(textEl(x, y - 4, '+', { size: symSize }));
-    grp.appendChild(textEl(x, y + 10, '\u2212', { size: symSize }));
+    grp.appendChild(textEl(x, y - 4, '+', { size: 11 }));
+    grp.appendChild(textEl(x, y + 10, '\u2212', { size: 11 }));
     grp.appendChild(lineEl(x, y - r, x, y - r - 10, 'var(--text)', sw));
     grp.appendChild(lineEl(x, y + r, x, y + r + 10, 'var(--text)', sw));
     terms.set(comp.id, '+', x, y - r - 10);
     terms.set(comp.id, '-', x, y + r + 10);
   } else {
-    grp.appendChild(textEl(x - 5, y + 4, '+', { size: symSize }));
-    grp.appendChild(textEl(x + 5, y + 4, '\u2212', { size: symSize }));
+    grp.appendChild(textEl(x - 5, y + 4, '+', { size: 11 }));
+    grp.appendChild(textEl(x + 5, y + 4, '\u2212', { size: 11 }));
     grp.appendChild(lineEl(x - r, y, x - r - 10, y, 'var(--text)', _sw(comp)));
     grp.appendChild(lineEl(x + r, y, x + r + 10, y, 'var(--text)', _sw(comp)));
     terms.set(comp.id, '+', x - r - 10, y);
@@ -721,15 +718,13 @@ registerComponent('opamp', 'point', (g, ll, x, y, comp, terms, col) => {
   }));
   col.addRect({ x: left, y: top, w, h });
 
-  // + and - labels inside triangle
-  const inOffset = w * 0.2 + sw;
-  const symSize = _symSize(12, sw);
-  g.appendChild(textEl(left + inOffset, y - h * 0.15, '\u2212', { size: symSize, color }));
-  g.appendChild(textEl(left + inOffset, y + h * 0.2, '+', { size: symSize, color }));
-
   // Input leads
   const inY_neg = y - h / 3;
   const inY_pos = y + h / 3;
+
+  // + and - labels inside triangle, vertically centered with input leads
+  g.appendChild(textEl(left + 12, inY_neg + 4, '\u2212', { size: 12, color }));
+  g.appendChild(textEl(left + 12, inY_pos + 4, '+', { size: 12, color }));
   g.appendChild(lineEl(left - pinLen, inY_neg, left, inY_neg, 'var(--text)', _sw(comp)));
   g.appendChild(lineEl(left - pinLen, inY_pos, left, inY_pos, 'var(--text)', _sw(comp)));
   // Output lead
