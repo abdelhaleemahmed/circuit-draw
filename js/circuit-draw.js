@@ -509,36 +509,36 @@ registerComponent('switch', 'twoterm', (g, ll, x1, y1, x2, y2, comp, terms, col)
 // ── Battery ─────────────────────────────────────────────────────────
 registerComponent('battery', 'point', (g, ll, x, y, comp, terms, col) => {
   const isV = (comp.orient || 'vertical') === 'vertical';
-  const sp = 6, lw = 16, sw = 8;
+  const sw = _sw(comp);
+  const sp = 6, plateL = 16, plateS = 8;
   const grp = svgEl('g');
 
   if (isV) {
     const top = y - sp * 1.5;
     const leadTop = top - 10;
     const leadBot = top + sp * 3 + 10;
-    grp.appendChild(lineEl(x, leadTop, x, top, 'var(--text)', 2));
-    grp.appendChild(lineEl(x - lw / 2, top, x + lw / 2, top, 'var(--text)', 2));
-    grp.appendChild(lineEl(x - sw / 2, top + sp, x + sw / 2, top + sp, 'var(--text)', 2));
-    grp.appendChild(lineEl(x - lw / 2, top + sp * 2, x + lw / 2, top + sp * 2, 'var(--text)', 2));
-    grp.appendChild(lineEl(x - sw / 2, top + sp * 3, x + sw / 2, top + sp * 3, 'var(--text)', 2));
-    grp.appendChild(lineEl(x, top + sp * 3, x, leadBot, 'var(--text)', 2));
-    grp.appendChild(textEl(x + lw / 2 + 6, top + 2, '+', { size: 10, anchor: 'start' }));
-    grp.appendChild(textEl(x + sw / 2 + 6, top + sp * 3 + 2, '\u2212', { size: 10, anchor: 'start' }));
-    // Terminals at the actual lead endpoints
+    grp.appendChild(lineEl(x, leadTop, x, top, 'var(--text)', sw));
+    grp.appendChild(lineEl(x - plateL / 2, top, x + plateL / 2, top, 'var(--text)', sw));
+    grp.appendChild(lineEl(x - plateS / 2, top + sp, x + plateS / 2, top + sp, 'var(--text)', sw));
+    grp.appendChild(lineEl(x - plateL / 2, top + sp * 2, x + plateL / 2, top + sp * 2, 'var(--text)', sw));
+    grp.appendChild(lineEl(x - plateS / 2, top + sp * 3, x + plateS / 2, top + sp * 3, 'var(--text)', sw));
+    grp.appendChild(lineEl(x, top + sp * 3, x, leadBot, 'var(--text)', sw));
+    grp.appendChild(textEl(x + plateL / 2 + 6, top + 2, '+', { size: 10, anchor: 'start' }));
+    grp.appendChild(textEl(x + plateS / 2 + 6, top + sp * 3 + 2, '\u2212', { size: 10, anchor: 'start' }));
     terms.set(comp.id, '+', x, leadTop);
     terms.set(comp.id, '-', x, leadBot);
   } else {
     const left = x - sp * 1.5;
     const leadL = left - 10;
     const leadR = left + sp * 3 + 10;
-    grp.appendChild(lineEl(leadL, y, left, y, 'var(--text)', 2));
-    grp.appendChild(lineEl(left, y - lw / 2, left, y + lw / 2, 'var(--text)', 2));
-    grp.appendChild(lineEl(left + sp, y - sw / 2, left + sp, y + sw / 2, 'var(--text)', 2));
-    grp.appendChild(lineEl(left + sp * 2, y - lw / 2, left + sp * 2, y + lw / 2, 'var(--text)', 2));
-    grp.appendChild(lineEl(left + sp * 3, y - sw / 2, left + sp * 3, y + sw / 2, 'var(--text)', 2));
-    grp.appendChild(lineEl(left + sp * 3, y, leadR, y, 'var(--text)', 2));
-    grp.appendChild(textEl(left, y - lw / 2 - 4, '+', { size: 10 }));
-    grp.appendChild(textEl(left + sp * 3, y - sw / 2 - 4, '\u2212', { size: 10 }));
+    grp.appendChild(lineEl(leadL, y, left, y, 'var(--text)', sw));
+    grp.appendChild(lineEl(left, y - plateL / 2, left, y + plateL / 2, 'var(--text)', sw));
+    grp.appendChild(lineEl(left + sp, y - plateS / 2, left + sp, y + plateS / 2, 'var(--text)', sw));
+    grp.appendChild(lineEl(left + sp * 2, y - plateL / 2, left + sp * 2, y + plateL / 2, 'var(--text)', sw));
+    grp.appendChild(lineEl(left + sp * 3, y - plateS / 2, left + sp * 3, y + plateS / 2, 'var(--text)', sw));
+    grp.appendChild(lineEl(left + sp * 3, y, leadR, y, 'var(--text)', sw));
+    grp.appendChild(textEl(left, y - plateL / 2 - 4, '+', { size: 10 }));
+    grp.appendChild(textEl(left + sp * 3, y - plateS / 2 - 4, '\u2212', { size: 10 }));
     terms.set(comp.id, '+', leadL, y);
     terms.set(comp.id, '-', leadR, y);
   }
@@ -562,15 +562,15 @@ registerComponent('ground', 'point', (g, ll, x, y, comp, terms, col) => {
   const widths = [16, 10, 4], sp = 4;
 
   if ((comp.orient || 'vertical') === 'vertical') {
-    grp.appendChild(lineEl(x, y, x, y + 8, 'var(--text)', 2));
+    grp.appendChild(lineEl(x, y, x, y + 8, 'var(--text)', _sw(comp)));
     widths.forEach((w, i) => {
-      grp.appendChild(lineEl(x - w / 2, y + 8 + i * sp, x + w / 2, y + 8 + i * sp, 'var(--text)', 2));
+      grp.appendChild(lineEl(x - w / 2, y + 8 + i * sp, x + w / 2, y + 8 + i * sp, 'var(--text)', _sw(comp)));
     });
     terms.set(comp.id, 'gnd', x, y);
   } else {
-    grp.appendChild(lineEl(x, y, x + 8, y, 'var(--text)', 2));
+    grp.appendChild(lineEl(x, y, x + 8, y, 'var(--text)', _sw(comp)));
     widths.forEach((w, i) => {
-      grp.appendChild(lineEl(x + 8 + i * sp, y - w / 2, x + 8 + i * sp, y + w / 2, 'var(--text)', 2));
+      grp.appendChild(lineEl(x + 8 + i * sp, y - w / 2, x + 8 + i * sp, y + w / 2, 'var(--text)', _sw(comp)));
     });
     terms.set(comp.id, 'gnd', x, y);
   }
@@ -585,19 +585,19 @@ registerComponent('voltage_source', 'point', (g, ll, x, y, comp, terms, col) => 
   const grp = svgEl('g');
   const isV = (comp.orient || 'vertical') === 'vertical';
 
-  grp.appendChild(circleEl(x, y, r, 'none', 'var(--text)', 2));
+  grp.appendChild(circleEl(x, y, r, 'none', 'var(--text)', _sw(comp)));
   if (isV) {
     grp.appendChild(textEl(x, y - 4, '+', { size: 11 }));
     grp.appendChild(textEl(x, y + 10, '\u2212', { size: 11 }));
-    grp.appendChild(lineEl(x, y - r, x, y - r - 10, 'var(--text)', 2));
-    grp.appendChild(lineEl(x, y + r, x, y + r + 10, 'var(--text)', 2));
+    grp.appendChild(lineEl(x, y - r, x, y - r - 10, 'var(--text)', _sw(comp)));
+    grp.appendChild(lineEl(x, y + r, x, y + r + 10, 'var(--text)', _sw(comp)));
     terms.set(comp.id, '+', x, y - r - 10);
     terms.set(comp.id, '-', x, y + r + 10);
   } else {
     grp.appendChild(textEl(x - 5, y + 4, '+', { size: 11 }));
     grp.appendChild(textEl(x + 5, y + 4, '\u2212', { size: 11 }));
-    grp.appendChild(lineEl(x - r, y, x - r - 10, y, 'var(--text)', 2));
-    grp.appendChild(lineEl(x + r, y, x + r + 10, y, 'var(--text)', 2));
+    grp.appendChild(lineEl(x - r, y, x - r - 10, y, 'var(--text)', _sw(comp)));
+    grp.appendChild(lineEl(x + r, y, x + r + 10, y, 'var(--text)', _sw(comp)));
     terms.set(comp.id, '+', x - r - 10, y);
     terms.set(comp.id, '-', x + r + 10, y);
   }
@@ -634,25 +634,25 @@ registerComponent('ic', 'point', (g, ll, x, y, comp, terms, col) => {
     switch (side) {
       case 'left':
         px = rx - pinLen; py = y;
-        g.appendChild(lineEl(px, py, rx, py, 'var(--text)', 2));
+        g.appendChild(lineEl(px, py, rx, py, 'var(--text)', _sw(comp)));
         tx = px - 3; ty = py - 4; anchor = 'end';
         terms.set(comp.id, name, px, py);
         break;
       case 'right':
         px = rx + w + pinLen; py = y;
-        g.appendChild(lineEl(rx + w, py, px, py, 'var(--text)', 2));
+        g.appendChild(lineEl(rx + w, py, px, py, 'var(--text)', _sw(comp)));
         tx = px + 3; ty = py - 4; anchor = 'start';
         terms.set(comp.id, name, px, py);
         break;
       case 'top':
         px = x; py = ry - pinLen;
-        g.appendChild(lineEl(px, py, px, ry, 'var(--text)', 2));
+        g.appendChild(lineEl(px, py, px, ry, 'var(--text)', _sw(comp)));
         tx = px + 8; ty = py - 3; anchor = 'start';
         terms.set(comp.id, name, px, py);
         break;
       case 'bottom':
         px = x; py = ry + h + pinLen;
-        g.appendChild(lineEl(px, ry + h, px, py, 'var(--text)', 2));
+        g.appendChild(lineEl(px, ry + h, px, py, 'var(--text)', _sw(comp)));
         tx = px + 8; ty = py + 10; anchor = 'start';
         terms.set(comp.id, name, px, py);
         break;
@@ -678,7 +678,7 @@ registerComponent('pot', 'twoterm', (g, ll, x1, y1, x2, y2, comp, terms, col) =>
   d += `L${lead + body},0 L${len},0`;
 
   const grp = svgEl('g', { transform: `translate(${x1},${y1}) rotate(${deg(a)})` });
-  grp.appendChild(pathEl(d, comp.color || '#2980b9', 2));
+  grp.appendChild(pathEl(d, comp.color || '#2980b9', _sw(comp)));
   // Arrow through body (diagonal)
   const mid = len / 2;
   grp.appendChild(pathEl(`M${mid - 12},${amp + 8} L${mid + 4},${-amp - 4}`, comp.color || '#2980b9', 1.5));
@@ -718,10 +718,10 @@ registerComponent('opamp', 'point', (g, ll, x, y, comp, terms, col) => {
   // Input leads
   const inY_neg = y - h / 3;
   const inY_pos = y + h / 3;
-  g.appendChild(lineEl(left - pinLen, inY_neg, left, inY_neg, 'var(--text)', 2));
-  g.appendChild(lineEl(left - pinLen, inY_pos, left, inY_pos, 'var(--text)', 2));
+  g.appendChild(lineEl(left - pinLen, inY_neg, left, inY_neg, 'var(--text)', _sw(comp)));
+  g.appendChild(lineEl(left - pinLen, inY_pos, left, inY_pos, 'var(--text)', _sw(comp)));
   // Output lead
-  g.appendChild(lineEl(right, y, right + pinLen, y, 'var(--text)', 2));
+  g.appendChild(lineEl(right, y, right + pinLen, y, 'var(--text)', _sw(comp)));
 
   // Terminals
   terms.set(comp.id, 'in-', left - pinLen, inY_neg);
@@ -730,8 +730,8 @@ registerComponent('opamp', 'point', (g, ll, x, y, comp, terms, col) => {
 
   // Optional V+ / V- power pins
   if (comp.showPower) {
-    g.appendChild(lineEl(x, top, x, top - pinLen, 'var(--text)', 2));
-    g.appendChild(lineEl(x, bot, x, bot + pinLen, 'var(--text)', 2));
+    g.appendChild(lineEl(x, top, x, top - pinLen, 'var(--text)', _sw(comp)));
+    g.appendChild(lineEl(x, bot, x, bot + pinLen, 'var(--text)', _sw(comp)));
     terms.set(comp.id, 'V+', x, top - pinLen);
     terms.set(comp.id, 'V-', x, bot + pinLen);
   }
@@ -913,10 +913,10 @@ registerComponent('fuse', 'twoterm', (g, ll, x1, y1, x2, y2, comp, terms, col) =
   const color = comp.color || 'var(--text)';
 
   const grp = svgEl('g', { transform: `translate(${x1},${y1}) rotate(${deg(a)})` });
-  grp.appendChild(pathEl(`M0,0 L${lead},0`, color, 2));
-  grp.appendChild(rectEl(lead, -6, body, 12, 'none', color, 1.5, 2));
-  grp.appendChild(pathEl(`M${lead},0 L${lead + body},0`, color, 1));
-  grp.appendChild(pathEl(`M${lead + body},0 L${len},0`, color, 2));
+  grp.appendChild(pathEl(`M0,0 L${lead},0`, color, _sw(comp)));
+  grp.appendChild(rectEl(lead, -6, body, 12, 'none', color, _sw(comp), 2));
+  grp.appendChild(pathEl(`M${lead},0 L${lead + body},0`, color, _sw(comp) * 0.5));
+  grp.appendChild(pathEl(`M${lead + body},0 L${len},0`, color, _sw(comp)));
 
   g.appendChild(grp);
   terms.set(comp.id, '1', x1, y1);
@@ -931,17 +931,17 @@ registerComponent('motor', 'point', (g, ll, x, y, comp, terms, col) => {
   const isV = (comp.orient || 'vertical') === 'vertical';
   const grp = svgEl('g');
 
-  grp.appendChild(circleEl(x, y, r, 'none', color, 2));
+  grp.appendChild(circleEl(x, y, r, 'none', color, _sw(comp)));
   grp.appendChild(textEl(x, y + 4, 'M', { size: 14, weight: '700', color }));
 
   if (isV) {
-    grp.appendChild(lineEl(x, y - r, x, y - r - pinLen, color, 2));
-    grp.appendChild(lineEl(x, y + r, x, y + r + pinLen, color, 2));
+    grp.appendChild(lineEl(x, y - r, x, y - r - pinLen, color, _sw(comp)));
+    grp.appendChild(lineEl(x, y + r, x, y + r + pinLen, color, _sw(comp)));
     terms.set(comp.id, '+', x, y - r - pinLen);
     terms.set(comp.id, '-', x, y + r + pinLen);
   } else {
-    grp.appendChild(lineEl(x - r, y, x - r - pinLen, y, color, 2));
-    grp.appendChild(lineEl(x + r, y, x + r + pinLen, y, color, 2));
+    grp.appendChild(lineEl(x - r, y, x - r - pinLen, y, color, _sw(comp)));
+    grp.appendChild(lineEl(x + r, y, x + r + pinLen, y, color, _sw(comp)));
     terms.set(comp.id, '+', x - r - pinLen, y);
     terms.set(comp.id, '-', x + r + pinLen, y);
   }
@@ -983,14 +983,14 @@ registerComponent('transformer', 'point', (g, ll, x, y, comp, terms, col) => {
     }));
   }
   // Core lines
-  grp.appendChild(lineEl(x - 2, y - h / 2 - 2, x - 2, y + h / 2 + 2, color, 1.5));
-  grp.appendChild(lineEl(x + 2, y - h / 2 - 2, x + 2, y + h / 2 + 2, color, 1.5));
+  grp.appendChild(lineEl(x - 2, y - h / 2 - 2, x - 2, y + h / 2 + 2, color, _sw(comp)));
+  grp.appendChild(lineEl(x + 2, y - h / 2 - 2, x + 2, y + h / 2 + 2, color, _sw(comp)));
 
   // Leads
-  grp.appendChild(lineEl(x - 8, y - h / 2, x - w / 2 - pinLen, y - h / 2, color, 2));
-  grp.appendChild(lineEl(x - 8, y + h / 2, x - w / 2 - pinLen, y + h / 2, color, 2));
-  grp.appendChild(lineEl(x + 8, y - h / 2, x + w / 2 + pinLen, y - h / 2, color, 2));
-  grp.appendChild(lineEl(x + 8, y + h / 2, x + w / 2 + pinLen, y + h / 2, color, 2));
+  grp.appendChild(lineEl(x - 8, y - h / 2, x - w / 2 - pinLen, y - h / 2, color, _sw(comp)));
+  grp.appendChild(lineEl(x - 8, y + h / 2, x - w / 2 - pinLen, y + h / 2, color, _sw(comp)));
+  grp.appendChild(lineEl(x + 8, y - h / 2, x + w / 2 + pinLen, y - h / 2, color, _sw(comp)));
+  grp.appendChild(lineEl(x + 8, y + h / 2, x + w / 2 + pinLen, y + h / 2, color, _sw(comp)));
 
   g.appendChild(grp);
   terms.set(comp.id, 'P1', x - w / 2 - pinLen, y - h / 2);
@@ -1031,15 +1031,15 @@ registerComponent('relay', 'point', (g, ll, x, y, comp, terms, col) => {
   const sx = x + 4, sy = y;
   grp.appendChild(circleEl(sx, sy + h * 0.3, 2, color));
   grp.appendChild(circleEl(sx + w / 2 - 8, sy - h * 0.2, 2, color));
-  grp.appendChild(lineEl(sx, sy + h * 0.3, sx + w / 2 - 10, sy - h * 0.3, color, 2));
+  grp.appendChild(lineEl(sx, sy + h * 0.3, sx + w / 2 - 10, sy - h * 0.3, color, _sw(comp)));
   // Normally open contact
-  grp.appendChild(lineEl(sx + w / 2 - 8, sy - h * 0.2, sx + w / 2 - 8, sy - h / 2, color, 2));
+  grp.appendChild(lineEl(sx + w / 2 - 8, sy - h * 0.2, sx + w / 2 - 8, sy - h / 2, color, _sw(comp)));
 
   // Leads
-  grp.appendChild(lineEl(x - w / 2, y - h / 4, x - w / 2 - pinLen, y - h / 4, color, 2));
-  grp.appendChild(lineEl(x - w / 2, y + h / 4, x - w / 2 - pinLen, y + h / 4, color, 2));
-  grp.appendChild(lineEl(sx, sy + h * 0.3, sx, sy + h / 2 + pinLen, color, 2));
-  grp.appendChild(lineEl(sx + w / 2 - 8, sy - h / 2, sx + w / 2 - 8, sy - h / 2 - pinLen, color, 2));
+  grp.appendChild(lineEl(x - w / 2, y - h / 4, x - w / 2 - pinLen, y - h / 4, color, _sw(comp)));
+  grp.appendChild(lineEl(x - w / 2, y + h / 4, x - w / 2 - pinLen, y + h / 4, color, _sw(comp)));
+  grp.appendChild(lineEl(sx, sy + h * 0.3, sx, sy + h / 2 + pinLen, color, _sw(comp)));
+  grp.appendChild(lineEl(sx + w / 2 - 8, sy - h / 2, sx + w / 2 - 8, sy - h / 2 - pinLen, color, _sw(comp)));
 
   g.appendChild(grp);
   terms.set(comp.id, 'C1', x - w / 2 - pinLen, y - h / 4);
