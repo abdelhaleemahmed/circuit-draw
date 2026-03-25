@@ -612,9 +612,10 @@ registerComponent('ic', 'point', (g, ll, x, y, comp, terms, col) => {
   const w = comp.w || 80, h = comp.h || 50;
   const rx = x - w / 2, ry = y - h / 2;
   const color = comp.color || '#2980b9';
+  const sw = _sw(comp);
   const pinLen = 15;
 
-  g.appendChild(rectEl(rx, ry, w, h, 'var(--panel)', color, 2, 4));
+  g.appendChild(rectEl(rx, ry, w, h, 'var(--panel)', color, sw, 4));
 
   // IC internal labels — placed directly inside the box, no collision check
   // (they belong inside the box, not outside it)
@@ -699,6 +700,7 @@ registerComponent('pot', 'twoterm', (g, ll, x1, y1, x2, y2, comp, terms, col) =>
 registerComponent('opamp', 'point', (g, ll, x, y, comp, terms, col) => {
   const w = comp.w || 60, h = comp.h || 50;
   const color = comp.color || 'var(--text)';
+  const sw = _sw(comp);
   const pinLen = 15;
 
   // Triangle body pointing right
@@ -706,7 +708,7 @@ registerComponent('opamp', 'point', (g, ll, x, y, comp, terms, col) => {
   const top = y - h / 2, bot = y + h / 2;
   const points = `${left},${top} ${right},${y} ${left},${bot}`;
   g.appendChild(svgEl('polygon', {
-    points, fill: 'var(--panel)', stroke: color, 'stroke-width': 2, 'stroke-linejoin': 'round'
+    points, fill: 'var(--panel)', stroke: color, 'stroke-width': sw, 'stroke-linejoin': 'round'
   }));
   col.addRect({ x: left, y: top, w, h });
 
@@ -963,6 +965,7 @@ registerComponent('motor', 'point', (g, ll, x, y, comp, terms, col) => {
 registerComponent('transformer', 'point', (g, ll, x, y, comp, terms, col) => {
   const w = 50, h = 40, pinLen = 15;
   const color = comp.color || 'var(--text)';
+  const sw = _sw(comp);
   const grp = svgEl('g');
 
   // Primary coil (left) — 3 bumps
@@ -971,7 +974,7 @@ registerComponent('transformer', 'point', (g, ll, x, y, comp, terms, col) => {
     const by = y - h / 2 + bumpW * i + br;
     grp.appendChild(svgEl('path', {
       d: `M${x - 8},${by - br} A${br},${br} 0 0,0 ${x - 8},${by + br}`,
-      fill: 'none', stroke: color, 'stroke-width': 2
+      fill: 'none', stroke: color, 'stroke-width': sw
     }));
   }
   // Secondary coil (right) — 3 bumps
@@ -979,7 +982,7 @@ registerComponent('transformer', 'point', (g, ll, x, y, comp, terms, col) => {
     const by = y - h / 2 + bumpW * i + br;
     grp.appendChild(svgEl('path', {
       d: `M${x + 8},${by - br} A${br},${br} 0 0,1 ${x + 8},${by + br}`,
-      fill: 'none', stroke: color, 'stroke-width': 2
+      fill: 'none', stroke: color, 'stroke-width': sw
     }));
   }
   // Core lines
@@ -1013,17 +1016,18 @@ registerComponent('transformer', 'point', (g, ll, x, y, comp, terms, col) => {
 registerComponent('relay', 'point', (g, ll, x, y, comp, terms, col) => {
   const w = 60, h = 40, pinLen = 15;
   const color = comp.color || 'var(--text)';
+  const sw = _sw(comp);
   const grp = svgEl('g');
 
   // Coil (left half) — rectangle with coil symbol
-  grp.appendChild(rectEl(x - w / 2, y - h / 2, w / 2 - 2, h, 'none', color, 1.5, 3));
+  grp.appendChild(rectEl(x - w / 2, y - h / 2, w / 2 - 2, h, 'none', color, sw, 3));
   // Coil bumps inside
   const bw = (w / 2 - 2) / 4;
   for (let i = 0; i < 3; i++) {
     const bx = x - w / 2 + bw * (i + 0.5) + bw / 2;
     grp.appendChild(svgEl('path', {
       d: `M${bx},${y - 4} A3,3 0 0,1 ${bx},${y + 4}`,
-      fill: 'none', stroke: color, 'stroke-width': 1.5
+      fill: 'none', stroke: color, 'stroke-width': sw
     }));
   }
 
