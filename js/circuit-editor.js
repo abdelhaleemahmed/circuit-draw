@@ -1233,6 +1233,11 @@ class CircuitEditor {
       html += this._propSelect('Orientation', 'orient', comp.orient || 'vertical', ['vertical', 'horizontal']);
     }
 
+    // Rotation for point components (arbitrary angle)
+    if (!CE_TWO_TERM.has(comp.type)) {
+      html += this._propField('Rotation', 'rotation', comp.rotation || 0, 'number');
+    }
+
     // Two-terminal: length control
     if (CE_TWO_TERM.has(comp.type) && comp.toX !== undefined) {
       const len = Math.round(Math.hypot(comp.toX - comp.x, comp.toY - comp.y));
@@ -1247,6 +1252,7 @@ class CircuitEditor {
       html += this._propField('Peaks', 'peaks', comp.peaks || 6, 'number');
       html += this._propField('Amplitude', 'amplitude', comp.amplitude || 8, 'number');
       html += this._propSelect('Style', 'bodyStyle', comp.bodyStyle || 'american', ['american', 'european']);
+      html += this._propCheck('Variable', 'variable', !!comp.variable);
     }
 
     if (comp.type === 'capacitor') {
@@ -1262,12 +1268,21 @@ class CircuitEditor {
     if (comp.type === 'diode') {
       html += this._propField('Triangle H', 'triangleHeight', comp.triangleHeight || 10, 'number');
       html += this._propSelect('Variant', 'variant', comp.variant || 'standard', ['standard', 'zener', 'schottky']);
+      html += this._propField('Fill Color', 'fillColor', comp.fillColor || '', 'color');
     }
 
     if (comp.type === 'led') {
       html += this._propField('Triangle H', 'triangleHeight', comp.triangleHeight || 10, 'number');
       html += this._propField('Arrow Size', 'arrowSize', comp.arrowSize || 8, 'number');
+      html += this._propField('Fill Color', 'fillColor', comp.fillColor || '', 'color');
     }
+
+    if (comp.type === 'npn' || comp.type === 'pnp') {
+      html += this._propCheck('Darlington', 'variant', comp.variant === 'darlington');
+    }
+
+    // Show Pins toggle (all components)
+    html += this._propCheck('Show Pins', 'showPins', !!comp.showPins);
 
     if (comp.type === 'led' || comp.type === 'diode' || comp.type === 'resistor' ||
         comp.type === 'capacitor' || comp.type === 'inductor') {
@@ -1311,7 +1326,14 @@ class CircuitEditor {
 
         // Type conversion for numeric/boolean fields
         if (el.type === 'number' && newVal !== '') newVal = parseFloat(newVal);
-        if (el.type === 'checkbox') newVal = el.checked;
+        if (el.type === 'checkbox') {
+          // Special: variant checkbox sets string value, not boolean
+          if (prop === 'variant') {
+            newVal = el.checked ? 'darlington' : undefined;
+          } else {
+            newVal = el.checked;
+          }
+        }
 
         // Special: _length adjusts toX/toY
         if (prop === '_length' && CE_TWO_TERM.has(comp.type) && comp.toX !== undefined) {

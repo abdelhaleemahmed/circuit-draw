@@ -389,6 +389,15 @@ registerComponent('resistor', 'twoterm', (g, ll, x1, y1, x2, y2, comp, terms, co
     g.appendChild(path);
   }
 
+  // Variable resistor: diagonal arrow through body
+  if (comp.variable) {
+    const rc = comp.color || '#2980b9';
+    const mx = len / 2, arrowG = svgEl('g', { transform: `translate(${x1},${y1}) rotate(${deg(angleBetween(x1, y1, x2, y2))})` });
+    arrowG.appendChild(pathEl(`M${mx - 14},${amp + 6} L${mx + 6},${-amp - 2}`, rc, sw * 0.75));
+    arrowG.appendChild(pathEl(`M${mx + 6},${-amp - 2} L${mx + 1},${-amp + 1} M${mx + 6},${-amp - 2} L${mx + 3},${-amp + 4}`, rc, sw * 0.75));
+    g.appendChild(arrowG);
+  }
+
   terms.set(comp.id, '1', x1, y1);
   terms.set(comp.id, '2', x2, y2);
   addLabels(ll, x1, y1, x2, y2, comp, col);
@@ -414,9 +423,16 @@ registerComponent('capacitor', 'twoterm', (g, ll, x1, y1, x2, y2, comp, terms, c
   }
   d += ` M${mid + gap / 2},0 L${len},0`;
 
-  const path = pathEl(d, comp.color || '#27ae60', sw);
-  path.setAttribute('transform', `translate(${x1},${y1}) rotate(${deg(a)})`);
-  g.appendChild(path);
+  const color = comp.color || '#27ae60';
+  const grp = svgEl('g', { transform: `translate(${x1},${y1}) rotate(${deg(a)})` });
+  grp.appendChild(pathEl(d, color, sw));
+
+  // Polarity + marker near the positive (first) plate
+  if (polarized) {
+    grp.appendChild(textEl(mid - gap / 2 - 8, -plateH / 2 - 2, '+', { size: 9, color }));
+  }
+
+  g.appendChild(grp);
 
   terms.set(comp.id, '1', x1, y1);
   terms.set(comp.id, '2', x2, y2);
@@ -456,11 +472,12 @@ function _drawDiode(g, ll, x1, y1, x2, y2, comp, terms, col, isLed) {
   const h = comp.triangleHeight || 10;
   const triBase = lead, triTip = lead + body;
   const color = comp.color || (isLed ? '#e74c3c' : '#e67e22');
+  const fill = comp.fillColor || color;
   const variant = comp.variant || 'standard'; // 'standard', 'zener', 'schottky'
 
   const grp = svgEl('g', { transform: `translate(${x1},${y1}) rotate(${deg(a)})` });
   grp.appendChild(pathEl(`M0,0 L${triBase},0 M${triTip},0 L${len},0`, color, sw));
-  grp.appendChild(pathEl(`M${triBase},${-h} L${triBase},${h} L${triTip},0 Z`, color, sw, color));
+  grp.appendChild(pathEl(`M${triBase},${-h} L${triBase},${h} L${triTip},0 Z`, color, sw, fill));
 
   // Cathode bar variants
   if (variant === 'zener') {
@@ -780,6 +797,13 @@ registerComponent('npn', 'point', (g, ll, x, y, comp, terms, col) => {
   // Arrow on emitter (pointing outward)
   const ax = x + r * 0.5, ay = y + r * 0.7;
   grp.appendChild(pathEl(`M${ax},${ay} L${ax - 4},${ay - 6} M${ax},${ay} L${ax - 6},${ay - 2}`, color, sw));
+
+  // Darlington variant: second emitter/collector pair inside
+  if (comp.variant === 'darlington') {
+    grp.appendChild(lineEl(x - r * 0.1, y - r * 0.1, x - r * 0.1, y + r * 0.1, color, sw * 0.8));
+    grp.appendChild(lineEl(x - r * 0.1, y - r * 0.05, x + r * 0.2, y - r * 0.25, color, sw * 0.8));
+    grp.appendChild(lineEl(x - r * 0.1, y + r * 0.05, x + r * 0.2, y + r * 0.25, color, sw * 0.8));
+  }
 
   g.appendChild(grp);
   terms.set(comp.id, 'B', x - r - pinLen, y);
@@ -1163,7 +1187,14 @@ function drawCircuit(containerId, config) {
       reg.render(compLayer, labelLayer, x1, y1, x2, y2, c, terms, collisions);
     } else {
       const x = snap(c.x, grid), y = snap(c.y, grid);
-      reg.render(compLayer, labelLayer, x, y, c, terms, collisions);
+      if (c.rotation) {
+        // Wrap in rotation group for arbitrary angle
+        const rotG = svgEl('g', { transform: `rotate(${c.rotation}, ${x}, ${y})` });
+        reg.render(rotG, labelLayer, x, y, c, terms, collisions);
+        compLayer.appendChild(rotG);
+      } else {
+        reg.render(compLayer, labelLayer, x, y, c, terms, collisions);
+      }
     }
   });
 
@@ -1196,6 +1227,20 @@ function drawCircuit(containerId, config) {
       }
     });
   }
+
+  // ── Phase 1.6: Pin labels (optional) ────────────────────────────
+  (config.components || []).forEach(c => {
+    if (!c.showPins) return;
+    const allTerms = terms.all();
+    Object.keys(allTerms).forEach(tName => {
+      if (!tName.startsWith(c.id + '.')) return;
+      const pin = tName.split('.')[1];
+      const [tx, ty] = allTerms[tName];
+      labelLayer.appendChild(textEl(tx, ty - 6, pin, {
+        size: 8, color: 'var(--muted)', anchor: 'middle',
+      }));
+    });
+  });
 
   // ── Phase 2: Wires (now terminals are known) ─────────────────────
   const animateCurrent = config.animateCurrent || false;
