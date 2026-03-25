@@ -1221,6 +1221,36 @@ class CircuitEditor {
       html += this._propField('Length', '_length', len, 'number');
     }
 
+    // Stroke width (all components)
+    html += this._propField('Stroke', 'strokeWidth', comp.strokeWidth || 2, 'number');
+
+    // Type-specific style controls
+    if (comp.type === 'resistor') {
+      html += this._propField('Peaks', 'peaks', comp.peaks || 6, 'number');
+      html += this._propField('Amplitude', 'amplitude', comp.amplitude || 8, 'number');
+      html += this._propSelect('Style', 'bodyStyle', comp.bodyStyle || 'american', ['american', 'european']);
+    }
+
+    if (comp.type === 'capacitor') {
+      html += this._propField('Plate Height', 'plateHeight', comp.plateHeight || 16, 'number');
+      html += this._propField('Gap', 'gap', comp.gap || 6, 'number');
+      html += this._propCheck('Polarized', 'polarized', !!comp.polarized);
+    }
+
+    if (comp.type === 'inductor') {
+      html += this._propField('Bumps', 'bumps', comp.bumps || 4, 'number');
+    }
+
+    if (comp.type === 'diode') {
+      html += this._propField('Triangle H', 'triangleHeight', comp.triangleHeight || 10, 'number');
+      html += this._propSelect('Variant', 'variant', comp.variant || 'standard', ['standard', 'zener', 'schottky']);
+    }
+
+    if (comp.type === 'led') {
+      html += this._propField('Triangle H', 'triangleHeight', comp.triangleHeight || 10, 'number');
+      html += this._propField('Arrow Size', 'arrowSize', comp.arrowSize || 8, 'number');
+    }
+
     if (comp.type === 'led' || comp.type === 'diode' || comp.type === 'resistor' ||
         comp.type === 'capacitor' || comp.type === 'inductor') {
       html += this._propField('Color', 'color', comp.color || '', 'color');

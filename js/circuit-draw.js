@@ -354,22 +354,35 @@ function _bodyOpamp(comp) {
 registerComponent('resistor', 'twoterm', (g, ll, x1, y1, x2, y2, comp, terms, col) => {
   const len = dist(x1, y1, x2, y2);
   const a = angleBetween(x1, y1, x2, y2);
+  const sw = comp.strokeWidth || 2;
   const lead = len * 0.15, body = len - 2 * lead;
-  const peaks = 6, amp = 8, step = body / peaks;
+  const peaks = comp.peaks || 6;
+  const amp = comp.amplitude || 8;
+  const step = body / peaks;
+  const bodyStyle = comp.bodyStyle || 'american';
 
-  let d = `M0,0 L${lead},0 `;
-  for (let i = 0; i < peaks; i++) {
-    const px = lead + step * (i + 0.5);
-    const py = (i % 2 === 0) ? -amp : amp;
-    d += `L${px},${py} `;
+  if (bodyStyle === 'european') {
+    // IEC style: rectangle
+    const bh = amp * 2;
+    const grp = svgEl('g', { transform: `translate(${x1},${y1}) rotate(${deg(a)})` });
+    grp.appendChild(pathEl(`M0,0 L${lead},0`, comp.color || '#2980b9', sw));
+    grp.appendChild(rectEl(lead, -bh / 2, body, bh, 'none', comp.color || '#2980b9', sw, 1));
+    grp.appendChild(pathEl(`M${lead + body},0 L${len},0`, comp.color || '#2980b9', sw));
+    g.appendChild(grp);
+  } else {
+    // American style: zigzag
+    let d = `M0,0 L${lead},0 `;
+    for (let i = 0; i < peaks; i++) {
+      const px = lead + step * (i + 0.5);
+      const py = (i % 2 === 0) ? -amp : amp;
+      d += `L${px},${py} `;
+    }
+    d += `L${lead + body},0 L${len},0`;
+    const path = pathEl(d, comp.color || '#2980b9', sw);
+    path.setAttribute('transform', `translate(${x1},${y1}) rotate(${deg(a)})`);
+    g.appendChild(path);
   }
-  d += `L${lead + body},0 L${len},0`;
 
-  const path = pathEl(d, comp.color || '#2980b9', 2);
-  path.setAttribute('transform', `translate(${x1},${y1}) rotate(${deg(a)})`);
-  g.appendChild(path);
-
-  // Register terminals at actual endpoints
   terms.set(comp.id, '1', x1, y1);
   terms.set(comp.id, '2', x2, y2);
   addLabels(ll, x1, y1, x2, y2, comp, col);
@@ -379,14 +392,23 @@ registerComponent('resistor', 'twoterm', (g, ll, x1, y1, x2, y2, comp, terms, co
 registerComponent('capacitor', 'twoterm', (g, ll, x1, y1, x2, y2, comp, terms, col) => {
   const len = dist(x1, y1, x2, y2);
   const a = angleBetween(x1, y1, x2, y2);
-  const gap = 6, plateH = 16, mid = len / 2;
+  const sw = comp.strokeWidth || 2;
+  const gap = comp.gap || 6;
+  const plateH = comp.plateHeight || 16;
+  const mid = len / 2;
+  const polarized = comp.polarized || false;
 
   let d = `M0,0 L${mid - gap / 2},0`;
   d += ` M${mid - gap / 2},${-plateH / 2} L${mid - gap / 2},${plateH / 2}`;
-  d += ` M${mid + gap / 2},${-plateH / 2} L${mid + gap / 2},${plateH / 2}`;
+  if (polarized) {
+    // Curved plate for electrolytic
+    d += ` M${mid + gap / 2},${-plateH / 2} Q${mid + gap / 2 + 3},0 ${mid + gap / 2},${plateH / 2}`;
+  } else {
+    d += ` M${mid + gap / 2},${-plateH / 2} L${mid + gap / 2},${plateH / 2}`;
+  }
   d += ` M${mid + gap / 2},0 L${len},0`;
 
-  const path = pathEl(d, comp.color || '#27ae60', 2);
+  const path = pathEl(d, comp.color || '#27ae60', sw);
   path.setAttribute('transform', `translate(${x1},${y1}) rotate(${deg(a)})`);
   g.appendChild(path);
 
@@ -399,8 +421,10 @@ registerComponent('capacitor', 'twoterm', (g, ll, x1, y1, x2, y2, comp, terms, c
 registerComponent('inductor', 'twoterm', (g, ll, x1, y1, x2, y2, comp, terms, col) => {
   const len = dist(x1, y1, x2, y2);
   const a = angleBetween(x1, y1, x2, y2);
+  const sw = comp.strokeWidth || 2;
   const lead = len * 0.15, body = len - 2 * lead;
-  const bumps = 4, bumpW = body / bumps, r = bumpW / 2;
+  const bumps = comp.bumps || 4;
+  const bumpW = body / bumps, r = bumpW / 2;
 
   let d = `M0,0 L${lead},0 `;
   for (let i = 0; i < bumps; i++) {
@@ -408,7 +432,7 @@ registerComponent('inductor', 'twoterm', (g, ll, x1, y1, x2, y2, comp, terms, co
   }
   d += `L${len},0`;
 
-  const path = pathEl(d, comp.color || '#8e44ad', 2);
+  const path = pathEl(d, comp.color || '#8e44ad', sw);
   path.setAttribute('transform', `translate(${x1},${y1}) rotate(${deg(a)})`);
   g.appendChild(path);
 
@@ -421,20 +445,32 @@ registerComponent('inductor', 'twoterm', (g, ll, x1, y1, x2, y2, comp, terms, co
 function _drawDiode(g, ll, x1, y1, x2, y2, comp, terms, col, isLed) {
   const len = dist(x1, y1, x2, y2);
   const a = angleBetween(x1, y1, x2, y2);
-  const lead = len * 0.25, body = len - 2 * lead, h = 10;
+  const sw = comp.strokeWidth || 2;
+  const lead = len * 0.25, body = len - 2 * lead;
+  const h = comp.triangleHeight || 10;
   const triBase = lead, triTip = lead + body;
   const color = comp.color || (isLed ? '#e74c3c' : '#e67e22');
+  const variant = comp.variant || 'standard'; // 'standard', 'zener', 'schottky'
 
   const grp = svgEl('g', { transform: `translate(${x1},${y1}) rotate(${deg(a)})` });
-  grp.appendChild(pathEl(`M0,0 L${triBase},0 M${triTip},0 L${len},0`, color, 2));
-  grp.appendChild(pathEl(`M${triBase},${-h} L${triBase},${h} L${triTip},0 Z`, color, 2, color));
-  grp.appendChild(pathEl(`M${triTip},${-h} L${triTip},${h}`, color, 2.5));
+  grp.appendChild(pathEl(`M0,0 L${triBase},0 M${triTip},0 L${len},0`, color, sw));
+  grp.appendChild(pathEl(`M${triBase},${-h} L${triBase},${h} L${triTip},0 Z`, color, sw, color));
+
+  // Cathode bar variants
+  if (variant === 'zener') {
+    grp.appendChild(pathEl(`M${triTip - 3},${-h - 2} L${triTip},${-h} L${triTip},${h} L${triTip + 3},${h + 2}`, color, sw + 0.5));
+  } else if (variant === 'schottky') {
+    grp.appendChild(pathEl(`M${triTip - 3},${-h} L${triTip - 3},${-h + 3} L${triTip},${-h + 3} L${triTip},${h - 3} L${triTip + 3},${h - 3} L${triTip + 3},${h}`, color, sw));
+  } else {
+    grp.appendChild(pathEl(`M${triTip},${-h} L${triTip},${h}`, color, sw + 0.5));
+  }
 
   if (isLed) {
+    const arrowSize = comp.arrowSize || 8;
     const ax = triTip - body * 0.15;
     for (const dy of [-h - 4, -h - 10]) {
-      grp.appendChild(pathEl(`M${ax},${dy} L${ax + 8},${dy - 8}`, color, 1.5));
-      grp.appendChild(pathEl(`M${ax + 8},${dy - 8} L${ax + 5},${dy - 7} M${ax + 8},${dy - 8} L${ax + 7},${dy - 5}`, color, 1.5));
+      grp.appendChild(pathEl(`M${ax},${dy} L${ax + arrowSize},${dy - arrowSize}`, color, 1.5));
+      grp.appendChild(pathEl(`M${ax + arrowSize},${dy - arrowSize} L${ax + arrowSize - 3},${dy - arrowSize + 1} M${ax + arrowSize},${dy - arrowSize} L${ax + arrowSize - 1},${dy - arrowSize + 3}`, color, 1.5));
     }
   }
 
