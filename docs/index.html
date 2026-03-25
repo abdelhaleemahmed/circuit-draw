@@ -44,7 +44,7 @@
     <article>
       <h1>circuit-draw.js</h1>
       <p class="subtitle" style="color:var(--muted); margin-top:-0.5rem">
-        Lightweight SVG circuit schematic renderer — Documentation v3.1
+        Lightweight SVG circuit schematic renderer with interactive editor — Documentation v4.0
       </p>
 
       <div class="toc">
@@ -63,19 +63,24 @@
           <li><a href="#debug">Debug Modes</a></li>
           <li><a href="#collision">Collision Detection</a></li>
           <li><a href="#plugins">Custom Components (Plugins)</a></li>
+          <li><a href="#router">A* Wire Router</a></li>
+          <li><a href="#nets">Net-Based Layout</a></li>
+          <li><a href="#editor">Interactive Editor</a></li>
           <li><a href="#best-practices">Best Practices</a></li>
-          <li><a href="#roadmap">Roadmap & Future Enhancements</a></li>
         </ol>
       </div>
 
       <!-- ═══════════════════════════════════════════════════════════ -->
       <h2 id="overview">1. Overview & Architecture</h2>
 
-      <p><strong>circuit-draw.js</strong> is a zero-dependency SVG circuit schematic renderer for educational documentation. It provides two APIs:</p>
+      <p><strong>circuit-draw.js</strong> is a zero-dependency SVG circuit schematic renderer for educational documentation. It provides five modules:</p>
 
       <ul>
-        <li><strong>Manual API</strong> (<code>drawCircuit</code>) — full control over component positions and wire routing</li>
-        <li><strong>Auto-Layout API</strong> (<code>autoCircuit</code>) — describe connections, engine positions everything</li>
+        <li><strong>circuit-draw.js</strong> — Core SVG renderer with 20 IEEE-standard components</li>
+        <li><strong>circuit-auto.js</strong> — Auto-layout engine with zone-based placement and 11 templates</li>
+        <li><strong>circuit-router.js</strong> — A* grid-based wire router with turn/crossing penalties</li>
+        <li><strong>circuit-nets.js</strong> — Net-based layout engine with topological sort and crossing minimization</li>
+        <li><strong>circuit-editor.js</strong> — Interactive visual editor with drag-and-drop, wiring, undo/redo, and export</li>
       </ul>
 
       <h3>Architecture</h3>
@@ -365,6 +370,7 @@ block-beta
         <tr><td>diode</td><td>#e67e22 (orange)</td><td>1, 2</td><td>label, value, color, labelPos</td></tr>
         <tr><td>switch</td><td>var(--text)</td><td>1, 2</td><td>label, value, labelPos</td></tr>
         <tr><td>pot</td><td>#2980b9 (blue)</td><td>1, 2, wiper</td><td>label, value, labelPos</td></tr>
+        <tr><td>fuse <span class="badge badge-new">new</span></td><td>var(--text)</td><td>1, 2</td><td>label, value, color</td></tr>
       </table>
 
       <h3>Point components <span class="badge badge-point">point</span></h3>
@@ -377,6 +383,13 @@ block-beta
         <tr><td>ground</td><td>gnd</td><td>orient, label</td></tr>
         <tr><td>ic</td><td><em>from pins config</em></td><td>label, sublabel, color, w, h, pins: {name: side}</td></tr>
         <tr><td>opamp</td><td>in+, in-, out (V+, V-)</td><td>label, value, w, h, showPower</td></tr>
+        <tr><td>npn <span class="badge badge-new">new</span></td><td>B, C, E</td><td>label, value, color</td></tr>
+        <tr><td>pnp <span class="badge badge-new">new</span></td><td>B, E, C</td><td>label, value, color</td></tr>
+        <tr><td>nmos <span class="badge badge-new">new</span></td><td>G, D, S</td><td>label, value, color</td></tr>
+        <tr><td>pmos <span class="badge badge-new">new</span></td><td>G, S, D</td><td>label, value, color</td></tr>
+        <tr><td>motor <span class="badge badge-new">new</span></td><td>+, -</td><td>label, value, orient, color</td></tr>
+        <tr><td>transformer <span class="badge badge-new">new</span></td><td>P1, P2, S1, S2</td><td>label, value, color</td></tr>
+        <tr><td>relay <span class="badge badge-new">new</span></td><td>C1, C2, COM, NO</td><td>label, value, color</td></tr>
       </table>
 
       <h3>Common properties (all components)</h3>
@@ -631,55 +644,108 @@ flowchart TD
       </ul>
 
       <!-- ═══════════════════════════════════════════════════════════ -->
-      <h2 id="roadmap">15. Roadmap & Future Enhancements</h2>
+      <!-- ═══════════════════════════════════════════════════════════ -->
+      <h2 id="router">14. A* Wire Router</h2>
 
-      <h3>Short-term (library improvements)</h3>
-      <table class="api-table">
-        <tr><th>Enhancement</th><th>Impact</th><th>Complexity</th></tr>
-        <tr><td>Automatic junction detection (3+ wires at same point)</td><td>High</td><td>Low</td></tr>
-        <tr><td>Wire crossing avoidance</td><td>High</td><td>Medium</td></tr>
-        <tr><td>Animated current flow (CSS dash animation)</td><td>Medium</td><td>Low</td></tr>
-        <tr><td>Hover tooltips on components</td><td>Medium</td><td>Low</td></tr>
-        <tr><td>Component click events</td><td>Medium</td><td>Low</td></tr>
-        <tr><td>Net detection and highlighting</td><td>Medium</td><td>Medium</td></tr>
-        <tr><td>More templates (555 timer, H-bridge, op-amp filters)</td><td>High</td><td>Low</td></tr>
-        <tr><td>Symmetry optimization for parallel branches</td><td>Low</td><td>Medium</td></tr>
-      </table>
+      <p><strong>circuit-router.js</strong> provides intelligent Manhattan wire routing that avoids component obstacles.</p>
 
-      <h3>Medium-term (new components)</h3>
-      <table class="api-table">
-        <tr><th>Component</th><th>Use case</th></tr>
-        <tr><td>Transformer</td><td>AC power circuits, isolation</td></tr>
-        <tr><td>Transistor (NPN/PNP/MOSFET)</td><td>Amplifier and switching circuits</td></tr>
-        <tr><td>Relay</td><td>Control circuits</td></tr>
-        <tr><td>Fuse</td><td>Protection circuits</td></tr>
-        <tr><td>Crystal oscillator</td><td>Clock circuits</td></tr>
-        <tr><td>Speaker / microphone</td><td>Audio circuits</td></tr>
-        <tr><td>Motor</td><td>Motor driver circuits</td></tr>
-      </table>
-
-      <h3>Long-term (advanced features)</h3>
-      <table class="api-table">
-        <tr><th>Feature</th><th>Description</th></tr>
-        <tr><td>Interactive editor</td><td>Drag-and-drop components, draw wires by clicking</td></tr>
-        <tr><td>SPICE netlist export</td><td>Export circuit for simulation in LTSpice/ngspice</td></tr>
-        <tr><td>KiCad schematic import</td><td>Render KiCad .kicad_sch files as SVGs</td></tr>
-        <tr><td>Multi-page schematics</td><td>Hierarchical sheets with off-page connectors</td></tr>
-        <tr><td>Waveform annotation</td><td>Show voltage/current waveforms at nodes</td></tr>
-        <tr><td>Dark/light theme presets</td><td>Pre-built color schemes (default, monochrome, colorblind-safe)</td></tr>
-        <tr><td>A* wire routing</td><td>Grid-based pathfinding for complex circuits with many obstacles</td></tr>
-        <tr><td>Real-time simulation</td><td>Ohm's Law / Kirchhoff's at every node, display V/I values</td></tr>
-      </table>
-
-      <h3>Architecture improvements</h3>
+      <h3>How it works</h3>
       <ul>
-        <li><strong>Relative positioning API</strong> — <code>{ after: 'R1', direction: 'right', gap: 30 }</code></li>
-        <li><strong>Net-based layout</strong> — group by electrical nets, auto-assign bus wires (VCC, GND rails)</li>
-        <li><strong>Alignment constraints</strong> — <code>{ align: 'R1', axis: 'horizontal' }</code></li>
-        <li><strong>Component groups</strong> — group related components into a labeled box</li>
-        <li><strong>Orthogonal wire router with bend penalties</strong> — minimize turns, prefer straight lines</li>
-        <li><strong>Spatial index (quadtree)</strong> — for collision detection with 100+ components</li>
+        <li><strong>Grid overlay</strong> — canvas is divided into cells (default 10px)</li>
+        <li><strong>Obstacle marking</strong> — component body bounds block grid cells</li>
+        <li><strong>A* pathfinding</strong> — direction-aware search with configurable penalties</li>
+        <li><strong>Path simplification</strong> — cell-by-cell paths reduced to corner-only waypoints</li>
+        <li><strong>Multi-net routing</strong> — routes shortest nets first, crossing penalty for later nets</li>
       </ul>
+
+      <h3>Configuration</h3>
+      <pre>autoCircuit('id', {
+  components: [...],
+  connections: [...],
+  router: {                    // optional
+    turnPenalty: 5,            // cost per 90-degree turn
+    crossingPenalty: 20,       // cost for crossing existing wire
+    proximityPenalty: 2,       // cost near obstacles
+    componentPadding: 4,       // extra padding around components
+  },
+});</pre>
+
+      <p>Set <code>router: false</code> to force zone-based routing. The router is automatically used for series circuits; parallel circuits fall back to zone routing.</p>
+
+      <h3>Standalone usage</h3>
+      <pre>const router = new CircuitRouter(500, 300, { turnPenalty: 5 });
+router.addObstacle({ x: 100, y: 50, w: 120, h: 20 });
+router.addNet('A-B', { x: 50, y: 60 }, { x: 350, y: 60 });
+const results = router.route();
+// results[0].pixelPath = [[50,60], [50,40], [350,40], [350,60]]</pre>
+
+      <!-- ═══════════════════════════════════════════════════════════ -->
+      <h2 id="nets">15. Net-Based Layout</h2>
+
+      <p><strong>circuit-nets.js</strong> provides advanced layout for complex topologies that the zone-based engine can't handle.</p>
+
+      <h3>Features</h3>
+      <ul>
+        <li><strong>Net extraction</strong> — groups connected terminals into electrical nets using Union-Find</li>
+        <li><strong>Net classification</strong> — identifies power, ground, and signal nets</li>
+        <li><strong>Topological sort</strong> — orders components by signal flow (Kahn's algorithm with cycle detection)</li>
+        <li><strong>Crossing minimization</strong> — barycenter heuristic reorders rows to reduce wire crossings</li>
+        <li><strong>Bus detection</strong> — identifies nets connecting 3+ components (power/ground rails)</li>
+        <li><strong>Multi-source support</strong> — detects multiple voltage sources and floating sub-circuits</li>
+      </ul>
+
+      <h3>Usage</h3>
+      <pre>// Automatic: triggers for multi-source circuits
+autoCircuit('id', {
+  components: [
+    { id: 'bat1', type: 'battery', value: '5V' },
+    { id: 'bat2', type: 'battery', value: '12V' },
+    { id: 'R1', type: 'resistor' },
+    { id: 'R2', type: 'resistor' },
+  ],
+  connections: ['bat1.+ &rarr; R1 &rarr; bat1.-', 'bat2.+ &rarr; R2 &rarr; bat2.-'],
+});
+
+// Explicit opt-in
+autoCircuit('id', { netLayout: true, ... });</pre>
+
+      <!-- ═══════════════════════════════════════════════════════════ -->
+      <h2 id="editor">16. Interactive Editor</h2>
+
+      <p><strong>circuit-editor.js</strong> provides a full visual circuit builder.</p>
+
+      <h3>Standalone editor</h3>
+      <pre>&lt;div id="editor" style="height:600px"&gt;&lt;/div&gt;
+&lt;script&gt;
+const editor = new CircuitEditor('editor');
+&lt;/script&gt;</pre>
+
+      <h3>Inline edit mode</h3>
+      <p>Add editable pencil buttons to any existing circuit diagram:</p>
+      <pre>&lt;script&gt;CircuitEditor.enableInline();&lt;/script&gt;</pre>
+
+      <h3>Editor features</h3>
+      <table class="api-table">
+        <tr><th>Feature</th><th>How</th></tr>
+        <tr><td>Add component</td><td>Click in palette (20 types with search)</td></tr>
+        <tr><td>Select</td><td>Click component (Shift+click for multi-select)</td></tr>
+        <tr><td>Move</td><td>Drag component (grid snapping, toggle with Snap button)</td></tr>
+        <tr><td>Wire</td><td>Click terminal → click to pin corners → click terminal to finish</td></tr>
+        <tr><td>Drag wire</td><td>Click+drag wire segment (perpendicular movement)</td></tr>
+        <tr><td>Rotate</td><td>R key or Rotate button (90-degree rotation)</td></tr>
+        <tr><td>Flip</td><td>F key or Flip button (reverse pin direction)</td></tr>
+        <tr><td>Delete</td><td>Delete key (components, wires, or multi-selection)</td></tr>
+        <tr><td>Copy/Paste</td><td>Ctrl+C / Ctrl+V (duplicates with new IDs)</td></tr>
+        <tr><td>Undo/Redo</td><td>Ctrl+Z / Ctrl+Y</td></tr>
+        <tr><td>Zoom/Pan</td><td>Scroll to zoom, middle-drag or Ctrl+drag to pan</td></tr>
+        <tr><td>Properties</td><td>Right panel: edit ID, label, value, color, orientation</td></tr>
+        <tr><td>Live code</td><td>Code tab: view/edit circuit config, Apply/Reset</td></tr>
+        <tr><td>Export</td><td>Copy Code (JS), SVG, PNG (2x resolution)</td></tr>
+        <tr><td>Save/Load</td><td>JSON file save/load + localStorage auto-save</td></tr>
+        <tr><td>Auto-arrange</td><td>Repositions using net layout engine</td></tr>
+        <tr><td>Dark mode</td><td>Toggle button in toolbar</td></tr>
+        <tr><td>Keyboard help</td><td>? key shows shortcut overlay</td></tr>
+      </table>
 
       <div class="callout">
         <strong>Contributing:</strong> The library is designed for extensibility.
