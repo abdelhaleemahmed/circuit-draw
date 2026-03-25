@@ -1,2 +1,5 @@
 node_modules/
-*.png
+test/screenshot-*.png
+.DS_Store
+Thumbs.db
+*.log
