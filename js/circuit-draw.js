@@ -349,6 +349,9 @@ function _bodyOpamp(comp) {
 /** Get stroke width from component config, default 2 */
 function _sw(comp) { return comp.strokeWidth || 2; }
 
+/** Scale a symbol/text size gently with stroke width */
+function _symSize(base, sw) { return Math.round(base * Math.sqrt(sw / 2)); }
+
 // ═══════════════════════════════════════════════════════════════════════
 // BUILT-IN COMPONENTS
 // ═══════════════════════════════════════════════════════════════════════
@@ -523,7 +526,7 @@ registerComponent('battery', 'point', (g, ll, x, y, comp, terms, col) => {
     grp.appendChild(lineEl(x - plateL / 2, top + sp * 2, x + plateL / 2, top + sp * 2, 'var(--text)', sw));
     grp.appendChild(lineEl(x - plateS / 2, top + sp * 3, x + plateS / 2, top + sp * 3, 'var(--text)', sw));
     grp.appendChild(lineEl(x, top + sp * 3, x, leadBot, 'var(--text)', sw));
-    const symSize = 10 * sw / 2;
+    const symSize = _symSize(10, sw);
     grp.appendChild(textEl(x + plateL / 2 + 6, top + 2, '+', { size: symSize, anchor: 'start' }));
     grp.appendChild(textEl(x + plateS / 2 + 6, top + sp * 3 + 2, '\u2212', { size: symSize, anchor: 'start' }));
     terms.set(comp.id, '+', x, leadTop);
@@ -538,7 +541,7 @@ registerComponent('battery', 'point', (g, ll, x, y, comp, terms, col) => {
     grp.appendChild(lineEl(left + sp * 2, y - plateL / 2, left + sp * 2, y + plateL / 2, 'var(--text)', sw));
     grp.appendChild(lineEl(left + sp * 3, y - plateS / 2, left + sp * 3, y + plateS / 2, 'var(--text)', sw));
     grp.appendChild(lineEl(left + sp * 3, y, leadR, y, 'var(--text)', sw));
-    const symSize = 10 * sw / 2;
+    const symSize = _symSize(10, sw);
     grp.appendChild(textEl(left, y - plateL / 2 - 4, '+', { size: symSize }));
     grp.appendChild(textEl(left + sp * 3, y - plateS / 2 - 4, '\u2212', { size: symSize }));
     terms.set(comp.id, '+', leadL, y);
@@ -588,7 +591,7 @@ registerComponent('voltage_source', 'point', (g, ll, x, y, comp, terms, col) => 
   const isV = (comp.orient || 'vertical') === 'vertical';
 
   const sw = _sw(comp);
-  const symSize = 11 * sw / 2;
+  const symSize = _symSize(11, sw);
   grp.appendChild(circleEl(x, y, r, 'none', 'var(--text)', sw));
   if (isV) {
     grp.appendChild(textEl(x, y - 4, '+', { size: symSize }));
@@ -718,7 +721,7 @@ registerComponent('opamp', 'point', (g, ll, x, y, comp, terms, col) => {
 
   // + and - labels inside
   const inOffset = w * 0.25;
-  const symSize = 12 * sw / 2;
+  const symSize = _symSize(12, sw);
   g.appendChild(textEl(left + inOffset, y - h * 0.22, '\u2212', { size: symSize, color }));
   g.appendChild(textEl(left + inOffset, y + h * 0.28, '+', { size: symSize, color }));
 
