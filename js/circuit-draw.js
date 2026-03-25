@@ -523,8 +523,9 @@ registerComponent('battery', 'point', (g, ll, x, y, comp, terms, col) => {
     grp.appendChild(lineEl(x - plateL / 2, top + sp * 2, x + plateL / 2, top + sp * 2, 'var(--text)', sw));
     grp.appendChild(lineEl(x - plateS / 2, top + sp * 3, x + plateS / 2, top + sp * 3, 'var(--text)', sw));
     grp.appendChild(lineEl(x, top + sp * 3, x, leadBot, 'var(--text)', sw));
-    grp.appendChild(textEl(x + plateL / 2 + 6, top + 2, '+', { size: 10, anchor: 'start' }));
-    grp.appendChild(textEl(x + plateS / 2 + 6, top + sp * 3 + 2, '\u2212', { size: 10, anchor: 'start' }));
+    const symSize = 10 * sw / 2;
+    grp.appendChild(textEl(x + plateL / 2 + 6, top + 2, '+', { size: symSize, anchor: 'start' }));
+    grp.appendChild(textEl(x + plateS / 2 + 6, top + sp * 3 + 2, '\u2212', { size: symSize, anchor: 'start' }));
     terms.set(comp.id, '+', x, leadTop);
     terms.set(comp.id, '-', x, leadBot);
   } else {
@@ -537,8 +538,9 @@ registerComponent('battery', 'point', (g, ll, x, y, comp, terms, col) => {
     grp.appendChild(lineEl(left + sp * 2, y - plateL / 2, left + sp * 2, y + plateL / 2, 'var(--text)', sw));
     grp.appendChild(lineEl(left + sp * 3, y - plateS / 2, left + sp * 3, y + plateS / 2, 'var(--text)', sw));
     grp.appendChild(lineEl(left + sp * 3, y, leadR, y, 'var(--text)', sw));
-    grp.appendChild(textEl(left, y - plateL / 2 - 4, '+', { size: 10 }));
-    grp.appendChild(textEl(left + sp * 3, y - plateS / 2 - 4, '\u2212', { size: 10 }));
+    const symSize = 10 * sw / 2;
+    grp.appendChild(textEl(left, y - plateL / 2 - 4, '+', { size: symSize }));
+    grp.appendChild(textEl(left + sp * 3, y - plateS / 2 - 4, '\u2212', { size: symSize }));
     terms.set(comp.id, '+', leadL, y);
     terms.set(comp.id, '-', leadR, y);
   }
@@ -585,17 +587,19 @@ registerComponent('voltage_source', 'point', (g, ll, x, y, comp, terms, col) => 
   const grp = svgEl('g');
   const isV = (comp.orient || 'vertical') === 'vertical';
 
-  grp.appendChild(circleEl(x, y, r, 'none', 'var(--text)', _sw(comp)));
+  const sw = _sw(comp);
+  const symSize = 11 * sw / 2;
+  grp.appendChild(circleEl(x, y, r, 'none', 'var(--text)', sw));
   if (isV) {
-    grp.appendChild(textEl(x, y - 4, '+', { size: 11 }));
-    grp.appendChild(textEl(x, y + 10, '\u2212', { size: 11 }));
-    grp.appendChild(lineEl(x, y - r, x, y - r - 10, 'var(--text)', _sw(comp)));
-    grp.appendChild(lineEl(x, y + r, x, y + r + 10, 'var(--text)', _sw(comp)));
+    grp.appendChild(textEl(x, y - 4, '+', { size: symSize }));
+    grp.appendChild(textEl(x, y + 10, '\u2212', { size: symSize }));
+    grp.appendChild(lineEl(x, y - r, x, y - r - 10, 'var(--text)', sw));
+    grp.appendChild(lineEl(x, y + r, x, y + r + 10, 'var(--text)', sw));
     terms.set(comp.id, '+', x, y - r - 10);
     terms.set(comp.id, '-', x, y + r + 10);
   } else {
-    grp.appendChild(textEl(x - 5, y + 4, '+', { size: 11 }));
-    grp.appendChild(textEl(x + 5, y + 4, '\u2212', { size: 11 }));
+    grp.appendChild(textEl(x - 5, y + 4, '+', { size: symSize }));
+    grp.appendChild(textEl(x + 5, y + 4, '\u2212', { size: symSize }));
     grp.appendChild(lineEl(x - r, y, x - r - 10, y, 'var(--text)', _sw(comp)));
     grp.appendChild(lineEl(x + r, y, x + r + 10, y, 'var(--text)', _sw(comp)));
     terms.set(comp.id, '+', x - r - 10, y);
@@ -714,8 +718,9 @@ registerComponent('opamp', 'point', (g, ll, x, y, comp, terms, col) => {
 
   // + and - labels inside
   const inOffset = w * 0.25;
-  g.appendChild(textEl(left + inOffset, y - h * 0.22, '\u2212', { size: 12, color }));
-  g.appendChild(textEl(left + inOffset, y + h * 0.28, '+', { size: 12, color }));
+  const symSize = 12 * sw / 2;
+  g.appendChild(textEl(left + inOffset, y - h * 0.22, '\u2212', { size: symSize, color }));
+  g.appendChild(textEl(left + inOffset, y + h * 0.28, '+', { size: symSize, color }));
 
   // Input leads
   const inY_neg = y - h / 3;
