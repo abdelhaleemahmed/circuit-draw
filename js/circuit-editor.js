@@ -516,54 +516,7 @@ class CircuitEditor {
       return;
     }
 
-    // Check if clicking a wire (select or start drag)
-    const wireEl = e.target.closest('.ce-wire-hit');
-    if (wireEl) {
-      const idx = parseInt(wireEl.dataset.wireIdx);
-      const conn = this.connections[idx];
-      if (!conn) { this._selectWire(idx); return; }
-
-      // Get terminal positions for full point list
-      const svg = this._canvasEl.querySelector('svg');
-      const terms = svg && svg._terminals ? svg._terminals.all() : {};
-      const fp = terms[conn.from];
-      const tp = terms[conn.to];
-      if (!fp || !tp) { this._selectWire(idx); return; }
-
-      // If no waypoints, synthesize a Manhattan path so it's draggable
-      if (!conn.waypoints || conn.waypoints.length === 0) {
-        // Create L-shape: horizontal then vertical (or just midpoints)
-        if (fp[0] !== tp[0] && fp[1] !== tp[1]) {
-          conn.waypoints = [[tp[0], fp[1]]]; // corner: go horizontal to tp.x, then vertical
-        } else {
-          // Already aligned — create a midpoint
-          conn.waypoints = [[(fp[0] + tp[0]) / 2, (fp[1] + tp[1]) / 2]];
-        }
-      }
-
-      // Build full point list: [terminal start, ...waypoints, terminal end]
-      const allPts = [fp, ...conn.waypoints, tp];
-
-      // Find which segment was clicked
-      const seg = this._findNearestSegment(pt.x, pt.y, allPts);
-
-      this._selectWire(idx);
-      this._dragging = {
-        type: 'wire',
-        connIdx: idx,
-        startX: pt.x,
-        startY: pt.y,
-        segIdx: seg.idx,            // which segment (0-based)
-        segDir: seg.dir,            // 'h' or 'v'
-        origWaypoints: conn.waypoints.map(wp => [...wp]),
-        allPtsOrig: allPts.map(p => [...p]),
-      };
-      this._canvasEl.classList.add('dragging');
-      this._canvasEl.style.cursor = seg.dir === 'h' ? 'ns-resize' : 'ew-resize';
-      return;
-    }
-
-    // Check if clicking a component (for select + drag)
+    // Check if clicking a component FIRST (components are on top of wires)
     const compId = this._hitTest(pt.x, pt.y);
     if (compId) {
       this._select(compId, e.shiftKey);
@@ -581,6 +534,47 @@ class CircuitEditor {
         this._canvasEl.classList.add('dragging');
         this._canvasEl.style.cursor = 'grabbing';
       }
+      return;
+    }
+
+    // Check if clicking a wire (after components, so components take priority)
+    const wireEl = e.target.closest('.ce-wire-hit');
+    if (wireEl) {
+      const idx = parseInt(wireEl.dataset.wireIdx);
+      const conn = this.connections[idx];
+      if (!conn) { this._selectWire(idx); return; }
+
+      const svg = this._canvasEl.querySelector('svg');
+      const terms = svg && svg._terminals ? svg._terminals.all() : {};
+      const fp = terms[conn.from];
+      const tp = terms[conn.to];
+      if (!fp || !tp) { this._selectWire(idx); return; }
+
+      // Synthesize waypoints if none exist
+      if (!conn.waypoints || conn.waypoints.length === 0) {
+        if (fp[0] !== tp[0] && fp[1] !== tp[1]) {
+          conn.waypoints = [[tp[0], fp[1]]];
+        } else {
+          conn.waypoints = [[(fp[0] + tp[0]) / 2, (fp[1] + tp[1]) / 2]];
+        }
+      }
+
+      const allPts = [fp, ...conn.waypoints, tp];
+      const seg = this._findNearestSegment(pt.x, pt.y, allPts);
+
+      this._selectWire(idx);
+      this._dragging = {
+        type: 'wire',
+        connIdx: idx,
+        startX: pt.x,
+        startY: pt.y,
+        segIdx: seg.idx,
+        segDir: seg.dir,
+        origWaypoints: conn.waypoints.map(wp => [...wp]),
+        allPtsOrig: allPts.map(p => [...p]),
+      };
+      this._canvasEl.classList.add('dragging');
+      this._canvasEl.style.cursor = seg.dir === 'h' ? 'ns-resize' : 'ew-resize';
       return;
     }
 
@@ -1162,7 +1156,7 @@ class CircuitEditor {
 
   _selectWire(idx) {
     if (idx < 0 || idx >= this.connections.length) return;
-    this.selected = null;
+    this.selected.clear();
     this.selectedWire = idx;
     const conn = this.connections[idx];
     this._propsEl.innerHTML = `
