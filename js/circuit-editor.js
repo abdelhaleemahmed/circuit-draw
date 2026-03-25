@@ -1215,6 +1215,12 @@ class CircuitEditor {
       html += this._propSelect('Orientation', 'orient', comp.orient || 'vertical', ['vertical', 'horizontal']);
     }
 
+    // Two-terminal: length control
+    if (CE_TWO_TERM.has(comp.type) && comp.toX !== undefined) {
+      const len = Math.round(Math.hypot(comp.toX - comp.x, comp.toY - comp.y));
+      html += this._propField('Length', '_length', len, 'number');
+    }
+
     if (comp.type === 'led' || comp.type === 'diode' || comp.type === 'resistor' ||
         comp.type === 'capacitor' || comp.type === 'inductor') {
       html += this._propField('Color', 'color', comp.color || '', 'color');
@@ -1254,6 +1260,23 @@ class CircuitEditor {
         // Type conversion for numeric/boolean fields
         if (el.type === 'number' && newVal !== '') newVal = parseFloat(newVal);
         if (el.type === 'checkbox') newVal = el.checked;
+
+        // Special: _length adjusts toX/toY
+        if (prop === '_length' && CE_TWO_TERM.has(comp.type) && comp.toX !== undefined) {
+          const oldLen = Math.hypot(comp.toX - comp.x, comp.toY - comp.y);
+          const newLen = parseFloat(el.value) || oldLen;
+          if (oldLen > 0) {
+            const dx = comp.toX - comp.x, dy = comp.toY - comp.y;
+            const scale = newLen / oldLen;
+            comp.toX = Math.round(comp.x + dx * scale);
+            comp.toY = Math.round(comp.y + dy * scale);
+          }
+          this._clearWaypointsForComponent(comp.id);
+          this._pushUndo({ type: 'edit', id: comp.id, prop: '_length', oldVal: Math.round(oldLen), newVal: Math.round(newLen) });
+          this.render();
+          return;
+        }
+
         // Color input: empty means remove custom color
         if (el.dataset.inputtype === 'color' && newVal === '') { delete comp[prop]; }
         else { comp[prop] = newVal; }
