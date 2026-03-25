@@ -346,6 +346,9 @@ function _bodyOpamp(comp) {
   return { x: comp.x - w / 2, y: comp.y - h / 2, w, h };
 }
 
+/** Get stroke width from component config, default 2 */
+function _sw(comp) { return comp.strokeWidth || 2; }
+
 // ═══════════════════════════════════════════════════════════════════════
 // BUILT-IN COMPONENTS
 // ═══════════════════════════════════════════════════════════════════════
@@ -487,14 +490,15 @@ registerComponent('diode', 'twoterm', (g, ll, x1, y1, x2, y2, c, t, col) => _dra
 registerComponent('switch', 'twoterm', (g, ll, x1, y1, x2, y2, comp, terms, col) => {
   const len = dist(x1, y1, x2, y2);
   const a = angleBetween(x1, y1, x2, y2);
+  const sw = _sw(comp);
   const lead = len * 0.25;
   const grp = svgEl('g', { transform: `translate(${x1},${y1}) rotate(${deg(a)})` });
 
-  grp.appendChild(pathEl(`M0,0 L${lead},0`, 'var(--text)', 2));
-  grp.appendChild(pathEl(`M${len - lead},0 L${len},0`, 'var(--text)', 2));
+  grp.appendChild(pathEl(`M0,0 L${lead},0`, 'var(--text)', sw));
+  grp.appendChild(pathEl(`M${len - lead},0 L${len},0`, 'var(--text)', sw));
   grp.appendChild(circleEl(lead, 0, 2.5, 'var(--text)'));
   grp.appendChild(circleEl(len - lead, 0, 2.5, 'var(--text)'));
-  grp.appendChild(pathEl(`M${lead},0 L${len - lead},-12`, 'var(--text)', 2));
+  grp.appendChild(pathEl(`M${lead},0 L${len - lead},-12`, 'var(--text)', sw));
 
   g.appendChild(grp);
   terms.set(comp.id, '1', x1, y1);
@@ -745,25 +749,26 @@ registerComponent('opamp', 'point', (g, ll, x, y, comp, terms, col) => {
 
 // ── NPN Transistor ────────────────────────────────────────────────
 registerComponent('npn', 'point', (g, ll, x, y, comp, terms, col) => {
-  const r = 18, pinLen = 15;
+  const r = comp.circleRadius || 18, pinLen = comp.pinLength || 15;
   const color = comp.color || 'var(--text)';
+  const sw = _sw(comp);
   const grp = svgEl('g');
 
   // Circle body
-  grp.appendChild(circleEl(x, y, r, 'none', color, 1.5));
+  grp.appendChild(circleEl(x, y, r, 'none', color, sw));
   // Base line (left)
-  grp.appendChild(lineEl(x - r - pinLen, y, x - r, y, color, 2));
+  grp.appendChild(lineEl(x - r - pinLen, y, x - r, y, color, sw));
   // Vertical bar inside
-  grp.appendChild(lineEl(x - r * 0.35, y - r * 0.5, x - r * 0.35, y + r * 0.5, color, 2));
+  grp.appendChild(lineEl(x - r * 0.35, y - r * 0.5, x - r * 0.35, y + r * 0.5, color, sw));
   // Collector (top-right)
-  grp.appendChild(lineEl(x - r * 0.35, y - r * 0.3, x + r * 0.5, y - r * 0.7, color, 2));
-  grp.appendChild(lineEl(x + r * 0.5, y - r * 0.7, x + r * 0.5, y - r - pinLen, color, 2));
+  grp.appendChild(lineEl(x - r * 0.35, y - r * 0.3, x + r * 0.5, y - r * 0.7, color, sw));
+  grp.appendChild(lineEl(x + r * 0.5, y - r * 0.7, x + r * 0.5, y - r - pinLen, color, sw));
   // Emitter (bottom-right) with arrow
-  grp.appendChild(lineEl(x - r * 0.35, y + r * 0.3, x + r * 0.5, y + r * 0.7, color, 2));
-  grp.appendChild(lineEl(x + r * 0.5, y + r * 0.7, x + r * 0.5, y + r + pinLen, color, 2));
+  grp.appendChild(lineEl(x - r * 0.35, y + r * 0.3, x + r * 0.5, y + r * 0.7, color, sw));
+  grp.appendChild(lineEl(x + r * 0.5, y + r * 0.7, x + r * 0.5, y + r + pinLen, color, sw));
   // Arrow on emitter (pointing outward)
   const ax = x + r * 0.5, ay = y + r * 0.7;
-  grp.appendChild(pathEl(`M${ax},${ay} L${ax - 4},${ay - 6} M${ax},${ay} L${ax - 6},${ay - 2}`, color, 1.5));
+  grp.appendChild(pathEl(`M${ax},${ay} L${ax - 4},${ay - 6} M${ax},${ay} L${ax - 6},${ay - 2}`, color, sw));
 
   g.appendChild(grp);
   terms.set(comp.id, 'B', x - r - pinLen, y);
@@ -783,22 +788,23 @@ registerComponent('npn', 'point', (g, ll, x, y, comp, terms, col) => {
 
 // ── PNP Transistor ────────────────────────────────────────────────
 registerComponent('pnp', 'point', (g, ll, x, y, comp, terms, col) => {
-  const r = 18, pinLen = 15;
+  const r = comp.circleRadius || 18, pinLen = comp.pinLength || 15;
   const color = comp.color || 'var(--text)';
+  const sw = _sw(comp);
   const grp = svgEl('g');
 
-  grp.appendChild(circleEl(x, y, r, 'none', color, 1.5));
-  grp.appendChild(lineEl(x - r - pinLen, y, x - r, y, color, 2));
-  grp.appendChild(lineEl(x - r * 0.35, y - r * 0.5, x - r * 0.35, y + r * 0.5, color, 2));
+  grp.appendChild(circleEl(x, y, r, 'none', color, sw));
+  grp.appendChild(lineEl(x - r - pinLen, y, x - r, y, color, sw));
+  grp.appendChild(lineEl(x - r * 0.35, y - r * 0.5, x - r * 0.35, y + r * 0.5, color, sw));
   // Collector (bottom-right)
-  grp.appendChild(lineEl(x - r * 0.35, y + r * 0.3, x + r * 0.5, y + r * 0.7, color, 2));
-  grp.appendChild(lineEl(x + r * 0.5, y + r * 0.7, x + r * 0.5, y + r + pinLen, color, 2));
+  grp.appendChild(lineEl(x - r * 0.35, y + r * 0.3, x + r * 0.5, y + r * 0.7, color, sw));
+  grp.appendChild(lineEl(x + r * 0.5, y + r * 0.7, x + r * 0.5, y + r + pinLen, color, sw));
   // Emitter (top-right) with arrow pointing inward
-  grp.appendChild(lineEl(x - r * 0.35, y - r * 0.3, x + r * 0.5, y - r * 0.7, color, 2));
-  grp.appendChild(lineEl(x + r * 0.5, y - r * 0.7, x + r * 0.5, y - r - pinLen, color, 2));
+  grp.appendChild(lineEl(x - r * 0.35, y - r * 0.3, x + r * 0.5, y - r * 0.7, color, sw));
+  grp.appendChild(lineEl(x + r * 0.5, y - r * 0.7, x + r * 0.5, y - r - pinLen, color, sw));
   // Arrow on emitter (pointing inward toward base)
   const ax = x - r * 0.35, ay = y - r * 0.3;
-  grp.appendChild(pathEl(`M${ax},${ay} L${ax + 6},${ay - 2} M${ax},${ay} L${ax + 4},${ay + 5}`, color, 1.5));
+  grp.appendChild(pathEl(`M${ax},${ay} L${ax + 6},${ay - 2} M${ax},${ay} L${ax + 4},${ay + 5}`, color, sw));
 
   g.appendChild(grp);
   terms.set(comp.id, 'B', x - r - pinLen, y);
@@ -818,27 +824,28 @@ registerComponent('pnp', 'point', (g, ll, x, y, comp, terms, col) => {
 
 // ── N-Channel MOSFET ──────────────────────────────────────────────
 registerComponent('nmos', 'point', (g, ll, x, y, comp, terms, col) => {
-  const r = 18, pinLen = 15;
+  const r = comp.circleRadius || 18, pinLen = comp.pinLength || 15;
   const color = comp.color || 'var(--text)';
+  const sw = _sw(comp);
   const grp = svgEl('g');
 
-  grp.appendChild(circleEl(x, y, r, 'none', color, 1.5));
+  grp.appendChild(circleEl(x, y, r, 'none', color, sw));
   // Gate (left)
-  grp.appendChild(lineEl(x - r - pinLen, y, x - r * 0.6, y, color, 2));
-  grp.appendChild(lineEl(x - r * 0.6, y - r * 0.5, x - r * 0.6, y + r * 0.5, color, 2));
+  grp.appendChild(lineEl(x - r - pinLen, y, x - r * 0.6, y, color, sw));
+  grp.appendChild(lineEl(x - r * 0.6, y - r * 0.5, x - r * 0.6, y + r * 0.5, color, sw));
   // Channel (3 dashes)
-  grp.appendChild(lineEl(x - r * 0.3, y - r * 0.5, x - r * 0.3, y - r * 0.15, color, 2));
-  grp.appendChild(lineEl(x - r * 0.3, y - r * 0.1, x - r * 0.3, y + r * 0.1, color, 2));
-  grp.appendChild(lineEl(x - r * 0.3, y + r * 0.15, x - r * 0.3, y + r * 0.5, color, 2));
+  grp.appendChild(lineEl(x - r * 0.3, y - r * 0.5, x - r * 0.3, y - r * 0.15, color, sw));
+  grp.appendChild(lineEl(x - r * 0.3, y - r * 0.1, x - r * 0.3, y + r * 0.1, color, sw));
+  grp.appendChild(lineEl(x - r * 0.3, y + r * 0.15, x - r * 0.3, y + r * 0.5, color, sw));
   // Drain (top)
-  grp.appendChild(lineEl(x - r * 0.3, y - r * 0.35, x + r * 0.5, y - r * 0.35, color, 2));
-  grp.appendChild(lineEl(x + r * 0.5, y - r * 0.35, x + r * 0.5, y - r - pinLen, color, 2));
+  grp.appendChild(lineEl(x - r * 0.3, y - r * 0.35, x + r * 0.5, y - r * 0.35, color, sw));
+  grp.appendChild(lineEl(x + r * 0.5, y - r * 0.35, x + r * 0.5, y - r - pinLen, color, sw));
   // Source (bottom)
-  grp.appendChild(lineEl(x - r * 0.3, y + r * 0.35, x + r * 0.5, y + r * 0.35, color, 2));
-  grp.appendChild(lineEl(x + r * 0.5, y + r * 0.35, x + r * 0.5, y + r + pinLen, color, 2));
+  grp.appendChild(lineEl(x - r * 0.3, y + r * 0.35, x + r * 0.5, y + r * 0.35, color, sw));
+  grp.appendChild(lineEl(x + r * 0.5, y + r * 0.35, x + r * 0.5, y + r + pinLen, color, sw));
   // Arrow on source (pointing inward)
   const ax = x - r * 0.3, ay = y + r * 0.35;
-  grp.appendChild(pathEl(`M${ax},${ay} L${ax + 6},${ay - 3} M${ax},${ay} L${ax + 6},${ay + 3}`, color, 1.5));
+  grp.appendChild(pathEl(`M${ax},${ay} L${ax + 6},${ay - 3} M${ax},${ay} L${ax + 6},${ay + 3}`, color, sw));
   // Body diode connection
   grp.appendChild(lineEl(x + r * 0.5, y + r * 0.35, x + r * 0.5, y, color, 1));
 
@@ -860,25 +867,26 @@ registerComponent('nmos', 'point', (g, ll, x, y, comp, terms, col) => {
 
 // ── P-Channel MOSFET ──────────────────────────────────────────────
 registerComponent('pmos', 'point', (g, ll, x, y, comp, terms, col) => {
-  const r = 18, pinLen = 15;
+  const r = comp.circleRadius || 18, pinLen = comp.pinLength || 15;
   const color = comp.color || 'var(--text)';
+  const sw = _sw(comp);
   const grp = svgEl('g');
 
-  grp.appendChild(circleEl(x, y, r, 'none', color, 1.5));
-  grp.appendChild(lineEl(x - r - pinLen, y, x - r * 0.6, y, color, 2));
-  grp.appendChild(lineEl(x - r * 0.6, y - r * 0.5, x - r * 0.6, y + r * 0.5, color, 2));
-  grp.appendChild(lineEl(x - r * 0.3, y - r * 0.5, x - r * 0.3, y - r * 0.15, color, 2));
-  grp.appendChild(lineEl(x - r * 0.3, y - r * 0.1, x - r * 0.3, y + r * 0.1, color, 2));
-  grp.appendChild(lineEl(x - r * 0.3, y + r * 0.15, x - r * 0.3, y + r * 0.5, color, 2));
+  grp.appendChild(circleEl(x, y, r, 'none', color, sw));
+  grp.appendChild(lineEl(x - r - pinLen, y, x - r * 0.6, y, color, sw));
+  grp.appendChild(lineEl(x - r * 0.6, y - r * 0.5, x - r * 0.6, y + r * 0.5, color, sw));
+  grp.appendChild(lineEl(x - r * 0.3, y - r * 0.5, x - r * 0.3, y - r * 0.15, color, sw));
+  grp.appendChild(lineEl(x - r * 0.3, y - r * 0.1, x - r * 0.3, y + r * 0.1, color, sw));
+  grp.appendChild(lineEl(x - r * 0.3, y + r * 0.15, x - r * 0.3, y + r * 0.5, color, sw));
   // Drain (bottom)
-  grp.appendChild(lineEl(x - r * 0.3, y + r * 0.35, x + r * 0.5, y + r * 0.35, color, 2));
-  grp.appendChild(lineEl(x + r * 0.5, y + r * 0.35, x + r * 0.5, y + r + pinLen, color, 2));
+  grp.appendChild(lineEl(x - r * 0.3, y + r * 0.35, x + r * 0.5, y + r * 0.35, color, sw));
+  grp.appendChild(lineEl(x + r * 0.5, y + r * 0.35, x + r * 0.5, y + r + pinLen, color, sw));
   // Source (top)
-  grp.appendChild(lineEl(x - r * 0.3, y - r * 0.35, x + r * 0.5, y - r * 0.35, color, 2));
-  grp.appendChild(lineEl(x + r * 0.5, y - r * 0.35, x + r * 0.5, y - r - pinLen, color, 2));
+  grp.appendChild(lineEl(x - r * 0.3, y - r * 0.35, x + r * 0.5, y - r * 0.35, color, sw));
+  grp.appendChild(lineEl(x + r * 0.5, y - r * 0.35, x + r * 0.5, y - r - pinLen, color, sw));
   // Arrow on source (pointing outward)
   const ax = x + r * 0.5, ay = y - r * 0.35;
-  grp.appendChild(pathEl(`M${ax - 6},${ay - 3} L${ax},${ay} L${ax - 6},${ay + 3}`, color, 1.5));
+  grp.appendChild(pathEl(`M${ax - 6},${ay - 3} L${ax},${ay} L${ax - 6},${ay + 3}`, color, sw));
   grp.appendChild(lineEl(x + r * 0.5, y - r * 0.35, x + r * 0.5, y, color, 1));
 
   g.appendChild(grp);

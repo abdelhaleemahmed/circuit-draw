@@ -1256,6 +1256,11 @@ class CircuitEditor {
       html += this._propField('Color', 'color', comp.color || '', 'color');
     }
 
+    if (comp.type === 'npn' || comp.type === 'pnp' || comp.type === 'nmos' || comp.type === 'pmos') {
+      html += this._propField('Circle Radius', 'circleRadius', comp.circleRadius || 18, 'number');
+      html += this._propField('Pin Length', 'pinLength', comp.pinLength || 15, 'number');
+    }
+
     if (comp.type === 'ic' || comp.type === 'opamp') {
       html += this._propField('Width', 'w', comp.w || '', 'number');
       html += this._propField('Height', 'h', comp.h || '', 'number');
