@@ -98,7 +98,8 @@ class CircuitEditor {
     this._zoom = 1;             // zoom level (1 = 100%)
     this._panX = 0;             // viewport pan offset X
     this._panY = 0;             // viewport pan offset Y
-    this._panning = false;      // middle-click or ctrl+drag panning
+    this._panning = false;      // middle-click, ctrl+drag, or space+drag panning
+    this._spaceHeld = false;    // spacebar held for pan mode
     this._canvasW = 800;
     this._canvasH = 500;
     this._grid = 10;
@@ -347,9 +348,24 @@ class CircuitEditor {
       this._applyViewBox();
     }, { passive: false });
 
-    // Middle-click pan
+    // Spacebar for pan mode
+    document.addEventListener('keydown', e => {
+      if (e.code === 'Space' && !this._wiring && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        this._spaceHeld = true;
+        this._canvasEl.style.cursor = 'grab';
+      }
+    });
+    document.addEventListener('keyup', e => {
+      if (e.code === 'Space') {
+        this._spaceHeld = false;
+        if (!this._panning) this._canvasEl.style.cursor = 'default';
+      }
+    });
+
+    // Pan: middle-click, ctrl+drag, or space+drag
     this._canvasEl.addEventListener('mousedown', e => {
-      if (e.button === 1 || (e.button === 0 && e.ctrlKey && !this._wiring)) {
+      if (e.button === 1 || (e.button === 0 && e.ctrlKey && !this._wiring) || (e.button === 0 && this._spaceHeld)) {
         e.preventDefault();
         this._panning = { startX: e.clientX, startY: e.clientY, origPanX: this._panX, origPanY: this._panY };
         this._canvasEl.style.cursor = 'move';
@@ -473,6 +489,8 @@ class CircuitEditor {
 
   _onMouseDown(e) {
     if (e.button !== 0) return;
+    // Ctrl+click and Space+click are reserved for panning
+    if ((e.ctrlKey || this._spaceHeld) && !this._wiring) return;
     const pt = this._svgPoint(e);
 
     // Check if clicking a terminal dot
