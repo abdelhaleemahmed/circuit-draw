@@ -1279,10 +1279,9 @@ class CircuitEditor {
 
     this._propsEl.innerHTML = html;
 
-    // Bind input/select changes
+    // Bind input/select changes — 'input' for real-time, 'change' for selects
     this._propsEl.querySelectorAll('[data-prop]').forEach(el => {
-      const eventType = el.tagName === 'SELECT' ? 'change' : 'change';
-      el.addEventListener(eventType, () => {
+      const handler = () => {
         const prop = el.dataset.prop;
         const oldVal = comp[prop];
         let newVal = el.value;
@@ -1314,7 +1313,14 @@ class CircuitEditor {
         this._clearWaypointsForComponent(comp.id);
         this._pushUndo({ type: 'edit', id: comp.id, prop, oldVal, newVal });
         this.render();
-      });
+      };
+      if (el.tagName === 'SELECT') {
+        el.addEventListener('change', handler);
+      } else if (el.type === 'checkbox') {
+        el.addEventListener('change', handler);
+      } else {
+        el.addEventListener('input', handler);
+      }
     });
   }
 
