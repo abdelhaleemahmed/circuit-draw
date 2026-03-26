@@ -426,24 +426,56 @@ block-beta
       <!-- ═══════════════════════════════════════════════════════════ -->
       <h2 id="wiring">8. Wiring Guide</h2>
 
-      <h3>Wire syntax</h3>
-      <pre>wires: [
-  // Terminal references (recommended — guaranteed correct position)
+      <div class="callout callout-warn">
+        <strong>Critical Rule: Always use terminal names in wires. Never use hardcoded pixel coordinates.</strong><br>
+        The A* router (<code>circuit-router.js</code>) automatically computes wire paths between terminals. You only specify WHAT connects to WHAT — the router figures out HOW.
+      </div>
+
+      <h3>Correct wire syntax</h3>
+      <pre>// CORRECT — terminal names only, router handles the path
+wires: [
   ['bat.+', 'R1.1'],
-
-  // Mix of terminals and coordinates (for corners)
-  ['R1.2', [350, 40], [350, 160], 'bat.-'],
-
-  // Pure coordinates (not recommended — use terminals instead)
-  [[50, 40], [350, 40]],
+  ['R1.2', 'D1.1'],
+  ['D1.2', 'bat.-'],
 ]</pre>
 
-      <h3>Rules for clean wiring</h3>
+      <h3>Wrong wire syntax (do NOT use)</h3>
+      <pre>// WRONG — hardcoded pixel coordinates
+wires: [
+  ['bat.+', [50, 80], 'R1.1'],                          // pixel waypoint
+  ['R1.2', [300, 80], [300, 180], [50, 180], 'bat.-'],  // manual routing
+]</pre>
+
+      <p><strong>Why this matters:</strong></p>
       <ul>
-        <li><strong>Always use terminal references</strong> for component connections — never guess coordinates</li>
-        <li><strong>Use raw [x,y] only for corners</strong> where the wire bends</li>
-        <li><strong>Keep wires orthogonal</strong> — horizontal or vertical segments only, no diagonals</li>
+        <li>Terminal positions are computed at render time — they vary with component size, strokeWidth, and orientation</li>
+        <li>Hardcoded pixel coordinates will NOT match actual terminal positions, creating visible gaps</li>
+        <li>The A* router avoids obstacles automatically — manual waypoints don't</li>
+        <li>If you move a component, terminal-name wires re-route automatically; pixel waypoints break</li>
+      </ul>
+
+      <h3>When pixel coordinates are acceptable (rare)</h3>
+      <ul>
+        <li>Only if the A* router produces a visually bad path for a specific wire</li>
+        <li>Add ONE intermediate <code>[x, y]</code> as a routing hint: <code>['bat.+', [200, 50], 'R1.1']</code></li>
+        <li>Always try terminal-only wires first</li>
+      </ul>
+
+      <h3>Best approach — use autoCircuit</h3>
+      <pre>// Handles BOTH placement and routing automatically
+autoCircuit('my-circuit', {
+  components: [
+    { id: 'bat', type: 'battery', value: '9V' },
+    { id: 'R1', type: 'resistor', label: 'R1', value: '330Ω' },
+  ],
+  connections: ['bat.+ → R1 → bat.-'],
+});</pre>
+
+      <h3>Additional wiring rules</h3>
+      <ul>
+        <li><strong>Keep wires orthogonal</strong> — the router produces Manhattan (90°) paths automatically</li>
         <li><strong>Place junctions</strong> where 3+ wires meet at the same point</li>
+        <li><strong>Include circuit-router.js</strong> script tag — without it, wires render as straight lines between terminals</li>
       </ul>
 
       <h3>Junction placement rules</h3>

@@ -58,6 +58,9 @@ autoCircuit('my-circuit', {
 ### Manual placement (full control)
 
 ```html
+<script src="js/circuit-draw.js"></script>
+<script src="js/circuit-router.js"></script>
+
 <script>
 drawCircuit('my-circuit', {
   width: 500, height: 250,
@@ -66,12 +69,14 @@ drawCircuit('my-circuit', {
     { id: 'R1', type: 'resistor', x: 150, y: 80, toX: 300, toY: 80, label: 'R1', value: '330Ω' },
   ],
   wires: [
-    ['bat.+', [50, 80], 'R1.1'],
-    ['R1.2', [300, 80], [300, 180], [50, 180], 'bat.-'],
+    ['bat.+', 'R1.1'],
+    ['R1.2', 'bat.-'],
   ],
 });
 </script>
 ```
+
+> **Important:** Always use terminal names in wires (`'bat.+'`, `'R1.1'`), never hardcoded pixel coordinates. The A* router computes the path automatically. See [Wiring Rules](#wiring-rules) below.
 
 ### Interactive Editor
 
@@ -175,6 +180,56 @@ circuit-draw/
 - **Export**: Copy Code (JS), download SVG, download PNG (2x)
 - **Auto-arrange**: repositions components using net layout engine
 - **Inline mode**: `CircuitEditor.enableInline()` adds edit buttons to existing diagrams
+
+## Wiring Rules
+
+**Always use terminal names in wires. Never use hardcoded pixel coordinates.**
+
+The A* router (`circuit-router.js`) automatically computes Manhattan wire paths between terminals. You only need to specify WHAT connects to WHAT — the router figures out HOW.
+
+### Correct
+
+```js
+wires: [
+  ['bat.+', 'R1.1'],          // router finds the path
+  ['R1.2', 'D1.1'],           // direct terminal-to-terminal
+  ['D1.2', 'bat.-'],          // router routes around obstacles
+]
+```
+
+### Wrong
+
+```js
+wires: [
+  ['bat.+', [50, 80], 'R1.1'],                          // hardcoded pixel waypoint
+  ['R1.2', [300, 80], [300, 180], [50, 180], 'bat.-'],  // manual routing
+]
+```
+
+**Why this matters:**
+- Terminal positions are computed at render time and vary with component size, strokeWidth, and orientation
+- Hardcoded pixel coordinates will not match the actual terminal positions, creating visual gaps
+- The A* router avoids component obstacles automatically — manual waypoints don't
+- If you move a component, terminal-name wires re-route automatically; pixel waypoints break
+
+**When to use pixel coordinates (rare):**
+- Only if the A* router produces a visually bad path for a specific wire
+- Add ONE intermediate `[x, y]` coordinate as a routing hint
+- Always try terminal-only wires first
+
+### Best approach for tutorials and documentation
+
+Use `autoCircuit` with connection strings — it handles both placement and routing:
+
+```js
+autoCircuit('my-circuit', {
+  components: [
+    { id: 'bat', type: 'battery', value: '9V' },
+    { id: 'R1', type: 'resistor', label: 'R1', value: '330Ω' },
+  ],
+  connections: ['bat.+ → R1 → bat.-'],
+});
+```
 
 ## Config Options
 
