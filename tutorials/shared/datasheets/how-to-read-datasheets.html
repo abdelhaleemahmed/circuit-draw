@@ -28,6 +28,116 @@
     <p class="subtitle">A beginner's guide to understanding the numbers that keep your circuits alive. No engineering degree required.</p>
 
     <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>The Transistor — The Most Important Invention in Electronics</h2>
+
+    <p>Before we read a single datasheet, let's understand <strong>why transistors exist</strong> and why they show up in almost every electronic device you've ever used.</p>
+
+    <h3>What is a transistor?</h3>
+
+    <p>A transistor is a tiny electronic switch that has no moving parts. It does two things:</p>
+    <ol>
+      <li><strong>Switch</strong> — turn things on and off (like a light switch, but controlled by electricity instead of your finger)</li>
+      <li><strong>Amplify</strong> — take a weak signal and make it stronger (like a megaphone for electricity)</li>
+    </ol>
+
+    <div class="analogy">
+      <strong>The water analogy:</strong> Imagine a large water pipe with a valve. Normally, the valve is closed and no water flows. But when you apply a tiny bit of pressure to the valve handle (base current), the valve opens and a HUGE amount of water rushes through (collector current). The small effort on the handle controls the large flow — that's amplification. And if you push the handle all the way open, max water flows — that's switching.
+    </div>
+
+    <h3>Why are transistors everywhere?</h3>
+
+    <p>Your smartphone contains about <strong>15 billion transistors</strong>. Your laptop has even more. Here's why:</p>
+
+    <ul>
+      <li><strong>Computers</strong> — every computation is done by transistors switching on and off billions of times per second. 1 = on, 0 = off. That's how binary works at the physical level.</li>
+      <li><strong>Audio</strong> — the tiny electrical signal from a microphone is too weak to drive a speaker. Transistors amplify it from millivolts to volts.</li>
+      <li><strong>Power control</strong> — your Arduino outputs 5V at 20mA. That can't spin a motor. A transistor lets the Arduino control a 12V motor drawing 500mA.</li>
+      <li><strong>Radio</strong> — the signal from an antenna is incredibly weak (microvolts). Transistors amplify it millions of times so you can hear it.</li>
+      <li><strong>LED displays</strong> — each pixel is controlled by transistors that switch it on/off.</li>
+    </ul>
+
+    <p>The transistor is to electronics what the wheel is to transportation — <strong>everything is built on top of it.</strong></p>
+
+    <h3>The three types you'll encounter as a hobbyist</h3>
+
+    <table class="ds-table">
+      <tr><th>Type</th><th>Full name</th><th>Best for</th><th>Common parts</th></tr>
+      <tr><td><strong>NPN</strong></td><td>NPN Bipolar Junction Transistor</td><td>Switching loads to ground, general amplification</td><td>2N2222A, BC547B, 2N3904</td></tr>
+      <tr><td><strong>PNP</strong></td><td>PNP Bipolar Junction Transistor</td><td>Switching loads to positive supply (high-side switching)</td><td>2N2907A, BC557B, 2N3906</td></tr>
+      <tr><td><strong>MOSFET</strong></td><td>Metal-Oxide-Semiconductor Field-Effect Transistor</td><td>High-current switching (motors, heaters), voltage-controlled</td><td>IRF520, IRLZ44N, 2N7000</td></tr>
+    </table>
+
+    <p>In this guide, we focus on <strong>NPN transistors</strong> (2N2222A and BC547B) because they're the most common starting point for beginners.</p>
+
+    <h3>The three pins of an NPN transistor</h3>
+
+    <p>Every NPN transistor has exactly three pins:</p>
+
+    <table class="ds-table">
+      <tr><th>Pin</th><th>Name</th><th>What it does</th><th>Water analogy</th></tr>
+      <tr class="highlight-row"><td><strong>B</strong></td><td>Base</td><td>The control pin. A small current here controls the large current between C and E.</td><td>The valve handle — a small push opens the valve</td></tr>
+      <tr class="highlight-row"><td><strong>C</strong></td><td>Collector</td><td>Current flows IN through this pin (from the power supply through your load)</td><td>The pipe inlet — where water enters</td></tr>
+      <tr class="highlight-row"><td><strong>E</strong></td><td>Emitter</td><td>Current flows OUT through this pin (to ground)</td><td>The pipe outlet — where water exits</td></tr>
+    </table>
+
+    <p>Current flows from Collector to Emitter (C → E), controlled by the Base (B). When nothing is connected to the Base, no current flows — the switch is OFF.</p>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>Understanding the Symbols — What VCE, hFE, and Friends Mean</h2>
+
+    <p>Datasheets use abbreviations like V<sub>CE</sub>, h<sub>FE</sub>, I<sub>C</sub>. These look like secret codes, but they follow a simple pattern.</p>
+
+    <h3>The naming system</h3>
+
+    <p>Every symbol is built from parts:</p>
+    <ul>
+      <li><strong>V</strong> = Voltage (measured in Volts)</li>
+      <li><strong>I</strong> = Current (measured in Amps or milliAmps)</li>
+      <li><strong>P</strong> = Power (measured in Watts or milliWatts)</li>
+      <li><strong>h</strong> = a gain/ratio parameter</li>
+    </ul>
+
+    <p>The subscript letters tell you <strong>between which pins</strong> or <strong>what condition</strong>:</p>
+    <ul>
+      <li><strong>C</strong> = Collector</li>
+      <li><strong>E</strong> = Emitter</li>
+      <li><strong>B</strong> = Base</li>
+      <li><strong>F</strong> = Forward (for diodes — the "normal" direction)</li>
+      <li><strong>R</strong> = Reverse (for diodes — the "blocking" direction)</li>
+      <li><strong>(sat)</strong> = Saturation (transistor fully ON, like a closed switch)</li>
+    </ul>
+
+    <h3>Every symbol decoded</h3>
+
+    <table class="ds-table">
+      <tr><th>Symbol</th><th>Read it as</th><th>What it physically means</th><th>Typical value</th></tr>
+      <tr class="highlight-row"><td><strong>V<sub>CE</sub></strong></td><td>"Voltage from Collector to Emitter"</td><td>The voltage across the transistor itself. When it's a switch: 0.2V when ON, full supply voltage when OFF.</td><td>0.2V (ON) to 12V (OFF)</td></tr>
+      <tr class="highlight-row"><td><strong>V<sub>BE</sub></strong></td><td>"Voltage from Base to Emitter"</td><td>The voltage needed to "turn on" the transistor. Like a threshold — below this, nothing happens.</td><td>~0.7V</td></tr>
+      <tr><td><strong>V<sub>CEO</sub></strong></td><td>"Max voltage Collector-to-Emitter, base Open"</td><td>The maximum voltage the transistor can withstand when OFF. Exceed this and it's destroyed.</td><td>50V (2N2222A)</td></tr>
+      <tr class="highlight-row"><td><strong>V<sub>CE(sat)</sub></strong></td><td>"Voltage C-to-E in saturation"</td><td>The tiny voltage "wasted" across the transistor when it's fully ON as a switch. Lower is better.</td><td>0.2-0.3V</td></tr>
+      <tr class="highlight-row"><td><strong>I<sub>C</sub></strong></td><td>"Current through the Collector"</td><td>The main current flowing through your load. This is what you're controlling.</td><td>0-800mA</td></tr>
+      <tr><td><strong>I<sub>B</sub></strong></td><td>"Current into the Base"</td><td>The small control current. Tiny compared to I<sub>C</sub>.</td><td>0.01-5mA</td></tr>
+      <tr class="highlight-row"><td><strong>h<sub>FE</sub></strong></td><td>"Forward current gain"</td><td>The amplification factor. If h<sub>FE</sub> = 200, then I<sub>C</sub> = 200 × I<sub>B</sub>. A small base current controls a large collector current.</td><td>100-300</td></tr>
+      <tr><td><strong>f<sub>T</sub></strong></td><td>"Transition frequency"</td><td>The fastest the transistor can switch. Not important for hobby projects (your Arduino is much slower than any transistor).</td><td>300 MHz</td></tr>
+      <tr><td><strong>P<sub>D</sub></strong></td><td>"Power dissipation"</td><td>Maximum heat the transistor can handle. P = V<sub>CE</sub> × I<sub>C</sub>. Exceed this and it overheats.</td><td>500 mW</td></tr>
+    </table>
+
+    <h3>For diodes, the symbols are simpler</h3>
+
+    <table class="ds-table">
+      <tr><th>Symbol</th><th>Read it as</th><th>What it means</th><th>Typical value (1N4148)</th></tr>
+      <tr class="highlight-row"><td><strong>V<sub>F</sub></strong></td><td>"Forward voltage"</td><td>Voltage "used up" when current flows through the diode. Like a toll booth — you pay 0.7V to pass.</td><td>0.7V</td></tr>
+      <tr class="highlight-row"><td><strong>V<sub>R</sub></strong></td><td>"Reverse voltage (max)"</td><td>Maximum voltage the diode can block in the reverse direction. Exceed this and it breaks down.</td><td>75V</td></tr>
+      <tr><td><strong>I<sub>F</sub></strong></td><td>"Forward current (max)"</td><td>Maximum current that can flow through the diode continuously.</td><td>300mA</td></tr>
+      <tr><td><strong>I<sub>R</sub></strong></td><td>"Reverse current (leakage)"</td><td>Tiny amount of current that leaks through even when blocking. Ideally zero, practically nanoamps.</td><td>25 nA</td></tr>
+      <tr><td><strong>t<sub>rr</sub></strong></td><td>"Reverse recovery time"</td><td>How fast the diode switches from conducting to blocking. Only matters at high frequencies.</td><td>4 ns</td></tr>
+    </table>
+
+    <div class="callout callout-tip">
+      <strong>You don't need to memorize all of these.</strong> Bookmark this page. When you see a symbol on a datasheet you don't recognize, come back here and look it up. After a few projects, the common ones (V<sub>CE</sub>, h<sub>FE</sub>, V<sub>F</sub>, I<sub>C</sub>) will become second nature.
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
     <h2>What is a Datasheet and Why Should You Care?</h2>
 
     <p>Imagine you bought a car. Somewhere in the manual it says "maximum speed: 200 km/h" and "fuel tank: 50 liters." You don't need to be a mechanic to understand those numbers — they tell you what the car can do and what its limits are.</p>
