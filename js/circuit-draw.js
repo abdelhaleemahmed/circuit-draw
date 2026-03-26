@@ -1302,6 +1302,16 @@ function drawCircuit(containerId, config) {
     });
   });
 
+  // ── Probe-only mode: skip wires, junctions, validation — just return terminals
+  if (config.probeOnly) {
+    container.innerHTML = '';
+    container.appendChild(svg);
+    svg._terminals = terms;
+    svg._collisions = collisions;
+    svg._lastConfig = config;
+    return svg;
+  }
+
   // ── Phase 2: Wires (now terminals are known) ─────────────────────
   // If A* router is available, route terminal-only wires automatically
   const hasRouter = typeof CircuitRouter !== 'undefined';
@@ -1555,6 +1565,34 @@ function validateCircuit(config) {
           componentTerminals.add(`${c.id}.V+`);
           componentTerminals.add(`${c.id}.V-`);
         }
+      } else if (c.type === 'npn' || c.type === 'pnp') {
+        componentTerminals.add(`${c.id}.B`);
+        componentTerminals.add(`${c.id}.C`);
+        componentTerminals.add(`${c.id}.E`);
+      } else if (c.type === 'nmos' || c.type === 'pmos') {
+        componentTerminals.add(`${c.id}.G`);
+        componentTerminals.add(`${c.id}.D`);
+        componentTerminals.add(`${c.id}.S`);
+      } else if (c.type === 'motor') {
+        componentTerminals.add(`${c.id}.+`);
+        componentTerminals.add(`${c.id}.-`);
+      } else if (c.type === 'transformer') {
+        componentTerminals.add(`${c.id}.P1`);
+        componentTerminals.add(`${c.id}.P2`);
+        componentTerminals.add(`${c.id}.S1`);
+        componentTerminals.add(`${c.id}.S2`);
+      } else if (c.type === 'relay') {
+        componentTerminals.add(`${c.id}.C1`);
+        componentTerminals.add(`${c.id}.C2`);
+        componentTerminals.add(`${c.id}.COM`);
+        componentTerminals.add(`${c.id}.NO`);
+      } else if (c.type === 'arduino') {
+        for (let d = 0; d <= 13; d++) componentTerminals.add(`${c.id}.D${d}`);
+        for (let a = 0; a <= 5; a++) componentTerminals.add(`${c.id}.A${a}`);
+        componentTerminals.add(`${c.id}.5V`);
+        componentTerminals.add(`${c.id}.3V3`);
+        componentTerminals.add(`${c.id}.GND`);
+        componentTerminals.add(`${c.id}.VIN`);
       }
     }
 

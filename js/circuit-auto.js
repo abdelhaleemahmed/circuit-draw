@@ -543,7 +543,7 @@ function routeWiresAStar(config, edges, containerId, routerOpts) {
   const h = config.height;
 
   // Probe render to get actual terminal positions
-  const probeConfig = { ...config, wires: [], junctions: [], skipValidation: true };
+  const probeConfig = { ...config, wires: [], junctions: [], probeOnly: true };
   const svg = drawCircuit(containerId, probeConfig);
   if (!svg || !svg._terminals) return null;
 

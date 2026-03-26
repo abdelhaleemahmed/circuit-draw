@@ -1571,8 +1571,8 @@ class CircuitEditor {
     this._wireToConnIdx = [];
 
     if (this.connections.length > 0 && typeof CircuitRouter !== 'undefined') {
-      // Probe render to get terminals
-      const probeConfig = { ...config, skipValidation: true };
+      // Probe render: components only, no wires/routing/validation
+      const probeConfig = { ...config, probeOnly: true };
       const probeSvg = drawCircuit(this._svgContainerId, probeConfig);
       if (probeSvg && probeSvg._terminals) {
         const terms = probeSvg._terminals.all();
@@ -2321,19 +2321,12 @@ CircuitEditor.enableInline = function() {
 CircuitEditor._startInline = function(container, svg) {
   const containerId = container.id;
 
-  // Try to recover state: localStorage first, then from the SVG's last render config
+  // Extract circuit from the rendered SVG's config (source of truth from page code)
   const storageKey = 'circuit-editor-' + containerId;
   let initial = {};
-  try {
-    const saved = localStorage.getItem(storageKey);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (parsed.components && parsed.components.length > 0) initial = parsed;
-    }
-  } catch (e) {}
+  let svgInitial = {};
 
-  // If no saved state, extract from the rendered SVG's config
-  if (!initial.components && svg._lastConfig) {
+  if (svg._lastConfig) {
     const cfg = svg._lastConfig;
     // Prefer original connection strings (from autoCircuit) over wire extraction
     let connections;
@@ -2347,10 +2340,28 @@ CircuitEditor._startInline = function(container, svg) {
         return null;
       }).filter(Boolean);
     }
-    initial = {
+    svgInitial = {
       components: cfg.components || [],
       connections: connections,
     };
+  }
+
+  // Try localStorage — but only use it if it has at least as many components
+  // as the SVG config. Otherwise the page code has been updated and
+  // localStorage has stale data.
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed.components && parsed.components.length >= (svgInitial.components || []).length) {
+        initial = parsed;
+      }
+    }
+  } catch (e) {}
+
+  // Fall back to SVG config if localStorage didn't have valid data
+  if (!initial.components || initial.components.length === 0) {
+    initial = svgInitial;
   }
 
   // Create overlay
@@ -2405,7 +2416,7 @@ CircuitEditor._startInline = function(container, svg) {
 
       // Route wires via A*
       if (editor.connections.length > 0 && typeof CircuitRouter !== 'undefined') {
-        const probeSvg = drawCircuit(containerId, { ...config, skipValidation: true });
+        const probeSvg = drawCircuit(containerId, { ...config, probeOnly: true });
         if (probeSvg && probeSvg._terminals) {
           const terms = probeSvg._terminals.all();
           const router = new CircuitRouter(config.width, config.height, { componentPadding: 4 });
