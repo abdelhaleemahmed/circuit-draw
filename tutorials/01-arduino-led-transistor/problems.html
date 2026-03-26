@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Problems & Quiz — Circuit-Draw Tutorial</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/editor.css">
+  <link rel="stylesheet" href="../shared/tutorial.css">
+</head>
+<body>
+  <main class="tutorial">
+    <h1>Problems & Quiz</h1>
+    <p class="subtitle">Test your knowledge from Parts A through E. Try solving the problems before revealing the solutions.</p>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>Design Problems</h2>
+
+    <!-- Problem 1 -->
+    <div class="solution">
+      <h4>Problem 1: LED Array</h4>
+      <p>Design a circuit to power <strong>8 white LEDs</strong> (V<sub>F</sub> = 3.2V, I<sub>F</sub> = 15mA) from a 24V supply. Use a combination of series and parallel to minimize the number of resistors and power waste. Draw the circuit.</p>
+      <button class="solution-toggle">Show Solution</button>
+      <div class="solution-body">
+        <p>Maximum LEDs in series: 24V / 3.2V = 7.5 → <strong>7 LEDs per series string</strong></p>
+        <p>With 7 in series: total V<sub>F</sub> = 7 x 3.2 = 22.4V. Remaining: 1.6V for resistor.</p>
+        <div class="formula">R = 1.6V / 15mA = 107 ohm → <strong>use 120 ohm</strong></div>
+        <p>But we have 8 LEDs. Put 7 in one series string + 1 with its own resistor:</p>
+        <div class="formula">R<sub>single</sub> = (24 - 3.2) / 15mA = 1387 → <strong>use 1.5k ohm</strong></div>
+        <p>Total: 2 resistors instead of 8. Power waste: (15mA)<sup>2</sup> x 120 + (15mA)<sup>2</sup> x 1500 = 27mW + 338mW = <strong>365mW</strong></p>
+        <p>Compared to 8 individual resistors at (24-3.2)/15mA = 1.5k each: 8 x 225mW = <strong>1.8W</strong>. The series approach is 5x more efficient!</p>
+      </div>
+    </div>
+
+    <!-- Problem 2 -->
+    <div class="solution">
+      <h4>Problem 2: Arduino Multi-LED Controller</h4>
+      <p>You need to independently control <strong>6 LEDs</strong> from 6 Arduino pins, but each LED needs 30mA (more than the 20mA pin limit). Design the transistor driver circuit. What single base resistor value works for all 6 channels?</p>
+      <button class="solution-toggle">Show Solution</button>
+      <div class="solution-body">
+        <p>Each channel: NPN transistor (2N2222), LED + R<sub>C</sub> from 5V, base from Arduino pin.</p>
+        <div class="formula">R<sub>C</sub> = (5 - 1.8 - 0.3) / 30mA = 97 → <strong>use 100 ohm</strong></div>
+        <p>For saturation with h<sub>FE(min)</sub> = 100, overdrive 5x:</p>
+        <div class="formula">I<sub>B</sub> = (30mA / 100) x 5 = 1.5mA</div>
+        <div class="formula">R<sub>B</sub> = (5 - 0.7) / 1.5mA = 2867 → <strong>use 2.7k ohm</strong></div>
+        <p>One value of R<sub>B</sub> = 2.7k works for all 6 channels since they're identical.</p>
+      </div>
+    </div>
+
+    <!-- Problem 3 -->
+    <div class="solution">
+      <h4>Problem 3: Transistor Curve Analysis</h4>
+      <p>From your curve tracer measurements, you find that at I<sub>B</sub> = 50uA, I<sub>C</sub> = 8mA when V<sub>CE</sub> = 5V, and I<sub>C</sub> = 8.4mA when V<sub>CE</sub> = 10V. Calculate: (a) h<sub>FE</sub>, (b) the Early voltage V<sub>A</sub>.</p>
+      <button class="solution-toggle">Show Solution</button>
+      <div class="solution-body">
+        <p><strong>(a) h<sub>FE</sub>:</strong></p>
+        <div class="formula">h<sub>FE</sub> = I<sub>C</sub> / I<sub>B</sub> = 8mA / 50uA = <strong>160</strong></div>
+
+        <p><strong>(b) Early voltage:</strong> The slope of the I<sub>C</sub> vs V<sub>CE</sub> line in the active region extrapolates back to V<sub>A</sub> on the negative V<sub>CE</sub> axis.</p>
+        <div class="formula">
+          Slope = (8.4 - 8) / (10 - 5) = 0.08 mA/V<br>
+          At I<sub>C</sub> = 0: V<sub>CE</sub> = -I<sub>C</sub>/slope + V<sub>CE</sub> = -8/0.08 + 5 = -95V<br>
+          V<sub>A</sub> = <strong>|−95| = 95V</strong>
+        </div>
+        <p>Typical Early voltage for 2N2222 is 50-200V, so 95V is reasonable.</p>
+      </div>
+    </div>
+
+    <!-- Problem 4 -->
+    <div class="solution">
+      <h4>Problem 4: Fixed Bias Failure</h4>
+      <p>A fixed bias circuit has V<sub>CC</sub> = 15V, R<sub>C</sub> = 3.3k, R<sub>B</sub> = 330k. (a) Find the Q-point for h<sub>FE</sub> = 100, 200, 400. (b) Which h<sub>FE</sub> values put the transistor in saturation?</p>
+      <button class="solution-toggle">Show Solution</button>
+      <div class="solution-body">
+        <div class="formula">I<sub>B</sub> = (15 - 0.7) / 330k = <strong>43.3 uA</strong> (same for all)</div>
+
+        <table class="measurement-table">
+          <tr><th>h<sub>FE</sub></th><th>I<sub>C</sub> (mA)</th><th>V<sub>CE</sub> (V)</th><th>Region</th></tr>
+          <tr><td>100</td><td>4.33</td><td>15 - 4.33 x 3.3 = <strong>0.71V</strong></td><td>Active (barely)</td></tr>
+          <tr><td>200</td><td>8.66</td><td>15 - 8.66 x 3.3 = <strong>-13.6V</strong></td><td><strong>Saturated!</strong></td></tr>
+          <tr><td>400</td><td>17.3</td><td>15 - 17.3 x 3.3 = <strong>-42V</strong></td><td><strong>Saturated!</strong></td></tr>
+        </table>
+
+        <p>At h<sub>FE</sub> = 200 and 400, V<sub>CE</sub> goes negative which is impossible — the transistor is in saturation with V<sub>CE(sat)</sub> = 0.2V and I<sub>C(sat)</sub> = (15 - 0.2) / 3.3k = 4.48mA.</p>
+        <p><strong>Only h<sub>FE</sub> = 100 keeps the transistor in the active region.</strong> This demonstrates why fixed bias is unreliable.</p>
+      </div>
+    </div>
+
+    <!-- Problem 5 -->
+    <div class="solution">
+      <h4>Problem 5: CE Amplifier Design</h4>
+      <p>Design a CE amplifier with: V<sub>CC</sub> = 15V, stable gain of -20, I<sub>CQ</sub> = 3mA, using a 2N2222. Calculate all component values (R<sub>1</sub>, R<sub>2</sub>, R<sub>C</sub>, R<sub>E</sub>). What is the maximum undistorted output swing?</p>
+      <button class="solution-toggle">Show Solution</button>
+      <div class="solution-body">
+        <p>Stable gain (no bypass): A<sub>v</sub> = -R<sub>C</sub>/R<sub>E</sub> = -20</p>
+        <p><strong>V<sub>E</sub></strong> = 10% of V<sub>CC</sub> = 1.5V</p>
+        <div class="formula">R<sub>E</sub> = 1.5V / 3mA = <strong>500 → use 470 ohm</strong></div>
+        <div class="formula">R<sub>C</sub> = 20 x 470 = <strong>9.4k → use 10k ohm</strong></div>
+        <p>Check V<sub>CEQ</sub>:</p>
+        <div class="formula">V<sub>CEQ</sub> = 15 - 3 x (10 + 0.47) = 15 - 31.4 = <strong>-16.4V ← negative!</strong></div>
+        <p>Not enough supply voltage! Reduce I<sub>CQ</sub> to 1mA:</p>
+        <div class="formula">
+          R<sub>E</sub> = 1.5 / 1mA = 1.5k<br>
+          R<sub>C</sub> = 20 x 1.5k = 30k → <strong>too large!</strong>
+        </div>
+        <p>Better approach — reduce V<sub>E</sub> to 0.5V and accept slightly less stability:</p>
+        <div class="formula">
+          R<sub>E</sub> = 0.5V / 1mA = <strong>470 ohm</strong><br>
+          R<sub>C</sub> = 20 x 470 = <strong>10k ohm</strong> (use 9.1k)<br>
+          V<sub>CEQ</sub> = 15 - 1 x (9.1 + 0.47) = <strong>5.43V</strong> ✓
+        </div>
+        <p>Bias resistors: V<sub>B</sub> = 0.5 + 0.7 = 1.2V</p>
+        <div class="formula">
+          I<sub>div</sub> = 10 x (1mA/200) = 0.05mA<br>
+          R<sub>2</sub> = 1.2 / 0.05mA = 24k → <strong>use 22k</strong><br>
+          R<sub>1</sub> = (15 - 1.2) / 0.05mA = 276k → <strong>use 270k</strong>
+        </div>
+        <p><strong>Max output swing:</strong> Q-point at V<sub>CEQ</sub> = 5.43V. Swing up to ~14V, down to ~0.3V. Symmetric limit: ±4.8V → V<sub>pp</sub> = <strong>9.6V</strong></p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>Multiple Choice Quiz</h2>
+    <p>Test your understanding — 15 questions covering all parts.</p>
+    <div id="quiz"></div>
+
+    <div class="tutorial-nav">
+      <a href="part-e-amplifier.html">&larr; Part E: CE Amplifier</a>
+      <a href="part-a-led.html">Start Over: Part A &rarr;</a>
+    </div>
+  </main>
+
+  <script src="../../js/circuit-draw.js"></script>
+  <script src="../shared/tutorial.js"></script>
+  <script>
+    // ═══════════════════════════════════════════════════════════════════
+    // Quiz Questions
+    // ═══════════════════════════════════════════════════════════════════
+
+    initQuiz('quiz', [
+      {
+        question: 'What is the forward voltage of a typical red LED?',
+        options: ['0.7V', '1.8V', '3.0V', '5.0V'],
+        correct: 1,
+        explanation: 'Red LEDs have a typical VF of 1.8V. 0.7V is VBE of silicon, 3.0V is blue LED, 5V is Arduino pin voltage.'
+      },
+      {
+        question: 'Why do LEDs need a current-limiting resistor?',
+        options: ['To make them brighter', 'To prevent excessive current that destroys the LED', 'To change the LED color', 'LEDs don\'t need resistors'],
+        correct: 1,
+        explanation: 'Without a resistor, the LED draws unlimited current from the supply and burns out. The resistor limits current to the safe operating range (typically 20mA).'
+      },
+      {
+        question: 'An Arduino digital pin can safely source up to:',
+        options: ['5mA', '20mA', '100mA', '500mA'],
+        correct: 1,
+        explanation: 'Arduino digital pins can source up to 40mA absolute max, but 20mA is the recommended limit for reliable operation.'
+      },
+      {
+        question: 'What is VCE(sat) for a typical NPN transistor in saturation?',
+        options: ['0V', '0.2-0.3V', '0.7V', '5V'],
+        correct: 1,
+        explanation: 'When fully saturated, a typical NPN has VCE(sat) of 0.2-0.3V. This small voltage drop means almost all the supply voltage appears across the load.'
+      },
+      {
+        question: 'Why should you overdrive the base current by 5-10x when using a transistor as a switch?',
+        options: ['To make it switch faster', 'To guarantee full saturation despite hFE variations', 'To increase hFE', 'To reduce power consumption'],
+        correct: 1,
+        explanation: 'hFE varies between transistors and with temperature. Overdriving ensures the transistor reaches saturation regardless of these variations.'
+      },
+      {
+        question: 'What is the purpose of a flyback diode across a motor or relay?',
+        options: ['To make the motor run faster', 'To protect the transistor from voltage spikes when the inductive load turns off', 'To reduce noise', 'To save power'],
+        correct: 1,
+        explanation: 'When an inductive load turns off, its collapsing magnetic field generates a high voltage spike that can destroy the transistor. The flyback diode clamps this spike.'
+      },
+      {
+        question: 'In the transfer characteristic (IC vs VBE), what happens when VBE increases by 60mV?',
+        options: ['IC stays the same', 'IC doubles', 'IC decreases by half', 'IC increases by 60mA'],
+        correct: 1,
+        explanation: 'The BJT follows an exponential law: IC = IS × exp(VBE/VT). At room temperature, a 60mV increase in VBE approximately doubles IC (since 60mV / 26mV ≈ ln(2)).'
+      },
+      {
+        question: 'What is the main disadvantage of fixed bias?',
+        options: ['It uses too many components', 'The Q-point shifts dramatically with hFE changes', 'It can\'t work with NPN transistors', 'It requires a voltage divider'],
+        correct: 1,
+        explanation: 'In fixed bias, IC = hFE × IB. Since hFE varies from 100-300 for a 2N2222, IC can vary by 3x — pushing the Q-point from active into saturation.'
+      },
+      {
+        question: 'In voltage divider bias, what stabilizes the Q-point?',
+        options: ['R1 and R2', 'The coupling capacitors', 'RE (emitter resistor feedback)', 'The transistor itself'],
+        correct: 2,
+        explanation: 'RE provides negative feedback: if IC tries to increase, VE increases, VBE decreases, and IB decreases — bringing IC back down. This makes the Q-point nearly independent of hFE.'
+      },
+      {
+        question: 'The load line endpoints for VCC=12V, RC=2k are:',
+        options: ['(0, 6mA) and (12V, 0)', '(0, 12mA) and (6V, 0)', '(12V, 6mA) and (0, 0)', '(0, 0) and (12V, 6mA)'],
+        correct: 0,
+        explanation: 'At VCE=0: IC(max) = VCC/RC = 12/2k = 6mA. At IC=0: VCE = VCC = 12V. The load line goes from (VCE=0, IC=6mA) to (VCE=12V, IC=0).'
+      },
+      {
+        question: 'What is re for a transistor biased at ICQ = 2mA?',
+        options: ['2 ohm', '13 ohm', '26 ohm', '52 ohm'],
+        correct: 1,
+        explanation: 're = VT/ICQ = 26mV / 2mA = 13 ohm. VT = 26mV at room temperature (thermal voltage).'
+      },
+      {
+        question: 'A CE amplifier with RC=4.7k and RE=470 ohm (no bypass) has a voltage gain of:',
+        options: ['-1', '-4.7', '-10', '-47'],
+        correct: 2,
+        explanation: 'Without bypass: Av = -RC/RE = -4700/470 = -10. The gain is set by the resistor ratio and is very stable.'
+      },
+      {
+        question: 'What does the negative sign in the CE amplifier gain (-10) mean?',
+        options: ['The amplifier reduces the signal', 'The output is phase-inverted (180 degrees)', 'The transistor is in cutoff', 'The gain is unstable'],
+        correct: 1,
+        explanation: 'The negative sign indicates phase inversion: when the input voltage goes up, the output voltage goes down, and vice versa. This is a fundamental property of the CE configuration.'
+      },
+      {
+        question: 'Adding a bypass capacitor CE across RE in a CE amplifier:',
+        options: ['Decreases the gain', 'Increases the gain dramatically but makes it less stable', 'Has no effect on gain', 'Stabilizes the Q-point'],
+        correct: 1,
+        explanation: 'CE shorts RE for AC signals, making the gain = -RC/re instead of -RC/RE. Since re is much smaller than RE (4 ohm vs 220 ohm), the gain jumps from ~5 to ~250, but becomes dependent on re which varies with temperature.'
+      },
+      {
+        question: 'Which of these is NOT a good reason to use Arduino for circuit measurements?',
+        options: ['It has built-in ADC for voltage measurements', 'It can generate test signals via PWM', 'It can replace a professional oscilloscope for all applications', 'It can log data to Serial Monitor for analysis'],
+        correct: 2,
+        explanation: 'Arduino ADC is 10-bit (4.9mV resolution) at ~10kHz sample rate — fine for DC and low-frequency measurements, but nowhere near a real oscilloscope for RF, fast transients, or precision work.'
+      },
+    ]);
+  </script>
+</body>
+</html>
