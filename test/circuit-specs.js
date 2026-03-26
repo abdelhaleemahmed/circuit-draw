@@ -241,13 +241,13 @@ const specs = [
     paths: [
       { name: 'Collector path', terminals: ['bat.+', 'RC.1', 'RC.2', 'Q1.C'] },
       { name: 'Emitter path', terminals: ['Q1.E', 'RE.1', 'RE.2', 'bat.-'] },
-      { name: 'Input coupling', terminals: ['C1.1', 'C1.2'] },
-      { name: 'Output coupling', terminals: ['C2.1', 'C2.2'] },
+      { name: 'Input coupling to base', terminals: ['C1.2', 'Q1.B'] },
+      { name: 'Output coupling from collector', terminals: ['RC.2', 'C2.1'] },
     ],
     rules: [
-      { type: 'connected', name: 'Input coupling cap connected', terminal: 'C1.1' },
-      { type: 'connected', name: 'Output coupling cap connected', terminal: 'C2.1' },
-      { type: 'connected', name: 'Bypass cap connected', terminal: 'CE.1' },
+      { type: 'connected', name: 'Bypass cap CE.1 connected to emitter', terminal: 'CE.1' },
+      { type: 'connected', name: 'Bypass cap CE.2 connected to RE', terminal: 'CE.2' },
+      { type: 'connected', name: 'Output coupling C2.1 connected', terminal: 'C2.1' },
     ],
   },
 ];
