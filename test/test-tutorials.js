@@ -17,6 +17,40 @@ const TUTORIAL_DIR = path.join(__dirname, '..', 'tutorials', '01-arduino-led-tra
 
 let totalChecks = 0, passed = 0, failed = 0;
 
+/** Approximate bounding box for a component */
+function getCompBox(c) {
+  if (c.toX !== undefined) {
+    // Two-terminal
+    const x1 = Math.min(c.x, c.toX), y1 = Math.min(c.y, c.toY) - 15;
+    const x2 = Math.max(c.x, c.toX), y2 = Math.max(c.y, c.toY) + 15;
+    return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+  }
+  if (c.type === 'arduino') {
+    const w = c.w || 180, h = c.h || 120;
+    return { x: c.x - w/2, y: c.y - h/2, w, h };
+  }
+  if (c.type === 'battery' || c.type === 'voltage_source') {
+    return { x: c.x - 15, y: c.y - 25, w: 30, h: 50 };
+  }
+  if (c.type === 'npn' || c.type === 'pnp' || c.type === 'nmos' || c.type === 'pmos') {
+    const r = c.circleRadius || 18;
+    return { x: c.x - r, y: c.y - r, w: r*2, h: r*2 };
+  }
+  if (c.type === 'ic' || c.type === 'opamp') {
+    const w = c.w || 80, h = c.h || 50;
+    return { x: c.x - w/2, y: c.y - h/2, w, h };
+  }
+  // Default
+  return { x: c.x - 15, y: c.y - 15, w: 30, h: 30 };
+}
+
+/** Check if two boxes overlap (with 5px tolerance) */
+function boxesOverlap(a, b) {
+  const pad = 5;
+  return a.x + pad < b.x + b.w && a.x + a.w > b.x + pad &&
+         a.y + pad < b.y + b.h && a.y + a.h > b.y + pad;
+}
+
 function check(name, condition, message) {
   totalChecks++;
   if (condition) {
@@ -73,8 +107,13 @@ function check(name, condition, message) {
         const svg = container.querySelector('svg');
         if (!svg) return { error: 'No SVG found' };
 
-        // Get terminals
-        const terms = svg._terminals ? Object.keys(svg._terminals.all()) : [];
+        // Get terminals with positions
+        const termsAll = svg._terminals ? svg._terminals.all() : {};
+        const terms = Object.keys(termsAll);
+        const termPositions = {};
+        for (const [name, pos] of Object.entries(termsAll)) {
+          termPositions[name] = { x: pos[0], y: pos[1] };
+        }
 
         // Get wires from config
         const wires = svg._lastConfig ? svg._lastConfig.wires : [];
@@ -85,13 +124,19 @@ function check(name, condition, message) {
         // Count wire paths rendered
         const wirePaths = svg.querySelectorAll('[data-layer="wires"] path');
 
+        // Get canvas size
+        const vb = svg.viewBox.baseVal;
+
         return {
           hasContainer: true,
           hasSvg: true,
           terminals: terms,
+          termPositions: termPositions,
           wires: wires,
           components: components,
           wirePathCount: wirePaths.length,
+          canvasWidth: vb.width,
+          canvasHeight: vb.height,
         };
       }, spec.id);
 
@@ -181,6 +226,69 @@ function check(name, condition, message) {
             } else if (rule.type === 'connected') {
               const connected = isConnected(adj, rule.terminal);
               check(`Rule: ${rule.name}`, connected, `"${rule.terminal}" is not connected`);
+            }
+          }
+        }
+      }
+
+      // ── Level 4: Visual sanity ──────────────────────────────────
+      // Check wire endpoints are near their terminal positions
+      if (data.wires && data.termPositions) {
+        const MAX_GAP = 30; // max pixels between wire waypoint and terminal
+        for (const wire of data.wires) {
+          if (!wire || wire.length < 2) continue;
+          // Check first element
+          const first = wire[0];
+          if (typeof first === 'string' && data.termPositions[first]) {
+            const termPos = data.termPositions[first];
+            // Find the first pixel coordinate in the wire (second element if array)
+            const secondPt = wire[1];
+            if (Array.isArray(secondPt)) {
+              const gap = Math.hypot(secondPt[0] - termPos.x, secondPt[1] - termPos.y);
+              check(`Wire start "${first}" near waypoint`, gap < MAX_GAP,
+                `Terminal at (${termPos.x},${termPos.y}), first waypoint at (${secondPt[0]},${secondPt[1]}), gap=${Math.round(gap)}px`);
+            }
+          }
+          // Check last element
+          const last = wire[wire.length - 1];
+          if (typeof last === 'string' && data.termPositions[last]) {
+            const termPos = data.termPositions[last];
+            const prevPt = wire[wire.length - 2];
+            if (Array.isArray(prevPt)) {
+              const gap = Math.hypot(prevPt[0] - termPos.x, prevPt[1] - termPos.y);
+              check(`Wire end "${last}" near waypoint`, gap < MAX_GAP,
+                `Terminal at (${termPos.x},${termPos.y}), last waypoint at (${prevPt[0]},${prevPt[1]}), gap=${Math.round(gap)}px`);
+            }
+          }
+        }
+      }
+
+      // Check terminals are within canvas bounds
+      if (data.termPositions && data.canvasWidth) {
+        for (const [name, pos] of Object.entries(data.termPositions)) {
+          if (!name.startsWith(spec.id.replace('circuit-', ''))) {
+            // Only check terminals belonging to components in this circuit
+          }
+          const inBounds = pos.x >= -5 && pos.x <= data.canvasWidth + 5 &&
+                          pos.y >= -5 && pos.y <= data.canvasHeight + 5;
+          if (!inBounds) {
+            check(`Terminal "${name}" in canvas bounds`, false,
+              `Position (${pos.x},${pos.y}) outside canvas (${data.canvasWidth}x${data.canvasHeight})`);
+          }
+        }
+      }
+
+      // Check component bounding box overlaps
+      if (data.components && data.components.length > 1) {
+        for (let i = 0; i < data.components.length; i++) {
+          for (let j = i + 1; j < data.components.length; j++) {
+            const a = data.components[i];
+            const b = data.components[j];
+            const aBox = getCompBox(a);
+            const bBox = getCompBox(b);
+            if (aBox && bBox && boxesOverlap(aBox, bBox)) {
+              check(`No overlap: ${a.id} vs ${b.id}`, false,
+                `Components overlap at (${aBox.x},${aBox.y})-(${aBox.x+aBox.w},${aBox.y+aBox.h}) vs (${bBox.x},${bBox.y})-(${bBox.x+bBox.w},${bBox.y+bBox.h})`);
             }
           }
         }
