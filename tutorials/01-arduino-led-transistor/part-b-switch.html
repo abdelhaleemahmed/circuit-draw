@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Part B: Transistor as Switch — Circuit-Draw Tutorial</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/editor.css">
+  <link rel="stylesheet" href="../shared/tutorial.css">
+</head>
+<body>
+  <main class="tutorial">
+    <h1>Part B: Transistor as Switch</h1>
+    <p class="subtitle">Use an NPN transistor to switch higher-voltage loads from an Arduino pin, and verify with measurements.</p>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>1. Why Use a Transistor?</h2>
+
+    <p>An Arduino digital pin outputs 5V at a maximum of <strong>20mA</strong>. That's enough for one LED, but not for:</p>
+    <ul>
+      <li>Multiple LEDs (100mA+)</li>
+      <li>Motors (200mA-2A)</li>
+      <li>Relays (50-100mA)</li>
+      <li>Higher voltage loads (9V, 12V, 24V)</li>
+    </ul>
+
+    <p>A <strong>transistor as a switch</strong> solves this: the Arduino controls a small base current (1-2mA), which switches a much larger collector current (up to 800mA for 2N2222).</p>
+
+    <div class="formula">
+      I<sub>C</sub> = h<sub>FE</sub> x I<sub>B</sub>
+    </div>
+    <p>Where h<sub>FE</sub> is the DC current gain (100-300 for 2N2222).</p>
+
+    <!-- Datasheet -->
+    <h3>2N2222A Key Specifications</h3>
+    <div id="ds-2n2222"></div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>2. Saturation vs Active Mode</h2>
+
+    <p>When using a transistor as a <strong>switch</strong>, we want it fully ON (saturated) or fully OFF (cutoff):</p>
+
+    <table class="measurement-table">
+      <tr><th>State</th><th>V<sub>CE</sub></th><th>I<sub>C</sub></th><th>Behavior</th></tr>
+      <tr><td><strong>Cutoff</strong> (OFF)</td><td>= V<sub>CC</sub></td><td>= 0</td><td>No current flows, switch is open</td></tr>
+      <tr><td><strong>Saturation</strong> (ON)</td><td>= 0.2-0.3V</td><td>= V<sub>CC</sub>/R<sub>C</sub></td><td>Max current flows, switch is closed</td></tr>
+      <tr><td>Active (avoid)</td><td>varies</td><td>= h<sub>FE</sub> x I<sub>B</sub></td><td>Transistor acts as amplifier, wastes power as heat</td></tr>
+    </table>
+
+    <div class="callout callout-tip">
+      <strong>Overdrive the base!</strong>
+      For reliable saturation, provide 5-10x more base current than the minimum needed. If I<sub>C</sub> = 50mA and h<sub>FE</sub> = 200, the minimum I<sub>B</sub> = 0.25mA. But use 2-5mA to guarantee saturation.
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>3. Lesson 1: Basic NPN Switch</h2>
+
+    <p>Switch an LED from 9V battery using Arduino pin D7.</p>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>Design the load circuit</h4>
+      <p>LED: Red, V<sub>F</sub> = 1.8V, I<sub>F</sub> = 20mA. Supply: 9V.</p>
+      <div class="formula">
+        R<sub>C</sub> = (V<sub>CC</sub> - V<sub>F</sub> - V<sub>CE(sat)</sub>) / I<sub>C</sub> = (9 - 1.8 - 0.3) / 0.02 = <strong>345 ohm → use 390 ohm</strong>
+      </div>
+      <p>Note: we subtract V<sub>CE(sat)</sub> = 0.3V because the transistor drops this voltage when saturated.</p>
+    </div>
+
+    <div class="step">
+      <span class="step-number">2</span>
+      <h4>Design the base circuit</h4>
+      <p>Target I<sub>B</sub> = 2mA (10x overdrive for I<sub>C</sub> = 20mA with h<sub>FE</sub> = 200).</p>
+      <div class="formula">
+        R<sub>B</sub> = (V<sub>Arduino</sub> - V<sub>BE</sub>) / I<sub>B</sub> = (5 - 0.7) / 0.002 = <strong>2150 ohm → use 2.2k ohm</strong>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-number">3</span>
+      <h4>The complete circuit</h4>
+      <div class="circuit-demo">
+        <div id="circuit-npn-switch"></div>
+        <p class="caption">Figure 1: NPN transistor switching LED from 9V, controlled by Arduino D7</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-number">4</span>
+      <h4>Arduino code</h4>
+      <pre>const int SWITCH_PIN = 7;
+
+void setup() {
+  pinMode(SWITCH_PIN, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  // Turn ON — transistor saturates
+  digitalWrite(SWITCH_PIN, HIGH);
+  Serial.println("LED ON — transistor saturated");
+  delay(2000);
+
+  // Turn OFF — transistor in cutoff
+  digitalWrite(SWITCH_PIN, LOW);
+  Serial.println("LED OFF — transistor cutoff");
+  delay(2000);
+}</pre>
+    </div>
+
+    <div class="solution">
+      <h4>Practice Problem 1</h4>
+      <p>Design an NPN switch to drive a <strong>12V DC motor</strong> that draws <strong>200mA</strong> from an Arduino pin. Use a 2N2222. Calculate R<sub>B</sub>.</p>
+      <button class="solution-toggle">Show Solution</button>
+      <div class="solution-body">
+        <p>Motor current: I<sub>C</sub> = 200mA. With h<sub>FE</sub> = 100 (use minimum for safety):</p>
+        <div class="formula">I<sub>B(min)</sub> = I<sub>C</sub> / h<sub>FE</sub> = 200mA / 100 = 2mA</div>
+        <p>Overdrive by 5x: I<sub>B</sub> = 10mA</p>
+        <div class="formula">R<sub>B</sub> = (5V - 0.7V) / 10mA = <strong>430 ohm → use 470 ohm</strong></div>
+        <div class="callout callout-warn">
+          <strong>Important:</strong> Motors are inductive loads. Always add a <strong>flyback diode</strong> (1N4148) across the motor to protect the transistor from voltage spikes when the motor turns off.
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>4. Lesson 2: Measuring Transistor Switch Parameters</h2>
+
+    <p>Use the Arduino to verify the transistor is truly in saturation and measure real V<sub>CE(sat)</sub>, I<sub>B</sub>, and I<sub>C</sub>.</p>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>Measurement circuit</h4>
+      <p>Add sense resistors and connect Arduino analog pins:</p>
+      <ul>
+        <li><strong>A0</strong>: Voltage across collector-emitter (V<sub>CE</sub>)</li>
+        <li><strong>A1</strong>: Voltage across 10 ohm sense resistor in emitter (measures I<sub>C</sub>)</li>
+        <li><strong>A2</strong>: Voltage across 100 ohm sense resistor in base (measures I<sub>B</sub>)</li>
+      </ul>
+      <div class="circuit-demo">
+        <div id="circuit-measurement"></div>
+        <p class="caption">Figure 2: NPN switch with measurement points for Arduino ADC</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-number">2</span>
+      <h4>Arduino measurement code</h4>
+      <pre>const int PIN_SWITCH = 7;
+const int PIN_VCE = A0;    // collector-emitter voltage
+const int PIN_IC  = A1;    // emitter sense resistor (10 ohm)
+const int PIN_IB  = A2;    // base sense resistor (100 ohm)
+
+const float R_SENSE_C = 10.0;   // emitter sense resistor
+const float R_SENSE_B = 100.0;  // base sense resistor
+
+void setup() {
+  pinMode(PIN_SWITCH, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  // Turn ON
+  digitalWrite(PIN_SWITCH, HIGH);
+  delay(100); // let it settle
+
+  float vce = analogRead(PIN_VCE) * 5.0 / 1023.0;
+  float v_ic = analogRead(PIN_IC) * 5.0 / 1023.0;
+  float v_ib = analogRead(PIN_IB) * 5.0 / 1023.0;
+
+  float ic_mA = (v_ic / R_SENSE_C) * 1000.0;
+  float ib_mA = (v_ib / R_SENSE_B) * 1000.0;
+  float hfe = (ib_mA > 0) ? ic_mA / ib_mA : 0;
+
+  Serial.println("=== Transistor ON ===");
+  Serial.print("VCE(sat) = "); Serial.print(vce, 3); Serial.println(" V");
+  Serial.print("IC = "); Serial.print(ic_mA, 1); Serial.println(" mA");
+  Serial.print("IB = "); Serial.print(ib_mA, 2); Serial.println(" mA");
+  Serial.print("hFE (measured) = "); Serial.println(hfe, 0);
+
+  delay(2000);
+
+  // Turn OFF
+  digitalWrite(PIN_SWITCH, LOW);
+  delay(100);
+
+  float vce_off = analogRead(PIN_VCE) * 5.0 / 1023.0;
+  Serial.println("=== Transistor OFF ===");
+  Serial.print("VCE = "); Serial.print(vce_off, 2); Serial.println(" V");
+  Serial.println();
+
+  delay(2000);
+}</pre>
+    </div>
+
+    <div class="step">
+      <span class="step-number">3</span>
+      <h4>Expected vs measured results</h4>
+      <table class="measurement-table">
+        <tr><th>Parameter</th><th>Datasheet</th><th>Calculated</th><th>Measured</th></tr>
+        <tr><td>V<sub>CE(sat)</sub></td><td>0.3V typ</td><td>0.3V</td><td><input placeholder="?"></td></tr>
+        <tr><td>I<sub>C</sub></td><td>—</td><td>18.5mA</td><td><input placeholder="?"></td></tr>
+        <tr><td>I<sub>B</sub></td><td>—</td><td>1.95mA</td><td><input placeholder="?"></td></tr>
+        <tr><td>h<sub>FE</sub></td><td>100-300</td><td>—</td><td><input placeholder="?"></td></tr>
+        <tr><td>V<sub>CE(off)</sub></td><td>= V<sub>CC</sub></td><td>9V</td><td><input placeholder="?"></td></tr>
+      </table>
+    </div>
+
+    <div class="callout">
+      <strong>What to look for:</strong>
+      <ul>
+        <li>V<sub>CE(sat)</sub> should be 0.1-0.4V — if it's higher, the transistor isn't fully saturated</li>
+        <li>h<sub>FE</sub> measured may differ from the datasheet value — that's normal (it varies with temperature, I<sub>C</sub>, and manufacturing)</li>
+        <li>V<sub>CE(off)</sub> should be close to V<sub>CC</sub> (9V) — the full supply appears across the transistor when OFF</li>
+      </ul>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>5. Lesson 3: Comparing Transistors</h2>
+
+    <p>Swap the 2N2222 with a <strong>BC547</strong> and measure the same parameters. This demonstrates that different transistors have different characteristics even in the same circuit.</p>
+
+    <h3>BC547 Key Specifications</h3>
+    <div id="ds-bc547"></div>
+
+    <h3>Comparison table</h3>
+    <table class="measurement-table">
+      <tr><th>Parameter</th><th>2N2222 (measured)</th><th>BC547 (measured)</th></tr>
+      <tr><td>V<sub>CE(sat)</sub></td><td><input placeholder="?"></td><td><input placeholder="?"></td></tr>
+      <tr><td>I<sub>C</sub></td><td><input placeholder="?"></td><td><input placeholder="?"></td></tr>
+      <tr><td>I<sub>B</sub></td><td><input placeholder="?"></td><td><input placeholder="?"></td></tr>
+      <tr><td>h<sub>FE</sub></td><td><input placeholder="?"></td><td><input placeholder="?"></td></tr>
+    </table>
+
+    <div class="callout callout-tip">
+      <strong>Key observations:</strong>
+      <ul>
+        <li>BC547 typically has <strong>higher h<sub>FE</sub></strong> (200-450) than 2N2222 (100-300)</li>
+        <li>BC547 has <strong>lower V<sub>CE(sat)</sub></strong> — it's a better switch for low-current applications</li>
+        <li>But BC547 max I<sub>C</sub> is only 100mA vs 800mA for 2N2222 — so 2N2222 handles heavier loads</li>
+      </ul>
+    </div>
+
+    <div class="solution">
+      <h4>Practice Problem 2</h4>
+      <p>You need to switch a 12V relay coil that draws 80mA. Can you use a BC547? What about a 2N2222? Calculate R<sub>B</sub> for whichever one works.</p>
+      <button class="solution-toggle">Show Solution</button>
+      <div class="solution-body">
+        <p><strong>BC547:</strong> Max I<sub>C</sub> = 100mA. The relay needs 80mA. Technically within spec but too close to the limit — <strong>not recommended</strong>.</p>
+        <p><strong>2N2222:</strong> Max I<sub>C</sub> = 800mA. 80mA is well within limits — <strong>use this one</strong>.</p>
+        <p>With h<sub>FE(min)</sub> = 100, overdrive 5x:</p>
+        <div class="formula">
+          I<sub>B</sub> = (I<sub>C</sub> / h<sub>FE(min)</sub>) x 5 = (80/100) x 5 = <strong>4mA</strong><br>
+          R<sub>B</sub> = (5 - 0.7) / 0.004 = <strong>1075 ohm → use 1k ohm</strong>
+        </div>
+        <p>Don't forget the <strong>flyback diode</strong> across the relay coil!</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>6. Motor Driver with Flyback Protection</h2>
+
+    <div class="circuit-demo">
+      <div id="circuit-motor"></div>
+      <p class="caption">Figure 3: Arduino-controlled motor driver with flyback diode protection</p>
+    </div>
+
+    <div class="callout callout-danger">
+      <strong>Why the flyback diode?</strong>
+      When an inductive load (motor, relay, solenoid) turns off, the collapsing magnetic field generates a voltage spike that can be hundreds of volts — enough to destroy the transistor. The flyback diode (1N4148 or 1N4007) clamps this spike by providing a path for the current to dissipate safely.
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>7. Summary</h2>
+
+    <ul>
+      <li>Use a transistor when the load needs more current or voltage than an Arduino pin can provide</li>
+      <li>Design for <strong>saturation</strong> — overdrive the base by 5-10x</li>
+      <li>R<sub>B</sub> = (V<sub>Arduino</sub> - V<sub>BE</sub>) / I<sub>B</sub></li>
+      <li>Always include V<sub>CE(sat)</sub> in your load calculations</li>
+      <li><strong>Measure and verify</strong> — real V<sub>CE(sat)</sub> and h<sub>FE</sub> differ from datasheet</li>
+      <li>Choose the right transistor: 2N2222 for loads up to 800mA, BC547 for loads up to 100mA</li>
+      <li><strong>Always use a flyback diode</strong> with inductive loads</li>
+    </ul>
+
+    <div class="tutorial-nav">
+      <a href="part-a-led.html">&larr; Part A: LED Basics</a>
+      <a href="part-c-curves.html">Part C: Transistor Curves &rarr;</a>
+    </div>
+  </main>
+
+  <script src="../../js/circuit-draw.js"></script>
+  <script src="../../js/circuit-auto.js"></script>
+  <script src="../../js/circuit-router.js"></script>
+  <script src="../../js/circuit-nets.js"></script>
+  <script src="../../js/circuit-editor.js"></script>
+  <script src="../shared/tutorial.js"></script>
+  <script>
+    // Datasheet cards
+    renderDatasheet('ds-2n2222', {
+      name: '2N2222A', type: 'NPN General Purpose Transistor', package: 'TO-92',
+      params: [
+        { name: 'Collector-Emitter Voltage', symbol: 'V_CEO', max: 40, unit: 'V' },
+        { name: 'Collector Current', symbol: 'I_C', max: 800, unit: 'mA' },
+        { name: 'DC Current Gain', symbol: 'h_FE', min: 100, typ: 200, max: 300, unit: '' },
+        { name: 'Base-Emitter Voltage', symbol: 'V_BE', typ: 0.6, max: 1.2, unit: 'V' },
+        { name: 'CE Saturation Voltage', symbol: 'V_CE(sat)', typ: 0.3, max: 0.4, unit: 'V' },
+      ],
+    });
+
+    renderDatasheet('ds-bc547', {
+      name: 'BC547B', type: 'NPN Low-Power Transistor', package: 'TO-92',
+      params: [
+        { name: 'Collector-Emitter Voltage', symbol: 'V_CEO', max: 45, unit: 'V' },
+        { name: 'Collector Current', symbol: 'I_C', max: 100, unit: 'mA' },
+        { name: 'DC Current Gain', symbol: 'h_FE', min: 200, typ: 290, max: 450, unit: '' },
+        { name: 'Base-Emitter Voltage', symbol: 'V_BE(on)', typ: 0.62, max: 0.7, unit: 'V' },
+        { name: 'CE Saturation Voltage', symbol: 'V_CE(sat)', typ: 0.09, max: 0.2, unit: 'V' },
+      ],
+    });
+
+    // Circuit diagrams
+    // Figure 1: Basic NPN switch
+    drawCircuit('circuit-npn-switch', {
+      width: 550, height: 280, grid: 10,
+      showValidation: false, skipNearMiss: true,
+      components: [
+        { id: 'ARD', type: 'arduino', x: 80, y: 140, label: 'UNO', w: 100, h: 70 },
+        { id: 'bat', type: 'battery', x: 220, y: 200, orient: 'vertical', value: '9V' },
+        { id: 'RC', type: 'resistor', x: 280, y: 80, toX: 370, toY: 80, label: 'RC', value: '390\u03A9' },
+        { id: 'D1', type: 'led', x: 390, y: 80, toX: 450, toY: 80, label: 'LED', color: '#e74c3c' },
+        { id: 'Q1', type: 'npn', x: 470, y: 170, label: 'Q1', value: '2N2222' },
+        { id: 'RB', type: 'resistor', x: 200, y: 120, toX: 310, toY: 120, label: 'RB', value: '2.2k\u03A9' },
+      ],
+      wires: [
+        ['bat.+', [220, 80], 'RC.1'],
+        ['RC.2', 'D1.1'],
+        ['D1.2', [470, 80], 'Q1.C'],
+        ['Q1.E', [470, 250], [220, 250], 'bat.-'],
+        ['ARD.D7', [140, 120], 'RB.1'],
+        ['RB.2', [430, 120], [430, 170], 'Q1.B'],
+      ],
+    });
+
+    // Figure 2: Measurement circuit
+    drawCircuit('circuit-measurement', {
+      width: 600, height: 320, grid: 10,
+      showValidation: false, skipNearMiss: true,
+      components: [
+        { id: 'ARD', type: 'arduino', x: 70, y: 160, label: 'UNO', w: 90, h: 65 },
+        { id: 'bat', type: 'battery', x: 200, y: 220, orient: 'vertical', value: '9V' },
+        { id: 'RC', type: 'resistor', x: 260, y: 70, toX: 350, toY: 70, label: 'RC', value: '390\u03A9' },
+        { id: 'D1', type: 'led', x: 370, y: 70, toX: 430, toY: 70, label: 'LED', color: '#e74c3c' },
+        { id: 'Q1', type: 'npn', x: 460, y: 160, label: 'Q1', value: '2N2222' },
+        { id: 'RB', type: 'resistor', x: 200, y: 110, toX: 310, toY: 110, label: 'RB', value: '2.2k\u03A9' },
+        { id: 'RS', type: 'resistor', x: 460, y: 240, toX: 460, toY: 290, label: 'Rs', value: '10\u03A9' },
+      ],
+      wires: [
+        ['bat.+', [200, 70], 'RC.1'],
+        ['RC.2', 'D1.1'],
+        ['D1.2', [460, 70], 'Q1.C'],
+        ['Q1.E', 'RS.1'],
+        ['RS.2', [460, 290], [200, 290], 'bat.-'],
+        ['ARD.D7', [120, 110], 'RB.1'],
+        ['RB.2', [420, 110], [420, 160], 'Q1.B'],
+      ],
+    });
+
+    // Figure 3: Motor driver with flyback
+    drawCircuit('circuit-motor', {
+      width: 500, height: 280, grid: 10,
+      showValidation: false, skipNearMiss: true,
+      components: [
+        { id: 'bat', type: 'battery', x: 50, y: 180, orient: 'vertical', value: '12V' },
+        { id: 'M1', type: 'motor', x: 180, y: 80, label: 'M1', value: 'DC Motor' },
+        { id: 'D1', type: 'diode', x: 240, y: 80, toX: 310, toY: 80, label: 'D1', value: '1N4148' },
+        { id: 'Q1', type: 'npn', x: 350, y: 170, label: 'Q1', value: '2N2222' },
+        { id: 'RB', type: 'resistor', x: 180, y: 170, toX: 280, toY: 170, label: 'RB', value: '470\u03A9' },
+      ],
+      wires: [
+        ['bat.+', [50, 80], 'M1.+'],
+        ['M1.-', [180, 130], [350, 130], 'Q1.C'],
+        ['Q1.E', [350, 250], [50, 250], 'bat.-'],
+        ['RB.2', [310, 170], 'Q1.B'],
+        // Flyback diode across motor (reverse polarity)
+        ['bat.+', [130, 80], 'D1.2'],
+        ['D1.1', [240, 80], [240, 130], [350, 130]],
+      ],
+    });
+
+    CircuitEditor.enableInline();
+  </script>
+</body>
+</html>
