@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Read Component Datasheets — From Zero to Confident</title>
+  <link rel="stylesheet" href="../../../css/style.css">
+  <link rel="stylesheet" href="../tutorial.css">
+  <style>
+    .ds-highlight { background: #fff3cd; padding: 2px 4px; border-radius: 3px; font-weight: 600; }
+    .ds-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+    .ds-table th { background: var(--bg); padding: 8px; text-align: left; border-bottom: 2px solid var(--border); }
+    .ds-table td { padding: 8px; border-bottom: 1px solid var(--border); }
+    .ds-table .highlight-row { background: rgba(41,128,185,0.08); }
+    .analogy { border-left: 4px solid #8e44ad; padding: 0.75rem 1rem; background: #f5eef8; border-radius: 0 6px 6px 0; margin: 1rem 0; }
+    .analogy strong { color: #8e44ad; }
+    .wrong-right { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .wrong { border: 2px solid #e74c3c; border-radius: 8px; padding: 1rem; }
+    .wrong h4 { color: #e74c3c; margin: 0 0 0.5rem; }
+    .right { border: 2px solid #27ae60; border-radius: 8px; padding: 1rem; }
+    .right h4 { color: #27ae60; margin: 0 0 0.5rem; }
+    @media (max-width: 600px) { .wrong-right { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="tutorial">
+    <h1>How to Read Component Datasheets</h1>
+    <p class="subtitle">A beginner's guide to understanding the numbers that keep your circuits alive. No engineering degree required.</p>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>What is a Datasheet and Why Should You Care?</h2>
+
+    <p>Imagine you bought a car. Somewhere in the manual it says "maximum speed: 200 km/h" and "fuel tank: 50 liters." You don't need to be a mechanic to understand those numbers — they tell you what the car can do and what its limits are.</p>
+
+    <p>A <strong>datasheet</strong> is that manual, but for an electronic component. It tells you:</p>
+    <ul>
+      <li><strong>What it can handle</strong> — how much voltage, current, and heat before it breaks</li>
+      <li><strong>How it behaves</strong> — how much current flows, what voltages appear, how fast it switches</li>
+      <li><strong>How to connect it</strong> — which leg is which</li>
+    </ul>
+
+    <div class="analogy">
+      <strong>Think of it this way:</strong> Without the datasheet, connecting components is like cooking without a recipe — you might get lucky, or you might burn the kitchen down. The datasheet is the recipe.
+    </div>
+
+    <p>The bad news: datasheets are written by engineers for engineers, full of symbols and tables that look intimidating.</p>
+    <p>The good news: <strong>you only need to understand about 5-10 numbers</strong> to use any component safely. This guide teaches you which numbers to find and what they mean.</p>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>Chapter 1: Your First Datasheet — The LED</h2>
+
+    <p>Let's start with the simplest component: a 5mm red LED. You want to connect it to a 5V Arduino without destroying it. What do you need from the datasheet?</p>
+
+    <h3>The two numbers that matter</h3>
+
+    <p>For an LED, you need exactly two numbers:</p>
+
+    <table class="ds-table">
+      <tr><th>What to find</th><th>What it's called</th><th>What it means in plain English</th><th>Typical value (red LED)</th></tr>
+      <tr class="highlight-row"><td><strong>1. How much voltage it needs</strong></td><td>Forward Voltage (V<sub>F</sub>)</td><td>The LED "eats" this much voltage. The rest of your supply voltage needs to go somewhere (the resistor).</td><td>1.8 - 2.0V</td></tr>
+      <tr class="highlight-row"><td><strong>2. How much current it wants</strong></td><td>Forward Current (I<sub>F</sub>)</td><td>The amount of electricity flowing through it for normal brightness. Too much = dead LED.</td><td>20mA</td></tr>
+    </table>
+
+    <p>That's it. With these two numbers, you can calculate the resistor:</p>
+    <div class="formula">
+      R = (V<sub>supply</sub> - V<sub>F</sub>) / I<sub>F</sub> = (5V - 1.8V) / 20mA = <strong>160 ohm → use 180 ohm</strong>
+    </div>
+
+    <h3>Where to find these numbers on a real datasheet</h3>
+
+    <p>Open any LED datasheet and look for a table called <strong>"Electrical Characteristics"</strong> or <strong>"Absolute Maximum Ratings."</strong> You'll see something like:</p>
+
+    <table class="ds-table">
+      <tr><th>Parameter</th><th>Symbol</th><th>Condition</th><th>Min</th><th>Typ</th><th>Max</th><th>Unit</th></tr>
+      <tr><td>Forward Voltage</td><td>V<sub>F</sub></td><td>I<sub>F</sub> = 20mA</td><td>1.8</td><td>2.0</td><td>2.2</td><td>V</td></tr>
+      <tr><td>Forward Current</td><td>I<sub>F</sub></td><td>—</td><td>—</td><td>20</td><td>30</td><td>mA</td></tr>
+    </table>
+
+    <h3>What do Min, Typ, Max mean?</h3>
+
+    <div class="analogy">
+      <strong>Analogy:</strong> A bag of apples says "weight: 1kg." But if you weigh individual apples, some are 90g and some are 110g. The "1kg" is the <em>typical</em> (average) bag. Min and Max are the lightest and heaviest bags you might get.
+    </div>
+
+    <ul>
+      <li><strong>Min</strong> — the lowest value you might get from any individual component</li>
+      <li><strong>Typ</strong> — the average. Most components will be close to this.</li>
+      <li><strong>Max</strong> — the highest value possible. If the datasheet says max, the manufacturer <em>guarantees</em> it won't be higher.</li>
+    </ul>
+
+    <p>For the LED resistor calculation, which V<sub>F</sub> should you use?</p>
+
+    <div class="wrong-right">
+      <div class="wrong">
+        <h4>Risky approach</h4>
+        <p>Use V<sub>F</sub> max (2.2V).<br>R = (5 - 2.2) / 0.02 = 140 ohm.<br>If your LED actually has V<sub>F</sub> = 1.8V, current = (5-1.8)/140 = <strong>22.8mA</strong> — slightly over the 20mA target.</p>
+      </div>
+      <div class="right">
+        <h4>Safe approach</h4>
+        <p>Use V<sub>F</sub> min (1.8V).<br>R = (5 - 1.8) / 0.02 = 160 ohm → use 180 ohm.<br>Even if V<sub>F</sub> varies, current stays between 15.5-17.8mA — always safe.</p>
+      </div>
+    </div>
+
+    <div class="callout callout-tip">
+      <strong>Rule of thumb:</strong> When calculating resistors, use the <strong>lowest</strong> V<sub>F</sub> to get the <strong>highest</strong> possible current — then make sure that current is still safe. This is called "worst-case design."
+    </div>
+
+    <h3>Why LED color changes the voltage</h3>
+
+    <table class="ds-table">
+      <tr><th>Color</th><th>V<sub>F</sub> typical</th><th>Why</th></tr>
+      <tr><td style="color:#e74c3c">Red</td><td>1.8 - 2.0V</td><td>Red light has the lowest energy, so the LED needs the least voltage</td></tr>
+      <tr><td style="color:#27ae60">Green</td><td>2.0 - 2.2V</td><td>Green light has more energy than red</td></tr>
+      <tr><td style="color:#2980b9">Blue</td><td>3.0 - 3.2V</td><td>Blue light has high energy, needs more voltage</td></tr>
+      <tr><td>White</td><td>3.0 - 3.4V</td><td>White LEDs are actually blue LEDs with a yellow coating — same voltage as blue</td></tr>
+    </table>
+
+    <p>This means <strong>the same resistor doesn't work for all LED colors</strong>. A 180 ohm resistor is perfect for a red LED from 5V, but a blue LED from 5V needs only 100 ohm (because the LED "eats" more voltage, leaving less for the resistor).</p>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>Chapter 2: The Transistor Datasheet — 2N2222A</h2>
+
+    <p>The 2N2222A is the most popular transistor in hobby electronics. Its datasheet is more complex than an LED's, but you still only need a handful of numbers.</p>
+
+    <h3>What is a transistor doing in your circuit?</h3>
+
+    <p>A transistor is like a <strong>water valve controlled by a small handle</strong>:</p>
+
+    <div class="analogy">
+      <strong>Analogy:</strong> Imagine a garden hose with a valve. A tiny turn of the handle (base current) controls a huge flow of water (collector current). The transistor lets a small signal from your Arduino control a much bigger load (motor, LED strip, relay).
+    </div>
+
+    <p>The three questions you need the datasheet to answer:</p>
+    <ol>
+      <li><strong>How much can flow through it?</strong> (Maximum collector current)</li>
+      <li><strong>How much voltage can it handle?</strong> (Maximum collector-emitter voltage)</li>
+      <li><strong>How hard do I need to turn the handle?</strong> (Current gain — hFE)</li>
+    </ol>
+
+    <h3>Section 1: Absolute Maximum Ratings — "Don't cross these lines"</h3>
+
+    <p>This is the first table on every transistor datasheet. These are <strong>damage limits</strong> — exceed any of them and the transistor may be permanently destroyed.</p>
+
+    <table class="ds-table">
+      <tr><th>What the datasheet says</th><th>Symbol</th><th>2N2222A value</th><th>What it means for you</th></tr>
+      <tr class="highlight-row"><td>Collector-Emitter Voltage</td><td>V<sub>CEO</sub></td><td>50V</td><td>Your power supply must be less than 50V. A 12V supply? No problem. A 48V supply? Too close — find a bigger transistor.</td></tr>
+      <tr class="highlight-row"><td>Collector Current (Continuous)</td><td>I<sub>C</sub></td><td>800mA</td><td>Your load must draw less than 800mA. A single LED (20mA)? Easy. A big motor (2A)? Way too much — need a power transistor.</td></tr>
+      <tr><td>Emitter-Base Voltage</td><td>V<sub>EBO</sub></td><td>6V</td><td>Don't let the base go more than 6V negative relative to the emitter. Usually not an issue unless you're doing something unusual.</td></tr>
+      <tr><td>Power Dissipation</td><td>P<sub>D</sub></td><td>500mW</td><td>Heat limit. Multiply V<sub>CE</sub> x I<sub>C</sub> at your operating point — must be under 500mW.</td></tr>
+    </table>
+
+    <div class="callout callout-danger">
+      <strong>Important:</strong> These are ABSOLUTE maximums — the "the bridge will collapse" limits. Good engineering practice is to stay below <strong>80% of any maximum</strong>. For the 2N2222A, that means: treat I<sub>C</sub> max as 640mA, not 800mA.
+    </div>
+
+    <h3>Section 2: Current Gain (hFE) — "How much does it amplify?"</h3>
+
+    <p>This is the most important and most confusing part of a transistor datasheet. Here's what it means:</p>
+
+    <div class="analogy">
+      <strong>Analogy:</strong> hFE is the "amplification factor." If hFE = 200, then 1mA going into the base lets 200mA flow through the collector. It's like a lever — a small effort on one end produces a large force on the other.
+    </div>
+
+    <p>The 2N2222A datasheet shows hFE at different collector currents:</p>
+
+    <table class="ds-table">
+      <tr><th>Collector Current (I<sub>C</sub>)</th><th>hFE minimum</th><th>hFE maximum</th><th>What this tells you</th></tr>
+      <tr><td>0.1mA (tiny current)</td><td>50</td><td>—</td><td>At very low currents, gain drops. The transistor isn't very efficient here.</td></tr>
+      <tr><td>1mA</td><td>75</td><td>325</td><td>Better, but still a wide range — your transistor could be 75 or 325.</td></tr>
+      <tr class="highlight-row"><td>10-150mA (sweet spot)</td><td>100</td><td>300</td><td>This is where the 2N2222A works best. Most hobby circuits operate here.</td></tr>
+      <tr><td>500mA (near max)</td><td>30</td><td>—</td><td>At high currents, gain drops severely. The transistor struggles.</td></tr>
+    </table>
+
+    <h4>The critical lesson about hFE</h4>
+
+    <p>Notice that at I<sub>C</sub> = 150mA, hFE ranges from <strong>100 to 300</strong>. That's a 3:1 ratio! Two transistors from the same bag could have completely different gains.</p>
+
+    <div class="wrong-right">
+      <div class="wrong">
+        <h4>Beginner mistake</h4>
+        <p>"The datasheet says hFE = 200, so I'll design my circuit assuming hFE is exactly 200."</p>
+        <p>Result: works with YOUR transistor but fails when you swap it for another one from the same bag.</p>
+      </div>
+      <div class="right">
+        <h4>Correct approach</h4>
+        <p>"I'll design assuming hFE = 100 (the minimum). If the actual hFE is higher, the circuit still works — it just has more margin."</p>
+        <p>Result: works with EVERY 2N2222A, guaranteed.</p>
+      </div>
+    </div>
+
+    <h3>Section 3: Saturation Voltages — "How good is it as a switch?"</h3>
+
+    <p>When you use a transistor as an ON/OFF switch (not an amplifier), two voltages matter:</p>
+
+    <table class="ds-table">
+      <tr><th>Parameter</th><th>Symbol</th><th>Value</th><th>Plain English</th></tr>
+      <tr class="highlight-row"><td>Collector-Emitter Saturation Voltage</td><td>V<sub>CE(sat)</sub></td><td>0.3V max</td><td>When the switch is ON, <strong>0.3V is "wasted" across the transistor</strong>. The other 11.7V (from a 12V supply) goes to your load. This is like a tiny toll fee for using the switch.</td></tr>
+      <tr><td>Base-Emitter Saturation Voltage</td><td>V<sub>BE(sat)</sub></td><td>0.6 - 1.2V</td><td>The base needs about 0.7V to turn on. This is like the "activation energy" to start the switch.</td></tr>
+    </table>
+
+    <p>When you calculate the base resistor, you subtract V<sub>BE</sub>:</p>
+    <div class="formula">R<sub>B</sub> = (V<sub>Arduino</sub> - V<sub>BE</sub>) / I<sub>B</sub> = (5V - 0.7V) / 2mA = 2150 ohm → <strong>use 2.2k ohm</strong></div>
+
+    <h3>Section 4: The Pinout — "Which leg is which?"</h3>
+
+    <p>This might be the most important section because <strong>getting the pins wrong can instantly destroy the transistor.</strong></p>
+
+    <div class="callout callout-danger">
+      <strong>WARNING: Different packages have different pinouts!</strong><br>
+      The 2N2222A in a TO-18 metal can has pins: <strong>Emitter-Base-Collector</strong><br>
+      Some TO-92 plastic versions have: <strong>Collector-Base-Emitter</strong><br>
+      <strong>Always check YOUR specific part's datasheet before connecting anything.</strong>
+    </div>
+
+    <p>How to verify with a multimeter (diode mode):</p>
+    <ol>
+      <li>Put multimeter in diode test mode</li>
+      <li>Touch red probe to the Base pin, black probe to Collector — should read ~0.6-0.7V</li>
+      <li>Touch red probe to Base, black probe to Emitter — should also read ~0.6-0.7V</li>
+      <li>Any other combination should read "OL" (open/no connection)</li>
+      <li>If you get these readings, you've confirmed: the red-probe pin is the Base</li>
+    </ol>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>Chapter 3: Comparing Transistors — 2N2222A vs BC547B</h2>
+
+    <p>You'll often see both of these in hobby kits. When do you use which?</p>
+
+    <table class="ds-table">
+      <tr><th>Question</th><th>2N2222A</th><th>BC547B</th><th>Winner</th></tr>
+      <tr><td>How much current can it switch?</td><td>800mA</td><td>100mA</td><td><strong>2N2222A</strong> — use for motors, relays, LED strips</td></tr>
+      <tr><td>How much voltage can it handle?</td><td>50V</td><td>45V</td><td>Roughly equal</td></tr>
+      <tr><td>How much gain?</td><td>100-300</td><td>200-450</td><td><strong>BC547B</strong> — needs less base current to switch</td></tr>
+      <tr><td>Voltage drop when ON?</td><td>0.3V at 150mA</td><td>0.09V at 10mA</td><td><strong>BC547B</strong> — wastes less voltage, more efficient switch</td></tr>
+      <tr><td>Price and availability?</td><td>Everywhere</td><td>Everywhere</td><td>Tie</td></tr>
+    </table>
+
+    <div class="callout callout-tip">
+      <strong>Simple rule:</strong>
+      <ul>
+        <li>Load draws <strong>less than 100mA</strong>? Use <strong>BC547B</strong> — better gain, lower dropout</li>
+        <li>Load draws <strong>100-800mA</strong>? Use <strong>2N2222A</strong> — only option that handles the current</li>
+        <li>Load draws <strong>more than 800mA</strong>? Use a power transistor (TIP31, TIP120) or a MOSFET</li>
+      </ul>
+    </div>
+
+    <h3>The pinout trap</h3>
+    <p>The most common beginner mistake when switching between these:</p>
+
+    <table class="ds-table">
+      <tr><th>Looking at the flat side, left to right:</th><th>Pin 1</th><th>Pin 2</th><th>Pin 3</th></tr>
+      <tr><td><strong>2N2222A</strong> (TO-18 metal can, looking at bottom)</td><td>Emitter</td><td>Base</td><td>Collector</td></tr>
+      <tr class="highlight-row"><td><strong>BC547B</strong> (TO-92 plastic, flat side facing you)</td><td>Collector</td><td>Base</td><td>Emitter</td></tr>
+    </table>
+
+    <p><strong>The Collector and Emitter are SWAPPED.</strong> If you replace a 2N2222A with a BC547B using the same wiring, you'll connect collector where emitter should be. The transistor won't work, and might be damaged.</p>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>Chapter 4: The Diode Datasheet — 1N4148</h2>
+
+    <p>The 1N4148 is a small signal diode used for protection, switching, and signal processing. Unlike a transistor, a diode only has two pins and one job: <strong>let current flow one way, block it the other way.</strong></p>
+
+    <div class="analogy">
+      <strong>Analogy:</strong> A diode is a one-way valve. Water (current) flows freely in the forward direction. Try to push it backwards, and the valve blocks it completely.
+    </div>
+
+    <h3>The numbers you need</h3>
+
+    <table class="ds-table">
+      <tr><th>What you need to know</th><th>Symbol</th><th>1N4148 value</th><th>What it means</th></tr>
+      <tr class="highlight-row"><td>How much voltage it "eats" when ON</td><td>V<sub>F</sub></td><td>0.7V typical at 10mA</td><td>When current flows through the diode, 0.7V is used up. Subtract this from your available voltage.</td></tr>
+      <tr class="highlight-row"><td>How much reverse voltage it can block</td><td>V<sub>R</sub></td><td>75V (DC)</td><td>The diode can block up to 75V in the reverse direction. Beyond that, it breaks down.</td></tr>
+      <tr><td>Maximum forward current</td><td>I<sub>F</sub></td><td>300mA</td><td>Don't push more than 300mA through it continuously.</td></tr>
+      <tr><td>How fast it switches</td><td>t<sub>rr</sub></td><td>4ns</td><td>It can switch from ON to OFF in 4 billionths of a second. This is very fast — important for high-frequency circuits, irrelevant for LED blinking.</td></tr>
+    </table>
+
+    <h3>The most common use: flyback protection</h3>
+
+    <p>When you turn off a motor or relay (anything with a coil), the coil creates a voltage spike that can be <strong>hundreds of volts</strong> — enough to destroy your transistor. A 1N4148 connected <strong>backwards across the coil</strong> absorbs this spike.</p>
+
+    <p>The diode does nothing during normal operation (it's reverse-biased, blocking). The moment the spike occurs, the diode conducts and safely dissipates the energy.</p>
+
+    <div class="callout callout-warn">
+      <strong>When NOT to use a 1N4148:</strong>
+      <ul>
+        <li><strong>Power supply rectification</strong> — use 1N4001-1N4007 (rated for 1A, vs 300mA for 1N4148)</li>
+        <li><strong>Flyback for motors drawing more than 200mA</strong> — use 1N4007 instead</li>
+        <li><strong>Voltage regulation</strong> — use a Zener diode (designed for that purpose)</li>
+      </ul>
+    </div>
+
+    <h3>Identifying the pins</h3>
+
+    <p>A 1N4148 is a small glass tube with a <strong>black band on one end</strong>.</p>
+    <ul>
+      <li>The side <strong>WITH</strong> the black band = <strong>Cathode</strong> (negative side, the "exit")</li>
+      <li>The side <strong>WITHOUT</strong> the band = <strong>Anode</strong> (positive side, the "entrance")</li>
+      <li>Current flows from Anode → Cathode (same direction as the arrow in the schematic symbol)</li>
+    </ul>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>Chapter 5: Reading Datasheet Graphs</h2>
+
+    <p>Tables give you specific numbers at specific conditions. <strong>Graphs show you the whole picture</strong> — how a parameter changes across all conditions.</p>
+
+    <h3>Example: hFE vs Collector Current (2N2222A)</h3>
+
+    <p>The datasheet has a graph showing hFE on the Y-axis and I<sub>C</sub> on the X-axis. Here's how to read it:</p>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>Find your operating current on the X-axis</h4>
+      <p>If your LED circuit runs at I<sub>C</sub> = 20mA, find 20mA on the horizontal axis.</p>
+    </div>
+
+    <div class="step">
+      <span class="step-number">2</span>
+      <h4>Go straight up to the curve</h4>
+      <p>Draw an imaginary vertical line from 20mA up to where it hits the curve.</p>
+    </div>
+
+    <div class="step">
+      <span class="step-number">3</span>
+      <h4>Go straight left to the Y-axis</h4>
+      <p>From that intersection point, draw a horizontal line to the left axis. Read the value — this is your hFE at that operating current.</p>
+    </div>
+
+    <div class="step">
+      <span class="step-number">4</span>
+      <h4>Notice the temperature curves</h4>
+      <p>Most graphs show 3 curves: -55°C, 25°C, and 150°C. Use the 25°C curve for room temperature designs. The spread between curves shows how much the parameter changes with temperature.</p>
+    </div>
+
+    <div class="callout callout-tip">
+      <strong>Why the graph matters more than the table:</strong> The table says hFE = 100-300 at I<sub>C</sub> = 150mA. But the graph reveals that hFE peaks at I<sub>C</sub> = 10-50mA (around 250-300) and drops to 100 at 150mA. If you can design your circuit to operate at 10-50mA instead of 150mA, you get 2-3x more gain.
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>Chapter 6: Seven Rules for Datasheet Reading</h2>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>Always check the test conditions</h4>
+      <p>"hFE = 200" is meaningless without knowing at what I<sub>C</sub> and V<sub>CE</sub> it was measured. The conditions are in small print next to or below the parameter.</p>
+    </div>
+
+    <div class="step">
+      <span class="step-number">2</span>
+      <h4>Design with minimum values, not typical</h4>
+      <p>Typical is the average. Your component could be the worst one in the batch. If the minimum hFE is 100, design as if hFE is 100.</p>
+    </div>
+
+    <div class="step">
+      <span class="step-number">3</span>
+      <h4>Absolute Maximum ≠ Operating Range</h4>
+      <p>Maximum ratings are "if you exceed this, the component is destroyed." They are NOT targets to aim for. Stay below 80% of any maximum.</p>
+    </div>
+
+    <div class="step">
+      <span class="step-number">4</span>
+      <h4>Temperature changes everything</h4>
+      <p>A transistor that works perfectly at room temperature might overheat and fail at 60°C. If your project will be in a hot environment (car, outdoor, near other heat sources), check the temperature curves.</p>
+    </div>
+
+    <div class="step">
+      <span class="step-number">5</span>
+      <h4>Check the pinout for YOUR specific package</h4>
+      <p>The same transistor number in different packages (TO-18 metal, TO-92 plastic, SOT-23 surface mount) often has different pin orders. Getting pins wrong is the #1 cause of "my circuit doesn't work."</p>
+    </div>
+
+    <div class="step">
+      <span class="step-number">6</span>
+      <h4>Graphs tell the real story</h4>
+      <p>The tables give you specific test points. The graphs show the complete behavior. Spend time reading the graphs — they'll tell you the optimal operating conditions.</p>
+    </div>
+
+    <div class="step">
+      <span class="step-number">7</span>
+      <h4>When in doubt, use a bigger component</h4>
+      <p>If your load draws 600mA and the transistor is rated for 800mA, you're at 75% of maximum. That works, but there's little margin for error. A transistor rated for 2A gives you much more breathing room and runs cooler.</p>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>Quick Reference Card</h2>
+
+    <p>Print this or bookmark it. These are the numbers to look up for each component type:</p>
+
+    <table class="ds-table">
+      <tr><th>Component</th><th>Must find</th><th>Nice to find</th><th>Can ignore (for beginners)</th></tr>
+      <tr><td><strong>LED</strong></td><td>V<sub>F</sub>, I<sub>F</sub></td><td>Wavelength, viewing angle</td><td>Luminous intensity, thermal resistance</td></tr>
+      <tr><td><strong>Resistor</strong></td><td>Resistance, power rating</td><td>Tolerance (1%, 5%)</td><td>Temperature coefficient, noise</td></tr>
+      <tr><td><strong>NPN Transistor</strong></td><td>V<sub>CEO</sub>, I<sub>C</sub>, hFE, V<sub>CE(sat)</sub></td><td>V<sub>BE</sub>, pinout, fT</td><td>Cob, Cib, noise figure, SOA curve</td></tr>
+      <tr><td><strong>Diode</strong></td><td>V<sub>F</sub>, V<sub>R</sub>, I<sub>F</sub></td><td>t<sub>rr</sub> (if high-speed needed)</td><td>Capacitance, thermal resistance</td></tr>
+      <tr><td><strong>Capacitor</strong></td><td>Capacitance, voltage rating</td><td>ESR, temperature range</td><td>Dissipation factor, leakage current</td></tr>
+    </table>
+
+    <div class="callout callout-tip">
+      <strong>Final thought:</strong> You don't need to understand every number on a datasheet. Start with the 2-3 numbers that directly affect your circuit. As you gain experience, you'll naturally start using more of the datasheet. Nobody reads the whole thing on day one — not even engineers.
+    </div>
+
+    <div class="tutorial-nav">
+      <a href="../../01-arduino-led-transistor/part-a-led.html">&larr; Tutorial: LED Basics</a>
+      <span></span>
+    </div>
+  </main>
+
+  <script src="../tutorial.js"></script>
+</body>
+</html>
