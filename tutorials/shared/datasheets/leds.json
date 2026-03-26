@@ -1,14 +1,26 @@
 {
+  "note": "Generic 5mm through-hole LED specifications. Exact values vary by manufacturer — always check the specific LED datasheet. Values below are typical ranges from multiple sources.",
+  "datasheet_sources": [
+    "Components101: 5mm Round LED (components101.com/diodes/5mm-round-led)",
+    "Make-It.ca: 5mm LED Specifications (make-it.ca/5mm-led-specifications)",
+    "Sparkfun: LED Basic Red 5mm (sparkfun.com)"
+  ],
+  "common_ratings": {
+    "IF_continuous": { "name": "Forward Current (continuous)", "typ": 20, "max": 30, "unit": "mA", "note": "Some high-brightness LEDs rated at 30mA, most standard at 20mA" },
+    "IF_peak": { "name": "Peak Forward Current", "typ": 100, "unit": "mA", "note": "Short pulse only, <10% duty cycle" },
+    "VR_max": { "name": "Reverse Voltage (max)", "typ": 5, "unit": "V", "note": "LEDs have very low reverse breakdown — never apply reverse voltage" },
+    "viewing_angle": { "name": "Viewing Angle", "typ": 30, "unit": "degrees", "note": "Varies widely: 15-120 degrees depending on lens type" }
+  },
   "components": [
     {
       "name": "Standard Red LED (5mm)",
       "type": "LED",
       "color": "Red",
       "params": [
-        { "name": "Forward Voltage", "symbol": "V_F", "typ": 1.8, "max": 2.2, "unit": "V" },
+        { "name": "Forward Voltage", "symbol": "V_F", "min": 1.8, "typ": 2.0, "max": 2.2, "unit": "V", "note": "At IF=20mA. Some datasheets show 1.8V typ." },
         { "name": "Forward Current", "symbol": "I_F", "typ": 20, "max": 30, "unit": "mA" },
-        { "name": "Wavelength", "symbol": "λ", "typ": 625, "unit": "nm" },
-        { "name": "Luminous Intensity", "symbol": "I_V", "typ": 200, "unit": "mcd" }
+        { "name": "Wavelength", "symbol": "lambda", "typ": 620, "range": "610-635", "unit": "nm" },
+        { "name": "Luminous Intensity", "symbol": "I_V", "typ": 200, "range": "100-500", "unit": "mcd" }
       ]
     },
     {
@@ -16,10 +28,10 @@
       "type": "LED",
       "color": "Green",
       "params": [
-        { "name": "Forward Voltage", "symbol": "V_F", "typ": 2.1, "max": 2.5, "unit": "V" },
+        { "name": "Forward Voltage", "symbol": "V_F", "min": 2.0, "typ": 2.1, "max": 2.5, "unit": "V" },
         { "name": "Forward Current", "symbol": "I_F", "typ": 20, "max": 25, "unit": "mA" },
-        { "name": "Wavelength", "symbol": "λ", "typ": 565, "unit": "nm" },
-        { "name": "Luminous Intensity", "symbol": "I_V", "typ": 150, "unit": "mcd" }
+        { "name": "Wavelength", "symbol": "lambda", "typ": 565, "range": "555-575", "unit": "nm" },
+        { "name": "Luminous Intensity", "symbol": "I_V", "typ": 150, "range": "50-300", "unit": "mcd" }
       ]
     },
     {
@@ -27,10 +39,10 @@
       "type": "LED",
       "color": "Blue",
       "params": [
-        { "name": "Forward Voltage", "symbol": "V_F", "typ": 3.0, "max": 3.4, "unit": "V" },
+        { "name": "Forward Voltage", "symbol": "V_F", "min": 2.8, "typ": 3.0, "max": 3.4, "unit": "V" },
         { "name": "Forward Current", "symbol": "I_F", "typ": 20, "max": 25, "unit": "mA" },
-        { "name": "Wavelength", "symbol": "λ", "typ": 470, "unit": "nm" },
-        { "name": "Luminous Intensity", "symbol": "I_V", "typ": 300, "unit": "mcd" }
+        { "name": "Wavelength", "symbol": "lambda", "typ": 470, "range": "460-480", "unit": "nm" },
+        { "name": "Luminous Intensity", "symbol": "I_V", "typ": 300, "range": "100-600", "unit": "mcd" }
       ]
     },
     {
@@ -38,9 +50,10 @@
       "type": "LED",
       "color": "White",
       "params": [
-        { "name": "Forward Voltage", "symbol": "V_F", "typ": 3.2, "max": 3.6, "unit": "V" },
+        { "name": "Forward Voltage", "symbol": "V_F", "min": 3.0, "typ": 3.2, "max": 3.6, "unit": "V" },
         { "name": "Forward Current", "symbol": "I_F", "typ": 20, "max": 25, "unit": "mA" },
-        { "name": "Luminous Intensity", "symbol": "I_V", "typ": 800, "unit": "mcd" }
+        { "name": "Color Temperature", "symbol": "CCT", "typ": 6500, "unit": "K", "note": "Cool white. Warm white ~3000K." },
+        { "name": "Luminous Intensity", "symbol": "I_V", "typ": 800, "range": "300-1500", "unit": "mcd" }
       ]
     }
   ]

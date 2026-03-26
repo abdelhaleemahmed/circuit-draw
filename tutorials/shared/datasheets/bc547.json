@@ -1,19 +1,76 @@
 {
   "name": "BC547B",
-  "type": "NPN General Purpose Transistor",
+  "type": "NPN Epitaxial Silicon Transistor",
+  "manufacturer": "Fairchild Semiconductor (now ON Semi)",
   "package": "TO-92",
-  "description": "Low-power NPN transistor for general purpose switching and amplification",
-  "params": [
-    { "name": "Collector-Emitter Voltage", "symbol": "V_CEO", "max": 45, "unit": "V" },
-    { "name": "Collector-Base Voltage", "symbol": "V_CBO", "max": 50, "unit": "V" },
-    { "name": "Emitter-Base Voltage", "symbol": "V_EBO", "max": 6, "unit": "V" },
-    { "name": "Collector Current", "symbol": "I_C", "max": 100, "unit": "mA" },
-    { "name": "Power Dissipation", "symbol": "P_D", "max": 500, "unit": "mW" },
-    { "name": "DC Current Gain", "symbol": "h_FE", "min": 200, "typ": 290, "max": 450, "unit": "" },
-    { "name": "Base-Emitter Voltage (on)", "symbol": "V_BE(on)", "typ": 0.62, "max": 0.7, "unit": "V" },
-    { "name": "Collector-Emitter Voltage (sat)", "symbol": "V_CE(sat)", "typ": 0.09, "max": 0.2, "unit": "V" },
-    { "name": "Transition Frequency", "symbol": "f_T", "typ": 150, "unit": "MHz" }
+  "datasheet_source": "Fairchild BC546/547/548/549/550, Rev. A2, August 2002",
+  "datasheet_local": "pdfs/BC547-sparkfun.pdf",
+  "description": "Low-power NPN transistor for switching and amplification. The BC547B is the B-grade with hFE 200-450.",
+  "absolute_maximum_ratings": {
+    "note": "TA = 25C unless otherwise noted",
+    "VCBO": { "name": "Collector-Base Voltage", "value": 50, "unit": "V", "note": "BC547/550. BC546=80V, BC548/549=30V" },
+    "VCEO": { "name": "Collector-Emitter Voltage", "value": 45, "unit": "V", "note": "BC547/550. BC546=65V, BC548/549=30V" },
+    "VEBO": { "name": "Emitter-Base Voltage", "value": 6, "unit": "V", "note": "BC546/547. BC548/549/550=5V" },
+    "IC": { "name": "Collector Current (DC)", "value": 100, "unit": "mA" },
+    "PC": { "name": "Collector Power Dissipation", "value": 500, "unit": "mW" },
+    "TJ": { "name": "Junction Temperature", "value": 150, "unit": "C" }
+  },
+  "electrical_characteristics": {
+    "note": "TA = 25C unless otherwise noted",
+    "off_characteristics": {
+      "ICBO": { "name": "Collector Cutoff Current", "condition": "VCB=30V, IE=0", "max": 15, "unit": "nA" }
+    },
+    "on_characteristics": {
+      "hFE": {
+        "name": "DC Current Gain",
+        "condition": "VCE=5V, IC=2mA",
+        "classification": {
+          "A": { "min": 110, "max": 220 },
+          "B": { "min": 200, "max": 450 },
+          "C": { "min": 420, "max": 800 }
+        },
+        "note": "The letter suffix (A/B/C) indicates the hFE grade. BC547B = 200-450."
+      },
+      "VCE_sat": {
+        "name": "Collector-Emitter Saturation Voltage",
+        "values": [
+          { "condition": "IC=10mA, IB=0.5mA", "typ": 90, "max": 250, "unit": "mV" },
+          { "condition": "IC=100mA, IB=5mA", "typ": 200, "max": 600, "unit": "mV" }
+        ]
+      },
+      "VBE_sat": {
+        "name": "Base-Emitter Saturation Voltage",
+        "values": [
+          { "condition": "IC=10mA, IB=0.5mA", "typ": 700, "unit": "mV" },
+          { "condition": "IC=100mA, IB=5mA", "typ": 900, "unit": "mV" }
+        ]
+      },
+      "VBE_on": {
+        "name": "Base-Emitter On Voltage",
+        "values": [
+          { "condition": "VCE=5V, IC=2mA", "min": 580, "max": 700, "unit": "mV" },
+          { "condition": "VCE=5V, IC=10mA", "max": 720, "unit": "mV" }
+        ]
+      }
+    },
+    "small_signal": {
+      "fT": { "name": "Current Gain Bandwidth Product", "condition": "VCE=5V, IC=10mA, f=100MHz", "typ": 300, "unit": "MHz" },
+      "Cob": { "name": "Output Capacitance", "condition": "VCB=10V, IE=0, f=1MHz", "typ": 3.5, "max": 6, "unit": "pF" },
+      "Cib": { "name": "Input Capacitance", "condition": "VEB=0.5V, IC=0, f=1MHz", "typ": 9, "unit": "pF" }
+    }
+  },
+  "pinout": {
+    "package": "TO-92",
+    "pins": { "1": "Collector", "2": "Base", "3": "Emitter" },
+    "note": "Flat side facing you, pins left to right: C-B-E. DIFFERENT from 2N2222 pinout!"
+  },
+  "typical_applications": [
+    "Low-power switching (up to 100mA)",
+    "Audio preamplifiers",
+    "Sensor interface circuits",
+    "Signal buffering",
+    "Arduino/microcontroller interfacing"
   ],
-  "pinout": { "1": "Collector", "2": "Base", "3": "Emitter" },
-  "typical_applications": ["Low-power switching", "Audio amplification", "Sensor circuits"]
+  "common_equivalents": ["BC548 (lower voltage)", "BC549 (low noise)", "BC550 (low noise, high voltage)"],
+  "complementary": "BC557 (PNP)"
 }

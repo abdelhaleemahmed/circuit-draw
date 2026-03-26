@@ -1,16 +1,62 @@
 {
   "name": "1N4148",
-  "type": "Small Signal Switching Diode",
-  "package": "DO-35",
-  "description": "High-speed switching diode for general purpose applications",
-  "params": [
-    { "name": "Reverse Voltage", "symbol": "V_R", "max": 100, "unit": "V" },
-    { "name": "Forward Current", "symbol": "I_F", "max": 200, "unit": "mA" },
-    { "name": "Forward Voltage", "symbol": "V_F", "typ": 0.65, "max": 1.0, "unit": "V", "condition": "I_F = 10mA" },
-    { "name": "Reverse Current", "symbol": "I_R", "max": 25, "unit": "nA", "condition": "V_R = 20V" },
-    { "name": "Reverse Recovery Time", "symbol": "t_rr", "max": 4, "unit": "ns" },
-    { "name": "Junction Capacitance", "symbol": "C_j", "typ": 4, "unit": "pF", "condition": "V_R = 0V" },
-    { "name": "Power Dissipation", "symbol": "P_D", "max": 500, "unit": "mW" }
+  "type": "Small Signal Fast Switching Diode",
+  "manufacturer": "Vishay Semiconductors",
+  "package": "DO-35 (DO-204AH)",
+  "datasheet_source": "Vishay 1N4148, Document 81857, Rev. 1.6, November 2024",
+  "datasheet_local": "pdfs/1N4148-vishay.pdf",
+  "description": "Silicon epitaxial planar switching diode for extreme fast switching applications. Electrically equivalent to 1N914.",
+  "absolute_maximum_ratings": {
+    "note": "Tamb = 25C unless otherwise specified",
+    "VRRM": { "name": "Repetitive Peak Reverse Voltage", "value": 100, "unit": "V" },
+    "VR": { "name": "Reverse Voltage (DC)", "value": 75, "unit": "V" },
+    "IFSM": { "name": "Peak Forward Surge Current", "value": 2, "unit": "A", "condition": "tp = 1us" },
+    "IFRM": { "name": "Repetitive Peak Forward Current", "value": 500, "unit": "mA" },
+    "IF": { "name": "Forward Continuous Current", "value": 300, "unit": "mA" },
+    "IF_AV": { "name": "Average Forward Current", "value": 150, "unit": "mA", "condition": "VR = 0" },
+    "Ptot_25C": { "name": "Power Dissipation", "value": 500, "unit": "mW", "condition": "TL <= 25C" },
+    "Ptot_45C": { "name": "Power Dissipation", "value": 440, "unit": "mW", "condition": "TL = 45C" }
+  },
+  "electrical_characteristics": {
+    "note": "Tamb = 25C unless otherwise specified",
+    "VF": {
+      "name": "Forward Voltage",
+      "condition": "IF = 10mA",
+      "max": 1.0,
+      "unit": "V",
+      "note": "Typically 0.65-0.7V at 10mA. At 100mA, VF rises to ~0.9V. See Fig. 2 in datasheet."
+    },
+    "IR": {
+      "name": "Reverse Current",
+      "values": [
+        { "condition": "VR = 20V, Tamb = 25C", "max": 25, "unit": "nA" },
+        { "condition": "VR = 75V, Tamb = 25C", "max": 5, "unit": "uA" },
+        { "condition": "VR = 20V, Tamb = 150C", "max": 50, "unit": "uA" }
+      ]
+    },
+    "V_BR": { "name": "Breakdown Voltage", "condition": "IR = 100uA", "min": 100, "unit": "V" },
+    "CD": { "name": "Diode Capacitance", "condition": "VR = 0V, f = 1MHz", "max": 4, "unit": "pF" },
+    "trr": {
+      "name": "Reverse Recovery Time",
+      "values": [
+        { "condition": "IF = IR = 10mA, IR = 1mA", "max": 8, "unit": "ns" },
+        { "condition": "IF = 10mA, VR = 6V, RL = 100ohm", "max": 4, "unit": "ns" }
+      ]
+    }
+  },
+  "pinout": {
+    "package": "DO-35",
+    "identification": "Cathode marked by black band on body",
+    "note": "Anode is the side WITHOUT the band. Current flows from Anode to Cathode."
+  },
+  "typical_applications": [
+    "High-speed signal switching",
+    "Clamping and clipping circuits",
+    "Flyback protection (small loads)",
+    "Demodulation / envelope detection",
+    "Logic gate protection",
+    "Freewheeling diode for small relays"
   ],
-  "typical_applications": ["Signal switching", "Clamping", "Protection", "Demodulation"]
+  "common_equivalents": ["1N914", "1N4448 (tighter specs)", "BAV99 (dual, SMD)"],
+  "not_suitable_for": "Power rectification (use 1N4001-1N4007 series for >300mA loads)"
 }

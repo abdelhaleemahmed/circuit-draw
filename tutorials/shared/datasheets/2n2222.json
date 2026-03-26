@@ -1,19 +1,77 @@
 {
   "name": "2N2222A",
-  "type": "NPN General Purpose Transistor",
-  "package": "TO-92 / TO-18",
-  "description": "Small-signal NPN transistor for switching and amplification",
-  "params": [
-    { "name": "Collector-Emitter Voltage", "symbol": "V_CEO", "max": 40, "unit": "V" },
-    { "name": "Collector-Base Voltage", "symbol": "V_CBO", "max": 75, "unit": "V" },
-    { "name": "Emitter-Base Voltage", "symbol": "V_EBO", "max": 6, "unit": "V" },
-    { "name": "Collector Current", "symbol": "I_C", "max": 800, "unit": "mA" },
-    { "name": "Power Dissipation", "symbol": "P_D", "max": 625, "unit": "mW" },
-    { "name": "DC Current Gain", "symbol": "h_FE", "min": 100, "typ": 200, "max": 300, "unit": "" },
-    { "name": "Base-Emitter Voltage (sat)", "symbol": "V_BE(sat)", "typ": 0.6, "max": 1.2, "unit": "V" },
-    { "name": "Collector-Emitter Voltage (sat)", "symbol": "V_CE(sat)", "typ": 0.3, "max": 0.4, "unit": "V" },
-    { "name": "Transition Frequency", "symbol": "f_T", "typ": 300, "unit": "MHz" }
+  "type": "NPN Small Signal Switching Transistor",
+  "manufacturer": "ON Semiconductor",
+  "package": "TO-18 (metal can)",
+  "datasheet_source": "ON Semiconductor P2N2222A-D, Rev. 2, November 2013",
+  "datasheet_local": "pdfs/2N2222A-onsemi.pdf",
+  "description": "General-purpose NPN silicon transistor for switching and amplification. Military qualified (MIL-PRF-19500/255).",
+  "absolute_maximum_ratings": {
+    "note": "Stresses exceeding these may damage the device",
+    "VCEO": { "name": "Collector-Emitter Voltage", "value": 50, "unit": "V" },
+    "VCBO": { "name": "Collector-Base Voltage", "value": 75, "unit": "V" },
+    "VEBO": { "name": "Emitter-Base Voltage", "value": 6.0, "unit": "V" },
+    "IC": { "name": "Collector Current (Continuous)", "value": 800, "unit": "mA" },
+    "PD_ambient": { "name": "Power Dissipation (TA=25C)", "value": 500, "unit": "mW" },
+    "PD_case": { "name": "Power Dissipation (TC=25C)", "value": 1000, "unit": "mW" },
+    "TJ": { "name": "Junction Temperature", "value": 200, "unit": "C" }
+  },
+  "electrical_characteristics": {
+    "note": "TA = 25C unless otherwise noted",
+    "off_characteristics": {
+      "V_BR_CEO": { "name": "Collector-Emitter Breakdown Voltage", "condition": "IC=10mA", "min": 50, "unit": "V" },
+      "ICBO": { "name": "Collector-Base Cutoff Current", "condition": "VCB=75V", "max": 10, "unit": "uA" },
+      "ICES": { "name": "Collector-Emitter Cutoff Current", "condition": "VCE=50V", "max": 50, "unit": "nA" }
+    },
+    "on_characteristics": {
+      "hFE": {
+        "name": "DC Current Gain",
+        "values": [
+          { "condition": "IC=0.1mA, VCE=10V", "min": 50 },
+          { "condition": "IC=1.0mA, VCE=10V", "min": 75, "max": 325 },
+          { "condition": "IC=10mA, VCE=10V", "min": 100 },
+          { "condition": "IC=150mA, VCE=10V", "min": 100, "max": 300 },
+          { "condition": "IC=500mA, VCE=10V", "min": 30 }
+        ]
+      },
+      "VCE_sat": {
+        "name": "Collector-Emitter Saturation Voltage",
+        "values": [
+          { "condition": "IC=150mA, IB=15mA", "max": 0.3, "unit": "V" },
+          { "condition": "IC=500mA, IB=50mA", "max": 1.0, "unit": "V" }
+        ]
+      },
+      "VBE_sat": {
+        "name": "Base-Emitter Saturation Voltage",
+        "values": [
+          { "condition": "IC=150mA, IB=15mA", "min": 0.6, "max": 1.2, "unit": "V" },
+          { "condition": "IC=500mA, IB=50mA", "max": 2.0, "unit": "V" }
+        ]
+      }
+    },
+    "small_signal": {
+      "hfe": { "name": "Small-Signal Current Gain", "condition": "IC=1mA, VCE=10V, f=1kHz", "min": 50 },
+      "fT": { "name": "Transition Frequency", "condition": "IC=20mA, VCE=20V", "min": 300, "unit": "MHz" },
+      "Cibo": { "name": "Input Capacitance", "condition": "VEB=0.5V, f=0.1-1MHz", "max": 25, "unit": "pF" },
+      "Cobo": { "name": "Output Capacitance", "condition": "VCB=10V, f=0.1-1MHz", "max": 8, "unit": "pF" }
+    },
+    "switching": {
+      "ton": { "name": "Turn-On Time", "max": 35, "unit": "ns" },
+      "toff": { "name": "Turn-Off Time", "max": 300, "unit": "ns" }
+    }
+  },
+  "pinout": {
+    "package": "TO-18",
+    "pins": { "1": "Emitter", "2": "Base", "3": "Collector" },
+    "note": "Pin 1 identified by tab on package. Some TO-92 variants have different pinout — always check datasheet."
+  },
+  "typical_applications": [
+    "General-purpose switching",
+    "Signal amplification",
+    "LED and relay drivers",
+    "Motor control (with flyback diode)",
+    "Darlington pair configurations"
   ],
-  "pinout": { "1": "Emitter", "2": "Base", "3": "Collector" },
-  "typical_applications": ["Switching", "Amplification", "LED driver", "Motor driver", "Signal buffering"]
+  "common_equivalents": ["P2N2222A", "PN2222A", "MMBT2222A (SMD)"],
+  "complementary": "2N2907A (PNP)"
 }
