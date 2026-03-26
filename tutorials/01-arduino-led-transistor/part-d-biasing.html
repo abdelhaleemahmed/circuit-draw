@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Part D: Biasing Methods — Circuit-Draw Tutorial</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/editor.css">
+  <link rel="stylesheet" href="../shared/tutorial.css">
+</head>
+<body>
+  <main class="tutorial">
+    <h1>Part D: Transistor Biasing Methods</h1>
+    <p class="subtitle">Design fixed bias and voltage divider bias, draw load lines, select Q-points, and verify with Arduino.</p>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>1. Why Biasing Matters</h2>
+
+    <p>For a transistor to <strong>amplify</strong> signals, it must operate in the <strong>active region</strong> — not saturated, not cutoff. Biasing sets the <strong>DC operating point (Q-point)</strong> so the transistor sits in the middle of its active region, ready to amplify AC signals in both directions.</p>
+
+    <div class="callout">
+      <strong>The Q-point defines:</strong>
+      <ul>
+        <li>I<sub>CQ</sub> — the DC collector current at rest</li>
+        <li>V<sub>CEQ</sub> — the DC collector-emitter voltage at rest</li>
+      </ul>
+      A good Q-point sits near the <strong>center of the load line</strong> for maximum symmetric swing.
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>2. The DC Load Line</h2>
+
+    <p>The load line is a straight line on the I<sub>C</sub> vs V<sub>CE</sub> graph that represents all possible operating points for a given circuit.</p>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>Load line equation</h4>
+      <p>From Kirchhoff's voltage law around the collector loop:</p>
+      <div class="formula">
+        V<sub>CC</sub> = I<sub>C</sub> x R<sub>C</sub> + V<sub>CE</sub>
+      </div>
+      <p>Rearranging:</p>
+      <div class="formula">
+        I<sub>C</sub> = (V<sub>CC</sub> - V<sub>CE</sub>) / R<sub>C</sub>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-number">2</span>
+      <h4>Two endpoints define the line</h4>
+      <ul>
+        <li><strong>When V<sub>CE</sub> = 0</strong> (saturation): I<sub>C(max)</sub> = V<sub>CC</sub> / R<sub>C</sub></li>
+        <li><strong>When I<sub>C</sub> = 0</strong> (cutoff): V<sub>CE</sub> = V<sub>CC</sub></li>
+      </ul>
+      <p>Draw a straight line between these two points — that's the load line.</p>
+    </div>
+
+    <div class="chart-container">
+      <h4 style="margin:0 0 0.5rem;font-size:0.9rem">Load Line on Output Characteristics</h4>
+      <div id="chart-loadline"></div>
+    </div>
+
+    <div class="callout callout-tip">
+      <strong>Reading the Q-point:</strong>
+      The Q-point is where the load line <strong>intersects</strong> the I<sub>B</sub> curve set by the bias circuit. Change I<sub>B</sub> → Q-point moves along the load line.
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>3. Fixed Bias (Base Bias)</h2>
+
+    <p>The simplest biasing method: one resistor from V<sub>CC</sub> to the base.</p>
+
+    <div class="two-col">
+      <div>
+        <div class="circuit-demo">
+          <div id="circuit-fixed-bias"></div>
+          <p class="caption">Figure 1: Fixed bias circuit</p>
+        </div>
+      </div>
+      <div>
+        <h4>Design equations</h4>
+        <div class="formula">
+          I<sub>B</sub> = (V<sub>CC</sub> - V<sub>BE</sub>) / R<sub>B</sub>
+        </div>
+        <div class="formula">
+          I<sub>C</sub> = h<sub>FE</sub> x I<sub>B</sub>
+        </div>
+        <div class="formula">
+          V<sub>CE</sub> = V<sub>CC</sub> - I<sub>C</sub> x R<sub>C</sub>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>Design example</h4>
+      <p>Given: V<sub>CC</sub> = 12V, R<sub>C</sub> = 1k, desired I<sub>CQ</sub> = 5mA, 2N2222 (h<sub>FE</sub> = 200)</p>
+      <div class="formula">
+        I<sub>B</sub> = I<sub>CQ</sub> / h<sub>FE</sub> = 5mA / 200 = 25 uA
+      </div>
+      <div class="formula">
+        R<sub>B</sub> = (V<sub>CC</sub> - V<sub>BE</sub>) / I<sub>B</sub> = (12 - 0.7) / 0.000025 = <strong>452k ohm → use 470k ohm</strong>
+      </div>
+      <div class="formula">
+        V<sub>CEQ</sub> = V<sub>CC</sub> - I<sub>CQ</sub> x R<sub>C</sub> = 12 - 5 x 1 = <strong>7V</strong>
+      </div>
+      <p>Q-point: <strong>(V<sub>CEQ</sub> = 7V, I<sub>CQ</sub> = 5mA)</strong></p>
+    </div>
+
+    <div class="callout callout-danger">
+      <strong>The fatal flaw of fixed bias:</strong>
+      The Q-point depends directly on h<sub>FE</sub>, which varies from transistor to transistor (100-300 for 2N2222). If you swap the transistor and h<sub>FE</sub> changes from 200 to 100, I<sub>C</sub> drops to 2.5mA and V<sub>CE</sub> rises to 9.5V — the Q-point shifts dramatically!
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>4. Voltage Divider Bias</h2>
+
+    <p>The industry-standard biasing method. Uses a voltage divider to set a <strong>stable base voltage</strong> that doesn't depend on h<sub>FE</sub>.</p>
+
+    <div class="two-col">
+      <div>
+        <div class="circuit-demo">
+          <div id="circuit-vd-bias"></div>
+          <p class="caption">Figure 2: Voltage divider bias circuit</p>
+        </div>
+      </div>
+      <div>
+        <h4>Design equations</h4>
+        <div class="formula">
+          V<sub>B</sub> = V<sub>CC</sub> x R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>)
+        </div>
+        <div class="formula">
+          V<sub>E</sub> = V<sub>B</sub> - V<sub>BE</sub>
+        </div>
+        <div class="formula">
+          I<sub>C</sub> ≈ I<sub>E</sub> = V<sub>E</sub> / R<sub>E</sub>
+        </div>
+        <div class="formula">
+          V<sub>CE</sub> = V<sub>CC</sub> - I<sub>C</sub> x (R<sub>C</sub> + R<sub>E</sub>)
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>Design example</h4>
+      <p>Given: V<sub>CC</sub> = 12V, desired I<sub>CQ</sub> = 5mA, V<sub>CEQ</sub> = 6V (centered)</p>
+
+      <p><strong>Step 1:</strong> Choose R<sub>E</sub> for stability. Rule of thumb: V<sub>E</sub> = 10% of V<sub>CC</sub> = 1.2V</p>
+      <div class="formula">R<sub>E</sub> = V<sub>E</sub> / I<sub>C</sub> = 1.2V / 5mA = <strong>240 ohm → use 220 ohm</strong></div>
+
+      <p><strong>Step 2:</strong> Calculate R<sub>C</sub> from V<sub>CE</sub> requirement</p>
+      <div class="formula">R<sub>C</sub> = (V<sub>CC</sub> - V<sub>CEQ</sub> - V<sub>E</sub>) / I<sub>C</sub> = (12 - 6 - 1.2) / 5mA = <strong>960 ohm → use 1k ohm</strong></div>
+
+      <p><strong>Step 3:</strong> Calculate V<sub>B</sub></p>
+      <div class="formula">V<sub>B</sub> = V<sub>E</sub> + V<sub>BE</sub> = 1.2 + 0.7 = <strong>1.9V</strong></div>
+
+      <p><strong>Step 4:</strong> Choose R<sub>1</sub> and R<sub>2</sub>. Rule: divider current = 10x I<sub>B</sub> for stiffness.</p>
+      <div class="formula">
+        I<sub>div</sub> = 10 x I<sub>B</sub> = 10 x (5mA / 200) = 0.25mA<br>
+        R<sub>2</sub> = V<sub>B</sub> / I<sub>div</sub> = 1.9 / 0.00025 = 7.6k → <strong>use 8.2k ohm</strong><br>
+        R<sub>1</sub> = (V<sub>CC</sub> - V<sub>B</sub>) / I<sub>div</sub> = 10.1 / 0.00025 = 40.4k → <strong>use 39k ohm</strong>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>5. Stability Comparison</h2>
+
+    <p>The key test: swap the transistor and see which bias circuit holds its Q-point.</p>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>Arduino verification code</h4>
+      <pre>const int PIN_VCE = A0;
+const int PIN_VE  = A1;  // voltage divider bias only
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  float vce = analogRead(PIN_VCE) * 5.0 / 1023.0;
+  float ve  = analogRead(PIN_VE)  * 5.0 / 1023.0;
+  float ic_mA = (ve / 220.0) * 1000.0; // RE = 220 ohm
+
+  Serial.print("VCE = "); Serial.print(vce, 2); Serial.print("V  ");
+  Serial.print("IC = ");  Serial.print(ic_mA, 1); Serial.println("mA");
+  delay(1000);
+}</pre>
+    </div>
+
+    <div class="step">
+      <span class="step-number">2</span>
+      <h4>Results table — swap transistors</h4>
+      <table class="measurement-table">
+        <tr><th></th><th colspan="2">Fixed Bias</th><th colspan="2">Voltage Divider Bias</th></tr>
+        <tr><th>Transistor</th><th>I<sub>CQ</sub> (mA)</th><th>V<sub>CEQ</sub> (V)</th><th>I<sub>CQ</sub> (mA)</th><th>V<sub>CEQ</sub> (V)</th></tr>
+        <tr><td>2N2222 (h<sub>FE</sub> ~200)</td><td><input placeholder="?"></td><td><input placeholder="?"></td><td><input placeholder="?"></td><td><input placeholder="?"></td></tr>
+        <tr><td>BC547 (h<sub>FE</sub> ~300)</td><td><input placeholder="?"></td><td><input placeholder="?"></td><td><input placeholder="?"></td><td><input placeholder="?"></td></tr>
+        <tr><td>Change (%)</td><td><input placeholder="?"></td><td><input placeholder="?"></td><td><input placeholder="?"></td><td><input placeholder="?"></td></tr>
+      </table>
+    </div>
+
+    <div class="callout callout-tip">
+      <strong>Expected results:</strong>
+      <ul>
+        <li><strong>Fixed bias:</strong> I<sub>C</sub> changes by ~50% when swapping transistors (proportional to h<sub>FE</sub> change)</li>
+        <li><strong>Voltage divider:</strong> I<sub>C</sub> changes by only ~5-10% — the R<sub>E</sub> feedback stabilizes the Q-point regardless of h<sub>FE</sub></li>
+      </ul>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>6. Load Line Analysis — Graphical Q-Point</h2>
+
+    <p>Let's draw the load line and Q-points for both bias circuits on the same graph:</p>
+
+    <div class="chart-container">
+      <h4 style="margin:0 0 0.5rem;font-size:0.9rem">Load Line with Q-Points</h4>
+      <div id="chart-qpoint"></div>
+    </div>
+
+    <p>The load line endpoints:</p>
+    <ul>
+      <li><strong>V<sub>CE</sub> = 0:</strong> I<sub>C(max)</sub> = V<sub>CC</sub> / (R<sub>C</sub> + R<sub>E</sub>) = 12 / (1000 + 220) = <strong>9.8mA</strong></li>
+      <li><strong>I<sub>C</sub> = 0:</strong> V<sub>CE</sub> = V<sub>CC</sub> = <strong>12V</strong></li>
+    </ul>
+
+    <p>The Q-point at I<sub>CQ</sub> = 5mA:</p>
+    <div class="formula">
+      V<sub>CEQ</sub> = 12 - 5 x (1 + 0.22) = 12 - 6.1 = <strong>5.9V</strong>
+    </div>
+
+    <p>This Q-point sits near the <strong>center</strong> of the load line — ideal for amplification with maximum symmetric output swing.</p>
+
+    <div class="solution">
+      <h4>Practice Problem 1</h4>
+      <p>Design a voltage divider bias circuit for: V<sub>CC</sub> = 9V, I<sub>CQ</sub> = 2mA, V<sub>CEQ</sub> = 4.5V. Calculate R<sub>1</sub>, R<sub>2</sub>, R<sub>C</sub>, R<sub>E</sub>.</p>
+      <button class="solution-toggle">Show Solution</button>
+      <div class="solution-body">
+        <p><strong>V<sub>E</sub></strong> = 10% of V<sub>CC</sub> = 0.9V</p>
+        <div class="formula">R<sub>E</sub> = 0.9V / 2mA = <strong>450 ohm → use 470 ohm</strong></div>
+        <div class="formula">R<sub>C</sub> = (9 - 4.5 - 0.9) / 2mA = 3.6V / 2mA = <strong>1.8k ohm → use 1.8k ohm</strong></div>
+        <div class="formula">V<sub>B</sub> = 0.9 + 0.7 = 1.6V</div>
+        <p>With I<sub>div</sub> = 10 x I<sub>B</sub> = 10 x (2/200) = 0.1mA:</p>
+        <div class="formula">
+          R<sub>2</sub> = 1.6V / 0.1mA = <strong>16k ohm → use 15k ohm</strong><br>
+          R<sub>1</sub> = (9 - 1.6) / 0.1mA = <strong>74k ohm → use 75k ohm (or 68k)</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="solution">
+      <h4>Practice Problem 2</h4>
+      <p>In a fixed bias circuit with V<sub>CC</sub> = 12V, R<sub>C</sub> = 2.2k, R<sub>B</sub> = 470k: (a) Draw the load line. (b) Find the Q-point if h<sub>FE</sub> = 150. (c) Find the Q-point if h<sub>FE</sub> = 300.</p>
+      <button class="solution-toggle">Show Solution</button>
+      <div class="solution-body">
+        <p><strong>(a) Load line endpoints:</strong></p>
+        <div class="formula">
+          I<sub>C(max)</sub> = 12V / 2.2k = 5.45mA (at V<sub>CE</sub> = 0)<br>
+          V<sub>CE(max)</sub> = 12V (at I<sub>C</sub> = 0)
+        </div>
+
+        <p><strong>(b) h<sub>FE</sub> = 150:</strong></p>
+        <div class="formula">
+          I<sub>B</sub> = (12 - 0.7) / 470k = 24 uA<br>
+          I<sub>C</sub> = 150 x 24uA = <strong>3.6mA</strong><br>
+          V<sub>CE</sub> = 12 - 3.6 x 2.2 = <strong>4.08V</strong>
+        </div>
+
+        <p><strong>(c) h<sub>FE</sub> = 300:</strong></p>
+        <div class="formula">
+          I<sub>B</sub> = 24 uA (same — doesn't change)<br>
+          I<sub>C</sub> = 300 x 24uA = <strong>7.2mA</strong><br>
+          V<sub>CE</sub> = 12 - 7.2 x 2.2 = <strong>-3.84V ← impossible!</strong>
+        </div>
+        <p>V<sub>CE</sub> can't be negative — the transistor is in <strong>saturation</strong>. Actual V<sub>CE</sub> = 0.2V, I<sub>C</sub> = (12 - 0.2) / 2.2k = 5.36mA. The Q-point hit the saturation wall.</p>
+        <p><strong>This is why fixed bias is unreliable</strong> — doubling h<sub>FE</sub> pushed the transistor out of the active region entirely.</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>7. Summary</h2>
+
+    <ul>
+      <li>The <strong>Q-point</strong> (I<sub>CQ</sub>, V<sub>CEQ</sub>) defines the DC operating state for amplification</li>
+      <li>The <strong>load line</strong> shows all possible operating points for a given R<sub>C</sub> and V<sub>CC</sub></li>
+      <li><strong>Fixed bias</strong> is simple but unstable — Q-point shifts with h<sub>FE</sub> and temperature</li>
+      <li><strong>Voltage divider bias</strong> is stable — R<sub>E</sub> feedback makes I<sub>C</sub> nearly independent of h<sub>FE</sub></li>
+      <li>Design rule: V<sub>E</sub> = 10% of V<sub>CC</sub>, divider current = 10x I<sub>B</sub></li>
+      <li>Center the Q-point on the load line for maximum signal swing</li>
+      <li><strong>Always verify with measurements</strong> — swap transistors to test stability</li>
+    </ul>
+
+    <div class="tutorial-nav">
+      <a href="part-c-curves.html">&larr; Part C: Transistor Curves</a>
+      <a href="part-e-amplifier.html">Part E: CE Amplifier &rarr;</a>
+    </div>
+  </main>
+
+  <script src="../../js/circuit-draw.js"></script>
+  <script src="../../js/circuit-auto.js"></script>
+  <script src="../../js/circuit-router.js"></script>
+  <script src="../../js/circuit-nets.js"></script>
+  <script src="../../js/circuit-editor.js"></script>
+  <script src="../shared/tutorial.js"></script>
+  <script>
+    // ═══════════════════════════════════════════════════════════════════
+    // Charts
+    // ═══════════════════════════════════════════════════════════════════
+
+    // Output curves for load line chart
+    function genCurve(ib, hfe, max_vce) {
+      const pts = [];
+      for (let v = 0; v <= max_vce; v += 0.2) {
+        let ic = v < 0.3 ? ib * hfe * (v / 0.3) : ib * hfe * (1 + v * 0.015);
+        pts.push([v, ic]);
+      }
+      return pts;
+    }
+
+    // Load line: IC = (VCC - VCE) / (RC + RE)
+    const VCC = 12, RC = 1000, RE = 220;
+    const loadLine = [[0, VCC / (RC + RE) * 1000], [VCC, 0]];
+
+    drawChart('chart-loadline', {
+      width: 500, height: 320,
+      xLabel: 'VCE (V)', yLabel: 'IC (mA)',
+      xMax: 14, yMax: 12,
+      series: [
+        { label: 'IB=10uA', color: '#bdc3c7', points: genCurve(0.01, 200, 14) },
+        { label: 'IB=25uA', color: '#3498db', points: genCurve(0.025, 200, 14) },
+        { label: 'IB=50uA', color: '#2ecc71', points: genCurve(0.05, 200, 14) },
+        { label: 'IB=100uA', color: '#e67e22', points: genCurve(0.1, 200, 14) },
+        { label: 'Load Line', color: '#e74c3c', points: loadLine },
+      ],
+      markers: [
+        { x: 5.9, y: 5, label: 'Q (5mA, 5.9V)', color: '#e74c3c' },
+      ],
+    });
+
+    // Q-point comparison chart
+    drawChart('chart-qpoint', {
+      width: 500, height: 320,
+      xLabel: 'VCE (V)', yLabel: 'IC (mA)',
+      xMax: 14, yMax: 12,
+      series: [
+        { label: 'Load Line', color: '#2c3e50', points: loadLine },
+        { label: 'IB=25uA (hFE=200)', color: '#3498db', points: genCurve(0.025, 200, 14) },
+        { label: 'IB=25uA (hFE=300)', color: '#e67e22', points: genCurve(0.025, 300, 14) },
+      ],
+      markers: [
+        { x: 5.9, y: 5, label: 'Q (hFE=200)', color: '#3498db' },
+        { x: 3.3, y: 7.1, label: 'Q (hFE=300)', color: '#e67e22' },
+        { x: 5.6, y: 5.2, label: 'Q (VD bias)', color: '#27ae60' },
+      ],
+    });
+
+    // ═══════════════════════════════════════════════════════════════════
+    // Circuit Diagrams
+    // ═══════════════════════════════════════════════════════════════════
+
+    // Fixed bias
+    drawCircuit('circuit-fixed-bias', {
+      width: 350, height: 280, grid: 10,
+      showValidation: false, skipNearMiss: true,
+      components: [
+        { id: 'bat', type: 'battery', x: 40, y: 150, orient: 'vertical', value: '12V' },
+        { id: 'RC', type: 'resistor', x: 200, y: 50, toX: 200, toY: 120, label: 'RC', value: '1k\u03A9' },
+        { id: 'RB', type: 'resistor', x: 80, y: 50, toX: 160, toY: 50, label: 'RB', value: '470k\u03A9' },
+        { id: 'Q1', type: 'npn', x: 200, y: 170, label: 'Q1' },
+      ],
+      wires: [
+        ['bat.+', [40, 30], [200, 30], 'RC.1'],
+        ['RC.2', 'Q1.C'],
+        ['bat.+', [40, 50], 'RB.1'],
+        ['RB.2', [180, 50], [180, 170], 'Q1.B'],
+        ['Q1.E', [200, 240], [40, 240], 'bat.-'],
+      ],
+    });
+
+    // Voltage divider bias
+    drawCircuit('circuit-vd-bias', {
+      width: 400, height: 320, grid: 10,
+      showValidation: false, skipNearMiss: true,
+      components: [
+        { id: 'bat', type: 'battery', x: 40, y: 170, orient: 'vertical', value: '12V' },
+        { id: 'RC', type: 'resistor', x: 240, y: 40, toX: 240, toY: 110, label: 'RC', value: '1k\u03A9' },
+        { id: 'RE', type: 'resistor', x: 240, y: 230, toX: 240, toY: 280, label: 'RE', value: '220\u03A9' },
+        { id: 'R1', type: 'resistor', x: 100, y: 40, toX: 100, toY: 110, label: 'R1', value: '39k\u03A9' },
+        { id: 'R2', type: 'resistor', x: 100, y: 160, toX: 100, toY: 230, label: 'R2', value: '8.2k\u03A9' },
+        { id: 'Q1', type: 'npn', x: 240, y: 170, label: 'Q1' },
+      ],
+      wires: [
+        ['bat.+', [40, 20], [240, 20], 'RC.1'],
+        ['RC.2', 'Q1.C'],
+        ['Q1.E', 'RE.1'],
+        ['RE.2', [240, 290], [40, 290], 'bat.-'],
+        ['bat.+', [40, 40], 'R1.1'],
+        ['R1.2', [100, 130], [100, 140], 'R2.1'],
+        ['R1.2', [100, 130], [200, 130], [200, 170], 'Q1.B'],
+        ['R2.2', [100, 240], [100, 290], [240, 290]],
+      ],
+    });
+
+    CircuitEditor.enableInline();
+  </script>
+</body>
+</html>
