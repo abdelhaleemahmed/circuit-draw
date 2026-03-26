@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Part E: Common Emitter Amplifier — Circuit-Draw Tutorial</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/editor.css">
+  <link rel="stylesheet" href="../shared/tutorial.css">
+</head>
+<body>
+  <main class="tutorial">
+    <h1>Part E: Common Emitter Amplifier</h1>
+    <p class="subtitle">Design a CE amplifier from scratch, calculate voltage gain, and measure it with Arduino.</p>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>1. The Common Emitter Configuration</h2>
+
+    <p>The common emitter (CE) amplifier is the most widely used transistor amplifier. It provides:</p>
+    <ul>
+      <li><strong>Voltage gain</strong> — output voltage swing is larger than input</li>
+      <li><strong>Phase inversion</strong> — output is 180 degrees out of phase with input</li>
+      <li><strong>Medium input impedance</strong> — suitable for most signal sources</li>
+    </ul>
+
+    <div class="callout">
+      <strong>Building on Part D:</strong> We use the voltage divider bias from Part D as the DC foundation. The AC signal rides on top of the DC bias point.
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>2. Complete CE Amplifier Circuit</h2>
+
+    <div class="circuit-demo">
+      <div id="circuit-ce-amp"></div>
+      <p class="caption">Figure 1: Common emitter amplifier with voltage divider bias and coupling capacitors</p>
+    </div>
+
+    <h3>Component roles</h3>
+    <table class="measurement-table">
+      <tr><th>Component</th><th>Value</th><th>Purpose</th></tr>
+      <tr><td>R<sub>1</sub></td><td>39k</td><td>Upper bias resistor — sets base voltage</td></tr>
+      <tr><td>R<sub>2</sub></td><td>8.2k</td><td>Lower bias resistor — sets base voltage</td></tr>
+      <tr><td>R<sub>C</sub></td><td>1k</td><td>Collector resistor — converts I<sub>C</sub> changes to voltage</td></tr>
+      <tr><td>R<sub>E</sub></td><td>220</td><td>Emitter resistor — DC stability (bypassed for AC)</td></tr>
+      <tr><td>C<sub>1</sub></td><td>10uF</td><td>Input coupling — blocks DC, passes AC signal</td></tr>
+      <tr><td>C<sub>2</sub></td><td>10uF</td><td>Output coupling — blocks DC, passes amplified signal</td></tr>
+      <tr><td>C<sub>E</sub></td><td>100uF</td><td>Emitter bypass — shorts R<sub>E</sub> for AC to increase gain</td></tr>
+    </table>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>3. DC Analysis (Bias Point)</h2>
+
+    <p>This is the same voltage divider bias from Part D:</p>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>Calculate the Q-point</h4>
+      <div class="formula">
+        V<sub>B</sub> = 12 x 8.2k / (39k + 8.2k) = <strong>2.08V</strong>
+      </div>
+      <div class="formula">
+        V<sub>E</sub> = V<sub>B</sub> - 0.7 = <strong>1.38V</strong>
+      </div>
+      <div class="formula">
+        I<sub>CQ</sub> ≈ I<sub>E</sub> = 1.38 / 220 = <strong>6.3mA</strong>
+      </div>
+      <div class="formula">
+        V<sub>CEQ</sub> = 12 - 6.3 x (1 + 0.22) = <strong>4.3V</strong>
+      </div>
+      <p>Q-point: (4.3V, 6.3mA) — in the active region with room to swing.</p>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>4. AC Analysis (Voltage Gain)</h2>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>Small-signal model parameters</h4>
+      <div class="formula">
+        r<sub>e</sub> = V<sub>T</sub> / I<sub>CQ</sub> = 26mV / 6.3mA = <strong>4.1 ohm</strong>
+      </div>
+      <p>Where V<sub>T</sub> = 26mV at room temperature (thermal voltage).</p>
+    </div>
+
+    <div class="step">
+      <span class="step-number">2</span>
+      <h4>Voltage gain with bypass capacitor</h4>
+      <p>When C<sub>E</sub> shorts R<sub>E</sub> for AC signals:</p>
+      <div class="formula">
+        A<sub>v</sub> = -R<sub>C</sub> / r<sub>e</sub> = -1000 / 4.1 = <strong>-244</strong>
+      </div>
+      <p>The negative sign means <strong>phase inversion</strong>. The magnitude is 244 — a 10mV input produces a 2.44V output swing!</p>
+
+      <div class="callout callout-warn">
+        <strong>Very high gain = very sensitive to component variations.</strong>
+        In practice, the gain with a fully bypassed R<sub>E</sub> is unstable because r<sub>e</sub> changes with temperature and I<sub>C</sub>. A partial bypass or unbypassed design is more predictable.
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-number">3</span>
+      <h4>Voltage gain without bypass (more stable)</h4>
+      <p>If we remove C<sub>E</sub>, R<sub>E</sub> stays in the AC path:</p>
+      <div class="formula">
+        A<sub>v</sub> = -R<sub>C</sub> / (r<sub>e</sub> + R<sub>E</sub>) = -1000 / (4.1 + 220) = <strong>-4.5</strong>
+      </div>
+      <p>Much lower gain but <strong>very stable</strong> — the gain is set by the ratio R<sub>C</sub>/R<sub>E</sub> which doesn't change with temperature.</p>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <h4>With C<sub>E</sub> bypass</h4>
+        <ul>
+          <li>Gain: ~244</li>
+          <li>Unstable (varies with temperature)</li>
+          <li>High distortion at large signals</li>
+          <li>Good for small AC signals</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Without C<sub>E</sub> bypass</h4>
+        <ul>
+          <li>Gain: ~4.5</li>
+          <li>Very stable (set by RC/RE ratio)</li>
+          <li>Low distortion</li>
+          <li>Better for predictable designs</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>5. Input and Output Impedance</h2>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>Input impedance</h4>
+      <div class="formula">
+        Z<sub>in</sub> = R<sub>1</sub> || R<sub>2</sub> || (h<sub>FE</sub> x r<sub>e</sub>) = 39k || 8.2k || (200 x 4.1)
+      </div>
+      <div class="formula">
+        = 39k || 8.2k || 820 = <strong>~680 ohm</strong>
+      </div>
+      <p>Relatively low — this is a characteristic of the CE configuration.</p>
+    </div>
+
+    <div class="step">
+      <span class="step-number">2</span>
+      <h4>Output impedance</h4>
+      <div class="formula">
+        Z<sub>out</sub> ≈ R<sub>C</sub> = <strong>1k ohm</strong>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>6. Measuring with Arduino</h2>
+
+    <p>Use the Arduino as a simple oscilloscope to measure the amplifier's gain.</p>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>Test setup</h4>
+      <ul>
+        <li>Generate a small sine wave using Arduino PWM + heavy filtering (or use a phone's audio output)</li>
+        <li>Feed it through the input coupling capacitor C<sub>1</sub></li>
+        <li>Measure input on A0, output on A1</li>
+        <li>Plot both and calculate the ratio</li>
+      </ul>
+    </div>
+
+    <div class="step">
+      <span class="step-number">2</span>
+      <h4>Arduino oscilloscope code</h4>
+      <pre>// Simple 2-channel oscilloscope
+const int CH1 = A0;  // input signal
+const int CH2 = A1;  // output signal
+
+void setup() {
+  Serial.begin(115200);
+  // Set ADC prescaler for faster sampling
+  ADCSRA = (ADCSRA & 0xF8) | 0x04; // prescaler 16 → ~77kHz sample rate
+}
+
+void loop() {
+  // Capture 200 samples at high speed
+  int buf1[200], buf2[200];
+  for (int i = 0; i < 200; i++) {
+    buf1[i] = analogRead(CH1);
+    buf2[i] = analogRead(CH2);
+  }
+
+  // Output as CSV
+  for (int i = 0; i < 200; i++) {
+    float v1 = buf1[i] * 5.0 / 1023.0;
+    float v2 = buf2[i] * 5.0 / 1023.0;
+    Serial.print(v1, 3);
+    Serial.print(",");
+    Serial.println(v2, 3);
+  }
+
+  // Calculate peak-to-peak
+  int min1 = 1023, max1 = 0, min2 = 1023, max2 = 0;
+  for (int i = 0; i < 200; i++) {
+    if (buf1[i] < min1) min1 = buf1[i];
+    if (buf1[i] > max1) max1 = buf1[i];
+    if (buf2[i] < min2) min2 = buf2[i];
+    if (buf2[i] > max2) max2 = buf2[i];
+  }
+
+  float vpp_in  = (max1 - min1) * 5.0 / 1023.0;
+  float vpp_out = (max2 - min2) * 5.0 / 1023.0;
+  float gain = vpp_out / vpp_in;
+
+  Serial.print("Vpp_in = "); Serial.print(vpp_in, 3); Serial.print("V  ");
+  Serial.print("Vpp_out = "); Serial.print(vpp_out, 3); Serial.print("V  ");
+  Serial.print("Gain = "); Serial.println(gain, 1);
+
+  delay(2000);
+}</pre>
+    </div>
+
+    <div class="step">
+      <span class="step-number">3</span>
+      <h4>Simulated waveforms</h4>
+      <div class="chart-container">
+        <h4 style="margin:0 0 0.5rem;font-size:0.9rem">Input (blue) and Output (red) Waveforms</h4>
+        <div id="chart-waveforms"></div>
+      </div>
+      <p>Notice the <strong>phase inversion</strong>: when input goes up, output goes down.</p>
+    </div>
+
+    <h3>Measurement results</h3>
+    <table class="measurement-table">
+      <tr><th>Condition</th><th>V<sub>pp(in)</sub></th><th>V<sub>pp(out)</sub></th><th>Gain (calculated)</th><th>Gain (measured)</th></tr>
+      <tr><td>With C<sub>E</sub></td><td>20mV</td><td><input placeholder="?"></td><td>244</td><td><input placeholder="?"></td></tr>
+      <tr><td>Without C<sub>E</sub></td><td>100mV</td><td><input placeholder="?"></td><td>4.5</td><td><input placeholder="?"></td></tr>
+    </table>
+
+    <div class="callout callout-tip">
+      <strong>Why measured gain differs from calculated:</strong>
+      <ul>
+        <li>r<sub>e</sub> depends on exact I<sub>C</sub> which varies with component tolerances</li>
+        <li>Load impedance (Arduino's 10k input) reduces effective gain</li>
+        <li>Coupling capacitors have impedance at low frequencies</li>
+        <li>The transistor's output resistance (Early effect) isn't infinite</li>
+      </ul>
+    </div>
+
+    <div class="solution">
+      <h4>Practice Problem 1</h4>
+      <p>Design a CE amplifier with a gain of exactly <strong>-10</strong> (stable, no bypass capacitor). V<sub>CC</sub> = 9V, I<sub>CQ</sub> = 2mA.</p>
+      <button class="solution-toggle">Show Solution</button>
+      <div class="solution-body">
+        <p>Without bypass: A<sub>v</sub> = -R<sub>C</sub> / R<sub>E</sub> (when R<sub>E</sub> >> r<sub>e</sub>)</p>
+        <div class="formula">R<sub>C</sub> / R<sub>E</sub> = 10</div>
+        <p>Choose R<sub>E</sub> for V<sub>E</sub> = 10% of V<sub>CC</sub> = 0.9V:</p>
+        <div class="formula">R<sub>E</sub> = 0.9V / 2mA = <strong>450 → use 470 ohm</strong></div>
+        <div class="formula">R<sub>C</sub> = 10 x 470 = <strong>4.7k ohm</strong></div>
+        <p>Check V<sub>CE</sub>:</p>
+        <div class="formula">V<sub>CE</sub> = 9 - 2 x (4.7 + 0.47) = 9 - 10.34 = <strong>-1.34V ← negative!</strong></div>
+        <p>Not enough headroom! Reduce I<sub>CQ</sub> to 1mA:</p>
+        <div class="formula">
+          R<sub>E</sub> = 0.9 / 1mA = 900 → <strong>use 1k</strong><br>
+          R<sub>C</sub> = 10k<br>
+          V<sub>CE</sub> = 9 - 1 x (10 + 1) = <strong>-2V ← still negative!</strong>
+        </div>
+        <p>A gain of 10 with 9V supply is difficult. Solution: reduce R<sub>E</sub> and V<sub>E</sub>:</p>
+        <div class="formula">
+          V<sub>E</sub> = 0.5V, R<sub>E</sub> = 0.5 / 1mA = 500 → <strong>use 470 ohm</strong><br>
+          R<sub>C</sub> = 10 x 470 = 4.7k<br>
+          V<sub>CE</sub> = 9 - 1 x (4.7 + 0.47) = <strong>3.83V</strong> ✓
+        </div>
+        <p>This works but V<sub>E</sub> is only 5.5% of V<sub>CC</sub> — stability is slightly reduced.</p>
+      </div>
+    </div>
+
+    <div class="solution">
+      <h4>Practice Problem 2</h4>
+      <p>Your amplifier clips the output at 1V and 7V (with V<sub>CC</sub> = 9V). What is the maximum undistorted output swing? What input amplitude causes clipping?</p>
+      <button class="solution-toggle">Show Solution</button>
+      <div class="solution-body">
+        <div class="formula">V<sub>pp(max)</sub> = 7 - 1 = <strong>6V peak-to-peak</strong> (3V peak)</div>
+        <p>If gain = 10:</p>
+        <div class="formula">V<sub>in(max)</sub> = V<sub>pp(max)</sub> / |A<sub>v</sub>| = 6 / 10 = <strong>0.6V peak-to-peak</strong></div>
+        <p>Any input larger than 300mV peak will cause clipping distortion.</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>7. Summary</h2>
+
+    <ul>
+      <li>The CE amplifier provides <strong>voltage gain with phase inversion</strong></li>
+      <li>With bypass C<sub>E</sub>: gain = -R<sub>C</sub>/r<sub>e</sub> (high but unstable)</li>
+      <li>Without bypass: gain = -R<sub>C</sub>/R<sub>E</sub> (lower but stable and predictable)</li>
+      <li>r<sub>e</sub> = 26mV / I<sub>CQ</sub> — the key small-signal parameter</li>
+      <li>Z<sub>in</sub> of CE is relatively low (~hundreds of ohms)</li>
+      <li>Maximum output swing is limited by V<sub>CC</sub> and the Q-point position</li>
+      <li>Arduino can measure gain by comparing input and output peak-to-peak voltages</li>
+      <li>Always verify: <strong>calculated gain ≠ measured gain</strong> due to real-world effects</li>
+    </ul>
+
+    <div class="tutorial-nav">
+      <a href="part-d-biasing.html">&larr; Part D: Biasing Methods</a>
+      <a href="problems.html">Problems & Quiz &rarr;</a>
+    </div>
+  </main>
+
+  <script src="../../js/circuit-draw.js"></script>
+  <script src="../../js/circuit-auto.js"></script>
+  <script src="../../js/circuit-router.js"></script>
+  <script src="../../js/circuit-nets.js"></script>
+  <script src="../../js/circuit-editor.js"></script>
+  <script src="../shared/tutorial.js"></script>
+  <script>
+    // ═══════════════════════════════════════════════════════════════════
+    // Waveform chart
+    // ═══════════════════════════════════════════════════════════════════
+
+    function genSine(freq, amp, offset, phase, samples) {
+      const pts = [];
+      for (let i = 0; i < samples; i++) {
+        const t = i / samples * 4; // 4 periods
+        pts.push([t, offset + amp * Math.sin(2 * Math.PI * freq * t + phase)]);
+      }
+      return pts;
+    }
+
+    drawChart('chart-waveforms', {
+      width: 500, height: 250,
+      xLabel: 'Time (ms)', yLabel: 'Voltage (V)',
+      xMax: 4, yMax: 8,
+      series: [
+        { label: 'Input (x10)', color: '#3498db', points: genSine(1, 0.2, 2.08, 0, 200) },
+        { label: 'Output', color: '#e74c3c', points: genSine(1, 2, 4.3, Math.PI, 200) },
+      ],
+    });
+
+    // ═══════════════════════════════════════════════════════════════════
+    // CE Amplifier circuit
+    // ═══════════════════════════════════════════════════════════════════
+
+    drawCircuit('circuit-ce-amp', {
+      width: 550, height: 360, grid: 10,
+      showValidation: false, skipNearMiss: true,
+      components: [
+        { id: 'bat', type: 'battery', x: 40, y: 190, orient: 'vertical', value: '12V' },
+        { id: 'R1', type: 'resistor', x: 120, y: 40, toX: 120, toY: 110, label: 'R1', value: '39k\u03A9' },
+        { id: 'R2', type: 'resistor', x: 120, y: 180, toX: 120, toY: 250, label: 'R2', value: '8.2k\u03A9' },
+        { id: 'RC', type: 'resistor', x: 280, y: 40, toX: 280, toY: 110, label: 'RC', value: '1k\u03A9' },
+        { id: 'RE', type: 'resistor', x: 280, y: 250, toX: 280, toY: 310, label: 'RE', value: '220\u03A9' },
+        { id: 'Q1', type: 'npn', x: 280, y: 180, label: 'Q1', value: '2N2222' },
+        { id: 'C1', type: 'capacitor', x: 30, y: 145, toX: 80, toY: 145, label: 'C1', value: '10\u00B5F' },
+        { id: 'C2', type: 'capacitor', x: 380, y: 110, toX: 430, toY: 110, label: 'C2', value: '10\u00B5F' },
+        { id: 'CE', type: 'capacitor', x: 340, y: 270, toX: 390, toY: 270, label: 'CE', value: '100\u00B5F', polarized: true },
+      ],
+      wires: [
+        // VCC rail
+        ['bat.+', [40, 20], [280, 20], 'RC.1'],
+        ['bat.+', [40, 40], 'R1.1'],
+        // Collector to output coupling
+        ['RC.2', [280, 110], [340, 110], 'C2.1'],
+        // Base bias
+        ['R1.2', [120, 145], [120, 160], 'R2.1'],
+        ['R1.2', [120, 145], [240, 145], [240, 180], 'Q1.B'],
+        // Input coupling
+        ['C1.2', [100, 145], [120, 145]],
+        // Emitter
+        ['Q1.E', 'RE.1'],
+        // Bypass cap across RE
+        ['Q1.E', [340, 250], 'CE.1'],
+        ['CE.2', [390, 270], [390, 320], [280, 320]],
+        // Ground rail
+        ['RE.2', [280, 320], [40, 320], 'bat.-'],
+        ['R2.2', [120, 260], [120, 320]],
+      ],
+    });
+
+    CircuitEditor.enableInline();
+  </script>
+</body>
+</html>
