@@ -91,6 +91,18 @@ const specs = [
     ],
   },
 
+  {
+    id: 'circuit-led-parallel',
+    page: 'part-a-led.html',
+    name: '3 LEDs in parallel with own resistors',
+    design: 'Three parallel LED branches from 5V, each with own resistor (autoCircuit)',
+    structure: {
+      components: { battery: 1, resistor: 3 },
+      minWires: 2,
+    },
+    // autoCircuit — paths depend on zone routing, just check structure
+  },
+
   // ═══════════════════════════════════════════════════════════════════
   // PART B: TRANSISTOR SWITCH
   // ═══════════════════════════════════════════════════════════════════
@@ -126,6 +138,33 @@ const specs = [
     rules: [
       { type: 'order', name: 'Collector toward load', first: 'Q1.C', second: 'Q1.E' },
       { type: 'mustPassThrough', name: 'Base through RB', from: 'ARD.D7', to: 'Q1.B', component: 'RB' },
+    ],
+  },
+
+  {
+    id: 'circuit-measurement',
+    page: 'part-b-switch.html',
+    name: 'NPN switch with measurement sense resistors',
+    design: 'NPN switch with 10ohm emitter sense resistor for Arduino ADC measurement',
+    structure: {
+      components: { arduino: 1, battery: 1, resistor: 3, led: 1, npn: 1 },
+      minWires: 5,
+    },
+    params: { VCC: 9, VF: 1.8, VCEsat: 0.3, IF: 0.02 },
+    valueChecks: [
+      {
+        component: 'RS',
+        description: 'Emitter sense resistor (low value for measurement)',
+        formula: (p) => 10,
+        tolerance: 0.10,
+      },
+    ],
+    paths: [
+      { name: 'Load path', terminals: ['bat.+', 'RC.1', 'RC.2', 'D1.1', 'D1.2', 'Q1.C', 'Q1.E', 'RS.1', 'RS.2', 'bat.-'] },
+      { name: 'Base drive', terminals: ['ARD.D7', 'RB.1', 'RB.2', 'Q1.B'] },
+    ],
+    rules: [
+      { type: 'mustPassThrough', name: 'Sense resistor in emitter', from: 'Q1.E', to: 'bat.-', component: 'RS' },
     ],
   },
 
