@@ -1303,8 +1303,76 @@ function drawCircuit(containerId, config) {
   });
 
   // ── Phase 2: Wires (now terminals are known) ─────────────────────
+  // If A* router is available, route terminal-only wires automatically
+  const hasRouter = typeof CircuitRouter !== 'undefined';
   const animateCurrent = config.animateCurrent || false;
-  (config.wires || []).forEach(pts => {
+
+  // Collect terminal-only wires for A* routing
+  let routedWires = config.wires || [];
+  if (hasRouter && routedWires.length > 0) {
+    const terminalOnlyWires = [];
+    const mixedWires = [];
+
+    routedWires.forEach(pts => {
+      if (!pts || pts.length < 2) return;
+      const allStrings = pts.every(p => typeof p === 'string');
+      if (allStrings) {
+        terminalOnlyWires.push(pts);
+      } else {
+        mixedWires.push(pts);
+      }
+    });
+
+    // Route terminal-only wires via A*
+    if (terminalOnlyWires.length > 0) {
+      const router = new CircuitRouter(w, h, {
+        cellSize: grid || 10,
+        componentPadding: 4,
+      });
+
+      // Add obstacles from component body bounds
+      (config.components || []).forEach(comp => {
+        if (typeof getComponentBodyBounds === 'function') {
+          const bounds = getComponentBodyBounds(comp);
+          if (bounds) router.addObstacle(bounds, 0);
+        }
+      });
+
+      // Add nets
+      const allTerms = terms.all();
+      terminalOnlyWires.forEach(pts => {
+        // Route each consecutive pair of terminals
+        for (let i = 0; i < pts.length - 1; i++) {
+          const fromPx = allTerms[pts[i]];
+          const toPx = allTerms[pts[i + 1]];
+          if (fromPx && toPx) {
+            router.addNet(
+              pts[i] + '->' + pts[i + 1],
+              { x: fromPx[0], y: fromPx[1] },
+              { x: toPx[0], y: toPx[1] }
+            );
+          }
+        }
+      });
+
+      const results = router.route();
+
+      // Replace terminal-only wires with routed paths
+      const routedPaths = [];
+      results.forEach(r => {
+        if (!r.success || !r.pixelPath) return;
+        const parts = r.id.split('->');
+        const wire = [parts[0]];
+        for (let i = 1; i < r.pixelPath.length - 1; i++) wire.push(r.pixelPath[i]);
+        wire.push(parts[1]);
+        routedPaths.push(wire);
+      });
+
+      routedWires = [...routedPaths, ...mixedWires];
+    }
+  }
+
+  routedWires.forEach(pts => {
     if (!pts || pts.length < 2) return;
     const snapped = snapPath(pts, grid);
     const resolved = snapped.map(p => terms.resolve(p, grid));
