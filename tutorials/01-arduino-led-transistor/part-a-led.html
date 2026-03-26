@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Part A: LED Basics with Arduino — Circuit-Draw Tutorial</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/editor.css">
+  <link rel="stylesheet" href="../shared/tutorial.css">
+</head>
+<body>
+  <main class="tutorial">
+    <h1>Part A: LED Basics with Arduino</h1>
+    <p class="subtitle">Learn how to safely drive LEDs — from reading a datasheet to calculating the right resistor.</p>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>1. Understanding LEDs</h2>
+
+    <p>An LED (Light Emitting Diode) is a semiconductor that emits light when current flows through it in the <strong>forward direction</strong>. Unlike a regular bulb, an LED:</p>
+    <ul>
+      <li>Has a <strong>polarity</strong> — current flows from anode (+) to cathode (-)</li>
+      <li>Has a <strong>forward voltage drop</strong> (V<sub>F</sub>) — typically 1.8V to 3.4V depending on color</li>
+      <li>Requires a <strong>current-limiting resistor</strong> — without one, the LED draws unlimited current and burns out</li>
+    </ul>
+
+    <div class="callout callout-danger">
+      <strong>Never connect an LED directly to a power source without a resistor!</strong>
+      The LED will draw excessive current and burn out instantly. Always use a current-limiting resistor.
+    </div>
+
+    <!-- Datasheet card -->
+    <h3>LED Forward Voltage by Color</h3>
+    <div id="led-datasheet"></div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>2. Lesson 1: LED from Arduino Digital Pin</h2>
+
+    <p>The simplest LED circuit: power an LED directly from an Arduino digital output pin (5V when HIGH).</p>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>Read the LED datasheet</h4>
+      <p>For a standard red LED:</p>
+      <ul>
+        <li>Forward voltage: V<sub>F</sub> = <strong>1.8V</strong> (typical)</li>
+        <li>Forward current: I<sub>F</sub> = <strong>20mA</strong> (typical, maximum safe current)</li>
+      </ul>
+    </div>
+
+    <div class="step">
+      <span class="step-number">2</span>
+      <h4>Calculate the resistor value</h4>
+      <div class="formula">
+        R = (V<sub>supply</sub> - V<sub>F</sub>) / I<sub>F</sub> = (5V - 1.8V) / 20mA = <strong>160 ohm</strong>
+      </div>
+      <p>The nearest standard resistor value is <strong>180 ohm</strong> (choosing higher is safer — less current).</p>
+      <p>With 180 ohm: I = (5 - 1.8) / 180 = <strong>17.8mA</strong> — safe and bright.</p>
+      <a href="../../../Resistors/Resistor_calc/index.html" class="calc-link">Open Ohm's Law Calculator</a>
+    </div>
+
+    <div class="step">
+      <span class="step-number">3</span>
+      <h4>Build the circuit</h4>
+      <div class="circuit-demo">
+        <div id="circuit-led-arduino"></div>
+        <p class="caption">Figure 1: Arduino pin D13 driving a red LED through a 180ohm resistor</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-number">4</span>
+      <h4>Write the Arduino code</h4>
+      <pre>// Blink LED on pin 13
+const int LED_PIN = 13;
+
+void setup() {
+  pinMode(LED_PIN, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(LED_PIN, HIGH);  // LED on
+  delay(1000);                  // wait 1 second
+  digitalWrite(LED_PIN, LOW);   // LED off
+  delay(1000);                  // wait 1 second
+}</pre>
+    </div>
+
+    <div class="callout callout-tip">
+      <strong>Tip: Arduino pin current limit</strong>
+      Each Arduino digital pin can source up to 40mA, but 20mA is the recommended maximum.
+      Our 17.8mA is well within this limit.
+    </div>
+
+    <!-- Problem -->
+    <div class="solution">
+      <h4>Practice Problem 1</h4>
+      <p>You have a <strong>blue LED</strong> (V<sub>F</sub> = 3.0V, I<sub>F</sub> = 20mA) and a 5V Arduino. What resistor do you need?</p>
+      <button class="solution-toggle">Show Solution</button>
+      <div class="solution-body">
+        <div class="formula">R = (5V - 3.0V) / 20mA = 2V / 0.02A = <strong>100 ohm</strong></div>
+        <p>Use a <strong>100 ohm</strong> resistor (or 120 ohm for extra safety).</p>
+        <p>Notice the resistor is smaller than for a red LED because the blue LED has a higher V<sub>F</sub>, leaving less voltage for the resistor to drop.</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>3. Lesson 2: LED from External Power Supply</h2>
+
+    <p>When using a higher voltage supply (like a 9V battery), the same formula applies but the resistor value changes significantly.</p>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>Calculate for 9V supply with red LED</h4>
+      <div class="formula">
+        R = (9V - 1.8V) / 20mA = 7.2V / 0.02A = <strong>360 ohm</strong>
+      </div>
+      <p>Use a <strong>390 ohm</strong> standard value. Current: I = 7.2 / 390 = <strong>18.5mA</strong>.</p>
+    </div>
+
+    <div class="step">
+      <span class="step-number">2</span>
+      <h4>Power dissipation in the resistor</h4>
+      <div class="formula">
+        P<sub>R</sub> = I<sup>2</sup> x R = (0.0185)<sup>2</sup> x 390 = <strong>133 mW</strong>
+      </div>
+      <p>A standard 1/4 watt (250mW) resistor handles this easily.</p>
+      <a href="../../../Resistors/Resistor_calc/index.html" class="calc-link">Open Power Calculator</a>
+    </div>
+
+    <div class="step">
+      <span class="step-number">3</span>
+      <h4>Circuit with Arduino controlling external LED</h4>
+      <p>The Arduino pin controls the transistor base, which switches the LED circuit powered by 9V:</p>
+      <div class="circuit-demo">
+        <div id="circuit-led-9v"></div>
+        <p class="caption">Figure 2: Arduino controlling LED from 9V battery via NPN transistor switch</p>
+      </div>
+      <div class="callout callout-warn">
+        <strong>Why use a transistor?</strong>
+        The Arduino pin can only supply 20mA at 5V. For higher voltage/current loads (9V, motors, LED strips), use a transistor as a switch. The Arduino controls the transistor's base, and the transistor switches the main circuit.
+      </div>
+    </div>
+
+    <div class="solution">
+      <h4>Practice Problem 2</h4>
+      <p>You want to drive a <strong>white LED</strong> (V<sub>F</sub> = 3.2V) at <strong>15mA</strong> from a <strong>12V supply</strong>. Calculate the resistor value and its power dissipation.</p>
+      <button class="solution-toggle">Show Solution</button>
+      <div class="solution-body">
+        <div class="formula">R = (12V - 3.2V) / 15mA = 8.8V / 0.015A = <strong>587 ohm</strong></div>
+        <p>Use <strong>620 ohm</strong> standard value. Actual current: I = 8.8 / 620 = 14.2mA</p>
+        <div class="formula">P<sub>R</sub> = (0.0142)<sup>2</sup> x 620 = <strong>125 mW</strong></div>
+        <p>A 1/4W resistor is sufficient.</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>4. Lesson 3: Multiple LEDs</h2>
+
+    <h3>Series connection</h3>
+    <p>LEDs in series share the same current. The supply voltage must be greater than the sum of all forward voltages.</p>
+
+    <div class="formula">
+      R = (V<sub>supply</sub> - V<sub>F1</sub> - V<sub>F2</sub> - ... - V<sub>Fn</sub>) / I<sub>F</sub>
+    </div>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>Example: 3 red LEDs in series from 12V</h4>
+      <div class="formula">
+        R = (12V - 1.8V - 1.8V - 1.8V) / 20mA = 6.6V / 0.02A = <strong>330 ohm</strong>
+      </div>
+      <div class="circuit-demo">
+        <div id="circuit-led-series"></div>
+        <p class="caption">Figure 3: Three red LEDs in series with a single resistor</p>
+      </div>
+    </div>
+
+    <div class="callout callout-warn">
+      <strong>Series limit</strong>
+      V<sub>supply</sub> must be greater than the sum of V<sub>F</sub> values. With a 5V Arduino, you can only drive 2 red LEDs in series (1.8 + 1.8 = 3.6V, leaving 1.4V for the resistor). Three red LEDs need 5.4V — not enough from 5V!
+    </div>
+
+    <h3>Parallel connection</h3>
+    <p>LEDs in parallel each need their <strong>own resistor</strong>. Never share a single resistor among parallel LEDs — slight V<sub>F</sub> differences cause uneven brightness and can burn out one LED.</p>
+
+    <div class="circuit-demo">
+      <div id="circuit-led-parallel"></div>
+      <p class="caption">Figure 4: Three LEDs in parallel — each with its own current-limiting resistor</p>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <h4>Series pros/cons</h4>
+        <ul>
+          <li>One resistor for all LEDs</li>
+          <li>Same current = same brightness</li>
+          <li>Needs higher voltage supply</li>
+          <li>If one LED fails open, all go out</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Parallel pros/cons</h4>
+        <ul>
+          <li>Each LED needs its own resistor</li>
+          <li>Works with lower voltage</li>
+          <li>If one LED fails, others stay on</li>
+          <li>Draws more total current</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="solution">
+      <h4>Practice Problem 3</h4>
+      <p>You want to power <strong>5 green LEDs</strong> (V<sub>F</sub> = 2.1V each) from a 12V supply at 15mA each. Should you use series or parallel? Design both and compare.</p>
+      <button class="solution-toggle">Show Solution</button>
+      <div class="solution-body">
+        <h4>Series:</h4>
+        <div class="formula">Total V<sub>F</sub> = 5 x 2.1V = 10.5V<br>R = (12 - 10.5) / 0.015 = <strong>100 ohm</strong></div>
+        <p>Works! 1.5V across the resistor. P = 0.015<sup>2</sup> x 100 = 22.5mW. Very efficient.</p>
+
+        <h4>Parallel (each with own resistor):</h4>
+        <div class="formula">R = (12 - 2.1) / 0.015 = <strong>660 ohm</strong> each (use 680 ohm)</div>
+        <p>Total current: 5 x 15mA = 75mA. Total resistor power: 5 x 0.015<sup>2</sup> x 680 = 765mW.</p>
+
+        <p><strong>Series is better here</strong> — one resistor, lower power waste, all LEDs identical brightness. Only downside: if one LED dies, all go out.</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>5. Measuring with Arduino</h2>
+
+    <p>Use the Arduino's analog inputs to <strong>measure actual voltage and current</strong> in your LED circuit:</p>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>Measure voltage across the LED</h4>
+      <pre>// Read voltage across LED using voltage divider
+const int V_LED_PIN = A0;
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int raw = analogRead(V_LED_PIN);
+  float voltage = raw * (5.0 / 1023.0);
+  Serial.print("V_LED = ");
+  Serial.print(voltage, 2);
+  Serial.println(" V");
+  delay(500);
+}</pre>
+    </div>
+
+    <div class="step">
+      <span class="step-number">2</span>
+      <h4>Measure current through the LED</h4>
+      <p>Place a small sense resistor (10 ohm) in series and measure the voltage across it:</p>
+      <div class="formula">
+        I<sub>LED</sub> = V<sub>sense</sub> / R<sub>sense</sub>
+      </div>
+      <pre>// Measure current via 10 ohm sense resistor
+const int I_SENSE_PIN = A1;
+const float R_SENSE = 10.0; // ohms
+
+void loop() {
+  int raw = analogRead(I_SENSE_PIN);
+  float v_sense = raw * (5.0 / 1023.0);
+  float current_mA = (v_sense / R_SENSE) * 1000.0;
+  Serial.print("I_LED = ");
+  Serial.print(current_mA, 1);
+  Serial.println(" mA");
+  delay(500);
+}</pre>
+    </div>
+
+    <h3>Measurement results table</h3>
+    <table class="measurement-table">
+      <tr>
+        <th>LED Color</th>
+        <th>Resistor</th>
+        <th>V<sub>supply</sub></th>
+        <th>V<sub>F</sub> (calculated)</th>
+        <th>V<sub>F</sub> (measured)</th>
+        <th>I<sub>F</sub> (calculated)</th>
+        <th>I<sub>F</sub> (measured)</th>
+      </tr>
+      <tr>
+        <td>Red</td><td>180 ohm</td><td>5V</td>
+        <td>1.8V</td><td><input placeholder="?"></td>
+        <td>17.8mA</td><td><input placeholder="?"></td>
+      </tr>
+      <tr>
+        <td>Green</td><td>150 ohm</td><td>5V</td>
+        <td>2.1V</td><td><input placeholder="?"></td>
+        <td>19.3mA</td><td><input placeholder="?"></td>
+      </tr>
+      <tr>
+        <td>Blue</td><td>100 ohm</td><td>5V</td>
+        <td>3.0V</td><td><input placeholder="?"></td>
+        <td>20mA</td><td><input placeholder="?"></td>
+      </tr>
+    </table>
+
+    <div class="callout callout-tip">
+      <strong>Key insight</strong>
+      The measured V<sub>F</sub> will be close to the datasheet value but rarely exact. Real components have manufacturing tolerances. This is why we design with margins — the 180 ohm resistor works even if V<sub>F</sub> varies between 1.6V and 2.2V.
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>6. Summary</h2>
+
+    <ul>
+      <li>Always use a <strong>current-limiting resistor</strong> with LEDs</li>
+      <li>R = (V<sub>supply</sub> - V<sub>F</sub>) / I<sub>F</sub> — the fundamental LED resistor formula</li>
+      <li><strong>Choose the next higher</strong> standard resistor value (safer)</li>
+      <li>Arduino pins source max 20mA — use a <strong>transistor</strong> for higher loads</li>
+      <li>Series LEDs: one resistor, same current, need higher voltage</li>
+      <li>Parallel LEDs: each needs own resistor, works with lower voltage</li>
+      <li><strong>Measure and verify</strong> — real circuits differ from calculations</li>
+    </ul>
+
+    <div class="tutorial-nav">
+      <span></span>
+      <a href="part-b-switch.html">Next: Part B — Transistor as Switch &rarr;</a>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="../../js/circuit-draw.js"></script>
+  <script src="../../js/circuit-auto.js"></script>
+  <script src="../../js/circuit-router.js"></script>
+  <script src="../../js/circuit-nets.js"></script>
+  <script src="../../js/circuit-editor.js"></script>
+  <script src="../shared/tutorial.js"></script>
+  <script>
+    // ═══════════════════════════════════════════════════════════════════
+    // LED Datasheet Card
+    // ═══════════════════════════════════════════════════════════════════
+    renderDatasheet('led-datasheet', {
+      name: 'Standard 5mm LEDs',
+      type: 'Forward Voltage by Color',
+      params: [
+        { name: 'Red', symbol: 'V_F', typ: 1.8, max: 2.2, unit: 'V' },
+        { name: 'Green', symbol: 'V_F', typ: 2.1, max: 2.5, unit: 'V' },
+        { name: 'Blue', symbol: 'V_F', typ: 3.0, max: 3.4, unit: 'V' },
+        { name: 'White', symbol: 'V_F', typ: 3.2, max: 3.6, unit: 'V' },
+        { name: 'All colors — I_F', symbol: 'I_F', typ: 20, max: 30, unit: 'mA' },
+      ],
+    });
+
+    // ═══════════════════════════════════════════════════════════════════
+    // Circuit Diagrams
+    // ═══════════════════════════════════════════════════════════════════
+
+    // Figure 1: Arduino + LED
+    drawCircuit('circuit-led-arduino', {
+      width: 500, height: 200, grid: 10,
+      showValidation: false, skipNearMiss: true,
+      components: [
+        { id: 'ARD', type: 'arduino', x: 100, y: 100, label: 'UNO', w: 120, h: 80 },
+        { id: 'R1', type: 'resistor', x: 230, y: 40, toX: 340, toY: 40, label: 'R1', value: '180\u03A9' },
+        { id: 'D1', type: 'led', x: 360, y: 40, toX: 430, toY: 40, label: 'LED', value: 'Red', color: '#e74c3c' },
+      ],
+      wires: [
+        ['ARD.D13', [160, 40], 'R1.1'],
+        ['R1.2', 'D1.1'],
+        ['D1.2', [430, 40], [430, 150], [160, 150], 'ARD.GND'],
+      ],
+    });
+
+    // Figure 2: 9V + transistor + LED
+    drawCircuit('circuit-led-9v', {
+      width: 550, height: 280, grid: 10,
+      showValidation: false, skipNearMiss: true,
+      components: [
+        { id: 'ARD', type: 'arduino', x: 80, y: 140, label: 'UNO', w: 100, h: 70 },
+        { id: 'bat', type: 'battery', x: 220, y: 200, orient: 'vertical', value: '9V' },
+        { id: 'R1', type: 'resistor', x: 280, y: 80, toX: 370, toY: 80, label: 'R1', value: '390\u03A9' },
+        { id: 'D1', type: 'led', x: 390, y: 80, toX: 450, toY: 80, label: 'LED', value: 'Red', color: '#e74c3c' },
+        { id: 'Q1', type: 'npn', x: 470, y: 170, label: 'Q1', value: '2N2222' },
+        { id: 'RB', type: 'resistor', x: 200, y: 120, toX: 300, toY: 120, label: 'RB', value: '1k\u03A9' },
+      ],
+      wires: [
+        ['bat.+', [220, 80], 'R1.1'],
+        ['R1.2', 'D1.1'],
+        ['D1.2', [470, 80], 'Q1.C'],
+        ['Q1.E', [470, 250], [220, 250], 'bat.-'],
+        ['ARD.D7', [140, 120], 'RB.1'],
+        ['RB.2', [430, 120], [430, 170], 'Q1.B'],
+      ],
+    });
+
+    // Figure 3: 3 LEDs in series
+    drawCircuit('circuit-led-series', {
+      width: 550, height: 200, grid: 10,
+      showValidation: false, skipNearMiss: true,
+      components: [
+        { id: 'bat', type: 'battery', x: 40, y: 110, orient: 'vertical', value: '12V' },
+        { id: 'R1', type: 'resistor', x: 100, y: 60, toX: 190, toY: 60, label: 'R1', value: '330\u03A9' },
+        { id: 'D1', type: 'led', x: 220, y: 60, toX: 290, toY: 60, label: 'LED1', color: '#e74c3c' },
+        { id: 'D2', type: 'led', x: 320, y: 60, toX: 390, toY: 60, label: 'LED2', color: '#e74c3c' },
+        { id: 'D3', type: 'led', x: 420, y: 60, toX: 490, toY: 60, label: 'LED3', color: '#e74c3c' },
+      ],
+      wires: [
+        ['bat.+', [40, 60], 'R1.1'],
+        ['R1.2', 'D1.1'], ['D1.2', 'D2.1'], ['D2.2', 'D3.1'],
+        ['D3.2', [490, 60], [490, 160], [40, 160], 'bat.-'],
+      ],
+    });
+
+    // Figure 4: 3 LEDs in parallel (each with own resistor)
+    autoCircuit('circuit-led-parallel', {
+      components: [
+        { id: 'bat', type: 'battery', value: '5V' },
+        { id: 'R1', type: 'resistor', label: 'R1', value: '180\u03A9' },
+        { id: 'R2', type: 'resistor', label: 'R2', value: '180\u03A9' },
+        { id: 'R3', type: 'resistor', label: 'R3', value: '180\u03A9' },
+      ],
+      connections: [
+        'bat.+ \u2192 R1 \u2192 bat.-',
+        'bat.+ \u2192 R2 \u2192 bat.-',
+        'bat.+ \u2192 R3 \u2192 bat.-',
+      ],
+      router: false,
+    });
+
+    // Enable inline editing on all diagrams
+    CircuitEditor.enableInline();
+  </script>
+</body>
+</html>
