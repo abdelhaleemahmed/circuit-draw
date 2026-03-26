@@ -60,6 +60,7 @@ const CE_PALETTE = [
       { type: 'relay',       label: 'Relay',        icon: 'rly',  defaults: {} },
       { type: 'ic',          label: 'IC',           icon: 'ic',   defaults: { label: 'IC', w: 100, h: 60, pins: { IN: 'left', OUT: 'right' } } },
       { type: 'opamp',       label: 'Op-Amp',       icon: 'op',   defaults: {} },
+      { type: 'arduino',     label: 'Arduino',      icon: 'ard',  defaults: { label: 'UNO' } },
     ],
   },
 ];
@@ -320,6 +321,7 @@ class CircuitEditor {
       xfmr: '<svg viewBox="0 0 28 20"><path d="M8,4 A3,3 0 0,0 8,10 A3,3 0 0,0 8,16" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M20,4 A3,3 0 0,1 20,10 A3,3 0 0,1 20,16" fill="none" stroke="currentColor" stroke-width="1.3"/><line x1="13" y1="3" x2="13" y2="17" stroke="currentColor" stroke-width="1"/><line x1="15" y1="3" x2="15" y2="17" stroke="currentColor" stroke-width="1"/></svg>',
       rly: '<svg viewBox="0 0 28 20"><rect x="3" y="4" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="9" y="13" text-anchor="middle" font-size="7" fill="currentColor">RLY</text><line x1="18" y1="14" x2="24" y2="6" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="14" r="1.5" fill="currentColor"/></svg>',
       op:  '<svg viewBox="0 0 28 20"><polygon points="4,2 4,18 24,10" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+      ard: '<svg viewBox="0 0 28 20"><rect x="3" y="3" width="22" height="14" rx="2" fill="#e8f4f5" stroke="#00979D" stroke-width="1.2"/><text x="14" y="12" text-anchor="middle" font-size="6" font-weight="bold" fill="#00979D">UNO</text></svg>',
     };
     return s[icon] || '<svg viewBox="0 0 28 20"><rect x="4" y="4" width="20" height="12" fill="none" stroke="currentColor" stroke-width="1"/></svg>';
   }

@@ -1095,6 +1095,65 @@ registerComponent('relay', 'point', (g, ll, x, y, comp, terms, col) => {
   }
 });
 
+// ── Arduino Uno Board ─────────────────────────────────────────────
+registerComponent('arduino', 'point', (g, ll, x, y, comp, terms, col) => {
+  const w = comp.w || 180, h = comp.h || 120;
+  const rx = x - w / 2, ry = y - h / 2;
+  const color = comp.color || '#00979D';
+  const sw = _sw(comp);
+  const pinLen = 12;
+  const pinSp = 12; // pin spacing
+
+  // Board body
+  g.appendChild(rectEl(rx, ry, w, h, '#e8f4f5', color, sw, 6));
+
+  // Board label
+  ll.appendChild(textEl(x, y - 8, 'Arduino', { size: 11, weight: '700', color }));
+  ll.appendChild(textEl(x, y + 6, comp.label || 'UNO', { size: 9, color: 'var(--muted)' }));
+
+  // USB connector (visual only)
+  g.appendChild(rectEl(rx - 8, y - 8, 10, 16, '#999', '#666', 1, 2));
+
+  // Digital pins (top side: D0-D13)
+  const digitalPins = ['D0','D1','D2','D3','D4','D5','D6','D7','D8','D9','D10','D11','D12','D13'];
+  const dStartX = rx + 15;
+  for (let i = 0; i < digitalPins.length; i++) {
+    const px = dStartX + i * pinSp;
+    if (px > rx + w - 5) break;
+    g.appendChild(lineEl(px, ry, px, ry - pinLen, color, sw));
+    ll.appendChild(textEl(px, ry - pinLen - 3, digitalPins[i], { size: 5, color: 'var(--muted)' }));
+    terms.set(comp.id, digitalPins[i], px, ry - pinLen);
+  }
+
+  // Analog pins (bottom side: A0-A5)
+  const analogPins = ['A0','A1','A2','A3','A4','A5'];
+  const aStartX = rx + 15;
+  for (let i = 0; i < analogPins.length; i++) {
+    const px = aStartX + i * pinSp;
+    g.appendChild(lineEl(px, ry + h, px, ry + h + pinLen, color, sw));
+    ll.appendChild(textEl(px, ry + h + pinLen + 8, analogPins[i], { size: 5, color: 'var(--muted)' }));
+    terms.set(comp.id, analogPins[i], px, ry + h + pinLen);
+  }
+
+  // Power pins (right side: 5V, 3.3V, GND, VIN)
+  const powerPins = ['5V','3V3','GND','VIN'];
+  const pStartY = ry + 20;
+  for (let i = 0; i < powerPins.length; i++) {
+    const py = pStartY + i * pinSp * 1.5;
+    if (py > ry + h - 5) break;
+    g.appendChild(lineEl(rx + w, py, rx + w + pinLen, py, color, sw));
+    ll.appendChild(textEl(rx + w + pinLen + 3, py + 3, powerPins[i], { size: 6, color: 'var(--muted)', anchor: 'start' }));
+    terms.set(comp.id, powerPins[i], rx + w + pinLen, py);
+  }
+
+  col.addRect({ x: rx, y: ry, w, h });
+
+  if (comp.value) {
+    const [vx, vy] = col.findClear(x, ry + h + 16, comp.value, 11, 'middle');
+    ll.appendChild(textEl(vx, vy, comp.value, { size: 11, color: 'var(--muted)' }));
+  }
+});
+
 // ── Assign body bounds to registry ────────────────────────────────
 _registry['resistor'].bodyBounds   = _bodyResistor;
 _registry['capacitor'].bodyBounds  = _bodyCapacitor;
@@ -1111,6 +1170,7 @@ _registry['fuse'].bodyBounds       = _bodyResistor;
 _registry['motor'].bodyBounds      = c => ({ x: c.x - 16, y: c.y - 16, w: 32, h: 32 });
 _registry['transformer'].bodyBounds = c => ({ x: c.x - 25, y: c.y - 20, w: 50, h: 40 });
 _registry['relay'].bodyBounds      = c => ({ x: c.x - 30, y: c.y - 20, w: 60, h: 40 });
+_registry['arduino'].bodyBounds    = c => ({ x: c.x - (c.w || 180) / 2, y: c.y - (c.h || 120) / 2, w: c.w || 180, h: c.h || 120 });
 _registry['battery'].bodyBounds    = _bodyBattery;
 _registry['ground'].bodyBounds     = _bodyGround;
 _registry['voltage_source'].bodyBounds = _bodyVoltageSource;
