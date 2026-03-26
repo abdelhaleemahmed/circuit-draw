@@ -60,7 +60,7 @@ const CE_PALETTE = [
       { type: 'relay',       label: 'Relay',        icon: 'rly',  defaults: {} },
       { type: 'ic',          label: 'IC',           icon: 'ic',   defaults: { label: 'IC', w: 100, h: 60, pins: { IN: 'left', OUT: 'right' } } },
       { type: 'opamp',       label: 'Op-Amp',       icon: 'op',   defaults: {} },
-      { type: 'arduino',     label: 'Arduino',      icon: 'ard',  defaults: { label: 'UNO' } },
+      { type: 'arduino',     label: 'Arduino',      icon: 'ard',  defaults: { label: 'UNO', w: 200, h: 90 } },
     ],
   },
 ];
@@ -854,6 +854,10 @@ class CircuitEditor {
     }
     if (c.type === 'battery' || c.type === 'voltage_source') {
       return { x: c.x - 25, y: c.y - 30, w: 50, h: 60 };
+    }
+    if (c.type === 'arduino') {
+      const w = (c.w || 180) + PAD * 2, h = (c.h || 120) + PAD * 2;
+      return { x: c.x - w / 2, y: c.y - h / 2, w, h };
     }
     if (c.type === 'ic') {
       const w = (c.w || 80) + PAD * 2, h = (c.h || 50) + PAD * 2;
