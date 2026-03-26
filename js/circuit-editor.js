@@ -2330,15 +2330,22 @@ CircuitEditor._startInline = function(container, svg) {
 
   // If no saved state, extract from the rendered SVG's config
   if (!initial.components && svg._lastConfig) {
-    initial = {
-      components: svg._lastConfig.components || [],
-      connections: (svg._lastConfig.wires || []).map(w => {
-        // Convert wire format to connection strings
+    const cfg = svg._lastConfig;
+    // Prefer original connection strings (from autoCircuit) over wire extraction
+    let connections;
+    if (cfg._connectionStrings && cfg._connectionStrings.length > 0) {
+      connections = cfg._connectionStrings;
+    } else {
+      connections = (cfg.wires || []).map(w => {
         const from = typeof w[0] === 'string' ? w[0] : null;
         const to = typeof w[w.length - 1] === 'string' ? w[w.length - 1] : null;
         if (from && to) return from + ' \u2192 ' + to;
         return null;
-      }).filter(Boolean),
+      }).filter(Boolean);
+    }
+    initial = {
+      components: cfg.components || [],
+      connections: connections,
     };
   }
 

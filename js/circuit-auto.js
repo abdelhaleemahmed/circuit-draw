@@ -499,6 +499,7 @@ function buildConfig(components, pos, zones, wires, junctions, arrows, options) 
     currentArrows: arrows,
     labels: options.labels || [],
     annotations: options.annotations || [],
+    _connectionStrings: options.connections || [],
   };
 
   components.forEach(c => {

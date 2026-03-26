@@ -348,12 +348,12 @@ void loop() {
       showValidation: false, skipValidation: true, skipNearMiss: true,
       components: [
         { id: 'ARD', type: 'arduino', x: 130, y: 160, label: 'UNO', w: 200, h: 90 },
-        { id: 'bat', type: 'battery', x: 200, y: 220, orient: 'vertical', value: '9V' },
-        { id: 'RC', type: 'resistor', x: 260, y: 70, toX: 350, toY: 70, label: 'RC', value: '390\u03A9' },
-        { id: 'D1', type: 'led', x: 370, y: 70, toX: 430, toY: 70, label: 'LED', color: '#e74c3c' },
-        { id: 'Q1', type: 'npn', x: 460, y: 160, label: 'Q1', value: '2N2222' },
-        { id: 'RB', type: 'resistor', x: 200, y: 110, toX: 310, toY: 110, label: 'RB', value: '2.2k\u03A9' },
-        { id: 'RS', type: 'resistor', x: 460, y: 240, toX: 460, toY: 290, label: 'Rs', value: '10\u03A9' },
+        { id: 'bat', type: 'battery', x: 280, y: 260, orient: 'vertical', value: '9V' },
+        { id: 'RC', type: 'resistor', x: 340, y: 70, toX: 430, toY: 70, label: 'RC', value: '390\u03A9' },
+        { id: 'D1', type: 'led', x: 450, y: 70, toX: 520, toY: 70, label: 'LED', color: '#e74c3c' },
+        { id: 'Q1', type: 'npn', x: 560, y: 170, label: 'Q1', value: '2N2222' },
+        { id: 'RB', type: 'resistor', x: 280, y: 120, toX: 400, toY: 120, label: 'RB', value: '2.2k\u03A9' },
+        { id: 'RS', type: 'resistor', x: 560, y: 250, toX: 560, toY: 310, label: 'Rs', value: '10\u03A9' },
       ],
       wires: [
         ['bat.+', 'RC.1'],
