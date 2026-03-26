@@ -357,9 +357,9 @@ plt.show()</pre>
 
     drawCircuit('circuit-tracer', {
       width: 580, height: 300, grid: 10,
-      showValidation: false, skipNearMiss: true,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
       components: [
-        { id: 'ARD', type: 'arduino', x: 70, y: 150, label: 'UNO', w: 90, h: 65 },
+        { id: 'ARD', type: 'arduino', x: 130, y: 150, label: 'UNO', w: 200, h: 90 },
         { id: 'R1', type: 'resistor', x: 220, y: 60, toX: 310, toY: 60, label: 'R1', value: '100\u03A9' },
         { id: 'Q1', type: 'npn', x: 400, y: 150, label: 'Q1', value: '2N2222' },
         { id: 'R2', type: 'resistor', x: 220, y: 120, toX: 310, toY: 120, label: 'R2', value: '10k\u03A9' },

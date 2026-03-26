@@ -323,9 +323,9 @@ void loop() {
     // Figure 1: Basic NPN switch
     drawCircuit('circuit-npn-switch', {
       width: 550, height: 280, grid: 10,
-      showValidation: false, skipNearMiss: true,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
       components: [
-        { id: 'ARD', type: 'arduino', x: 80, y: 140, label: 'UNO', w: 100, h: 70 },
+        { id: 'ARD', type: 'arduino', x: 130, y: 140, label: 'UNO', w: 200, h: 90 },
         { id: 'bat', type: 'battery', x: 220, y: 200, orient: 'vertical', value: '9V' },
         { id: 'RC', type: 'resistor', x: 280, y: 80, toX: 370, toY: 80, label: 'RC', value: '390\u03A9' },
         { id: 'D1', type: 'led', x: 390, y: 80, toX: 450, toY: 80, label: 'LED', color: '#e74c3c' },
@@ -345,9 +345,9 @@ void loop() {
     // Figure 2: Measurement circuit
     drawCircuit('circuit-measurement', {
       width: 600, height: 320, grid: 10,
-      showValidation: false, skipNearMiss: true,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
       components: [
-        { id: 'ARD', type: 'arduino', x: 70, y: 160, label: 'UNO', w: 90, h: 65 },
+        { id: 'ARD', type: 'arduino', x: 130, y: 160, label: 'UNO', w: 200, h: 90 },
         { id: 'bat', type: 'battery', x: 200, y: 220, orient: 'vertical', value: '9V' },
         { id: 'RC', type: 'resistor', x: 260, y: 70, toX: 350, toY: 70, label: 'RC', value: '390\u03A9' },
         { id: 'D1', type: 'led', x: 370, y: 70, toX: 430, toY: 70, label: 'LED', color: '#e74c3c' },
@@ -369,7 +369,7 @@ void loop() {
     // Figure 3: Motor driver with flyback
     drawCircuit('circuit-motor', {
       width: 500, height: 280, grid: 10,
-      showValidation: false, skipNearMiss: true,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
       components: [
         { id: 'bat', type: 'battery', x: 50, y: 180, orient: 'vertical', value: '12V' },
         { id: 'M1', type: 'motor', x: 180, y: 80, label: 'M1', value: 'DC Motor' },

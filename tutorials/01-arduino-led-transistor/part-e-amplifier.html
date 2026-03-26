@@ -341,7 +341,7 @@ void loop() {
 
     drawCircuit('circuit-ce-amp', {
       width: 550, height: 360, grid: 10,
-      showValidation: false, skipNearMiss: true,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
       components: [
         { id: 'bat', type: 'battery', x: 40, y: 190, orient: 'vertical', value: '12V' },
         { id: 'R1', type: 'resistor', x: 120, y: 40, toX: 120, toY: 110, label: 'R1', value: '39k\u03A9' },

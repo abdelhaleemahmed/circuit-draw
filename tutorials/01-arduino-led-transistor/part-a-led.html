@@ -355,9 +355,9 @@ void loop() {
     // Figure 1: Arduino + LED
     drawCircuit('circuit-led-arduino', {
       width: 500, height: 200, grid: 10,
-      showValidation: false, skipNearMiss: true,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
       components: [
-        { id: 'ARD', type: 'arduino', x: 100, y: 100, label: 'UNO', w: 120, h: 80 },
+        { id: 'ARD', type: 'arduino', x: 130, y: 100, label: 'UNO', w: 200, h: 90 },
         { id: 'R1', type: 'resistor', x: 230, y: 40, toX: 340, toY: 40, label: 'R1', value: '180\u03A9' },
         { id: 'D1', type: 'led', x: 360, y: 40, toX: 430, toY: 40, label: 'LED', value: 'Red', color: '#e74c3c' },
       ],
@@ -371,9 +371,9 @@ void loop() {
     // Figure 2: 9V + transistor + LED
     drawCircuit('circuit-led-9v', {
       width: 550, height: 280, grid: 10,
-      showValidation: false, skipNearMiss: true,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
       components: [
-        { id: 'ARD', type: 'arduino', x: 80, y: 140, label: 'UNO', w: 100, h: 70 },
+        { id: 'ARD', type: 'arduino', x: 130, y: 140, label: 'UNO', w: 200, h: 90 },
         { id: 'bat', type: 'battery', x: 220, y: 200, orient: 'vertical', value: '9V' },
         { id: 'R1', type: 'resistor', x: 280, y: 80, toX: 370, toY: 80, label: 'R1', value: '390\u03A9' },
         { id: 'D1', type: 'led', x: 390, y: 80, toX: 450, toY: 80, label: 'LED', value: 'Red', color: '#e74c3c' },
@@ -393,7 +393,7 @@ void loop() {
     // Figure 3: 3 LEDs in series
     drawCircuit('circuit-led-series', {
       width: 550, height: 200, grid: 10,
-      showValidation: false, skipNearMiss: true,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
       components: [
         { id: 'bat', type: 'battery', x: 40, y: 110, orient: 'vertical', value: '12V' },
         { id: 'R1', type: 'resistor', x: 100, y: 60, toX: 190, toY: 60, label: 'R1', value: '330\u03A9' },

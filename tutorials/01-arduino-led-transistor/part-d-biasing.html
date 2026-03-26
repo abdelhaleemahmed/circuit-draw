@@ -362,7 +362,7 @@ void loop() {
     // Fixed bias
     drawCircuit('circuit-fixed-bias', {
       width: 350, height: 280, grid: 10,
-      showValidation: false, skipNearMiss: true,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
       components: [
         { id: 'bat', type: 'battery', x: 40, y: 150, orient: 'vertical', value: '12V' },
         { id: 'RC', type: 'resistor', x: 200, y: 50, toX: 200, toY: 120, label: 'RC', value: '1k\u03A9' },
@@ -381,7 +381,7 @@ void loop() {
     // Voltage divider bias
     drawCircuit('circuit-vd-bias', {
       width: 400, height: 320, grid: 10,
-      showValidation: false, skipNearMiss: true,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
       components: [
         { id: 'bat', type: 'battery', x: 40, y: 170, orient: 'vertical', value: '12V' },
         { id: 'RC', type: 'resistor', x: 240, y: 40, toX: 240, toY: 110, label: 'RC', value: '1k\u03A9' },
