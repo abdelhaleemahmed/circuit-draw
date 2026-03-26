@@ -1,0 +1,19 @@
+{
+  "name": "BC547B",
+  "type": "NPN General Purpose Transistor",
+  "package": "TO-92",
+  "description": "Low-power NPN transistor for general purpose switching and amplification",
+  "params": [
+    { "name": "Collector-Emitter Voltage", "symbol": "V_CEO", "max": 45, "unit": "V" },
+    { "name": "Collector-Base Voltage", "symbol": "V_CBO", "max": 50, "unit": "V" },
+    { "name": "Emitter-Base Voltage", "symbol": "V_EBO", "max": 6, "unit": "V" },
+    { "name": "Collector Current", "symbol": "I_C", "max": 100, "unit": "mA" },
+    { "name": "Power Dissipation", "symbol": "P_D", "max": 500, "unit": "mW" },
+    { "name": "DC Current Gain", "symbol": "h_FE", "min": 200, "typ": 290, "max": 450, "unit": "" },
+    { "name": "Base-Emitter Voltage (on)", "symbol": "V_BE(on)", "typ": 0.62, "max": 0.7, "unit": "V" },
+    { "name": "Collector-Emitter Voltage (sat)", "symbol": "V_CE(sat)", "typ": 0.09, "max": 0.2, "unit": "V" },
+    { "name": "Transition Frequency", "symbol": "f_T", "typ": 150, "unit": "MHz" }
+  ],
+  "pinout": { "1": "Collector", "2": "Base", "3": "Emitter" },
+  "typical_applications": ["Low-power switching", "Audio amplification", "Sensor circuits"]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "2N2222A",
+  "type": "NPN General Purpose Transistor",
+  "package": "TO-92 / TO-18",
+  "description": "Small-signal NPN transistor for switching and amplification",
+  "params": [
+    { "name": "Collector-Emitter Voltage", "symbol": "V_CEO", "max": 40, "unit": "V" },
+    { "name": "Collector-Base Voltage", "symbol": "V_CBO", "max": 75, "unit": "V" },
+    { "name": "Emitter-Base Voltage", "symbol": "V_EBO", "max": 6, "unit": "V" },
+    { "name": "Collector Current", "symbol": "I_C", "max": 800, "unit": "mA" },
+    { "name": "Power Dissipation", "symbol": "P_D", "max": 625, "unit": "mW" },
+    { "name": "DC Current Gain", "symbol": "h_FE", "min": 100, "typ": 200, "max": 300, "unit": "" },
+    { "name": "Base-Emitter Voltage (sat)", "symbol": "V_BE(sat)", "typ": 0.6, "max": 1.2, "unit": "V" },
+    { "name": "Collector-Emitter Voltage (sat)", "symbol": "V_CE(sat)", "typ": 0.3, "max": 0.4, "unit": "V" },
+    { "name": "Transition Frequency", "symbol": "f_T", "typ": 300, "unit": "MHz" }
+  ],
+  "pinout": { "1": "Emitter", "2": "Base", "3": "Collector" },
+  "typical_applications": ["Switching", "Amplification", "LED driver", "Motor driver", "Signal buffering"]
+}

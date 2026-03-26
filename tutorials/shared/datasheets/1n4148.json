@@ -1,0 +1,16 @@
+{
+  "name": "1N4148",
+  "type": "Small Signal Switching Diode",
+  "package": "DO-35",
+  "description": "High-speed switching diode for general purpose applications",
+  "params": [
+    { "name": "Reverse Voltage", "symbol": "V_R", "max": 100, "unit": "V" },
+    { "name": "Forward Current", "symbol": "I_F", "max": 200, "unit": "mA" },
+    { "name": "Forward Voltage", "symbol": "V_F", "typ": 0.65, "max": 1.0, "unit": "V", "condition": "I_F = 10mA" },
+    { "name": "Reverse Current", "symbol": "I_R", "max": 25, "unit": "nA", "condition": "V_R = 20V" },
+    { "name": "Reverse Recovery Time", "symbol": "t_rr", "max": 4, "unit": "ns" },
+    { "name": "Junction Capacitance", "symbol": "C_j", "typ": 4, "unit": "pF", "condition": "V_R = 0V" },
+    { "name": "Power Dissipation", "symbol": "P_D", "max": 500, "unit": "mW" }
+  ],
+  "typical_applications": ["Signal switching", "Clamping", "Protection", "Demodulation"]
+}

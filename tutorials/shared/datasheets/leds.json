@@ -1,0 +1,47 @@
+{
+  "components": [
+    {
+      "name": "Standard Red LED (5mm)",
+      "type": "LED",
+      "color": "Red",
+      "params": [
+        { "name": "Forward Voltage", "symbol": "V_F", "typ": 1.8, "max": 2.2, "unit": "V" },
+        { "name": "Forward Current", "symbol": "I_F", "typ": 20, "max": 30, "unit": "mA" },
+        { "name": "Wavelength", "symbol": "λ", "typ": 625, "unit": "nm" },
+        { "name": "Luminous Intensity", "symbol": "I_V", "typ": 200, "unit": "mcd" }
+      ]
+    },
+    {
+      "name": "Standard Green LED (5mm)",
+      "type": "LED",
+      "color": "Green",
+      "params": [
+        { "name": "Forward Voltage", "symbol": "V_F", "typ": 2.1, "max": 2.5, "unit": "V" },
+        { "name": "Forward Current", "symbol": "I_F", "typ": 20, "max": 25, "unit": "mA" },
+        { "name": "Wavelength", "symbol": "λ", "typ": 565, "unit": "nm" },
+        { "name": "Luminous Intensity", "symbol": "I_V", "typ": 150, "unit": "mcd" }
+      ]
+    },
+    {
+      "name": "Standard Blue LED (5mm)",
+      "type": "LED",
+      "color": "Blue",
+      "params": [
+        { "name": "Forward Voltage", "symbol": "V_F", "typ": 3.0, "max": 3.4, "unit": "V" },
+        { "name": "Forward Current", "symbol": "I_F", "typ": 20, "max": 25, "unit": "mA" },
+        { "name": "Wavelength", "symbol": "λ", "typ": 470, "unit": "nm" },
+        { "name": "Luminous Intensity", "symbol": "I_V", "typ": 300, "unit": "mcd" }
+      ]
+    },
+    {
+      "name": "Standard White LED (5mm)",
+      "type": "LED",
+      "color": "White",
+      "params": [
+        { "name": "Forward Voltage", "symbol": "V_F", "typ": 3.2, "max": 3.6, "unit": "V" },
+        { "name": "Forward Current", "symbol": "I_F", "typ": 20, "max": 25, "unit": "mA" },
+        { "name": "Luminous Intensity", "symbol": "I_V", "typ": 800, "unit": "mcd" }
+      ]
+    }
+  ]
+}
