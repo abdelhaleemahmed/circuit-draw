@@ -95,10 +95,10 @@ const specs = [
     id: 'circuit-led-parallel',
     page: 'part-a-led.html',
     name: '3 LEDs in parallel with own resistors',
-    design: 'Three parallel LED branches from 5V, each with own resistor (autoCircuit)',
+    design: 'Three parallel branches from 5V, each with resistor + LED in series',
     structure: {
-      components: { battery: 1, resistor: 3 },
-      minWires: 2,
+      components: { battery: 1, resistor: 3, led: 3 },
+      minWires: 3,
     },
     // autoCircuit — paths depend on zone routing, just check structure
   },

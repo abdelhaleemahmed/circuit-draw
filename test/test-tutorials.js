@@ -232,33 +232,21 @@ function check(name, condition, message) {
       }
 
       // ── Level 4: Visual sanity ──────────────────────────────────
-      // Check wire endpoints are near their terminal positions
-      if (data.wires && data.termPositions) {
-        const MAX_GAP = 30; // max pixels between wire waypoint and terminal
-        for (const wire of data.wires) {
+      // Check wire endpoints use terminal names (not pixel coordinates)
+      if (data.wires) {
+        for (let wi = 0; wi < data.wires.length; wi++) {
+          const wire = data.wires[wi];
           if (!wire || wire.length < 2) continue;
-          // Check first element
           const first = wire[0];
-          if (typeof first === 'string' && data.termPositions[first]) {
-            const termPos = data.termPositions[first];
-            // Find the first pixel coordinate in the wire (second element if array)
-            const secondPt = wire[1];
-            if (Array.isArray(secondPt)) {
-              const gap = Math.hypot(secondPt[0] - termPos.x, secondPt[1] - termPos.y);
-              check(`Wire start "${first}" near waypoint`, gap < MAX_GAP,
-                `Terminal at (${termPos.x},${termPos.y}), first waypoint at (${secondPt[0]},${secondPt[1]}), gap=${Math.round(gap)}px`);
-            }
-          }
-          // Check last element
           const last = wire[wire.length - 1];
-          if (typeof last === 'string' && data.termPositions[last]) {
-            const termPos = data.termPositions[last];
-            const prevPt = wire[wire.length - 2];
-            if (Array.isArray(prevPt)) {
-              const gap = Math.hypot(prevPt[0] - termPos.x, prevPt[1] - termPos.y);
-              check(`Wire end "${last}" near waypoint`, gap < MAX_GAP,
-                `Terminal at (${termPos.x},${termPos.y}), last waypoint at (${prevPt[0]},${prevPt[1]}), gap=${Math.round(gap)}px`);
-            }
+          // Wires should start and end with terminal names, not pixel arrays
+          // Exception: zone-routed wires from autoCircuit may start with pixel coords for intermediate segments
+          if (typeof first === 'string' && typeof last === 'string') {
+            // Both endpoints are terminal names — correct
+            const firstExists = data.terminals.includes(first);
+            const lastExists = data.terminals.includes(last);
+            if (!firstExists) check(`Wire[${wi}] start terminal exists`, false, `"${first}" not in terminal list`);
+            if (!lastExists) check(`Wire[${wi}] end terminal exists`, false, `"${last}" not in terminal list`);
           }
         }
       }

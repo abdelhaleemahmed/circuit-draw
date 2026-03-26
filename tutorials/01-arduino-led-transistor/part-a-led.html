@@ -370,15 +370,15 @@ void loop() {
 
     // Figure 2: 9V + transistor + LED
     drawCircuit('circuit-led-9v', {
-      width: 550, height: 280, grid: 10,
+      width: 650, height: 320, grid: 10,
       showValidation: false, skipValidation: true, skipNearMiss: true,
       components: [
-        { id: 'ARD', type: 'arduino', x: 130, y: 140, label: 'UNO', w: 200, h: 90 },
-        { id: 'bat', type: 'battery', x: 220, y: 200, orient: 'vertical', value: '9V' },
-        { id: 'R1', type: 'resistor', x: 280, y: 80, toX: 370, toY: 80, label: 'R1', value: '390\u03A9' },
-        { id: 'D1', type: 'led', x: 390, y: 80, toX: 450, toY: 80, label: 'LED', value: 'Red', color: '#e74c3c' },
-        { id: 'Q1', type: 'npn', x: 470, y: 170, label: 'Q1', value: '2N2222' },
-        { id: 'RB', type: 'resistor', x: 200, y: 120, toX: 300, toY: 120, label: 'RB', value: '1k\u03A9' },
+        { id: 'ARD', type: 'arduino', x: 120, y: 160, label: 'UNO', w: 200, h: 90 },
+        { id: 'bat', type: 'battery', x: 280, y: 250, orient: 'vertical', value: '9V' },
+        { id: 'R1', type: 'resistor', x: 340, y: 70, toX: 430, toY: 70, label: 'R1', value: '390\u03A9' },
+        { id: 'D1', type: 'led', x: 450, y: 70, toX: 520, toY: 70, label: 'LED', value: 'Red', color: '#e74c3c' },
+        { id: 'Q1', type: 'npn', x: 560, y: 180, label: 'Q1', value: '2N2222' },
+        { id: 'RB', type: 'resistor', x: 280, y: 130, toX: 400, toY: 130, label: 'RB', value: '1k\u03A9' },
       ],
       wires: [
         ['bat.+', 'R1.1'],
@@ -413,13 +413,16 @@ void loop() {
       components: [
         { id: 'bat', type: 'battery', value: '5V' },
         { id: 'R1', type: 'resistor', label: 'R1', value: '180\u03A9' },
+        { id: 'D1', type: 'led', label: 'LED1', color: '#e74c3c' },
         { id: 'R2', type: 'resistor', label: 'R2', value: '180\u03A9' },
+        { id: 'D2', type: 'led', label: 'LED2', color: '#e74c3c' },
         { id: 'R3', type: 'resistor', label: 'R3', value: '180\u03A9' },
+        { id: 'D3', type: 'led', label: 'LED3', color: '#e74c3c' },
       ],
       connections: [
-        'bat.+ \u2192 R1 \u2192 bat.-',
-        'bat.+ \u2192 R2 \u2192 bat.-',
-        'bat.+ \u2192 R3 \u2192 bat.-',
+        'bat.+ \u2192 R1 \u2192 D1 \u2192 bat.-',
+        'bat.+ \u2192 R2 \u2192 D2 \u2192 bat.-',
+        'bat.+ \u2192 R3 \u2192 D3 \u2192 bat.-',
       ],
       router: false,
     });

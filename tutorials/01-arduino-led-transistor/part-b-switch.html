@@ -322,15 +322,15 @@ void loop() {
     // Circuit diagrams
     // Figure 1: Basic NPN switch
     drawCircuit('circuit-npn-switch', {
-      width: 550, height: 280, grid: 10,
+      width: 650, height: 320, grid: 10,
       showValidation: false, skipValidation: true, skipNearMiss: true,
       components: [
-        { id: 'ARD', type: 'arduino', x: 130, y: 140, label: 'UNO', w: 200, h: 90 },
-        { id: 'bat', type: 'battery', x: 220, y: 200, orient: 'vertical', value: '9V' },
-        { id: 'RC', type: 'resistor', x: 280, y: 80, toX: 370, toY: 80, label: 'RC', value: '390\u03A9' },
-        { id: 'D1', type: 'led', x: 390, y: 80, toX: 450, toY: 80, label: 'LED', color: '#e74c3c' },
-        { id: 'Q1', type: 'npn', x: 470, y: 170, label: 'Q1', value: '2N2222' },
-        { id: 'RB', type: 'resistor', x: 200, y: 120, toX: 310, toY: 120, label: 'RB', value: '2.2k\u03A9' },
+        { id: 'ARD', type: 'arduino', x: 120, y: 160, label: 'UNO', w: 200, h: 90 },
+        { id: 'bat', type: 'battery', x: 280, y: 250, orient: 'vertical', value: '9V' },
+        { id: 'RC', type: 'resistor', x: 340, y: 70, toX: 430, toY: 70, label: 'RC', value: '390\u03A9' },
+        { id: 'D1', type: 'led', x: 450, y: 70, toX: 520, toY: 70, label: 'LED', color: '#e74c3c' },
+        { id: 'Q1', type: 'npn', x: 560, y: 180, label: 'Q1', value: '2N2222' },
+        { id: 'RB', type: 'resistor', x: 280, y: 130, toX: 400, toY: 130, label: 'RB', value: '2.2k\u03A9' },
       ],
       wires: [
         ['bat.+', 'RC.1'],
