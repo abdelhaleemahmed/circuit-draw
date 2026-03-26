@@ -174,16 +174,17 @@ const specs = [
     name: 'Motor driver with flyback diode',
     design: 'Arduino-controlled motor via NPN with flyback protection diode',
     structure: {
-      components: { battery: 1, npn: 1, motor: 1, resistor: 1, diode: 1 },
-      minWires: 3,
+      components: { arduino: 1, battery: 1, npn: 1, motor: 1, resistor: 1, diode: 1 },
+      minWires: 5,
     },
     paths: [
       { name: 'Motor path', terminals: ['bat.+', 'M1.+', 'M1.-', 'Q1.C', 'Q1.E', 'bat.-'] },
-      { name: 'Base drive', terminals: ['RB.2', 'Q1.B'] },
+      { name: 'Base drive', terminals: ['ARD.D7', 'RB.1', 'RB.2', 'Q1.B'] },
     ],
     rules: [
-      { type: 'connected', name: 'Flyback diode connected', terminal: 'D1.1' },
-      { type: 'connected', name: 'Flyback diode connected', terminal: 'D1.2' },
+      { type: 'connected', name: 'Flyback diode anode connected', terminal: 'D1.1' },
+      { type: 'connected', name: 'Flyback diode cathode connected', terminal: 'D1.2' },
+      { type: 'mustPassThrough', name: 'Base driven through RB', from: 'ARD.D7', to: 'Q1.B', component: 'RB' },
     ],
   },
 

@@ -368,19 +368,21 @@ void loop() {
 
     // Figure 3: Motor driver with flyback
     drawCircuit('circuit-motor', {
-      width: 500, height: 280, grid: 10,
+      width: 700, height: 320, grid: 10,
       showValidation: false, skipValidation: true, skipNearMiss: true,
       components: [
-        { id: 'bat', type: 'battery', x: 50, y: 180, orient: 'vertical', value: '12V' },
-        { id: 'M1', type: 'motor', x: 180, y: 80, label: 'M1', value: 'DC Motor' },
-        { id: 'D1', type: 'diode', x: 240, y: 80, toX: 310, toY: 80, label: 'D1', value: '1N4148' },
-        { id: 'Q1', type: 'npn', x: 350, y: 170, label: 'Q1', value: '2N2222' },
-        { id: 'RB', type: 'resistor', x: 180, y: 170, toX: 280, toY: 170, label: 'RB', value: '470\u03A9' },
+        { id: 'ARD', type: 'arduino', x: 120, y: 160, label: 'UNO', w: 200, h: 90 },
+        { id: 'bat', type: 'battery', x: 280, y: 250, orient: 'vertical', value: '12V' },
+        { id: 'M1', type: 'motor', x: 380, y: 70, label: 'M1', value: 'DC Motor' },
+        { id: 'D1', type: 'diode', x: 440, y: 70, toX: 510, toY: 70, label: 'D1', value: '1N4148' },
+        { id: 'Q1', type: 'npn', x: 560, y: 180, label: 'Q1', value: '2N2222' },
+        { id: 'RB', type: 'resistor', x: 280, y: 130, toX: 400, toY: 130, label: 'RB', value: '470\u03A9' },
       ],
       wires: [
         ['bat.+', 'M1.+'],
         ['M1.-', 'Q1.C'],
         ['Q1.E', 'bat.-'],
+        ['ARD.D7', 'RB.1'],
         ['RB.2', 'Q1.B'],
         // Flyback diode across motor (reverse polarity)
         ['bat.+', 'D1.2'],
