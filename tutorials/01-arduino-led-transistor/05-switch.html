@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Part B: Transistor as Switch — Circuit-Draw Tutorial</title>
+  <title>5. Transistor as Switch — Circuit-Draw Tutorial</title>
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/editor.css">
   <link rel="stylesheet" href="../shared/tutorial.css">
 </head>
 <body>
   <main class="tutorial">
-    <h1>Part B: Transistor as Switch</h1>
+    <h1>5. Transistor as Switch</h1>
     <p class="subtitle">Use an NPN transistor to switch higher-voltage loads from an Arduino pin, and verify with measurements.</p>
 
     <!-- ═══════════════════════════════════════════════════════════════ -->
@@ -82,6 +82,11 @@
       <div class="circuit-demo">
         <div id="circuit-npn-switch"></div>
         <p class="caption">Figure 1: NPN transistor switching LED from 9V, controlled by Arduino D7</p>
+      </div>
+      <button class="bb-toggle" onclick="this.classList.toggle('active');document.getElementById('bb-switch').style.display=this.classList.contains('active')?'block':'none'">Show Breadboard Layout</button>
+      <div class="bb-container" id="bb-switch" style="display:none">
+        <div id="bb-switch-diagram"></div>
+        <p class="caption">Breadboard: Transistor Q1 straddles center channel (E=e15, B=e16, C=e17). RB from D7 to base, RC+LED in collector path.</p>
       </div>
     </div>
 
@@ -283,9 +288,26 @@ void loop() {
       <li><strong>Always use a flyback diode</strong> with inductive loads</li>
     </ul>
 
+    <h2>Quick Review</h2>
+    <div class="solution">
+      <h4>Q1: Your transistor has h<sub>FE</sub> = 150 and the load draws 100mA. What minimum I<sub>B</sub> is needed to saturate it?</h4>
+      <button class="solution-toggle">Show Answer</button>
+      <div class="solution-body"><p>For saturation, overdrive by ~5-10x: I<sub>B</sub> = I<sub>C</sub> / (h<sub>FE</sub> / 10) = 100mA / 15 = <strong>6.7mA</strong>. With a 5V Arduino and V<sub>BE</sub> = 0.7V: R<sub>B</sub> = (5 - 0.7) / 6.7mA = <strong>640&Omega;</strong>. Use 560&Omega; or 680&Omega;.</p></div>
+    </div>
+    <div class="solution">
+      <h4>Q2: You measure V<sub>CE</sub> = 4.5V on a transistor you designed as a switch. Is it working?</h4>
+      <button class="solution-toggle">Show Answer</button>
+      <div class="solution-body"><p><strong>No.</strong> A properly saturated switch should have V<sub>CE</sub> = 0.1-0.3V. V<sub>CE</sub> = 4.5V means the transistor is in the active region — not enough base current. Check R<sub>B</sub> value, base wiring, and transistor pinout.</p></div>
+    </div>
+    <div class="solution">
+      <h4>Q3: What happens if you omit the flyback diode across a relay coil?</h4>
+      <button class="solution-toggle">Show Answer</button>
+      <div class="solution-body"><p>When the transistor switches off, the relay coil's collapsing magnetic field generates a voltage spike of <strong>hundreds of volts</strong> (V = -L &times; dI/dt). This exceeds the transistor's V<sub>CEO</sub> rating and can punch through the collector-emitter junction, destroying the transistor instantly.</p></div>
+    </div>
+
     <div class="tutorial-nav">
-      <a href="part-a-led.html">&larr; Part A: LED Basics</a>
-      <a href="part-c-curves.html">Part C: Transistor Curves &rarr;</a>
+      <a href="04-led.html">&larr; 4. LED Basics</a>
+      <a href="06-curves.html">6. Transistor Curves &rarr;</a>
     </div>
   </main>
 
@@ -300,11 +322,11 @@ void loop() {
     renderDatasheet('ds-2n2222', {
       name: '2N2222A', type: 'NPN General Purpose Transistor', package: 'TO-92',
       params: [
-        { name: 'Collector-Emitter Voltage', symbol: 'V_CEO', max: 40, unit: 'V' },
+        { name: 'Collector-Emitter Voltage', symbol: 'V_CEO', max: 50, unit: 'V' },
         { name: 'Collector Current', symbol: 'I_C', max: 800, unit: 'mA' },
         { name: 'DC Current Gain', symbol: 'h_FE', min: 100, typ: 200, max: 300, unit: '' },
-        { name: 'Base-Emitter Voltage', symbol: 'V_BE', typ: 0.6, max: 1.2, unit: 'V' },
-        { name: 'CE Saturation Voltage', symbol: 'V_CE(sat)', typ: 0.3, max: 0.4, unit: 'V' },
+        { name: 'Base-Emitter Voltage', symbol: 'V_BE', typ: 0.7, max: 0.9, unit: 'V' },
+        { name: 'CE Saturation Voltage', symbol: 'V_CE(sat)', typ: 0.2, max: 0.3, unit: 'V' },
       ],
     });
 
@@ -387,6 +409,25 @@ void loop() {
         // Flyback diode across motor (reverse polarity)
         ['bat.+', 'D1.2'],
         ['D1.1', 'Q1.C'],
+      ],
+    });
+
+    // Breadboard layout: NPN switch
+    drawBreadboard('bb-switch-diagram', {
+      cols: 30,
+      components: [
+        { type: 'transistor', label: 'Q1 2N2222', row: 'e', col: 15 },
+        { type: 'resistor', label: 'RB 2.2k\u03A9', row: 'a', col: 8, span: 6 },
+        { type: 'resistor', label: 'RC 390\u03A9', row: 'a', col: 17, span: 5 },
+        { type: 'led', label: 'LED', row: 'a', col: 23, span: 4, color: '#e74c3c' },
+      ],
+      jumpers: [
+        { from: ['+', 8], to: ['a', 8], color: '#e74c3c', label: 'D7' },
+        { from: ['a', 14], to: ['c', 16], color: '#f39c12', label: 'to Base' },
+        { from: ['a', 22], to: ['c', 17], color: '#2ecc71', label: 'to Collector' },
+        { from: ['f', 15], to: ['-', 15], color: '#333', label: 'E to GND' },
+        { from: ['+', 22], to: ['a', 27], color: '#e74c3c', label: '9V+' },
+        { from: ['a', 27], to: ['-', 27], color: '#333', label: '9V-' },
       ],
     });
 

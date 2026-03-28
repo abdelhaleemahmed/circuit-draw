@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2. Understanding Transistors — Circuit-Draw Tutorial</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/editor.css">
+  <link rel="stylesheet" href="../shared/tutorial.css">
+</head>
+<body>
+  <main class="tutorial">
+    <h1>2. Understanding Transistors</h1>
+    <p class="subtitle">From vacuum tubes to the 2N2222 — what transistors are, how they work, and when to use BJT vs MOSFET.</p>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>1. Why Transistors Were Invented</h2>
+
+    <p>Before transistors, electronic amplifiers and switches used <strong>vacuum tubes</strong> — glass bottles with heated filaments that controlled electron flow. They worked, but they were:</p>
+    <ul>
+      <li><strong>Big</strong> — the size of a thumb or larger</li>
+      <li><strong>Hot</strong> — filaments glowed at hundreds of degrees</li>
+      <li><strong>Fragile</strong> — glass, prone to cracking and burning out</li>
+      <li><strong>Power-hungry</strong> — each tube consumed watts just to stay on</li>
+    </ul>
+
+    <p>In 1947, John Bardeen, Walter Brattain, and William Shockley at Bell Labs created the first point-contact transistor. It did the same job as a vacuum tube but was small, cool, reliable, and cheap.</p>
+
+    <h3>Timeline</h3>
+    <table class="measurement-table">
+      <tr><th>Year</th><th>Milestone</th></tr>
+      <tr><td>1947</td><td>First transistor at Bell Labs</td></tr>
+      <tr><td>1954</td><td>First silicon transistor (Texas Instruments)</td></tr>
+      <tr><td>1962</td><td>2N2222 designed by Motorola — still manufactured today</td></tr>
+      <tr><td>1971</td><td>Intel 4004 — first microprocessor (2,300 transistors)</td></tr>
+      <tr><td>2024</td><td>Apple M4 — 28 billion transistors on a single chip</td></tr>
+    </table>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>2. What is a BJT?</h2>
+
+    <p>A <strong>Bipolar Junction Transistor</strong> (BJT) is two PN junctions stacked back-to-back, forming a three-layer sandwich:</p>
+
+    <div class="two-col">
+      <div>
+        <h4>NPN Transistor</h4>
+        <p>N-P-N layers. The most common type. Current flows from collector to emitter when base current is applied.</p>
+        <div class="circuit-demo">
+          <div id="circuit-npn-symbol"></div>
+          <p class="caption">NPN symbol — arrow on emitter points outward</p>
+        </div>
+      </div>
+      <div>
+        <h4>PNP Transistor</h4>
+        <p>P-N-P layers. Current flows from emitter to collector. Less common, used in complementary circuits.</p>
+        <div class="circuit-demo">
+          <div id="circuit-pnp-symbol"></div>
+          <p class="caption">PNP symbol — arrow on emitter points inward</p>
+        </div>
+      </div>
+    </div>
+
+    <p>Three terminals:</p>
+    <ul>
+      <li><strong>Base (B)</strong> — the control input. A small current here controls a large current elsewhere.</li>
+      <li><strong>Collector (C)</strong> — where the main current enters (NPN) or exits (PNP)</li>
+      <li><strong>Emitter (E)</strong> — where the main current exits (NPN) or enters (PNP). Has the arrow in the symbol.</li>
+    </ul>
+
+    <div class="callout callout-tip">
+      <strong>Water valve analogy</strong>
+      Think of a BJT like a water valve: the <strong>base</strong> is the handle (small force), the <strong>collector</strong> is the water inlet (high pressure), and the <strong>emitter</strong> is the outlet. A small turn of the handle controls a large flow of water.
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>3. How a BJT Works</h2>
+
+    <p>The fundamental rule:</p>
+    <div class="formula">
+      I<sub>C</sub> = h<sub>FE</sub> &times; I<sub>B</sub>
+    </div>
+    <p>A small <strong>base current</strong> (I<sub>B</sub>) controls a much larger <strong>collector current</strong> (I<sub>C</sub>). The ratio h<sub>FE</sub> (also called &beta;) is the <strong>current gain</strong>, typically 100-300 for small signal transistors.</p>
+
+    <h3>Why does this work?</h3>
+    <p>The base layer is intentionally made very thin. When electrons enter from the emitter, most of them pass right through the thin base and are swept into the collector by the electric field. Only a tiny fraction (~1%) recombine in the base — that's the base current.</p>
+
+    <h3>Three operating regions</h3>
+    <table class="measurement-table">
+      <tr><th>Region</th><th>Condition</th><th>Behavior</th><th>Use</th></tr>
+      <tr><td><strong>Cutoff</strong></td><td>V<sub>BE</sub> &lt; 0.5V, I<sub>B</sub> = 0</td><td>No collector current — transistor is OFF</td><td>Switch: OFF state</td></tr>
+      <tr><td><strong>Active</strong></td><td>V<sub>BE</sub> &asymp; 0.7V, V<sub>CE</sub> &gt; 0.3V</td><td>I<sub>C</sub> = h<sub>FE</sub> &times; I<sub>B</sub> — proportional control</td><td>Amplifier</td></tr>
+      <tr><td><strong>Saturation</strong></td><td>V<sub>BE</sub> &asymp; 0.7V, V<sub>CE</sub> &asymp; 0.2V</td><td>Max I<sub>C</sub>, increasing I<sub>B</sub> doesn't help</td><td>Switch: ON state</td></tr>
+    </table>
+
+    <h3>The Ebers-Moll relationship</h3>
+    <div class="formula">
+      I<sub>C</sub> = I<sub>S</sub> &times; e<sup>V<sub>BE</sub> / V<sub>T</sub></sup>
+    </div>
+    <p>This exponential relationship explains:</p>
+    <ul>
+      <li>Why a <strong>60mV increase</strong> in V<sub>BE</sub> approximately <strong>doubles</strong> I<sub>C</sub></li>
+      <li>Why the transfer characteristic curve (I<sub>C</sub> vs V<sub>BE</sub>) looks exponential</li>
+      <li>Why biasing is so critical — small voltage changes cause large current changes</li>
+    </ul>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>4. What is Amplification?</h2>
+
+    <p>The key idea: a <strong>small AC signal</strong> on the base creates a <strong>large AC signal</strong> at the collector.</p>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>DC bias sets the resting state (Q-point)</h4>
+      <p>Without any AC signal, the transistor sits at a DC operating point: specific I<sub>C</sub> and V<sub>CE</sub> values. This is the <strong>Q-point</strong> (quiescent point).</p>
+    </div>
+
+    <div class="step">
+      <span class="step-number">2</span>
+      <h4>AC signal rides on top</h4>
+      <p>A small sine wave on V<sub>BE</sub> (millivolts) causes I<sub>C</sub> to vary. Since V<sub>CE</sub> = V<sub>CC</sub> - I<sub>C</sub>&times;R<sub>C</sub>, the collector voltage swings much more than the base — that's amplification.</p>
+    </div>
+
+    <div class="step">
+      <span class="step-number">3</span>
+      <h4>Signal swing limits</h4>
+      <p>The Q-point determines how far the signal can swing before clipping:</p>
+      <ul>
+        <li><strong>Swing too high</strong> &rarr; hits saturation (V<sub>CE</sub> &asymp; 0.2V) &rarr; top of output clips</li>
+        <li><strong>Swing too low</strong> &rarr; hits cutoff (I<sub>C</sub> = 0) &rarr; bottom of output clips</li>
+        <li><strong>Centered Q-point</strong> &rarr; maximum undistorted swing</li>
+      </ul>
+    </div>
+
+    <div class="chart-container">
+      <h4 style="margin:0 0 0.5rem;font-size:0.9rem">Amplification Concept: Small Base Signal &rarr; Large Collector Signal</h4>
+      <div id="chart-amplification"></div>
+    </div>
+
+    <div class="callout callout-warn">
+      <strong>Why biasing matters</strong>
+      Without DC bias, the transistor is OFF and can't amplify anything. Biasing places the Q-point in the active region so the AC signal has room to swing both up and down. This is the entire subject of <a href="03-biasing.html">3. Understanding Biasing</a>.
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>5. The 2N2222 — The World's Most Popular Transistor</h2>
+
+    <p>Designed by Motorola in 1962, the 2N2222 is still manufactured over 60 years later. It became the standard because it's:</p>
+    <ul>
+      <li><strong>Cheap</strong> — a few cents in quantity</li>
+      <li><strong>Available everywhere</strong> — every electronics store stocks it</li>
+      <li><strong>Good all-round specs</strong>: 800mA, 50V, 300MHz</li>
+      <li><strong>Versatile</strong> — works for switching AND amplification</li>
+      <li><strong>Extensively documented</strong> — thousands of application notes and examples</li>
+    </ul>
+
+    <div id="datasheet-2n2222"></div>
+
+    <h3>What it's good for</h3>
+    <p>LED drivers, relay control, small motors, audio preamps, logic level shifting, sensor interfaces.</p>
+
+    <h3>What it's NOT good for</h3>
+    <p>High current (&gt;800mA), high voltage (&gt;50V), RF power amplifiers, switching large motors directly.</p>
+
+    <h3>Common alternatives</h3>
+    <table class="measurement-table">
+      <tr><th>Transistor</th><th>I<sub>C</sub> max</th><th>V<sub>CEO</sub></th><th>h<sub>FE</sub></th><th>When to choose it</th></tr>
+      <tr><td>BC547</td><td>100mA</td><td>45V</td><td>110-800</td><td>Lower current but higher gain</td></tr>
+      <tr><td>2N3904</td><td>200mA</td><td>40V</td><td>100-300</td><td>Similar to 2N2222 but lower current</td></tr>
+      <tr><td>TIP31</td><td>3A</td><td>40V</td><td>25-50</td><td>Power version — motors, solenoids</td></tr>
+      <tr><td>TIP120</td><td>5A</td><td>60V</td><td>1000+</td><td>Darlington — high current with high gain</td></tr>
+    </table>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>6. BJT vs MOSFET — The Fundamental Difference</h2>
+
+    <div class="two-col">
+      <div class="callout">
+        <strong>BJT: Current-controlled</strong>
+        <p>You push current into the base to control the collector. Needs continuous base current (wastes power). Simple to drive from Arduino — just a resistor. Good for analog/linear applications.</p>
+      </div>
+      <div class="callout">
+        <strong>MOSFET: Voltage-controlled</strong>
+        <p>You apply voltage to the gate — no current flows. Gate draws zero DC current (efficient). Needs gate voltage above threshold V<sub>GS(th)</sub>. Better for high-current switching (lower on-resistance). Dominates modern electronics.</p>
+      </div>
+    </div>
+
+    <table class="measurement-table">
+      <tr><th>Criterion</th><th>Use BJT</th><th>Use MOSFET</th></tr>
+      <tr><td>Cost</td><td>Cheaper for small signal</td><td>Cheaper at high power</td></tr>
+      <tr><td>Drive</td><td>Current (Arduino pin + resistor)</td><td>Voltage (may need gate driver)</td></tr>
+      <tr><td>Efficiency</td><td>Base current wasted as heat</td><td>No gate current &rarr; efficient</td></tr>
+      <tr><td>Current capacity</td><td>Up to ~3A (power BJT)</td><td>Up to 100A+ easily</td></tr>
+      <tr><td>Analog/linear</td><td>Excellent</td><td>Possible but less common</td></tr>
+      <tr><td>Switching speed</td><td>Good (MHz)</td><td>Excellent (tens of MHz)</td></tr>
+      <tr><td>Learning</td><td>Start here</td><td>After you understand BJT</td></tr>
+    </table>
+
+    <div class="two-col">
+      <div class="circuit-demo">
+        <div id="circuit-bjt-switch"></div>
+        <p class="caption">BJT switch: Arduino pin &rarr; R<sub>B</sub> &rarr; base</p>
+      </div>
+      <div class="circuit-demo">
+        <div id="circuit-mosfet-switch"></div>
+        <p class="caption">MOSFET switch: Arduino pin &rarr; gate directly</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>7. Transistor Families</h2>
+
+    <table class="measurement-table">
+      <tr><th>Family</th><th>How It Works</th><th>Best For</th><th>Examples</th></tr>
+      <tr><td>Small signal BJT</td><td>Current controlled</td><td>Low-power switching, audio</td><td>2N2222, BC547, 2N3904</td></tr>
+      <tr><td>Power BJT</td><td>Current controlled, high power</td><td>Motors, solenoids, heaters</td><td>TIP31, TIP41, MJE3055</td></tr>
+      <tr><td>Darlington</td><td>Two BJTs in one, very high gain</td><td>High current with low drive</td><td>TIP120, TIP122</td></tr>
+      <tr><td>N-MOSFET</td><td>Voltage controlled</td><td>High-current PWM, motors</td><td>IRF520, IRLZ44N, IRF540</td></tr>
+      <tr><td>P-MOSFET</td><td>Voltage controlled</td><td>High-side switching</td><td>IRF9540, FQP27P06</td></tr>
+      <tr><td>JFET</td><td>Voltage controlled, depletion</td><td>High-Z inputs, RF</td><td>2N5457, J310</td></tr>
+    </table>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>8. How to Choose a Transistor</h2>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>What current does your load need?</h4>
+      <ul>
+        <li>&lt;100mA &rarr; BC547 or 2N3904</li>
+        <li>100-800mA &rarr; 2N2222</li>
+        <li>800mA-3A &rarr; TIP31 or MOSFET</li>
+        <li>&gt;3A &rarr; MOSFET (IRLZ44N, IRF540)</li>
+      </ul>
+    </div>
+
+    <div class="step">
+      <span class="step-number">2</span>
+      <h4>What voltage?</h4>
+      <ul>
+        <li>&lt;50V &rarr; most transistors work</li>
+        <li>&gt;50V &rarr; check V<sub>CEO</sub> rating carefully</li>
+      </ul>
+    </div>
+
+    <div class="step">
+      <span class="step-number">3</span>
+      <h4>Switching or amplifying?</h4>
+      <ul>
+        <li>Switching &rarr; overdrive the base, operate in saturation</li>
+        <li>Amplifying &rarr; bias in the active region</li>
+      </ul>
+    </div>
+
+    <div class="step">
+      <span class="step-number">4</span>
+      <h4>Speed?</h4>
+      <ul>
+        <li>Low frequency (&lt;1MHz) &rarr; BJT is fine</li>
+        <li>High frequency &rarr; check f<sub>T</sub>, consider MOSFET</li>
+      </ul>
+    </div>
+
+    <div class="step">
+      <span class="step-number">5</span>
+      <h4>Drive signal?</h4>
+      <ul>
+        <li>Current available (Arduino pin) &rarr; BJT with base resistor</li>
+        <li>Only voltage (CMOS logic) &rarr; MOSFET (logic-level gate)</li>
+      </ul>
+    </div>
+
+    <div class="solution">
+      <h4>Practice Problem</h4>
+      <p>You need to drive a 12V motor that draws 2A from an Arduino. Which transistor would you choose and why?</p>
+      <button class="solution-toggle">Show Solution</button>
+      <div class="solution-body">
+        <p>A <strong>MOSFET</strong> like the <strong>IRLZ44N</strong> is the best choice:</p>
+        <ul>
+          <li>2A is too high for a 2N2222 (max 800mA)</li>
+          <li>IRLZ44N handles up to 47A and has a logic-level gate (works directly from Arduino 5V)</li>
+          <li>Low R<sub>DS(on)</sub> &asymp; 0.022&Omega; means less heat than a BJT's V<sub>CE(sat)</sub></li>
+          <li>Power loss: P = I<sup>2</sup> &times; R = 4 &times; 0.022 = 88mW (cool, no heatsink needed)</li>
+        </ul>
+        <p>A TIP31 (BJT) would also work but wastes more power: P = V<sub>CE(sat)</sub> &times; I = 0.4V &times; 2A = 800mW (needs heatsink).</p>
+        <p>Don't forget the <strong>flyback diode</strong> across the motor!</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>9. BJT Configurations</h2>
+
+    <p>A BJT has three terminals, so there are three ways to connect it in a circuit. Each configuration has different gain, impedance, and bandwidth characteristics:</p>
+
+    <table class="measurement-table">
+      <tr><th>Configuration</th><th>Input</th><th>Output</th><th>Voltage Gain</th><th>Current Gain</th><th>Phase</th><th>Use</th></tr>
+      <tr><td><strong>Common Emitter</strong></td><td>Base</td><td>Collector</td><td>High (10-1000)</td><td>High (&beta;)</td><td>Inverted</td><td>General amplifier</td></tr>
+      <tr><td><strong>Common Collector</strong></td><td>Base</td><td>Emitter</td><td>&asymp;1</td><td>High (&beta;+1)</td><td>Same</td><td>Buffer, impedance match</td></tr>
+      <tr><td><strong>Common Base</strong></td><td>Emitter</td><td>Collector</td><td>High</td><td>&asymp;1 (&alpha;)</td><td>Same</td><td>High frequency, RF</td></tr>
+    </table>
+
+    <div class="circuit-demo">
+      <div id="circuit-ce-amp"></div>
+      <p class="caption">Common Emitter amplifier — the most common configuration. Used in lesson 8 experiments.</p>
+    </div>
+
+    <p>The <strong>Common Emitter</strong> is by far the most used. It provides both voltage and current gain. We build one in <a href="08-amplifier.html">8. CE Amplifier</a>.</p>
+
+    <p>The <strong>Common Collector</strong> (Emitter Follower) has unity voltage gain but high current gain — it's a buffer that transforms high impedance to low impedance.</p>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>10. Reading Characteristic Curves</h2>
+
+    <p>Transistor datasheets show curves that reveal everything about how the device behaves. Learning to read them is essential.</p>
+
+    <h3>Output Characteristics (I<sub>C</sub> vs V<sub>CE</sub>)</h3>
+    <div class="chart-container">
+      <h4 style="margin:0 0 0.5rem;font-size:0.9rem">Output Characteristics — 2N2222-like transistor</h4>
+      <div id="chart-output-chars"></div>
+    </div>
+
+    <p>How to read this graph:</p>
+    <ul>
+      <li><strong>Saturation region</strong> (V<sub>CE</sub> &lt; 0.3V): All curves bunch together. The transistor can't pass more current.</li>
+      <li><strong>Active region</strong> (flat part): I<sub>C</sub> is nearly constant for a given I<sub>B</sub>. The transistor acts as a current source.</li>
+      <li><strong>Early effect</strong>: The slight upward slope in the active region. Extrapolating all curves backward, they meet at a point called the <strong>Early voltage</strong> (V<sub>A</sub> &asymp; 100V for 2N2222).</li>
+      <li><strong>Finding h<sub>FE</sub></strong>: Pick any point in the active region. h<sub>FE</sub> = I<sub>C</sub> / I<sub>B</sub>.</li>
+      <li><strong>Load line</strong>: Draw a line from V<sub>CC</sub> on the x-axis to V<sub>CC</sub>/R<sub>C</sub> on the y-axis. The Q-point is where this line intersects the I<sub>B</sub> curve.</li>
+    </ul>
+
+    <h3>Transfer Characteristics (I<sub>C</sub> vs V<sub>BE</sub>)</h3>
+    <div class="chart-container">
+      <h4 style="margin:0 0 0.5rem;font-size:0.9rem">Transfer Characteristic — exponential turn-on</h4>
+      <div id="chart-transfer-chars"></div>
+    </div>
+
+    <ul>
+      <li>The <strong>exponential knee</strong> at ~0.6V — below this, the transistor is off</li>
+      <li><strong>Transconductance</strong> g<sub>m</sub> = slope of the curve = &Delta;I<sub>C</sub> / &Delta;V<sub>BE</sub></li>
+      <li>The curve <strong>shifts left with temperature</strong> — at higher temperature, the transistor turns on at a lower V<sub>BE</sub></li>
+    </ul>
+
+    <h3>h<sub>FE</sub> vs I<sub>C</sub></h3>
+    <div class="chart-container">
+      <h4 style="margin:0 0 0.5rem;font-size:0.9rem">Current Gain vs Collector Current</h4>
+      <div id="chart-hfe-vs-ic"></div>
+    </div>
+
+    <ul>
+      <li>h<sub>FE</sub> <strong>peaks</strong> at a mid-range current (typically 10-50mA for 2N2222)</li>
+      <li>h<sub>FE</sub> <strong>drops at low I<sub>C</sub></strong> — recombination current dominates</li>
+      <li>h<sub>FE</sub> <strong>drops at high I<sub>C</sub></strong> — high-level injection, base widening</li>
+      <li>This is why bias design must account for the <em>actual</em> h<sub>FE</sub> at the operating current</li>
+    </ul>
+
+    <div class="callout callout-tip">
+      <strong>Measure these curves yourself!</strong>
+      In <a href="06-curves.html">6. Transistor Characteristics</a>, you'll build a curve tracer using three different methods (bench supply, Arduino, or phone) and plot these exact curves from a real 2N2222.
+    </div>
+
+    <h3>Interactive Simulator: Load Line &amp; Q-Point</h3>
+    <p>Drag the sliders to see how V<sub>CC</sub>, R<sub>C</sub>, and I<sub>B</sub> affect the operating point:</p>
+    <div class="sim-container" id="sim-transistor"></div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>Quick Review</h2>
+    <div class="solution">
+      <h4>Q1: What is the fundamental difference between a BJT and a MOSFET?</h4>
+      <button class="solution-toggle">Show Answer</button>
+      <div class="solution-body"><p>A <strong>BJT is current-controlled</strong> — you push current into the base to control the collector. A <strong>MOSFET is voltage-controlled</strong> — you apply voltage to the gate, and no DC current flows into the gate. This makes MOSFETs more efficient for switching.</p></div>
+    </div>
+    <div class="solution">
+      <h4>Q2: A transistor with h<sub>FE</sub> = 200 has I<sub>B</sub> = 50&mu;A. What is I<sub>C</sub>?</h4>
+      <button class="solution-toggle">Show Answer</button>
+      <div class="solution-body"><p>I<sub>C</sub> = h<sub>FE</sub> &times; I<sub>B</sub> = 200 &times; 50&mu;A = <strong>10mA</strong>. This assumes the transistor is in the active region (not saturated).</p></div>
+    </div>
+    <div class="solution">
+      <h4>Q3: You need to switch a 12V, 5A motor from an Arduino. BJT or MOSFET? Why?</h4>
+      <button class="solution-toggle">Show Answer</button>
+      <div class="solution-body"><p><strong>MOSFET</strong> (e.g., IRLZ44N). 5A is too high for most BJTs. A MOSFET has lower on-resistance (less heat), logic-level gate drive (works directly from Arduino 5V), and no continuous base current needed. Don't forget the flyback diode!</p></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>Summary</h2>
+
+    <ul>
+      <li>A <strong>BJT</strong> is a current-controlled device: small I<sub>B</sub> controls large I<sub>C</sub></li>
+      <li>The <strong>2N2222</strong> is the go-to general-purpose NPN transistor (800mA, 50V)</li>
+      <li>Three regions: <strong>cutoff</strong> (off), <strong>active</strong> (amplifier), <strong>saturation</strong> (switch on)</li>
+      <li><strong>MOSFETs</strong> are voltage-controlled and better for high-current switching</li>
+      <li>The <strong>Common Emitter</strong> configuration is the most common amplifier circuit</li>
+      <li>Characteristic curves reveal everything about a transistor's behavior — learn to read them</li>
+    </ul>
+
+    <div class="tutorial-nav">
+      <a href="01-diodes.html">&larr; 1. Understanding Diodes</a>
+      <a href="03-biasing.html">3. Understanding Biasing &rarr;</a>
+    </div>
+  </main>
+
+  <script src="../../js/circuit-draw.js"></script>
+  <script src="../../js/circuit-auto.js"></script>
+  <script src="../../js/circuit-router.js"></script>
+  <script src="../../js/circuit-nets.js"></script>
+  <script src="../../js/circuit-editor.js"></script>
+  <script src="../shared/tutorial.js"></script>
+  <script>
+    // ═══════════════════════════════════════════════════════════════════
+    // Charts
+    // ═══════════════════════════════════════════════════════════════════
+
+    // Amplification concept chart
+    (function() {
+      // Input sine wave (small, around VBE = 0.7V)
+      const input = [];
+      for (let t = 0; t <= 4; t += 0.05) {
+        input.push([t, 0.7 + 0.02 * Math.sin(2 * Math.PI * t)]);
+      }
+      // Output (large, inverted, around VCE = 6V)
+      const output = [];
+      for (let t = 0; t <= 4; t += 0.05) {
+        output.push([t, 6 - 2 * Math.sin(2 * Math.PI * t)]);
+      }
+      drawChart('chart-amplification', {
+        width: 500, height: 250,
+        xLabel: 'Time', yLabel: 'Voltage (V)',
+        xMax: 4, yMax: 12,
+        series: [
+          { label: 'VBE (x50)', color: '#3498db', points: input.map(p => [p[0], (p[1] - 0.68) * 200 + 2]) },
+          { label: 'VCE', color: '#e74c3c', points: output },
+        ],
+      });
+    })();
+
+    // Output characteristics
+    function genOutputCurve(ib_mA, hfe, vMax) {
+      const pts = [];
+      for (let v = 0; v <= vMax; v += 0.2) {
+        let ic = v < 0.3
+          ? ib_mA * hfe * (v / 0.3)
+          : ib_mA * hfe * (1 + v * 0.02);
+        pts.push([v, ic]);
+      }
+      return pts;
+    }
+    drawChart('chart-output-chars', {
+      width: 500, height: 300,
+      xLabel: 'VCE (V)', yLabel: 'IC (mA)',
+      xMax: 12, yMax: 50,
+      series: [
+        { label: 'IB=0.05mA', color: '#3498db', points: genOutputCurve(0.05, 200, 12) },
+        { label: 'IB=0.1mA',  color: '#2ecc71', points: genOutputCurve(0.1, 200, 12) },
+        { label: 'IB=0.15mA', color: '#f39c12', points: genOutputCurve(0.15, 200, 12) },
+        { label: 'IB=0.2mA',  color: '#e74c3c', points: genOutputCurve(0.2, 200, 12) },
+      ],
+      markers: [
+        { x: 6, y: 20, label: 'Q-point', color: '#8e44ad' },
+      ],
+    });
+
+    // Transfer characteristic
+    (function() {
+      const pts = [];
+      const Is = 1e-14, Vt = 0.026;
+      for (let vbe = 0; vbe <= 0.8; vbe += 0.005) {
+        const ic = Is * Math.exp(vbe / Vt) * 1000;
+        if (ic > 50) break;
+        pts.push([vbe, ic]);
+      }
+      drawChart('chart-transfer-chars', {
+        width: 500, height: 280,
+        xLabel: 'VBE (V)', yLabel: 'IC (mA)',
+        xMax: 0.8, yMax: 40,
+        series: [{ label: 'IC', color: '#e74c3c', points: pts }],
+        markers: [
+          { x: 0.6, y: 0.5, label: 'turn-on', color: '#27ae60' },
+        ],
+      });
+    })();
+
+    // hFE vs IC curve
+    (function() {
+      const pts = [];
+      // Bell-shaped curve on log scale: hFE peaks around 10-20mA
+      for (let ic = 0.1; ic <= 50; ic += 0.5) {
+        const logIc = Math.log10(ic);
+        const peak = Math.log10(15); // peak at 15mA
+        const hfe = 250 * Math.exp(-1.5 * Math.pow(logIc - peak, 2));
+        pts.push([ic, hfe]);
+      }
+      drawChart('chart-hfe-vs-ic', {
+        width: 500, height: 250,
+        xLabel: 'IC (mA)', yLabel: 'hFE',
+        xMax: 50, yMax: 300,
+        series: [{ label: 'hFE', color: '#8e44ad', points: pts }],
+        markers: [
+          { x: 15, y: 250, label: 'peak', color: '#27ae60' },
+        ],
+      });
+    })();
+
+    // ═══════════════════════════════════════════════════════════════════
+    // Circuit Diagrams
+    // ═══════════════════════════════════════════════════════════════════
+
+    // NPN symbol
+    drawCircuit('circuit-npn-symbol', {
+      width: 200, height: 160, grid: 10,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
+      components: [
+        { id: 'Q1', type: 'npn', x: 100, y: 80, label: 'NPN' },
+      ],
+      wires: [],
+    });
+
+    // PNP symbol
+    drawCircuit('circuit-pnp-symbol', {
+      width: 200, height: 160, grid: 10,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
+      components: [
+        { id: 'Q1', type: 'pnp', x: 100, y: 80, label: 'PNP' },
+      ],
+      wires: [],
+    });
+
+    // 2N2222 datasheet card
+    renderDatasheet('datasheet-2n2222', {
+      name: '2N2222A',
+      type: 'NPN General Purpose Transistor',
+      package: 'TO-92 / TO-18',
+      params: [
+        { name: 'Collector-Emitter Voltage', symbol: 'VCEO', max: 50, unit: 'V' },
+        { name: 'Collector Current', symbol: 'IC', max: 800, unit: 'mA' },
+        { name: 'Power Dissipation', symbol: 'PD', max: 500, unit: 'mW' },
+        { name: 'Current Gain', symbol: 'hFE', min: 100, typ: 200, max: 300, unit: '' },
+        { name: 'CE Saturation Voltage', symbol: 'VCE(sat)', typ: 0.2, max: 0.3, unit: 'V' },
+        { name: 'Transition Frequency', symbol: 'fT', typ: 300, unit: 'MHz' },
+      ],
+    });
+
+    // BJT switch: Arduino → RB → NPN → Load from 12V
+    drawCircuit('circuit-bjt-switch', {
+      width: 500, height: 300, grid: 10,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
+      components: [
+        { id: 'ARD', type: 'arduino', x: 80, y: 140, label: 'UNO', w: 140, h: 70 },
+        { id: 'RB', type: 'resistor', x: 200, y: 50, toX: 280, toY: 50, label: 'RB', value: '1k\u03A9' },
+        { id: 'Q1', type: 'npn', x: 340, y: 150, label: 'Q1', value: '2N2222' },
+        { id: 'RL', type: 'resistor', x: 340, y: 30, toX: 340, toY: 90, label: 'Load' },
+        { id: 'V1', type: 'battery', x: 440, y: 150, label: 'V', value: '12V' },
+      ],
+      wires: [
+        ['ARD.D7', 'RB.1'],
+        ['RB.2', 'Q1.B'],
+        ['V1.+', 'RL.1'],
+        ['RL.2', 'Q1.C'],
+        ['Q1.E', 'V1.-'],
+        ['ARD.GND', 'V1.-'],
+      ],
+    });
+
+    // MOSFET switch: Arduino → gate directly
+    drawCircuit('circuit-mosfet-switch', {
+      width: 500, height: 300, grid: 10,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
+      components: [
+        { id: 'ARD', type: 'arduino', x: 80, y: 140, label: 'UNO', w: 140, h: 70 },
+        { id: 'Q1', type: 'nmos', x: 320, y: 150, label: 'Q1', value: 'IRLZ44N' },
+        { id: 'RL', type: 'resistor', x: 320, y: 30, toX: 320, toY: 90, label: 'Load' },
+        { id: 'V1', type: 'battery', x: 420, y: 150, label: 'V', value: '12V' },
+      ],
+      wires: [
+        ['ARD.D7', 'Q1.G'],
+        ['V1.+', 'RL.1'],
+        ['RL.2', 'Q1.D'],
+        ['Q1.S', 'V1.-'],
+        ['ARD.GND', 'V1.-'],
+      ],
+    });
+
+    // Common Emitter amplifier (VD bias, simplified)
+    drawCircuit('circuit-ce-amp', {
+      width: 420, height: 320, grid: 10,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
+      components: [
+        { id: 'V1', type: 'battery', x: 40, y: 160, label: 'VCC', value: '12V' },
+        { id: 'R1', type: 'resistor', x: 120, y: 30, toX: 120, toY: 100, label: 'R1', value: '56k\u03A9' },
+        { id: 'R2', type: 'resistor', x: 120, y: 160, toX: 120, toY: 230, label: 'R2', value: '10k\u03A9' },
+        { id: 'RC', type: 'resistor', x: 260, y: 30, toX: 260, toY: 100, label: 'RC', value: '2.2k\u03A9' },
+        { id: 'RE', type: 'resistor', x: 260, y: 220, toX: 260, toY: 280, label: 'RE', value: '1k\u03A9' },
+        { id: 'Q1', type: 'npn', x: 260, y: 160, label: 'Q1', value: '2N2222' },
+      ],
+      wires: [
+        ['V1.+', 'R1.1'],
+        ['R1.2', 'R2.1'],
+        ['R2.2', 'V1.-'],
+        ['R1.2', 'Q1.B'],
+        ['V1.+', 'RC.1'],
+        ['RC.2', 'Q1.C'],
+        ['Q1.E', 'RE.1'],
+        ['RE.2', 'V1.-'],
+      ],
+    });
+
+    CircuitEditor.enableInline();
+
+    // Interactive simulator
+    createSimulator('sim-transistor', {
+      vcc: 12, rc: 2200, hfe: 200,
+      ibSteps: [0.005, 0.01, 0.015, 0.02, 0.03, 0.05],
+    });
+  </script>
+</body>
+</html>

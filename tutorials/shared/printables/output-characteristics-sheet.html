@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Output Characteristics Recording Sheet</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; padding: 1.5rem; max-width: 800px; margin: 0 auto; color: #222; }
+    h1 { font-size: 1.3rem; margin-bottom: 0.3rem; }
+    .subtitle { font-size: 0.85rem; color: #666; margin-bottom: 1rem; }
+    .info-row { display: flex; gap: 1.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .info-field { flex: 1; min-width: 150px; }
+    .info-field label { font-size: 0.75rem; color: #888; text-transform: uppercase; display: block; margin-bottom: 2px; }
+    .info-field .line { border-bottom: 1px solid #999; min-height: 1.5rem; padding: 2px 4px; font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; font-size: 0.85rem; }
+    th { background: #f0f0f0; padding: 6px 8px; border: 1px solid #ccc; text-align: center; font-size: 0.75rem; text-transform: uppercase; }
+    td { padding: 8px; border: 1px solid #ccc; text-align: center; min-height: 1.5rem; }
+    td.label-col { text-align: right; font-weight: 600; background: #fafafa; width: 80px; }
+    .notes { margin-top: 1rem; }
+    .notes h3 { font-size: 0.85rem; margin-bottom: 0.3rem; }
+    .notes-area { border: 1px solid #ccc; min-height: 100px; padding: 8px; border-radius: 4px; font-size: 0.85rem; }
+    @media print {
+      body { padding: 0.5cm; }
+      .info-field .line { border-bottom: 1px solid #000; }
+    }
+    @media (max-width: 600px) {
+      .info-row { flex-direction: column; gap: 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Output Characteristics Recording Sheet</h1>
+  <p class="subtitle">I<sub>C</sub> vs V<sub>CE</sub> at multiple I<sub>B</sub> values &mdash; Circuitpedia Transistor Experiment</p>
+
+  <div class="info-row">
+    <div class="info-field"><label>Student Name</label><div class="line" contenteditable></div></div>
+    <div class="info-field"><label>Date</label><div class="line" contenteditable></div></div>
+    <div class="info-field"><label>Transistor Part #</label><div class="line" contenteditable>2N2222A</div></div>
+    <div class="info-field"><label>Ambient Temp</label><div class="line" contenteditable>25&deg;C</div></div>
+  </div>
+  <div class="info-row">
+    <div class="info-field"><label>Method Used</label><div class="line" contenteditable>Manual / Arduino+PC / Arduino+Phone</div></div>
+    <div class="info-field"><label>Sense Resistor</label><div class="line" contenteditable>10&Omega;</div></div>
+  </div>
+
+  <table>
+    <tr>
+      <th>V<sub>CE</sub> (V)</th>
+      <th>I<sub>C</sub> (mA)<br>I<sub>B</sub>=10&mu;A</th>
+      <th>I<sub>C</sub> (mA)<br>I<sub>B</sub>=20&mu;A</th>
+      <th>I<sub>C</sub> (mA)<br>I<sub>B</sub>=50&mu;A</th>
+      <th>I<sub>C</sub> (mA)<br>I<sub>B</sub>=100&mu;A</th>
+      <th>I<sub>C</sub> (mA)<br>I<sub>B</sub>=200&mu;A</th>
+    </tr>
+    <tr><td class="label-col">0.0</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="label-col">0.1</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="label-col">0.2</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="label-col">0.3</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="label-col">0.5</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="label-col">1.0</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="label-col">2.0</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="label-col">3.0</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="label-col">5.0</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="label-col">7.0</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="label-col">9.0</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="label-col">12.0</td><td></td><td></td><td></td><td></td><td></td></tr>
+  </table>
+
+  <div class="notes">
+    <h3>Observations &amp; Notes</h3>
+    <div class="notes-area" contenteditable></div>
+  </div>
+</body>
+</html>

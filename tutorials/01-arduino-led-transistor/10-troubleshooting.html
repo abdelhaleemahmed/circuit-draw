@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>10. Troubleshooting — Circuit-Draw Tutorial</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/editor.css">
+  <link rel="stylesheet" href="../shared/tutorial.css">
+</head>
+<body>
+  <main class="tutorial">
+    <h1>10. Troubleshooting</h1>
+    <p class="subtitle">Systematic debugging for electronics circuits — from LEDs to amplifiers.</p>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>1. The Systematic Approach</h2>
+
+    <div class="callout callout-danger">
+      <strong>Don't randomly change things!</strong>
+      Random component swapping wastes time and can damage parts. Follow a method.
+    </div>
+
+    <h3>The 5-Step Process</h3>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>Check power supply</h4>
+      <p>Is V<sub>CC</sub> correct? Measure it at the circuit board, not at the supply terminals. Loose wires and bad breadboard contacts cause voltage drops.</p>
+    </div>
+
+    <div class="step">
+      <span class="step-number">2</span>
+      <h4>Check bias point</h4>
+      <p>Measure V<sub>BE</sub> and V<sub>CE</sub> with a multimeter. Compare to expected values. This tells you which region the transistor is operating in.</p>
+    </div>
+
+    <div class="step">
+      <span class="step-number">3</span>
+      <h4>Check connections</h4>
+      <p>Cold solder joints, wrong breadboard rows, incorrect pinouts (EBC vs ECB). Use continuity mode to verify each connection.</p>
+    </div>
+
+    <div class="step">
+      <span class="step-number">4</span>
+      <h4>Check signal path</h4>
+      <p>Is the AC signal getting through coupling capacitors? Are bypass caps working? Probe with a multimeter on AC mode or use an oscilloscope.</p>
+    </div>
+
+    <div class="step">
+      <span class="step-number">5</span>
+      <h4>Check for oscillation</h4>
+      <p>Unwanted feedback can make an amplifier oscillate — producing a high-frequency buzz or squeal. Add decoupling caps (100nF) near V<sub>CC</sub>.</p>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>2. Common Problems and Solutions</h2>
+
+    <h3>LED Circuits</h3>
+    <table class="measurement-table">
+      <tr><th>Symptom</th><th>Likely Cause</th><th>How to Check</th><th>Fix</th></tr>
+      <tr><td>LED doesn't light</td><td>Wrong polarity</td><td>Multimeter diode mode on LED</td><td>Reverse the LED</td></tr>
+      <tr><td>LED doesn't light</td><td>No/wrong resistor</td><td>Measure voltage across LED</td><td>Add correct resistor</td></tr>
+      <tr><td>LED very dim</td><td>Resistor too large</td><td>Measure current (&lt;5mA?)</td><td>Reduce resistor value</td></tr>
+      <tr><td>LED burns out immediately</td><td>No resistor or shorted</td><td>Check circuit for direct connection</td><td>Add current-limiting resistor</td></tr>
+      <tr><td>LED flickers</td><td>Loose breadboard connection</td><td>Wiggle wires while watching</td><td>Reseat connections, trim leads</td></tr>
+    </table>
+
+    <h3>Transistor Switches</h3>
+    <table class="measurement-table">
+      <tr><th>Symptom</th><th>Likely Cause</th><th>How to Check</th><th>Fix</th></tr>
+      <tr><td>Transistor always OFF</td><td>No base current</td><td>Measure V<sub>BE</sub> (should be ~0.7V)</td><td>Check R<sub>B</sub> connection, verify pinout</td></tr>
+      <tr><td>Transistor always ON</td><td>Too much base current</td><td>Measure V<sub>CE</sub> (should be &gt;1V for active)</td><td>Increase R<sub>B</sub></td></tr>
+      <tr><td>Transistor gets hot</td><td>Thermal runaway / overcurrent</td><td>Touch it (warm=OK, hot=bad)</td><td>Add R<sub>E</sub>, reduce power, add heatsink</td></tr>
+      <tr><td>Load works intermittently</td><td>Base drive marginal</td><td>Measure I<sub>B</sub> (should be &gt; I<sub>C</sub>/10)</td><td>Reduce R<sub>B</sub> to overdrive base</td></tr>
+      <tr><td>Wrong transistor pinout</td><td>EBC vs ECB confusion</td><td>Check datasheet for YOUR package</td><td>Rewire to match actual pinout</td></tr>
+    </table>
+
+    <div class="callout callout-warn">
+      <strong>The #1 beginner mistake: wrong pinout!</strong>
+      The 2N2222 in TO-92 has pins E-B-C (left to right, flat side facing you). But the PN2222 has a different order! Always check the datasheet for YOUR specific part number and package.
+    </div>
+
+    <h3>Amplifier Circuits</h3>
+    <table class="measurement-table">
+      <tr><th>Symptom</th><th>Likely Cause</th><th>How to Check</th><th>Fix</th></tr>
+      <tr><td>No output signal</td><td>Coupling cap missing/failed</td><td>Probe input and output of each cap</td><td>Replace coupling capacitor</td></tr>
+      <tr><td>Output distorted</td><td>Q-point wrong</td><td>Measure V<sub>CE</sub> at rest (should be ~V<sub>CC</sub>/2)</td><td>Recalculate bias resistors</td></tr>
+      <tr><td>Output clips on top</td><td>Q-point too high (near saturation)</td><td>V<sub>CE</sub> &lt; 2V at rest</td><td>Reduce I<sub>CQ</sub> (increase R<sub>C</sub> or R<sub>E</sub>)</td></tr>
+      <tr><td>Output clips on bottom</td><td>Q-point too low (near cutoff)</td><td>V<sub>CE</sub> close to V<sub>CC</sub></td><td>Increase I<sub>CQ</sub> (reduce R<sub>B</sub>)</td></tr>
+      <tr><td>No gain / gain = 1</td><td>Bypass cap C<sub>E</sub> missing</td><td>Check C<sub>E</sub> with capacitance meter</td><td>Add or replace C<sub>E</sub></td></tr>
+      <tr><td>Noisy output</td><td>Bad grounding, missing decoupling</td><td>Add 100nF across V<sub>CC</sub></td><td>Improve layout, star ground</td></tr>
+      <tr><td>Oscillation (squealing)</td><td>Stray feedback, long wires</td><td>Add 100nF ceramic at V<sub>CC</sub> pin</td><td>Shorten wires, decouple supply</td></tr>
+    </table>
+
+    <h3>Arduino-Related Issues</h3>
+    <table class="measurement-table">
+      <tr><th>Symptom</th><th>Likely Cause</th><th>How to Check</th><th>Fix</th></tr>
+      <tr><td>ADC readings wrong</td><td>Wrong reference / wiring</td><td>Measure voltage with multimeter, compare to ADC</td><td>Check AREF, verify wiring</td></tr>
+      <tr><td>Pin doesn't go HIGH</td><td>Missing pinMode(OUTPUT)</td><td>Check code for pinMode call</td><td>Add pinMode(pin, OUTPUT) in setup()</td></tr>
+      <tr><td>Transistor won't switch</td><td>Pin in INPUT mode (weak)</td><td>Measure pin voltage under load</td><td>Set pin to OUTPUT mode</td></tr>
+      <tr><td>Motor resets Arduino</td><td>Back-EMF spike on supply</td><td>Check if Arduino resets when motor switches</td><td>Add flyback diode + 100&mu;F on V<sub>CC</sub></td></tr>
+      <tr><td>Serial data garbled</td><td>Baud rate mismatch</td><td>Check Serial.begin() and monitor baud</td><td>Match baud rates (e.g., 115200)</td></tr>
+    </table>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>3. Measurement Techniques</h2>
+
+    <h3>Essential multimeter measurements</h3>
+
+    <table class="measurement-table">
+      <tr><th>Measurement</th><th>How</th><th>Expected Value</th><th>Red Flag</th></tr>
+      <tr><td>V<sub>BE</sub></td><td>Red on base, black on emitter</td><td>0.6-0.75V</td><td>&lt;0.5V (cutoff) or &gt;0.8V (damaged)</td></tr>
+      <tr><td>V<sub>CE</sub></td><td>Red on collector, black on emitter</td><td>Depends on bias design</td><td>&lt;0.3V (saturated) or = V<sub>CC</sub> (cutoff)</td></tr>
+      <tr><td>V<sub>E</sub></td><td>Red on emitter, black on ground</td><td>~10% of V<sub>CC</sub> for VD bias</td><td>0V (no emitter current) or near V<sub>CC</sub></td></tr>
+      <tr><td>I<sub>C</sub> (indirect)</td><td>Measure V across R<sub>C</sub>, divide by R<sub>C</sub></td><td>Design value (e.g., 2mA)</td><td>0mA (off) or max (saturated)</td></tr>
+    </table>
+
+    <h3>Using Arduino as a diagnostic tool</h3>
+    <pre>// Quick voltage probe — reads all analog pins
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  for (int pin = A0; pin <= A5; pin++) {
+    float v = analogRead(pin) * 5.0 / 1023.0;
+    Serial.print("A"); Serial.print(pin - A0);
+    Serial.print("="); Serial.print(v, 3);
+    Serial.print("V  ");
+  }
+  Serial.println();
+  delay(1000);
+}</pre>
+
+    <h3>What "normal" looks like for each bias type</h3>
+    <table class="measurement-table">
+      <tr><th>Bias Type</th><th>V<sub>BE</sub></th><th>V<sub>CE</sub></th><th>V<sub>E</sub></th></tr>
+      <tr><td>Fixed bias</td><td>0.65-0.7V</td><td>Variable (depends heavily on h<sub>FE</sub>)</td><td>0V (no R<sub>E</sub>)</td></tr>
+      <tr><td>Voltage divider</td><td>0.65-0.7V</td><td>&asymp;V<sub>CC</sub>/2 (if designed well)</td><td>&asymp;10% of V<sub>CC</sub></td></tr>
+      <tr><td>Emitter bias</td><td>0.65-0.7V</td><td>&asymp;V<sub>CC</sub>/2</td><td>&asymp; -V<sub>EE</sub> + 0.7</td></tr>
+      <tr><td>Saturated switch</td><td>0.7-0.8V</td><td>0.1-0.3V</td><td>0V or V<sub>load</sub></td></tr>
+    </table>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>4. Debugging with Our Tools</h2>
+
+    <h3>Use the inline editor</h3>
+    <p>Click the edit button on any circuit diagram in the tutorials. You can:</p>
+    <ul>
+      <li><strong>Modify component values</strong> — change resistors and see how the circuit changes</li>
+      <li><strong>Add/remove components</strong> — test "what if" scenarios</li>
+      <li><strong>Verify connections</strong> — the editor highlights connected terminals</li>
+    </ul>
+
+    <h3>Use the code panel</h3>
+    <p>Click "Show Code" to see the exact component values and wire connections. Verify they match your physical circuit.</p>
+
+    <h3>Check the A* router</h3>
+    <p>If wires look wrong in a circuit diagram, the A* router may be routing around obstacles you don't expect. Check for overlapping components.</p>
+
+    <h3>Verify your transistor works</h3>
+    <p>If nothing else makes sense, the transistor might be damaged. Use the <a href="06-curves.html">lesson 6 curve tracer</a> to verify your transistor's characteristics. A damaged transistor may show:</p>
+    <ul>
+      <li>Zero h<sub>FE</sub> (B-E junction destroyed)</li>
+      <li>Short between all terminals (thermal damage)</li>
+      <li>Very low breakdown voltage (partially damaged)</li>
+    </ul>
+
+    <h3>Common breadboard pitfalls</h3>
+    <ul>
+      <li><strong>Center gap</strong>: The two halves of a breadboard are NOT connected. Don't bridge a component across the gap expecting them to connect.</li>
+      <li><strong>Power rails</strong>: Some breadboards have a break in the power rail at the center. Check continuity.</li>
+      <li><strong>Worn contacts</strong>: Old breadboards lose grip. If a wire pulls out easily, the contact is worn.</li>
+      <li><strong>Shared rows</strong>: Two components in the same row are connected. Make sure you want that.</li>
+    </ul>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>Quick Reference Card</h2>
+
+    <div class="callout">
+      <strong>Transistor Region Quick Test</strong>
+      <table class="measurement-table" style="margin:0.5rem 0">
+        <tr><th>Measure V<sub>CE</sub></th><th>Region</th><th>Meaning</th></tr>
+        <tr><td>V<sub>CE</sub> = V<sub>CC</sub></td><td>Cutoff</td><td>Transistor is OFF (no collector current)</td></tr>
+        <tr><td>V<sub>CE</sub> = 0.1-0.3V</td><td>Saturation</td><td>Transistor is fully ON (switch mode)</td></tr>
+        <tr><td>V<sub>CE</sub> = 1-V<sub>CC</sub></td><td>Active</td><td>Transistor is amplifying (correct for amps)</td></tr>
+      </table>
+    </div>
+
+    <div class="tutorial-nav">
+      <a href="09-problems.html">&larr; 9. Problems & Quiz</a>
+      <a href="01-diodes.html">Start Over: 1. Diodes &rarr;</a>
+    </div>
+  </main>
+
+  <script src="../../js/circuit-draw.js"></script>
+  <script src="../../js/circuit-auto.js"></script>
+  <script src="../../js/circuit-router.js"></script>
+  <script src="../../js/circuit-nets.js"></script>
+  <script src="../../js/circuit-editor.js"></script>
+  <script src="../shared/tutorial.js"></script>
+</body>
+</html>

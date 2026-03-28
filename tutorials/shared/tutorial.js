@@ -196,9 +196,432 @@ function renderDatasheet(containerId, specs) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════
+// TABS — method selector with localStorage persistence + URL hash
+// ═══════════════════════════════════════════════════════════════════════
+
+function initTabs() {
+  document.querySelectorAll('.tab-group').forEach(group => {
+    const bar = group.querySelector('.tab-bar');
+    const btns = group.querySelectorAll('.tab-btn');
+    const panels = group.querySelectorAll('.tab-panel');
+    const accBtns = group.querySelectorAll('.accordion-btn');
+    const key = 'tab_' + (group.dataset.tabGroup || 'default');
+
+    function activate(id) {
+      btns.forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+      panels.forEach(p => p.classList.toggle('active', p.id === id));
+      accBtns.forEach(a => a.classList.toggle('active', a.dataset.tab === id));
+      try { localStorage.setItem(key, id); } catch(e) {}
+    }
+
+    // Determine initial tab: URL hash > localStorage > first tab
+    let initial = btns[0]?.dataset.tab;
+    const hash = location.hash.replace('#', '');
+    if (hash && group.querySelector('#' + hash)) {
+      initial = hash;
+    } else {
+      try { const saved = localStorage.getItem(key); if (saved && group.querySelector('#' + saved)) initial = saved; } catch(e) {}
+    }
+
+    btns.forEach(b => b.addEventListener('click', () => {
+      activate(b.dataset.tab);
+      history.replaceState(null, '', '#' + b.dataset.tab);
+    }));
+    accBtns.forEach(a => a.addEventListener('click', () => {
+      const id = a.dataset.tab;
+      const panel = group.querySelector('#' + id);
+      const isOpen = panel.classList.contains('active');
+      // Close all first for accordion behavior
+      panels.forEach(p => p.classList.remove('active'));
+      accBtns.forEach(ab => ab.classList.remove('active'));
+      if (!isOpen) { activate(id); }
+    }));
+
+    activate(initial);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// BREADBOARD LAYOUT RENDERER
+// ═══════════════════════════════════════════════════════════════════════
+
+/**
+ * Draw an SVG breadboard layout showing component placement and jumper wires.
+ * @param {string} containerId — DOM container
+ * @param {object} config — { cols, components, jumpers }
+ *   components: [{ type, label, row, col, span?, color? }]
+ *     type: 'resistor'|'led'|'diode'|'capacitor'|'transistor'|'wire'|'ic'
+ *     row: 'a'-'j' or '+'/'-' for power rails
+ *     col: 1-30
+ *     span: number of columns the component spans (default 5)
+ *   jumpers: [{ from: [row,col], to: [row,col], color }]
+ */
+function drawBreadboard(containerId, config) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const cols = config.cols || 30;
+  const holeR = 3, holeGap = 12, padL = 45, padT = 30;
+  const railH = 24, gapH = 16;
+  const rows = ['a','b','c','d','e','f','g','h','i','j'];
+  const topRails = ['+', '-'];
+  const botRails = ['+2', '-2'];
+
+  // Calculate positions
+  function pos(row, col) {
+    const x = padL + (col - 1) * holeGap;
+    let y;
+    if (row === '+') y = padT;
+    else if (row === '-') y = padT + railH;
+    else if (row === '+2') y = padT + railH * 2 + rows.length * holeGap + gapH * 2;
+    else if (row === '-2') y = padT + railH * 2 + rows.length * holeGap + gapH * 2 + railH;
+    else {
+      const ri = rows.indexOf(row);
+      const baseY = padT + railH * 2 + gapH;
+      y = baseY + ri * holeGap;
+      // Gap between e and f (center channel)
+      if (ri >= 5) y += gapH;
+    }
+    return { x, y };
+  }
+
+  const W = padL + cols * holeGap + 20;
+  const H = padT + railH * 4 + rows.length * holeGap + gapH * 3 + 20;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;font-family:sans-serif">`;
+
+  // Board background
+  svg += `<rect x="0" y="0" width="${W}" height="${H}" rx="6" fill="#f5f0e8" stroke="#ccc"/>`;
+
+  // Power rails (top)
+  const railY1 = padT - 4;
+  svg += `<rect x="${padL - 8}" y="${railY1}" width="${cols * holeGap + 8}" height="${railH * 2 + 8}" rx="3" fill="#e8e4dc" stroke="#d0c8b8"/>`;
+  svg += `<line x1="${padL - 4}" y1="${padT}" x2="${padL + (cols - 1) * holeGap + 4}" y2="${padT}" stroke="#e74c3c" stroke-width="1.5"/>`;
+  svg += `<line x1="${padL - 4}" y1="${padT + railH}" x2="${padL + (cols - 1) * holeGap + 4}" y2="${padT + railH}" stroke="#3498db" stroke-width="1.5"/>`;
+  svg += `<text x="${padL - 14}" y="${padT + 4}" font-size="10" fill="#e74c3c" font-weight="700" text-anchor="middle">+</text>`;
+  svg += `<text x="${padL - 14}" y="${padT + railH + 4}" font-size="10" fill="#3498db" font-weight="700" text-anchor="middle">&minus;</text>`;
+
+  // Main area holes
+  const mainY = padT + railH * 2 + gapH;
+  for (let ri = 0; ri < rows.length; ri++) {
+    const y = mainY + ri * holeGap + (ri >= 5 ? gapH : 0);
+    // Row label
+    svg += `<text x="${padL - 14}" y="${y + 4}" font-size="8" fill="#999" text-anchor="middle">${rows[ri]}</text>`;
+    for (let c = 1; c <= cols; c++) {
+      const x = padL + (c - 1) * holeGap;
+      svg += `<circle cx="${x}" cy="${y}" r="${holeR}" fill="#333" opacity="0.15"/>`;
+    }
+  }
+
+  // Center channel label
+  const chanY = mainY + 5 * holeGap + gapH / 2;
+  svg += `<text x="${padL + cols * holeGap / 2}" y="${chanY + 3}" font-size="7" fill="#bbb" text-anchor="middle">center channel</text>`;
+
+  // Power rail holes
+  for (const rail of ['+', '-']) {
+    for (let c = 1; c <= cols; c++) {
+      const p = pos(rail, c);
+      svg += `<circle cx="${p.x}" cy="${p.y}" r="${holeR}" fill="#333" opacity="0.12"/>`;
+    }
+  }
+
+  // Column numbers (every 5)
+  for (let c = 1; c <= cols; c += 5) {
+    const x = padL + (c - 1) * holeGap;
+    svg += `<text x="${x}" y="${mainY - 8}" font-size="7" fill="#aaa" text-anchor="middle">${c}</text>`;
+  }
+
+  // Draw components
+  const compColors = {
+    resistor: '#d4a574', led: '#e74c3c', diode: '#2c3e50', capacitor: '#3498db',
+    transistor: '#2c3e50', wire: '#555', ic: '#333',
+  };
+
+  (config.components || []).forEach(comp => {
+    const span = comp.span || 5;
+    const p1 = pos(comp.row, comp.col);
+    const p2 = pos(comp.row, comp.col + span);
+    const color = comp.color || compColors[comp.type] || '#666';
+    const mx = (p1.x + p2.x) / 2, my = p1.y;
+
+    if (comp.type === 'resistor') {
+      // Body rectangle
+      const bw = Math.abs(p2.x - p1.x) - 12, bh = 8;
+      svg += `<line x1="${p1.x}" y1="${my}" x2="${mx - bw/2}" y2="${my}" stroke="#888" stroke-width="1.5"/>`;
+      svg += `<rect x="${mx - bw/2}" y="${my - bh/2}" width="${bw}" height="${bh}" rx="1.5" fill="${color}" stroke="#a08050"/>`;
+      svg += `<line x1="${mx + bw/2}" y1="${my}" x2="${p2.x}" y2="${my}" stroke="#888" stroke-width="1.5"/>`;
+      // Highlight pin holes
+      svg += `<circle cx="${p1.x}" cy="${p1.y}" r="${holeR}" fill="#f80" opacity="0.5"/>`;
+      svg += `<circle cx="${p2.x}" cy="${p2.y}" r="${holeR}" fill="#f80" opacity="0.5"/>`;
+    } else if (comp.type === 'led') {
+      svg += `<line x1="${p1.x}" y1="${my}" x2="${p2.x}" y2="${my}" stroke="#aaa" stroke-width="1.5"/>`;
+      svg += `<circle cx="${mx}" cy="${my}" r="5" fill="${color}" opacity="0.8"/>`;
+      svg += `<circle cx="${p1.x}" cy="${p1.y}" r="${holeR}" fill="#f80" opacity="0.5"/>`;
+      svg += `<circle cx="${p2.x}" cy="${p2.y}" r="${holeR}" fill="#f80" opacity="0.5"/>`;
+    } else if (comp.type === 'diode') {
+      svg += `<line x1="${p1.x}" y1="${my}" x2="${p2.x}" y2="${my}" stroke="#333" stroke-width="2"/>`;
+      svg += `<line x1="${p2.x - 2}" y1="${my - 4}" x2="${p2.x - 2}" y2="${my + 4}" stroke="#ccc" stroke-width="2"/>`;
+      svg += `<circle cx="${p1.x}" cy="${p1.y}" r="${holeR}" fill="#f80" opacity="0.5"/>`;
+      svg += `<circle cx="${p2.x}" cy="${p2.y}" r="${holeR}" fill="#f80" opacity="0.5"/>`;
+    } else if (comp.type === 'transistor') {
+      // 3 pins across center channel (e, b, c in consecutive columns)
+      const pe = pos(comp.row, comp.col);
+      const pb = pos(comp.row, comp.col + 1);
+      const pc = pos(comp.row, comp.col + 2);
+      svg += `<rect x="${pe.x - 4}" y="${pe.y - 6}" width="${(pc.x - pe.x) + 8}" height="12" rx="2" fill="#2c3e50"/>`;
+      svg += `<text x="${pb.x}" y="${pe.y - 9}" font-size="7" fill="#666" text-anchor="middle">${comp.label || 'Q'}</text>`;
+      svg += `<text x="${pe.x}" y="${pe.y + 16}" font-size="6" fill="#999" text-anchor="middle">E</text>`;
+      svg += `<text x="${pb.x}" y="${pe.y + 16}" font-size="6" fill="#999" text-anchor="middle">B</text>`;
+      svg += `<text x="${pc.x}" y="${pe.y + 16}" font-size="6" fill="#999" text-anchor="middle">C</text>`;
+      svg += `<circle cx="${pe.x}" cy="${pe.y}" r="${holeR}" fill="#f80" opacity="0.5"/>`;
+      svg += `<circle cx="${pb.x}" cy="${pb.y}" r="${holeR}" fill="#f80" opacity="0.5"/>`;
+      svg += `<circle cx="${pc.x}" cy="${pc.y}" r="${holeR}" fill="#f80" opacity="0.5"/>`;
+    } else if (comp.type === 'capacitor') {
+      svg += `<line x1="${p1.x}" y1="${my}" x2="${mx - 3}" y2="${my}" stroke="#aaa" stroke-width="1.5"/>`;
+      svg += `<line x1="${mx - 3}" y1="${my - 5}" x2="${mx - 3}" y2="${my + 5}" stroke="${color}" stroke-width="2"/>`;
+      svg += `<line x1="${mx + 3}" y1="${my - 5}" x2="${mx + 3}" y2="${my + 5}" stroke="${color}" stroke-width="2"/>`;
+      svg += `<line x1="${mx + 3}" y1="${my}" x2="${p2.x}" y2="${my}" stroke="#aaa" stroke-width="1.5"/>`;
+      svg += `<circle cx="${p1.x}" cy="${p1.y}" r="${holeR}" fill="#f80" opacity="0.5"/>`;
+      svg += `<circle cx="${p2.x}" cy="${p2.y}" r="${holeR}" fill="#f80" opacity="0.5"/>`;
+    }
+
+    // Label
+    if (comp.label && comp.type !== 'transistor') {
+      svg += `<text x="${mx}" y="${my - 8}" font-size="7" fill="#666" text-anchor="middle">${comp.label}</text>`;
+    }
+  });
+
+  // Draw jumper wires
+  (config.jumpers || []).forEach(j => {
+    const p1 = pos(j.from[0], j.from[1]);
+    const p2 = pos(j.to[0], j.to[1]);
+    const color = j.color || '#e74c3c';
+    // Curved jumper
+    const dy = Math.abs(p2.y - p1.y);
+    const lift = Math.min(dy * 0.3, 15);
+    const my = Math.min(p1.y, p2.y) - lift - 5;
+    svg += `<path d="M${p1.x},${p1.y} C${p1.x},${my} ${p2.x},${my} ${p2.x},${p2.y}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" opacity="0.8"/>`;
+    // Pin dots
+    svg += `<circle cx="${p1.x}" cy="${p1.y}" r="2.5" fill="${color}"/>`;
+    svg += `<circle cx="${p2.x}" cy="${p2.y}" r="2.5" fill="${color}"/>`;
+    // Label
+    if (j.label) {
+      const lx = (p1.x + p2.x) / 2;
+      svg += `<text x="${lx}" y="${my - 3}" font-size="6" fill="${color}" text-anchor="middle">${j.label}</text>`;
+    }
+  });
+
+  svg += '</svg>';
+  container.innerHTML = svg;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// INTERACTIVE LOAD LINE / I-V SIMULATOR
+// ═══════════════════════════════════════════════════════════════════════
+
+/**
+ * Create an interactive output characteristics chart with load line and Q-point.
+ * @param {string} containerId — DOM container for the simulator
+ * @param {object} defaults — { vcc, rc, hfe, ibSteps }
+ */
+function createSimulator(containerId, defaults) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const cfg = Object.assign({ vcc: 12, rc: 2200, hfe: 200, ibSteps: [0.005, 0.01, 0.015, 0.02, 0.03, 0.05] }, defaults);
+
+  // Build HTML
+  container.innerHTML = `
+    <div class="sim-controls">
+      <div class="sim-slider">
+        <label>V<sub>CC</sub>: <span class="sim-value" id="${containerId}-vcc-val">${cfg.vcc}V</span></label>
+        <input type="range" id="${containerId}-vcc" min="3" max="20" step="0.5" value="${cfg.vcc}">
+      </div>
+      <div class="sim-slider">
+        <label>R<sub>C</sub>: <span class="sim-value" id="${containerId}-rc-val">${cfg.rc}&Omega;</span></label>
+        <input type="range" id="${containerId}-rc" min="100" max="10000" step="100" value="${cfg.rc}">
+      </div>
+      <div class="sim-slider">
+        <label>I<sub>B</sub>: <span class="sim-value" id="${containerId}-ib-val">0.015 mA</span></label>
+        <input type="range" id="${containerId}-ib" min="0.005" max="0.20" step="0.005" value="0.015">
+      </div>
+    </div>
+    <div id="${containerId}-chart"></div>
+    <div class="sim-readouts">
+      <div class="sim-readout">Q-point: V<sub>CE</sub> = <strong id="${containerId}-qvce">-</strong></div>
+      <div class="sim-readout">Q-point: I<sub>C</sub> = <strong id="${containerId}-qic">-</strong></div>
+      <div class="sim-readout">Region: <strong id="${containerId}-region">-</strong></div>
+      <div class="sim-readout">P<sub>D</sub> = <strong id="${containerId}-pd">-</strong></div>
+    </div>
+  `;
+
+  const slVcc = document.getElementById(containerId + '-vcc');
+  const slRc  = document.getElementById(containerId + '-rc');
+  const slIb  = document.getElementById(containerId + '-ib');
+
+  function generateIbCurve(ib_mA, hfe, vMax) {
+    const pts = [];
+    for (let v = 0; v <= vMax; v += vMax / 60) {
+      const ic = v < 0.3
+        ? ib_mA * hfe * (v / 0.3)
+        : ib_mA * hfe * (1 + v * 0.02);
+      pts.push([v, ic]);
+    }
+    return pts;
+  }
+
+  function render() {
+    const vcc = parseFloat(slVcc.value);
+    const rc  = parseFloat(slRc.value);
+    const ib  = parseFloat(slIb.value);
+
+    document.getElementById(containerId + '-vcc-val').innerHTML = vcc + 'V';
+    document.getElementById(containerId + '-rc-val').innerHTML = rc + '&Omega;';
+    document.getElementById(containerId + '-ib-val').textContent = ib.toFixed(2) + ' mA';
+
+    const ic_max = vcc / rc * 1000; // mA
+    const yMax = Math.max(ic_max * 1.2, 10);
+    const xMax = Math.max(vcc * 1.2, 5);
+
+    // IB curves (family)
+    const colors = ['#bdc3c7', '#95a5a6', '#7f8c8d', '#bdc3c7', '#95a5a6'];
+    const series = cfg.ibSteps.map((ibStep, i) => ({
+      label: (ibStep === ib) ? '' : '',
+      color: colors[i % colors.length],
+      points: generateIbCurve(ibStep, cfg.hfe, xMax),
+    }));
+
+    // Active IB curve (highlighted)
+    series.push({
+      label: 'IB=' + ib.toFixed(2) + 'mA',
+      color: '#e74c3c',
+      points: generateIbCurve(ib, cfg.hfe, xMax),
+    });
+
+    // Load line
+    const loadLine = [];
+    for (let v = 0; v <= vcc; v += vcc / 40) {
+      loadLine.push([v, (vcc - v) / rc * 1000]);
+    }
+    series.push({ label: 'Load line', color: '#2c3e50', points: loadLine });
+
+    // Find Q-point: intersection of load line and active IB curve
+    const ibCurve = generateIbCurve(ib, cfg.hfe, xMax);
+    let qVce = vcc / 2, qIc = ic_max / 2; // default
+    for (let i = 1; i < ibCurve.length; i++) {
+      const v = ibCurve[i][0];
+      if (v > vcc) break;
+      const icCurve = ibCurve[i][1];
+      const icLoad = (vcc - v) / rc * 1000;
+      if (icCurve >= icLoad) {
+        // Interpolate
+        const v0 = ibCurve[i-1][0], ic0 = ibCurve[i-1][1], il0 = (vcc - v0) / rc * 1000;
+        const t = (il0 - ic0) / ((icCurve - ic0) - (icLoad - il0));
+        qVce = v0 + t * (v - v0);
+        qIc = il0 + t * (icLoad - il0);
+        break;
+      }
+    }
+
+    // Determine region
+    let region = 'Active';
+    if (qVce < 0.3) region = 'Saturation';
+    else if (qIc < 0.01) region = 'Cutoff';
+
+    const pd = (qVce * qIc).toFixed(1); // mW (VCE in V, IC in mA → V×mA = mW)
+
+    // Draw
+    drawChart(containerId + '-chart', {
+      width: 520, height: 320,
+      xLabel: 'VCE (V)', yLabel: 'IC (mA)',
+      xMax: xMax, yMax: yMax,
+      series: series,
+      markers: [
+        { x: qVce, y: qIc, label: 'Q (' + qVce.toFixed(1) + 'V, ' + qIc.toFixed(1) + 'mA)', color: '#8e44ad' },
+      ],
+    });
+
+    // Update readouts
+    document.getElementById(containerId + '-qvce').textContent = qVce.toFixed(2) + 'V';
+    document.getElementById(containerId + '-qic').textContent = qIc.toFixed(2) + 'mA';
+    document.getElementById(containerId + '-region').textContent = region;
+    document.getElementById(containerId + '-region').style.color =
+      region === 'Active' ? '#27ae60' : region === 'Saturation' ? '#e67e22' : '#e74c3c';
+    document.getElementById(containerId + '-pd').textContent = pd + 'mW';
+  }
+
+  slVcc.addEventListener('input', render);
+  slRc.addEventListener('input', render);
+  slIb.addEventListener('input', render);
+  render();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// PROGRESS TRACKER — shows completion across all lessons
+// ═══════════════════════════════════════════════════════════════════════
+
+const LESSONS = [
+  { n: 1, file: '01-diodes.html', title: 'Diodes' },
+  { n: 2, file: '02-transistors.html', title: 'Transistors' },
+  { n: 3, file: '03-biasing.html', title: 'Biasing' },
+  { n: 4, file: '04-led.html', title: 'LED Basics' },
+  { n: 5, file: '05-switch.html', title: 'Switch' },
+  { n: 6, file: '06-curves.html', title: 'Curves' },
+  { n: 7, file: '07-biasing-lab.html', title: 'Bias Lab' },
+  { n: 8, file: '08-amplifier.html', title: 'Amplifier' },
+  { n: 9, file: '09-problems.html', title: 'Problems' },
+  { n: 10, file: '10-troubleshooting.html', title: 'Debug' },
+];
+
+function initProgress() {
+  // Detect current lesson from filename
+  const currentFile = location.pathname.split('/').pop();
+  const currentLesson = LESSONS.find(l => l.file === currentFile);
+
+  // Build progress bar HTML
+  const bar = document.createElement('div');
+  bar.className = 'progress-strip';
+  let done = 0;
+  let html = '<a href="index.html" class="progress-home" title="Tutorial Index">&#9776;</a>';
+  LESSONS.forEach(l => {
+    const isDone = localStorage.getItem('lesson_' + l.n + '_done') === '1';
+    if (isDone) done++;
+    const isCurrent = currentLesson && l.n === currentLesson.n;
+    const cls = isCurrent ? 'current' : isDone ? 'done' : '';
+    html += `<a href="${l.file}" class="progress-dot ${cls}" title="${l.n}. ${l.title}">${l.n}</a>`;
+  });
+  html += `<span class="progress-label">${done}/10</span>`;
+
+  // Mark complete button for current lesson
+  if (currentLesson) {
+    const isDone = localStorage.getItem('lesson_' + currentLesson.n + '_done') === '1';
+    html += `<button class="progress-mark ${isDone ? 'marked' : ''}" id="mark-done-btn">${isDone ? '\u2713 Done' : 'Mark Done'}</button>`;
+  }
+
+  bar.innerHTML = html;
+  document.body.insertBefore(bar, document.body.firstChild);
+
+  // Mark done handler
+  if (currentLesson) {
+    document.getElementById('mark-done-btn').addEventListener('click', function() {
+      const key = 'lesson_' + currentLesson.n + '_done';
+      const isDone = localStorage.getItem(key) === '1';
+      if (isDone) {
+        localStorage.removeItem(key);
+      } else {
+        localStorage.setItem(key, '1');
+      }
+      initProgress(); // rebuild
+    });
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════════════════════════════════════
 
 document.addEventListener('DOMContentLoaded', () => {
   initSolutions();
+  initTabs();
+  initProgress();
 });

@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6. Transistor Characteristics — Circuit-Draw Tutorial</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/editor.css">
+  <link rel="stylesheet" href="../shared/tutorial.css">
+</head>
+<body>
+  <main class="tutorial">
+    <h1>6. Transistor Characteristics</h1>
+    <p class="subtitle">Measure real I<sub>C</sub>-V<sub>CE</sub> and I<sub>C</sub>-V<sub>BE</sub> curves using three different methods.</p>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>1. What You'll Measure</h2>
+
+    <p>Every transistor datasheet shows two fundamental curves:</p>
+    <ul>
+      <li><strong>Output characteristics</strong>: I<sub>C</sub> vs V<sub>CE</sub> at different I<sub>B</sub> values — shows saturation, active, and Early effect regions</li>
+      <li><strong>Transfer characteristics</strong>: I<sub>C</sub> vs V<sub>BE</sub> — shows the exponential turn-on</li>
+    </ul>
+
+    <p>We provide <strong>three methods</strong> to measure these curves. Pick whichever matches your equipment:</p>
+
+    <div class="two-col">
+      <div class="chart-container">
+        <h4 style="margin:0 0 0.5rem;font-size:0.9rem">Output Characteristics (I<sub>C</sub> vs V<sub>CE</sub>)</h4>
+        <div id="chart-output"></div>
+      </div>
+      <div class="chart-container">
+        <h4 style="margin:0 0 0.5rem;font-size:0.9rem">Transfer Characteristic (I<sub>C</sub> vs V<sub>BE</sub>)</h4>
+        <div id="chart-transfer"></div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Reading the output curves:</strong>
+      <ul>
+        <li><strong>Saturation region</strong> (left): V<sub>CE</sub> &lt; 0.3V — current rises steeply. Switch territory.</li>
+        <li><strong>Active region</strong> (middle): I<sub>C</sub> nearly constant for a given I<sub>B</sub> — amplifier territory.</li>
+        <li>Each curve corresponds to a different base current I<sub>B</sub>.</li>
+      </ul>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>2. Before You Start: Safety &amp; Limits</h2>
+
+    <div class="callout callout-safety">
+      <strong>Power Dissipation</strong>
+      <p>The transistor dissipates power: <strong>P = V<sub>CE</sub> &times; I<sub>C</sub></strong>. The 2N2222A in TO-92 is rated for 500mW max. Keep V<sub>CE</sub> &times; I<sub>C</sub> &lt; 400mW to stay safe.</p>
+      <p>Example: at V<sub>CE</sub> = 10V, keep I<sub>C</sub> &lt; 40mA. If the transistor feels hot — reduce immediately.</p>
+    </div>
+
+    <div class="callout callout-safety">
+      <strong>Voltage &amp; Current Limits</strong>
+      <ul>
+        <li>Never exceed V<sub>CEO</sub> = 50V (2N2222A absolute max)</li>
+        <li>Method 1 (bench supply): set current limit to 50mA before starting</li>
+        <li>Methods 2/3 (Arduino): max 5V — safely within limits</li>
+        <li>Always use the 10&Omega; sense resistor for current measurement</li>
+      </ul>
+    </div>
+
+    <div class="callout callout-safety">
+      <strong>USB OTG Power (Method 3)</strong>
+      <p>USB OTG supplies up to 500mA. Arduino + circuit draws ~100-200mA. Some older phones limit to 100mA — if Arduino resets, use a powered USB hub.</p>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>3. Choose Your Method</h2>
+
+    <div class="tab-group" data-tab-group="method">
+      <!-- Tab bar (desktop) -->
+      <div class="tab-bar">
+        <button class="tab-btn" data-tab="method-1">Method 1: Manual Bench</button>
+        <button class="tab-btn active" data-tab="method-2">Method 2: Arduino + PC</button>
+        <button class="tab-btn" data-tab="method-3">Method 3: Arduino + Phone</button>
+      </div>
+
+      <!-- Accordion buttons (mobile) -->
+      <button class="accordion-btn" data-tab="method-1">Method 1: Manual Bench</button>
+
+      <!-- ── METHOD 1: MANUAL ──────────────────────────────────────── -->
+      <div class="tab-panel" id="method-1">
+        <h3>Manual Bench Measurement (Point-by-Point)</h3>
+        <p><strong>Equipment:</strong> Variable DC supply (0-12V), multimeter(s), 2N2222A, breadboard, 1k&Omega; pot, 100k&Omega; pot, 10&Omega; sense resistor.</p>
+
+        <div class="circuit-demo">
+          <div id="circuit-manual-tracer"></div>
+          <p class="caption">Figure 1: Manual curve tracer — two-supply configuration with pots and sense resistor</p>
+        </div>
+
+        <h4>Procedure: Output Characteristics (I<sub>C</sub> vs V<sub>CE</sub>)</h4>
+
+        <div class="step">
+          <span class="step-number">1</span>
+          <h4>Set I<sub>B</sub></h4>
+          <p>Adjust the base pot until the multimeter reads the target I<sub>B</sub>. Start with I<sub>B</sub> = 10&mu;A.</p>
+        </div>
+
+        <div class="step">
+          <span class="step-number">2</span>
+          <h4>Sweep V<sub>CE</sub></h4>
+          <p>Increase V<sub>CE</sub> in steps: 0, 0.1, 0.2, 0.5, 1, 2, 3, 5, 7, 9, 12V. At each step, record V<sub>CE</sub> and I<sub>C</sub> (= V<sub>sense</sub> / 10&Omega;).</p>
+        </div>
+
+        <div class="step">
+          <span class="step-number">3</span>
+          <h4>Repeat for multiple I<sub>B</sub> values</h4>
+          <p>I<sub>B</sub> = 10&mu;A, 20&mu;A, 50&mu;A, 100&mu;A, 200&mu;A. Each I<sub>B</sub> produces one curve.</p>
+        </div>
+
+        <h4>Recording Table</h4>
+        <table class="measurement-table">
+          <tr><th>V<sub>CE</sub> (V)</th><th>I<sub>C</sub> @ 10&mu;A</th><th>I<sub>C</sub> @ 20&mu;A</th><th>I<sub>C</sub> @ 50&mu;A</th><th>I<sub>C</sub> @ 100&mu;A</th><th>I<sub>C</sub> @ 200&mu;A</th></tr>
+          <tr><td>0.0</td><td><input></td><td><input></td><td><input></td><td><input></td><td><input></td></tr>
+          <tr><td>0.1</td><td><input></td><td><input></td><td><input></td><td><input></td><td><input></td></tr>
+          <tr><td>0.5</td><td><input></td><td><input></td><td><input></td><td><input></td><td><input></td></tr>
+          <tr><td>1.0</td><td><input></td><td><input></td><td><input></td><td><input></td><td><input></td></tr>
+          <tr><td>3.0</td><td><input></td><td><input></td><td><input></td><td><input></td><td><input></td></tr>
+          <tr><td>5.0</td><td><input></td><td><input></td><td><input></td><td><input></td><td><input></td></tr>
+          <tr><td>9.0</td><td><input></td><td><input></td><td><input></td><td><input></td><td><input></td></tr>
+          <tr><td>12.0</td><td><input></td><td><input></td><td><input></td><td><input></td><td><input></td></tr>
+        </table>
+
+        <h4>Transfer Characteristics (I<sub>C</sub> vs V<sub>BE</sub>)</h4>
+        <p>Fix V<sub>CE</sub> = 5V. Slowly increase V<sub>BE</sub> from 0V through 0.3, 0.5, 0.55, 0.6, 0.62, 0.64, 0.66, 0.68, 0.7, 0.72, 0.74V. Record I<sub>C</sub> at each step. Expect near-zero until ~0.5V, then exponential rise.</p>
+
+        <h4>What to Look For</h4>
+        <ul>
+          <li><strong>Saturation region</strong>: V<sub>CE</sub> &lt; 0.3V — all curves merge</li>
+          <li><strong>Active region</strong>: I<sub>C</sub> &asymp; constant for given I<sub>B</sub></li>
+          <li><strong>Early effect</strong>: slight upward slope in active region (V<sub>A</sub> &asymp; 100V for 2N2222)</li>
+          <li><strong>h<sub>FE</sub> variation</strong>: calculate h<sub>FE</sub> = I<sub>C</sub>/I<sub>B</sub> at each point — notice it varies</li>
+        </ul>
+
+        <h4>Troubleshooting</h4>
+        <table class="measurement-table">
+          <tr><th>Problem</th><th>Cause</th><th>Fix</th></tr>
+          <tr><td>I<sub>C</sub> jumps erratically</td><td>Pot worn or too coarse</td><td>Use 10-turn precision pot</td></tr>
+          <tr><td>Meter drifts</td><td>Autorange switching</td><td>Lock to fixed range (200mA)</td></tr>
+          <tr><td>I<sub>C</sub> much higher than expected</td><td>Transistor saturated at all V<sub>CE</sub></td><td>Reduce I<sub>B</sub>, use higher pot value</td></tr>
+          <tr><td>Different h<sub>FE</sub> than datasheet</td><td>h<sub>FE</sub> varies with I<sub>C</sub> and temperature</td><td>Normal — compare at same I<sub>C</sub> and V<sub>CE</sub></td></tr>
+        </table>
+      </div>
+
+      <!-- Accordion buttons (mobile) -->
+      <button class="accordion-btn active" data-tab="method-2">Method 2: Arduino + PC</button>
+
+      <!-- ── METHOD 2: ARDUINO + PC ────────────────────────────────── -->
+      <div class="tab-panel active" id="method-2">
+        <h3>Arduino Automated Sweep (Serial Output)</h3>
+        <p><strong>Equipment:</strong> Arduino Uno, 2N2222A, resistors (10&Omega;, 100&Omega;, 10k&Omega;), 2&times; RC filter (10k&Omega; + 10&mu;F), breadboard, USB cable.</p>
+
+        <div class="step">
+          <span class="step-number">1</span>
+          <h4>How it works</h4>
+          <ol>
+            <li>Arduino PWM pin D9 &rarr; RC low-pass filter &rarr; smooth 0-5V for V<sub>CE</sub></li>
+            <li>Second PWM pin D10 &rarr; RC filter &rarr; drives I<sub>B</sub> through 10k&Omega; base resistor</li>
+            <li>Arduino reads V<sub>CE</sub> on A1 and V across sense resistor on A0</li>
+            <li>Sweep PWM from 0 to 255, record measurements &rarr; plot</li>
+          </ol>
+        </div>
+
+        <div class="step">
+          <span class="step-number">2</span>
+          <h4>Curve tracer circuit</h4>
+          <div class="circuit-demo">
+            <div id="circuit-tracer"></div>
+            <p class="caption">Figure 2: Arduino-based transistor curve tracer</p>
+          </div>
+          <button class="bb-toggle" onclick="this.classList.toggle('active');document.getElementById('bb-tracer').style.display=this.classList.contains('active')?'block':'none'">Show Breadboard Layout</button>
+          <div class="bb-container" id="bb-tracer" style="display:none">
+            <div id="bb-tracer-diagram"></div>
+            <p class="caption">Breadboard: Q1 at center channel (col 20). RC filters on left, sense resistor below Q1.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <span class="step-number">3</span>
+          <h4>Component values</h4>
+          <table class="measurement-table">
+            <tr><th>Component</th><th>Value</th><th>Purpose</th></tr>
+            <tr><td>R1 (collector)</td><td>100&Omega;</td><td>Limits I<sub>C</sub> to max ~50mA at 5V</td></tr>
+            <tr><td>R2 (base)</td><td>10k&Omega;</td><td>Limits I<sub>B</sub>, sets base current steps</td></tr>
+            <tr><td>R3 (sense)</td><td>10&Omega;</td><td>Measures I<sub>C</sub> via voltage drop</td></tr>
+            <tr><td>C1, C2 (PWM filter)</td><td>10&mu;F</td><td>Smooth PWM to DC (fc &asymp; 1.6Hz)</td></tr>
+          </table>
+        </div>
+
+        <h4>Arduino Sketch: Output Characteristics</h4>
+        <pre>// Curve Tracer: IC vs VCE at multiple IB levels
+const int PWM_VCE = 9;    // PWM for VCE sweep
+const int PWM_IB  = 10;   // PWM for IB control
+const int PIN_VCE = A0;   // measure VCE
+const int PIN_IC  = A1;   // measure IC via sense resistor
+
+const float R_SENSE = 10.0;  // sense resistor in ohms
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(PWM_VCE, OUTPUT);
+  pinMode(PWM_IB, OUTPUT);
+}
+
+void loop() {
+  // Sweep at 3 different base current levels
+  int ib_steps[] = {10, 20, 40};  // PWM values for IB
+
+  for (int step = 0; step &lt; 3; step++) {
+    analogWrite(PWM_IB, ib_steps[step]);
+    delay(50);
+
+    Serial.print("--- IB step: ");
+    Serial.print(ib_steps[step]);
+    Serial.println(" ---");
+
+    // Sweep VCE from 0 to 5V
+    for (int pwm = 0; pwm &lt;= 255; pwm += 5) {
+      analogWrite(PWM_VCE, pwm);
+      delay(20);  // settle time
+
+      float vce = analogRead(PIN_VCE) * 5.0 / 1023.0;
+      float v_sense = analogRead(PIN_IC) * 5.0 / 1023.0;
+      float ic_mA = (v_sense / R_SENSE) * 1000.0;
+
+      // Output CSV: VCE, IC
+      Serial.print(vce, 3);
+      Serial.print(",");
+      Serial.println(ic_mA, 2);
+    }
+  }
+
+  analogWrite(PWM_VCE, 0);
+  analogWrite(PWM_IB, 0);
+  while(1);
+}</pre>
+
+        <h4>Transfer Characteristic Sketch</h4>
+        <pre>// Transfer characteristic: IC vs VBE
+void sweepTransfer() {
+  Serial.println("--- Transfer Curve ---");
+
+  for (int pwm = 0; pwm &lt;= 255; pwm += 2) {
+    analogWrite(PWM_IB, pwm);  // sweep base voltage
+    analogWrite(PWM_VCE, 200); // keep VCE constant ~4V
+    delay(30);
+
+    float vbe = analogRead(A2) * 5.0 / 1023.0; // measure VBE
+    float v_sense = analogRead(PIN_IC) * 5.0 / 1023.0;
+    float ic_mA = (v_sense / R_SENSE) * 1000.0;
+
+    Serial.print(vbe, 3);
+    Serial.print(",");
+    Serial.println(ic_mA, 2);
+  }
+
+  analogWrite(PWM_IB, 0);
+  analogWrite(PWM_VCE, 0);
+}</pre>
+
+        <div class="callout">
+          <strong>Download Arduino sketches</strong>
+          <a href="../shared/sketches/curve_tracer_output.ino" class="calc-link" download>Output Characteristics (.ino)</a>
+          <a href="../shared/sketches/curve_tracer_transfer.ino" class="calc-link" download>Transfer Characteristic (.ino)</a>
+        </div>
+
+        <div class="callout callout-tip">
+          <strong>Plotting the data</strong>
+          Copy the Serial Monitor output (CSV format) and paste into a spreadsheet, or use Python:
+          <pre style="margin-top:0.5rem">import matplotlib.pyplot as plt
+import csv, sys
+
+data = list(csv.reader(sys.stdin))
+x = [float(r[0]) for r in data if len(r)==2]
+y = [float(r[1]) for r in data if len(r)==2]
+plt.plot(x, y)
+plt.xlabel('VCE (V)')
+plt.ylabel('IC (mA)')
+plt.grid(True)
+plt.show()</pre>
+        </div>
+
+        <h4>Troubleshooting</h4>
+        <table class="measurement-table">
+          <tr><th>Problem</th><th>Cause</th><th>Fix</th></tr>
+          <tr><td>Noisy/jagged curves</td><td>RC filter not settling</td><td>Increase delay from 20ms to 100ms</td></tr>
+          <tr><td>V<sub>CE</sub> never reaches 5V</td><td>RC filter voltage drop</td><td>Use 4.7k&Omega; instead of 10k&Omega; for filter R</td></tr>
+          <tr><td>I<sub>C</sub> reads zero</td><td>Sense resistor not connected to A1</td><td>Verify: 10&Omega; emitter-side to GND, A1 at emitter</td></tr>
+          <tr><td>Data garbled</td><td>Wrong baud rate</td><td>Match 115200 in both sketch and terminal</td></tr>
+          <tr><td>Curves look flat</td><td>I<sub>B</sub> too high, saturated</td><td>Use larger base resistor (47k&Omega;)</td></tr>
+          <tr><td>ADC jumps &plusmn;5 counts</td><td>Normal for 10-bit ADC</td><td>Average 4-8 readings per point</td></tr>
+        </table>
+      </div>
+
+      <!-- Accordion buttons (mobile) -->
+      <button class="accordion-btn" data-tab="method-3">Method 3: Arduino + Phone</button>
+
+      <!-- ── METHOD 3: ANDROID PHONE ───────────────────────────────── -->
+      <div class="tab-panel" id="method-3">
+        <h3>Android Phone as Instrument</h3>
+        <p><strong>Equipment:</strong> Android phone, USB OTG cable (~$2), Arduino Uno, same circuit as Method 2.</p>
+        <p>The phone replaces the PC — it powers the Arduino via USB OTG, captures serial data, and lets you plot curves without a laptop.</p>
+
+        <h4>Why this method?</h4>
+        <ul>
+          <li>Students often have a phone but not a laptop in the lab</li>
+          <li>Portable: complete curve tracer in your pocket</li>
+          <li>Shareable: screenshot/export results instantly</li>
+        </ul>
+
+        <h4>Open-Source Android Apps</h4>
+
+        <div class="step">
+          <span class="step-number">A</span>
+          <h4>Serial USB Terminal (recommended for beginners)</h4>
+          <p>"Serial USB Terminal" by Kai Morich — free, open-source (F-Droid / Play Store).</p>
+          <ul>
+            <li>Raw serial terminal — displays Arduino's CSV text output</li>
+            <li>Set baud rate to 115200, connect Arduino via USB OTG</li>
+            <li>Save log &rarr; open in Google Sheets &rarr; create XY chart</li>
+          </ul>
+        </div>
+
+        <div class="step">
+          <span class="step-number">B</span>
+          <h4>Phyphox (real-time graphing)</h4>
+          <p>"Phyphox" by RWTH Aachen University — free, open-source. Physics lab in your pocket.</p>
+          <ul>
+            <li>Supports Bluetooth LE serial — add an HM-10 BLE module (~$3-5)</li>
+            <li>Create a custom .phyphox experiment file for real-time IC vs VCE plotting</li>
+            <li>Export: CSV, Excel, or share directly</li>
+          </ul>
+        </div>
+
+        <div class="step">
+          <span class="step-number">C</span>
+          <h4>Arduino Science Journal</h4>
+          <p>Records sensor data via USB serial. Good UI, designed for Arduino.</p>
+          <p>Limitation: plots vs time, not X-Y — need post-processing for I<sub>C</sub> vs V<sub>CE</sub>.</p>
+        </div>
+
+        <div class="step">
+          <span class="step-number">D</span>
+          <h4>Scoppy (advanced)</h4>
+          <p>Uses Raspberry Pi Pico as ADC frontend (~$4). Real oscilloscope on your phone. Beyond this tutorial but mentioned for advanced readers.</p>
+        </div>
+
+        <h4>Step-by-Step: Phone Curve Tracer</h4>
+        <ol>
+          <li><strong>Build</strong> the Method 2 circuit on a breadboard</li>
+          <li><strong>Connect</strong> Arduino to phone via USB OTG cable — phone detects "USB device connected"</li>
+          <li><strong>Open</strong> Serial USB Terminal &rarr; tap connection icon &rarr; select Arduino &rarr; set 115200 baud</li>
+          <li><strong>Run</strong>: Arduino sketch starts — data streams as CSV lines (VCE,IC,IB)</li>
+          <li><strong>Save</strong>: Menu &rarr; "Save log" to text file</li>
+          <li><strong>Plot</strong>: Open in Google Sheets, filter by IB, create XY scatter chart</li>
+        </ol>
+
+        <h4>Troubleshooting</h4>
+        <table class="measurement-table">
+          <tr><th>Problem</th><th>Cause</th><th>Fix</th></tr>
+          <tr><td>Phone doesn't detect Arduino</td><td>OTG not supported or wrong cable</td><td>Check phone supports USB OTG in settings</td></tr>
+          <tr><td>Arduino resets repeatedly</td><td>Phone can't supply enough current</td><td>Use powered USB OTG hub</td></tr>
+          <tr><td>Permission denied</td><td>Android USB permission not granted</td><td>Tap "Allow" on popup, check "always"</td></tr>
+          <tr><td>BLE not pairing (Phyphox)</td><td>HC-05 is classic BT, not BLE</td><td>Use HM-10 (BLE), default code 000000</td></tr>
+        </table>
+      </div>
+    </div><!-- end tab-group -->
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>4. Understanding the Results</h2>
+
+    <h3>Output characteristics analysis</h3>
+    <div class="chart-container">
+      <h4 style="margin:0 0 0.5rem;font-size:0.9rem">Measured Output Curves (simulated example)</h4>
+      <div id="chart-measured-output"></div>
+    </div>
+
+    <ul>
+      <li>In the <strong>active region</strong>, I<sub>C</sub> is nearly flat — the transistor acts as a constant current source</li>
+      <li>The spacing between curves is proportional to h<sub>FE</sub>: if I<sub>B</sub> doubles, I<sub>C</sub> approximately doubles</li>
+      <li>The <strong>Early effect</strong>: slight upward slope — V<sub>A</sub> &asymp; 100V for 2N2222</li>
+      <li>In <strong>saturation</strong> (V<sub>CE</sub> &lt; 0.3V), all curves converge</li>
+    </ul>
+
+    <h3>Transfer characteristic analysis</h3>
+    <div class="chart-container">
+      <h4 style="margin:0 0 0.5rem;font-size:0.9rem">Measured Transfer Curve (simulated example)</h4>
+      <div id="chart-measured-transfer"></div>
+    </div>
+
+    <p>The transfer curve shows the <strong>exponential relationship</strong>:</p>
+    <div class="formula">
+      I<sub>C</sub> = I<sub>S</sub> &times; e<sup>(V<sub>BE</sub> / V<sub>T</sub>)</sup>
+    </div>
+    <ul>
+      <li>Below V<sub>BE</sub> = 0.5V: essentially zero current</li>
+      <li>At V<sub>BE</sub> = 0.6V: current starts flowing</li>
+      <li>Above V<sub>BE</sub> = 0.7V: current increases rapidly</li>
+      <li>A 60mV increase in V<sub>BE</sub> approximately <strong>doubles</strong> I<sub>C</sub></li>
+    </ul>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>5. Compare Your Results</h2>
+
+    <p>If you used more than one method, overlay the curves to see how they compare:</p>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>Export data from each method as CSV</h4>
+      <p>Columns: V<sub>CE</sub>, I<sub>C</sub>, I<sub>B</sub></p>
+    </div>
+    <div class="step">
+      <span class="step-number">2</span>
+      <h4>Open all files in a single spreadsheet</h4>
+      <p>For each I<sub>B</sub> value (e.g., 50&mu;A), plot curves from all methods on the same chart.</p>
+    </div>
+    <div class="step">
+      <span class="step-number">3</span>
+      <h4>Analyze the differences</h4>
+    </div>
+
+    <table class="measurement-table">
+      <tr><th>Difference Observed</th><th>Why It Happens</th></tr>
+      <tr><td>Method 1 curve smoother but fewer points</td><td>Humans naturally smooth when adjusting pots</td></tr>
+      <tr><td>Method 2 shows more noise/jitter</td><td>10-bit ADC quantization (4.9mV steps), RC filter ripple</td></tr>
+      <tr><td>Method 3 slightly lower V<sub>CE</sub> max</td><td>USB OTG voltage may be 4.7V (cable drop)</td></tr>
+      <tr><td>h<sub>FE</sub> differs by 10-20%</td><td>Temperature changed between sessions, breadboard contact resistance</td></tr>
+      <tr><td>Method 1 shows wider V<sub>CE</sub> range</td><td>Bench supply goes to 12V vs Arduino's 5V</td></tr>
+    </table>
+
+    <div class="callout callout-tip">
+      <strong>What matters and what doesn't</strong>
+      Curve <strong>shapes</strong> should match (saturation knee, flat active region, relative IB spacing). Exact I<sub>C</sub> values differing by 5-10% is normal. If shapes are completely different, recheck wiring.
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>6. h<sub>FE</sub> Extraction Exercise</h2>
+
+    <p>This exercise ties your measured curves back to the <a href="../shared/datasheets/how-to-read-datasheets.html">2N2222A datasheet</a>.</p>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>Pick V<sub>CE</sub> = 5V on your output curves</h4>
+    </div>
+    <div class="step">
+      <span class="step-number">2</span>
+      <h4>Read I<sub>C</sub> at each I<sub>B</sub> and calculate h<sub>FE</sub></h4>
+    </div>
+
+    <table class="measurement-table">
+      <tr><th>I<sub>B</sub> (&mu;A)</th><th>I<sub>C</sub> (mA)</th><th>h<sub>FE</sub> = I<sub>C</sub>/I<sub>B</sub></th></tr>
+      <tr><td>10</td><td><input placeholder="?"></td><td><input placeholder="?"></td></tr>
+      <tr><td>20</td><td><input placeholder="?"></td><td><input placeholder="?"></td></tr>
+      <tr><td>50</td><td><input placeholder="?"></td><td><input placeholder="?"></td></tr>
+      <tr><td>100</td><td><input placeholder="?"></td><td><input placeholder="?"></td></tr>
+      <tr><td>200</td><td><input placeholder="?"></td><td><input placeholder="?"></td></tr>
+    </table>
+
+    <div class="step">
+      <span class="step-number">3</span>
+      <h4>Plot h<sub>FE</sub> vs I<sub>C</sub></h4>
+      <p>X-axis = I<sub>C</sub> (use log scale if possible), Y-axis = h<sub>FE</sub>.</p>
+    </div>
+    <div class="step">
+      <span class="step-number">4</span>
+      <h4>Compare with the datasheet</h4>
+      <p>The 2N2222A datasheet shows h<sub>FE</sub> = 100-300, peaking around 10-50mA.</p>
+    </div>
+
+    <div class="solution">
+      <h4>Discussion Questions</h4>
+      <button class="solution-toggle">Show Answers</button>
+      <div class="solution-body">
+        <p><strong>At what I<sub>C</sub> does h<sub>FE</sub> peak?</strong> Typically 10-50mA for 2N2222.</p>
+        <p><strong>Why does h<sub>FE</sub> drop at very low I<sub>C</sub>?</strong> Recombination current in the base dominates at low levels.</p>
+        <p><strong>Why does h<sub>FE</sub> drop at very high I<sub>C</sub>?</strong> High-level injection and base widening reduce the gain.</p>
+        <p><strong>Does your measured h<sub>FE</sub> fall within the datasheet range?</strong> It should be between 100-300 at room temperature.</p>
+      </div>
+    </div>
+
+    <div class="callout callout-warn">
+      <strong>Connecting to biasing</strong>
+      In <a href="07-biasing-lab.html">7. Biasing Lab</a>, you chose a specific h<sub>FE</sub> for bias calculations. Now you know: that h<sub>FE</sub> is only valid at a specific I<sub>C</sub>. If the Q-point changes, h<sub>FE</sub> changes, which changes the Q-point — this is why <a href="03-biasing.html">bias stability</a> matters.
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>7. Comparing Datasheet vs Measured</h2>
+
+    <table class="measurement-table">
+      <tr><th>Parameter</th><th>2N2222A Datasheet</th><th>Your Measurement</th><th>Match?</th></tr>
+      <tr><td>V<sub>BE</sub> turn-on</td><td>~0.6V</td><td><input placeholder="?"></td><td><input placeholder="Y/N" style="width:40px"></td></tr>
+      <tr><td>h<sub>FE</sub> at I<sub>C</sub>=10mA</td><td>100-300</td><td><input placeholder="?"></td><td><input placeholder="Y/N" style="width:40px"></td></tr>
+      <tr><td>V<sub>CE(sat)</sub> at I<sub>C</sub>=20mA</td><td>0.3V typ</td><td><input placeholder="?"></td><td><input placeholder="Y/N" style="width:40px"></td></tr>
+      <tr><td>Early effect visible?</td><td>Yes (slight slope)</td><td><input placeholder="?"></td><td><input placeholder="Y/N" style="width:40px"></td></tr>
+    </table>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>8. Method Comparison</h2>
+
+    <table class="measurement-table">
+      <tr><th>Aspect</th><th>Method 1: Manual</th><th>Method 2: Arduino+PC</th><th>Method 3: Arduino+Phone</th></tr>
+      <tr><td>Equipment cost</td><td>$50-200</td><td>~$15</td><td>~$15 + OTG ($2)</td></tr>
+      <tr><td>Portability</td><td>Lab only</td><td>Needs laptop</td><td>Phone + breadboard</td></tr>
+      <tr><td>Data points</td><td>50-100</td><td>1000+</td><td>1000+</td></tr>
+      <tr><td>Voltage range</td><td>0-12V</td><td>0-5V</td><td>0-5V</td></tr>
+      <tr><td>Accuracy</td><td>Highest</td><td>Medium</td><td>Medium</td></tr>
+      <tr><td>Learning depth</td><td>Deepest</td><td>High</td><td>High</td></tr>
+      <tr><td>Measurement time</td><td>30-60 min</td><td>2-3 min</td><td>2-3 min</td></tr>
+      <tr><td>Best for</td><td>Understanding fundamentals</td><td>Lab automation</td><td>Field/portable use</td></tr>
+    </table>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>9. Printable Recording Sheets</h2>
+
+    <p>Download and print these for bench use:</p>
+    <ul>
+      <li><a href="../shared/printables/output-characteristics-sheet.html">Output Characteristics Recording Sheet</a> — I<sub>C</sub> vs V<sub>CE</sub> at 5 I<sub>B</sub> values</li>
+      <li><a href="../shared/printables/transfer-characteristics-sheet.html">Transfer Characteristics Recording Sheet</a> — I<sub>C</sub> vs V<sub>BE</sub></li>
+      <li><a href="../shared/printables/hfe-extraction-sheet.html">h<sub>FE</sub> Extraction Worksheet</a> — Calculate and compare with datasheet</li>
+    </ul>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>Summary</h2>
+
+    <ul>
+      <li><strong>Output curves</strong> (I<sub>C</sub> vs V<sub>CE</sub>) show saturation, active, and Early effect regions</li>
+      <li><strong>Transfer curve</strong> (I<sub>C</sub> vs V<sub>BE</sub>) shows the exponential turn-on</li>
+      <li><strong>Three methods</strong>: manual bench, Arduino+PC, Arduino+phone — choose based on your equipment</li>
+      <li>Real measurements will be close to but not exactly matching datasheet curves</li>
+      <li>h<sub>FE</sub> varies with I<sub>C</sub>, temperature, and individual transistor</li>
+      <li>Comparing methods teaches <strong>error analysis</strong> — a crucial engineering skill</li>
+    </ul>
+
+    <h2>Quick Review</h2>
+    <div class="solution">
+      <h4>Q1: On the output characteristics, what does the flat region of each I<sub>B</sub> curve represent?</h4>
+      <button class="solution-toggle">Show Answer</button>
+      <div class="solution-body"><p>The <strong>active region</strong> — the transistor acts as a constant current source. I<sub>C</sub> is approximately constant regardless of V<sub>CE</sub> (for a given I<sub>B</sub>). The slight upward slope is the Early effect.</p></div>
+    </div>
+    <div class="solution">
+      <h4>Q2: Your Arduino curve tracer gives noisy, jagged curves. What's the most likely fix?</h4>
+      <button class="solution-toggle">Show Answer</button>
+      <div class="solution-body"><p>Increase the <strong>settle delay</strong> between steps (from 20ms to 100-200ms) so the RC filter fully smooths the PWM before the ADC reads. Also average 4-8 ADC readings per point to reduce quantization noise.</p></div>
+    </div>
+    <div class="solution">
+      <h4>Q3: You measure h<sub>FE</sub> = 180 at I<sub>C</sub> = 10mA but h<sub>FE</sub> = 90 at I<sub>C</sub> = 0.1mA. Is the transistor broken?</h4>
+      <button class="solution-toggle">Show Answer</button>
+      <div class="solution-body"><p><strong>No</strong> — this is normal. h<sub>FE</sub> drops at very low I<sub>C</sub> because recombination current dominates. It also drops at very high I<sub>C</sub> due to high-level injection. The peak is typically at 10-50mA for the 2N2222.</p></div>
+    </div>
+
+    <div class="tutorial-nav">
+      <a href="05-switch.html">&larr; 5. Transistor Switch</a>
+      <a href="07-biasing-lab.html">7. Biasing Lab &rarr;</a>
+    </div>
+  </main>
+
+  <script src="../../js/circuit-draw.js"></script>
+  <script src="../../js/circuit-auto.js"></script>
+  <script src="../../js/circuit-router.js"></script>
+  <script src="../../js/circuit-nets.js"></script>
+  <script src="../../js/circuit-editor.js"></script>
+  <script src="../shared/tutorial.js"></script>
+  <script>
+    // ═══════════════════════════════════════════════════════════════════
+    // Charts
+    // ═══════════════════════════════════════════════════════════════════
+
+    function generateOutputCurve(ib_mA, hfe, vce_max) {
+      const points = [];
+      for (let vce = 0; vce <= vce_max; vce += 0.2) {
+        let ic = vce < 0.3
+          ? ib_mA * hfe * (vce / 0.3)
+          : ib_mA * hfe * (1 + vce * 0.02);
+        points.push([vce, ic]);
+      }
+      return points;
+    }
+
+    drawChart('chart-output', {
+      width: 380, height: 280,
+      xLabel: 'VCE (V)', yLabel: 'IC (mA)',
+      xMax: 10, yMax: 50,
+      series: [
+        { label: 'IB=0.05mA', color: '#3498db', points: generateOutputCurve(0.05, 200, 10) },
+        { label: 'IB=0.1mA', color: '#2ecc71', points: generateOutputCurve(0.1, 200, 10) },
+        { label: 'IB=0.2mA', color: '#e74c3c', points: generateOutputCurve(0.2, 200, 10) },
+      ],
+    });
+
+    function generateTransferCurve() {
+      const points = [];
+      const Is = 1e-14, Vt = 0.026;
+      for (let vbe = 0; vbe <= 0.8; vbe += 0.01) {
+        const ic = Is * Math.exp(vbe / Vt) * 1000;
+        if (ic > 50) break;
+        points.push([vbe, ic]);
+      }
+      return points;
+    }
+
+    drawChart('chart-transfer', {
+      width: 380, height: 280,
+      xLabel: 'VBE (V)', yLabel: 'IC (mA)',
+      xMax: 0.8, yMax: 30,
+      series: [{ label: 'IC', color: '#e74c3c', points: generateTransferCurve() }],
+    });
+
+    // Measured output curves (with noise)
+    function addNoise(points, noise) {
+      return points.map(p => [p[0], Math.max(0, p[1] + (Math.random() - 0.5) * noise)]);
+    }
+
+    drawChart('chart-measured-output', {
+      width: 500, height: 300,
+      xLabel: 'VCE (V)', yLabel: 'IC (mA)',
+      xMax: 8, yMax: 50,
+      series: [
+        { label: 'IB=0.05mA', color: '#3498db', points: addNoise(generateOutputCurve(0.05, 180, 8), 0.5) },
+        { label: 'IB=0.1mA', color: '#2ecc71', points: addNoise(generateOutputCurve(0.1, 180, 8), 0.8) },
+        { label: 'IB=0.2mA', color: '#e74c3c', points: addNoise(generateOutputCurve(0.2, 180, 8), 1.2) },
+      ],
+      markers: [{ x: 4, y: 18, label: 'Q-point', color: '#8e44ad' }],
+    });
+
+    drawChart('chart-measured-transfer', {
+      width: 500, height: 300,
+      xLabel: 'VBE (V)', yLabel: 'IC (mA)',
+      xMax: 0.8, yMax: 30,
+      series: [{ label: 'measured', color: '#e74c3c', points: addNoise(generateTransferCurve(), 0.3) }],
+      markers: [
+        { x: 0.6, y: 0.5, label: 'turn-on', color: '#27ae60' },
+        { x: 0.7, y: 8, label: 'active', color: '#2980b9' },
+      ],
+    });
+
+    // ═══════════════════════════════════════════════════════════════════
+    // Circuit Diagrams
+    // ═══════════════════════════════════════════════════════════════════
+
+    // Method 1: Manual bench tracer
+    drawCircuit('circuit-manual-tracer', {
+      width: 500, height: 300, grid: 10,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
+      components: [
+        { id: 'V1', type: 'battery', x: 40, y: 100, label: 'Supply 1', value: '12V' },
+        { id: 'V2', type: 'battery', x: 40, y: 220, label: 'Supply 2', value: '12V' },
+        { id: 'P1', type: 'resistor', x: 120, y: 40, toX: 240, toY: 40, label: 'P1', value: '1k\u03A9 pot' },
+        { id: 'P2', type: 'resistor', x: 120, y: 150, toX: 240, toY: 150, label: 'P2', value: '100k\u03A9 pot' },
+        { id: 'Q1', type: 'npn', x: 320, y: 120, label: 'Q1', value: '2N2222' },
+        { id: 'Rs', type: 'resistor', x: 320, y: 200, toX: 320, toY: 260, label: 'Rs', value: '10\u03A9' },
+      ],
+      wires: [
+        ['V1.+', 'P1.1'],
+        ['P1.2', 'Q1.C'],
+        ['V2.+', 'P2.1'],
+        ['P2.2', 'Q1.B'],
+        ['Q1.E', 'Rs.1'],
+        ['Rs.2', 'V1.-'],
+        ['V1.-', 'V2.-'],
+      ],
+    });
+
+    // Method 2: Arduino curve tracer (same as before)
+    drawCircuit('circuit-tracer', {
+      width: 680, height: 320, grid: 10,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
+      components: [
+        { id: 'ARD', type: 'arduino', x: 120, y: 160, label: 'UNO', w: 200, h: 90 },
+        { id: 'C1', type: 'capacitor', x: 260, y: 60, toX: 310, toY: 60, label: 'C1', value: '10\u00B5F' },
+        { id: 'R1', type: 'resistor', x: 330, y: 60, toX: 420, toY: 60, label: 'R1', value: '100\u03A9' },
+        { id: 'Q1', type: 'npn', x: 500, y: 160, label: 'Q1', value: '2N2222' },
+        { id: 'C2', type: 'capacitor', x: 260, y: 130, toX: 310, toY: 130, label: 'C2', value: '10\u00B5F' },
+        { id: 'R2', type: 'resistor', x: 330, y: 130, toX: 420, toY: 130, label: 'R2', value: '10k\u03A9' },
+        { id: 'R3', type: 'resistor', x: 500, y: 240, toX: 500, toY: 290, label: 'Rs', value: '10\u03A9' },
+      ],
+      wires: [
+        ['ARD.D9', 'C1.1'],
+        ['C1.2', 'R1.1'],
+        ['R1.2', 'Q1.C'],
+        ['ARD.D10', 'C2.1'],
+        ['C2.2', 'R2.1'],
+        ['R2.2', 'Q1.B'],
+        ['Q1.E', 'R3.1'],
+        ['R3.2', 'ARD.GND'],
+      ],
+    });
+
+    // Breadboard layout: Curve tracer
+    drawBreadboard('bb-tracer-diagram', {
+      cols: 30,
+      components: [
+        { type: 'transistor', label: 'Q1 2N2222', row: 'e', col: 20 },
+        { type: 'capacitor', label: 'C1 10\u00B5F', row: 'b', col: 5, span: 5 },
+        { type: 'resistor', label: 'R1 100\u03A9', row: 'b', col: 11, span: 5 },
+        { type: 'capacitor', label: 'C2 10\u00B5F', row: 'd', col: 5, span: 5 },
+        { type: 'resistor', label: 'R2 10k\u03A9', row: 'd', col: 11, span: 5 },
+        { type: 'resistor', label: 'Rs 10\u03A9', row: 'h', col: 20, span: 5 },
+      ],
+      jumpers: [
+        { from: ['+', 5], to: ['a', 5], color: '#e67e22', label: 'D9' },
+        { from: ['+', 5], to: ['a', 5], color: '#e67e22' },
+        { from: ['a', 16], to: ['c', 22], color: '#2ecc71', label: 'to Collector' },
+        { from: ['+', 10], to: ['c', 5], color: '#9b59b6', label: 'D10' },
+        { from: ['c', 16], to: ['c', 21], color: '#f39c12', label: 'to Base' },
+        { from: ['f', 20], to: ['g', 20], color: '#333', label: 'E to Rs' },
+        { from: ['g', 25], to: ['-', 25], color: '#333', label: 'GND' },
+        { from: ['a', 22], to: ['+', 22], color: '#3498db', label: 'A1 (VCE)' },
+        { from: ['g', 20], to: ['+', 20], color: '#3498db', label: 'A0 (IC)' },
+      ],
+    });
+
+    CircuitEditor.enableInline();
+  </script>
+</body>
+</html>

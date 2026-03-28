@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3. Understanding Biasing — Circuit-Draw Tutorial</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/editor.css">
+  <link rel="stylesheet" href="../shared/tutorial.css">
+</head>
+<body>
+  <main class="tutorial">
+    <h1>3. Understanding Biasing</h1>
+    <p class="subtitle">Why bias, how to choose a method, equivalent circuit models, and stability analysis.</p>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>1. What is Biasing and Why?</h2>
+
+    <p>The <strong>DC operating point</strong> (Q-point) is the transistor's "resting state" — the values of I<sub>C</sub> and V<sub>CE</sub> with no AC signal applied.</p>
+
+    <ul>
+      <li><strong>Without bias</strong>: transistor is OFF — can't amplify anything</li>
+      <li><strong>With wrong bias</strong>: signal clips, distorts, or the transistor overheats</li>
+      <li><strong>With correct bias</strong>: Q-point sits in the center of the active region, giving maximum undistorted signal swing</li>
+    </ul>
+
+    <div class="callout callout-tip">
+      <strong>Guitar string analogy</strong>
+      Biasing a transistor is like tuning a guitar string. Too loose (cutoff) — no sound. Too tight (saturation) — buzzes and distorts. Just right — clear, full sound with room to vibrate in both directions.
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>2. The Q-Point and Signal Swing</h2>
+
+    <h3>What I<sub>CQ</sub> and V<sub>CEQ</sub> mean</h3>
+    <ul>
+      <li><strong>I<sub>CQ</sub></strong>: The DC collector current at rest — determines how much current the transistor handles at idle</li>
+      <li><strong>V<sub>CEQ</sub></strong>: The DC voltage across collector-emitter at rest — determines how much voltage headroom exists</li>
+    </ul>
+
+    <h3>Signal swing visualization</h3>
+    <div class="chart-container">
+      <h4 style="margin:0 0 0.5rem;font-size:0.9rem">Q-Point and Signal Swing on the Load Line</h4>
+      <div id="chart-load-line"></div>
+    </div>
+
+    <p>The <strong>load line</strong> connects two points: V<sub>CC</sub> on the x-axis (when I<sub>C</sub>=0) and V<sub>CC</sub>/R<sub>C</sub> on the y-axis (when V<sub>CE</sub>=0). The Q-point must lie on this line.</p>
+
+    <div class="two-col">
+      <div class="callout callout-danger">
+        <strong>Q-point too low (near cutoff)</strong>
+        Negative output peaks clip first. The transistor cuts off before it saturates.
+      </div>
+      <div class="callout callout-danger">
+        <strong>Q-point too high (near saturation)</strong>
+        Positive output peaks clip first. The transistor saturates before it cuts off.
+      </div>
+    </div>
+
+    <div class="callout callout-tip">
+      <strong>The ideal placement</strong>
+      For maximum symmetric swing, place the Q-point at the <strong>center of the load line</strong>: V<sub>CEQ</sub> &asymp; V<sub>CC</sub>/2. This gives equal room to swing toward saturation and cutoff.
+    </div>
+
+    <h3>DC + AC: The "aha" diagram</h3>
+    <div class="chart-container">
+      <h4 style="margin:0 0 0.5rem;font-size:0.9rem">DC Bias + AC Signal — Time-Domain View</h4>
+      <div id="chart-dc-ac"></div>
+    </div>
+    <p>The DC bias sets the resting level. The AC signal rides on top, swinging the collector voltage up and down around V<sub>CEQ</sub>.</p>
+
+    <h3>Try It: Interactive Load Line Simulator</h3>
+    <p>Adjust V<sub>CC</sub>, R<sub>C</sub>, and I<sub>B</sub> to see how the Q-point moves. Try to center it on the load line for maximum swing.</p>
+    <div class="sim-container" id="sim-biasing"></div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>3. BJT Biasing Methods</h2>
+
+    <h3>3a. Fixed Bias (simplest)</h3>
+    <div class="two-col">
+      <div>
+        <div class="formula">
+          I<sub>B</sub> = (V<sub>CC</sub> - V<sub>BE</sub>) / R<sub>B</sub>
+        </div>
+        <div class="formula">
+          I<sub>C</sub> = h<sub>FE</sub> &times; I<sub>B</sub> &nbsp;&nbsp;|&nbsp;&nbsp; V<sub>CE</sub> = V<sub>CC</sub> - I<sub>C</sub> &times; R<sub>C</sub>
+        </div>
+        <p><strong>Advantage:</strong> Simple — only two resistors.</p>
+        <p><strong>Fatal flaw:</strong> Q-point depends directly on h<sub>FE</sub>, which varies 3:1 between transistors of the same type. Swap transistors and your amplifier distorts.</p>
+      </div>
+      <div class="circuit-demo">
+        <div id="circuit-fixed-bias"></div>
+        <p class="caption">Fixed bias circuit</p>
+      </div>
+    </div>
+
+    <div class="solution">
+      <h4>Worked Example: Fixed Bias</h4>
+      <p>V<sub>CC</sub> = 12V, R<sub>C</sub> = 2.2k&Omega;, R<sub>B</sub> = 430k&Omega;, h<sub>FE</sub> = 200.</p>
+      <button class="solution-toggle">Show Solution</button>
+      <div class="solution-body">
+        <div class="formula">I<sub>B</sub> = (12 - 0.7) / 430k = 26.3&mu;A</div>
+        <div class="formula">I<sub>C</sub> = 200 &times; 26.3&mu;A = 5.26mA</div>
+        <div class="formula">V<sub>CE</sub> = 12 - 5.26m &times; 2.2k = 0.43V &larr; nearly saturated!</div>
+        <p>Now swap in a transistor with h<sub>FE</sub> = 100:</p>
+        <div class="formula">I<sub>C</sub> = 100 &times; 26.3&mu;A = 2.63mA &nbsp;&rarr;&nbsp; V<sub>CE</sub> = 6.2V</div>
+        <p>The Q-point shifted from 0.43V to 6.2V just by swapping transistors. This is why fixed bias is unreliable.</p>
+      </div>
+    </div>
+
+    <h3>3b. Collector Feedback Bias</h3>
+    <div class="two-col">
+      <div>
+        <p>R<sub>B</sub> connects from the <strong>collector</strong> instead of V<sub>CC</sub>. This creates negative feedback:</p>
+        <ol>
+          <li>I<sub>C</sub> increases &rarr; V<sub>RC</sub> increases &rarr; V<sub>CE</sub> decreases</li>
+          <li>V<sub>CE</sub> decreases &rarr; voltage across R<sub>B</sub> decreases &rarr; I<sub>B</sub> decreases</li>
+          <li>I<sub>B</sub> decreases &rarr; I<sub>C</sub> decreases (self-correcting loop)</li>
+        </ol>
+        <p>Better stability than fixed bias, but still depends somewhat on h<sub>FE</sub>.</p>
+      </div>
+      <div class="circuit-demo">
+        <div id="circuit-collector-fb"></div>
+        <p class="caption">Collector feedback bias</p>
+      </div>
+    </div>
+
+    <h3>3c. Voltage Divider Bias (industry standard)</h3>
+    <div class="two-col">
+      <div>
+        <p>R<sub>1</sub> and R<sub>2</sub> form a voltage divider that sets V<sub>B</sub>. R<sub>E</sub> provides strong negative feedback.</p>
+        <h4>Design rules</h4>
+        <ul>
+          <li>V<sub>E</sub> &asymp; 10% of V<sub>CC</sub> (gives room for signal swing)</li>
+          <li>Divider current I<sub>div</sub> &asymp; 10&times; I<sub>B</sub> (makes V<sub>B</sub> independent of I<sub>B</sub>)</li>
+        </ul>
+        <div class="formula">
+          V<sub>B</sub> = V<sub>CC</sub> &times; R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>)
+        </div>
+        <div class="formula">
+          I<sub>C</sub> &asymp; (V<sub>B</sub> - V<sub>BE</sub>) / R<sub>E</sub>
+        </div>
+        <p>Note: I<sub>C</sub> depends on R<sub>E</sub> and V<sub>B</sub>, <strong>not on h<sub>FE</sub></strong>. This is why it's stable.</p>
+      </div>
+      <div class="circuit-demo">
+        <div id="circuit-vd-bias"></div>
+        <p class="caption">Voltage divider bias — the industry standard</p>
+      </div>
+    </div>
+
+    <div class="solution">
+      <h4>Worked Example: Voltage Divider Bias Design</h4>
+      <p>Design a bias for: V<sub>CC</sub> = 12V, I<sub>CQ</sub> = 2mA, V<sub>CEQ</sub> = 6V, h<sub>FE</sub> = 200.</p>
+      <button class="solution-toggle">Show Solution</button>
+      <div class="solution-body">
+        <div class="step">
+          <span class="step-number">1</span>
+          <h4>Choose R<sub>E</sub></h4>
+          <div class="formula">V<sub>E</sub> = 10% &times; 12V = 1.2V &nbsp;&rarr;&nbsp; R<sub>E</sub> = V<sub>E</sub> / I<sub>C</sub> = 1.2 / 2m = 600&Omega; &rarr; use <strong>620&Omega;</strong></div>
+        </div>
+        <div class="step">
+          <span class="step-number">2</span>
+          <h4>Choose R<sub>C</sub></h4>
+          <div class="formula">V<sub>RC</sub> = V<sub>CC</sub> - V<sub>CE</sub> - V<sub>E</sub> = 12 - 6 - 1.2 = 4.8V</div>
+          <div class="formula">R<sub>C</sub> = 4.8 / 2m = 2.4k&Omega; &rarr; use <strong>2.2k&Omega;</strong></div>
+        </div>
+        <div class="step">
+          <span class="step-number">3</span>
+          <h4>Choose R<sub>1</sub> and R<sub>2</sub></h4>
+          <div class="formula">V<sub>B</sub> = V<sub>E</sub> + V<sub>BE</sub> = 1.2 + 0.7 = 1.9V</div>
+          <div class="formula">I<sub>B</sub> = I<sub>C</sub> / h<sub>FE</sub> = 2m / 200 = 10&mu;A</div>
+          <div class="formula">I<sub>div</sub> = 10 &times; I<sub>B</sub> = 100&mu;A</div>
+          <div class="formula">R<sub>2</sub> = V<sub>B</sub> / I<sub>div</sub> = 1.9 / 100&mu; = 19k&Omega; &rarr; use <strong>18k&Omega;</strong></div>
+          <div class="formula">R<sub>1</sub> = (V<sub>CC</sub> - V<sub>B</sub>) / I<sub>div</sub> = 10.1 / 100&mu; = 101k&Omega; &rarr; use <strong>100k&Omega;</strong></div>
+        </div>
+        <div class="step">
+          <span class="step-number">4</span>
+          <h4>Verify: swap h<sub>FE</sub> from 200 to 100</h4>
+          <div class="formula">V<sub>B</sub> still &asymp; 1.9V (divider is stiff)</div>
+          <div class="formula">I<sub>C</sub> &asymp; (1.9 - 0.7) / 620 = 1.94mA (barely changed!)</div>
+          <p>Compare with fixed bias where I<sub>C</sub> halved. Voltage divider bias is <strong>stable</strong>.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3>3d. Emitter Bias (Two-Supply)</h3>
+    <div class="two-col">
+      <div>
+        <p>Uses positive V<sub>CC</sub> and negative V<sub>EE</sub>. Common in lab/test environments and op-amp circuits.</p>
+        <div class="formula">
+          I<sub>C</sub> &asymp; (V<sub>EE</sub> - V<sub>BE</sub>) / R<sub>E</sub>
+        </div>
+        <p><strong>Most stable</strong> — I<sub>C</sub> is completely independent of h<sub>FE</sub>. But needs two power supplies.</p>
+      </div>
+      <div class="circuit-demo">
+        <div id="circuit-emitter-bias"></div>
+        <p class="caption">Emitter bias with two supplies</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>4. MOSFET Biasing</h2>
+
+    <p>MOSFET biasing is fundamentally different: the gate draws <strong>zero DC current</strong>. The key parameter is V<sub>GS(th)</sub> — the gate-source voltage at which the MOSFET starts conducting.</p>
+
+    <h3>For switching (digital)</h3>
+    <p>Just drive V<sub>GS</sub> well above V<sub>GS(th)</sub>. From an Arduino: V<sub>GS</sub> = 5V, V<sub>GS(th)</sub> &asymp; 2V for logic-level MOSFETs. No biasing needed — it's either fully on or fully off.</p>
+
+    <h3>For linear amplification</h3>
+    <ul>
+      <li><strong>Fixed gate voltage</strong> (voltage divider on gate): R<sub>1</sub>/R<sub>2</sub> set V<sub>GS</sub></li>
+      <li><strong>Self-bias</strong> (source resistor): V<sub>GS</sub> = V<sub>G</sub> - I<sub>D</sub> &times; R<sub>S</sub></li>
+    </ul>
+    <p>MOSFET biasing is simpler because there's no base current to worry about, but V<sub>GS(th)</sub> varies widely between devices.</p>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>5. Coupling and Bypass Capacitors</h2>
+
+    <p>Capacitors appear in every amplifier circuit. Understanding their role is critical.</p>
+
+    <h3>Coupling capacitors (C<sub>1</sub>, C<sub>2</sub>)</h3>
+    <ul>
+      <li><strong>Block DC</strong>: prevent one stage's bias from affecting the next</li>
+      <li><strong>Pass AC</strong>: signal goes through, DC is stopped</li>
+      <li>Act as a <strong>high-pass filter</strong>: X<sub>C</sub> = 1/(2&pi;fC) must be &lt;&lt; R<sub>load</sub> at the lowest signal frequency</li>
+    </ul>
+
+    <h3>Bypass capacitor (C<sub>E</sub> across R<sub>E</sub>)</h3>
+    <ul>
+      <li>At <strong>DC</strong>: R<sub>E</sub> provides negative feedback for bias stability</li>
+      <li>At <strong>AC</strong>: C<sub>E</sub> shorts R<sub>E</sub>, removing the negative feedback &rarr; gain increases</li>
+      <li><strong>Trade-off</strong>: more gain but less stability</li>
+      <li><strong>Partial bypass</strong>: put C<sub>E</sub> across only part of R<sub>E</sub> for controlled gain</li>
+    </ul>
+
+    <h3>Decoupling capacitors (on power supply)</h3>
+    <ul>
+      <li>Prevent AC signals from coupling through the power supply</li>
+      <li>Typical: 100nF ceramic + 10-100&mu;F electrolytic near each stage</li>
+    </ul>
+
+    <div class="circuit-demo">
+      <div id="circuit-ce-amp-caps"></div>
+      <p class="caption">Complete CE amplifier with coupling (C1, C2) and bypass (CE) capacitors</p>
+    </div>
+
+    <div class="callout callout-tip">
+      <strong>Choosing capacitor values</strong>
+      For a low-frequency cutoff of 20Hz into a 10k&Omega; load:
+      C = 1 / (2&pi; &times; 20 &times; 10k) &asymp; 0.8&mu;F &rarr; use <strong>1&mu;F</strong> or larger.
+      This is used in <a href="08-amplifier.html">8. CE Amplifier</a>.
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>6. Equivalent Circuits and Models</h2>
+
+    <h3>6a. Why we need models</h3>
+    <p>Real transistors are complex — nonlinear, temperature-dependent, with parasitic capacitances. Models simplify analysis by replacing the transistor with simple circuit elements.</p>
+    <p>Think of it like a <strong>map vs satellite photo</strong>: the map is simpler but more useful for navigation.</p>
+
+    <h3>6b. Large Signal (DC) Model</h3>
+    <p><strong>Purpose:</strong> Calculate the DC bias point (Q-point).</p>
+    <p>Replace the BJT with:</p>
+    <ul>
+      <li>V<sub>BE</sub> = <strong>0.7V</strong> voltage source (base-emitter junction)</li>
+      <li>I<sub>C</sub> = h<sub>FE</sub> &times; I<sub>B</sub> (collector current controlled by base current)</li>
+      <li>V<sub>CE(sat)</sub> = 0.2V when saturated</li>
+    </ul>
+
+    <div class="circuit-demo">
+      <div id="circuit-dc-model"></div>
+      <p class="caption">DC model: VBE = 0.7V source, IC = hFE &times; IB current source</p>
+    </div>
+
+    <h3>6c. Small Signal (AC) Models</h3>
+    <p><strong>Purpose:</strong> Calculate voltage gain, input/output impedance, frequency response.</p>
+    <p><strong>When:</strong> AFTER the bias point is established. At the Q-point, the transistor's nonlinear behavior can be approximated as <strong>linear</strong> for small signals.</p>
+    <p>Key parameter:</p>
+    <div class="formula">
+      r<sub>e</sub> = V<sub>T</sub> / I<sub>CQ</sub> = 26mV / I<sub>CQ</sub>
+    </div>
+
+    <h4>Hybrid-Pi Model (most common)</h4>
+    <p>r<sub>&pi;</sub> between B-E, g<sub>m</sub>&times;v<sub>be</sub> current source between C-E.</p>
+    <table class="measurement-table">
+      <tr><th>Parameter</th><th>Formula</th><th>Meaning</th></tr>
+      <tr><td>r<sub>&pi;</sub></td><td>&beta; &times; r<sub>e</sub></td><td>Input resistance looking into base</td></tr>
+      <tr><td>g<sub>m</sub></td><td>I<sub>CQ</sub> / V<sub>T</sub></td><td>Transconductance — how much I<sub>C</sub> changes per volt of V<sub>BE</sub></td></tr>
+      <tr><td>r<sub>o</sub></td><td>V<sub>A</sub> / I<sub>CQ</sub></td><td>Output resistance (Early effect, often ignored)</td></tr>
+    </table>
+    <p><strong>When to use:</strong> Most amplifier analysis. The textbook standard.</p>
+
+    <h4>T-Model (r<sub>e</sub> model)</h4>
+    <p>r<sub>e</sub> in the emitter leg, &alpha;&times;i<sub>e</sub> current source.</p>
+    <table class="measurement-table">
+      <tr><th>Parameter</th><th>Formula</th><th>Meaning</th></tr>
+      <tr><td>r<sub>e</sub></td><td>V<sub>T</sub> / I<sub>CQ</sub></td><td>Emitter dynamic resistance</td></tr>
+      <tr><td>&alpha;</td><td>&beta; / (&beta;+1) &asymp; 1</td><td>Current transfer ratio</td></tr>
+    </table>
+    <p><strong>When to use:</strong> Emitter follower analysis, common base, circuits where the emitter is the key node.</p>
+
+    <h4>Which model when?</h4>
+    <table class="measurement-table">
+      <tr><th>Situation</th><th>Best Model</th><th>Why</th></tr>
+      <tr><td>Finding Q-point</td><td>Large signal (DC)</td><td>Only DC matters for bias</td></tr>
+      <tr><td>CE amplifier gain</td><td>Hybrid-pi</td><td>Base current is the natural input</td></tr>
+      <tr><td>Emitter follower gain</td><td>T-model</td><td>Emitter current is the natural variable</td></tr>
+      <tr><td>Common base gain</td><td>T-model</td><td>Emitter is the input node</td></tr>
+      <tr><td>Input impedance</td><td>Hybrid-pi</td><td>r<sub>&pi;</sub> directly gives it</td></tr>
+      <tr><td>SPICE simulation</td><td>Neither</td><td>SPICE uses full nonlinear model</td></tr>
+    </table>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>7. Worked Examples</h2>
+
+    <div class="solution">
+      <h4>Example 1: CE Amplifier Gain (Hybrid-Pi)</h4>
+      <p>Calculate the voltage gain of a CE amplifier with R<sub>C</sub> = 2.2k&Omega;, R<sub>E</sub> = 620&Omega; (bypassed), I<sub>CQ</sub> = 2mA, &beta; = 200.</p>
+      <button class="solution-toggle">Show Solution</button>
+      <div class="solution-body">
+        <div class="formula">r<sub>e</sub> = 26mV / 2mA = 13&Omega;</div>
+        <div class="formula">r<sub>&pi;</sub> = &beta; &times; r<sub>e</sub> = 200 &times; 13 = 2.6k&Omega;</div>
+        <div class="formula">g<sub>m</sub> = I<sub>CQ</sub> / V<sub>T</sub> = 2m / 26m = 76.9 mA/V</div>
+        <p><strong>With C<sub>E</sub> (R<sub>E</sub> bypassed):</strong></p>
+        <div class="formula">A<sub>v</sub> = -g<sub>m</sub> &times; R<sub>C</sub> = -76.9m &times; 2.2k = <strong>-169</strong></div>
+        <p>The minus sign means the output is inverted. Gain = 169 (about 45dB).</p>
+        <p><strong>Without C<sub>E</sub>:</strong></p>
+        <div class="formula">A<sub>v</sub> = -R<sub>C</sub> / (r<sub>e</sub> + R<sub>E</sub>) = -2200 / (13 + 620) = <strong>-3.5</strong></div>
+        <p>R<sub>E</sub> dramatically reduces gain but stabilizes it. This is the gain-stability trade-off.</p>
+      </div>
+    </div>
+
+    <div class="solution">
+      <h4>Example 2: Same Circuit with T-Model</h4>
+      <p>Prove the T-model gives the same answer for the bypassed case.</p>
+      <button class="solution-toggle">Show Solution</button>
+      <div class="solution-body">
+        <div class="formula">r<sub>e</sub> = 26mV / 2mA = 13&Omega;</div>
+        <p>In the T-model, the voltage gain of a CE amplifier with bypassed R<sub>E</sub> is:</p>
+        <div class="formula">A<sub>v</sub> = -R<sub>C</sub> / r<sub>e</sub> = -2200 / 13 = <strong>-169</strong></div>
+        <p>Identical answer. Both models are equivalent — they're just different ways of looking at the same transistor.</p>
+      </div>
+    </div>
+
+    <div class="solution">
+      <h4>Example 3: Stability Comparison</h4>
+      <p>Compare fixed bias vs voltage divider when h<sub>FE</sub> changes from 200 to 100. V<sub>CC</sub> = 12V, target I<sub>CQ</sub> = 2mA.</p>
+      <button class="solution-toggle">Show Solution</button>
+      <div class="solution-body">
+        <p><strong>Fixed bias</strong> (R<sub>B</sub> = 565k&Omega;, R<sub>C</sub> = 2.2k&Omega;):</p>
+        <div class="formula">h<sub>FE</sub>=200: I<sub>C</sub> = 200 &times; 20&mu;A = 4mA, V<sub>CE</sub> = 3.2V</div>
+        <div class="formula">h<sub>FE</sub>=100: I<sub>C</sub> = 100 &times; 20&mu;A = 2mA, V<sub>CE</sub> = 7.6V</div>
+        <p>Q-point shifted by &Delta;V<sub>CE</sub> = <strong>4.4V</strong>!</p>
+        <p><strong>Voltage divider bias</strong> (R<sub>1</sub>=100k, R<sub>2</sub>=18k, R<sub>C</sub>=2.2k, R<sub>E</sub>=620&Omega;):</p>
+        <div class="formula">V<sub>B</sub> = 12 &times; 18k / (100k + 18k) = 1.83V (fixed by divider)</div>
+        <div class="formula">h<sub>FE</sub>=200: I<sub>C</sub> = (1.83 - 0.7) / 620 = 1.82mA</div>
+        <div class="formula">h<sub>FE</sub>=100: I<sub>C</sub> = (1.83 - 0.7) / 620 = 1.82mA (same!)</div>
+        <p>Q-point shifted by &Delta;V<sub>CE</sub> &lt; <strong>0.1V</strong>. That's the power of negative feedback via R<sub>E</sub>.</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>8. Stability Deep Dive</h2>
+
+    <h3>Thermal runaway</h3>
+    <p>A dangerous positive feedback loop:</p>
+    <ol>
+      <li>Temperature rises &rarr; I<sub>C</sub> increases (V<sub>BE</sub> drops ~2mV/&deg;C)</li>
+      <li>More I<sub>C</sub> &rarr; more power dissipation (P = V<sub>CE</sub> &times; I<sub>C</sub>)</li>
+      <li>More power &rarr; temperature rises further</li>
+      <li>Loop continues until the transistor is destroyed</li>
+    </ol>
+
+    <h3>How R<sub>E</sub> prevents thermal runaway</h3>
+    <ol>
+      <li>I<sub>C</sub> tries to increase &rarr; V<sub>E</sub> = I<sub>C</sub> &times; R<sub>E</sub> increases</li>
+      <li>V<sub>E</sub> increases &rarr; V<sub>BE</sub> = V<sub>B</sub> - V<sub>E</sub> decreases</li>
+      <li>V<sub>BE</sub> decreases &rarr; I<sub>B</sub> decreases &rarr; I<sub>C</sub> decreases</li>
+      <li><strong>Negative feedback breaks the loop</strong></li>
+    </ol>
+
+    <h3>Safe operating area (SOA)</h3>
+    <p>The datasheet's SOA curve shows the maximum safe combination of V<sub>CE</sub> and I<sub>C</sub>. Stay inside it.</p>
+
+    <h3>Thermal design basics</h3>
+    <table class="measurement-table">
+      <tr><th>Parameter</th><th>Symbol</th><th>Meaning</th></tr>
+      <tr><td>Junction temperature</td><td>T<sub>J</sub></td><td>Temperature inside the silicon (max 150&deg;C typical)</td></tr>
+      <tr><td>Thermal resistance</td><td>&theta;<sub>JA</sub></td><td>Junction-to-ambient, &deg;C per watt dissipated</td></tr>
+      <tr><td>Heat sink</td><td>&theta;<sub>SA</sub></td><td>Reduces thermal resistance, allows more power</td></tr>
+    </table>
+    <div class="formula">
+      T<sub>J</sub> = T<sub>ambient</sub> + P<sub>D</sub> &times; &theta;<sub>JA</sub>
+    </div>
+
+    <div class="callout callout-warn">
+      <strong>Rule of thumb</strong>
+      If P<sub>D</sub> &gt; 250mW for a TO-92 package, you need thermal attention: use a heat sink, choose a larger package (TO-220), or redesign to reduce power.
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>Quick Review</h2>
+    <div class="solution">
+      <h4>Q1: Why is fixed bias unreliable for production circuits?</h4>
+      <button class="solution-toggle">Show Answer</button>
+      <div class="solution-body"><p>The Q-point depends directly on h<sub>FE</sub>, which varies 3:1 between transistors of the same type. Swap transistors and the bias point shifts dramatically. Voltage divider bias fixes this by making I<sub>C</sub> depend on R<sub>E</sub> and V<sub>B</sub>, not h<sub>FE</sub>.</p></div>
+    </div>
+    <div class="solution">
+      <h4>Q2: Calculate r<sub>e</sub> for a transistor biased at I<sub>CQ</sub> = 5mA.</h4>
+      <button class="solution-toggle">Show Answer</button>
+      <div class="solution-body"><p>r<sub>e</sub> = V<sub>T</sub> / I<sub>CQ</sub> = 26mV / 5mA = <strong>5.2&Omega;</strong>. This is the dynamic emitter resistance used in both the hybrid-pi and T small-signal models.</p></div>
+    </div>
+    <div class="solution">
+      <h4>Q3: What does the bypass capacitor C<sub>E</sub> do, and what is the trade-off?</h4>
+      <button class="solution-toggle">Show Answer</button>
+      <div class="solution-body"><p>C<sub>E</sub> shorts R<sub>E</sub> at AC frequencies, removing the negative feedback. This <strong>increases voltage gain</strong> dramatically (from ~3-5 to ~100+). The trade-off: without the AC feedback from R<sub>E</sub>, gain becomes more sensitive to transistor variations and temperature.</p></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>Summary</h2>
+
+    <ul>
+      <li><strong>Biasing</strong> sets the DC operating point (Q-point) in the active region</li>
+      <li><strong>Voltage divider bias</strong> is the industry standard — stable, predictable, simple design rules</li>
+      <li>R<sub>E</sub> provides <strong>negative feedback</strong> that stabilizes the Q-point and prevents thermal runaway</li>
+      <li>Use the <strong>DC model</strong> to find the Q-point, then <strong>hybrid-pi or T-model</strong> for AC gain</li>
+      <li><strong>Coupling capacitors</strong> pass AC and block DC between stages</li>
+      <li><strong>Bypass capacitors</strong> increase AC gain at the cost of stability</li>
+    </ul>
+
+    <div class="callout callout-tip">
+      <strong>Hands-on verification</strong>
+      <a href="07-biasing-lab.html">7. Biasing Lab</a> lets you build and measure fixed and voltage divider bias circuits with Arduino. If you haven't measured your transistor's characteristics yet, start with <a href="06-curves.html">6. Curves</a>.
+    </div>
+
+    <div class="tutorial-nav">
+      <a href="02-transistors.html">&larr; 2. Understanding Transistors</a>
+      <a href="04-led.html">4. LED Basics &rarr;</a>
+    </div>
+  </main>
+
+  <script src="../../js/circuit-draw.js"></script>
+  <script src="../../js/circuit-auto.js"></script>
+  <script src="../../js/circuit-router.js"></script>
+  <script src="../../js/circuit-nets.js"></script>
+  <script src="../../js/circuit-editor.js"></script>
+  <script src="../shared/tutorial.js"></script>
+  <script>
+    // ═══════════════════════════════════════════════════════════════════
+    // Charts
+    // ═══════════════════════════════════════════════════════════════════
+
+    // Load line with Q-point
+    (function() {
+      const Vcc = 12, Rc = 2200;
+      const loadLine = [];
+      for (let v = 0; v <= Vcc; v += 0.5) {
+        loadLine.push([v, (Vcc - v) / Rc * 1000]); // mA
+      }
+      // IB curves
+      function ibCurve(ib_mA, hfe) {
+        const pts = [];
+        for (let v = 0; v <= 12; v += 0.2) {
+          let ic = v < 0.3 ? ib_mA * hfe * (v / 0.3) : ib_mA * hfe * (1 + v * 0.01);
+          pts.push([v, ic]);
+        }
+        return pts;
+      }
+      drawChart('chart-load-line', {
+        width: 520, height: 320,
+        xLabel: 'VCE (V)', yLabel: 'IC (mA)',
+        xMax: 14, yMax: 6,
+        series: [
+          { label: 'Load line', color: '#2c3e50', points: loadLine },
+          { label: 'IB=10uA', color: '#3498db', points: ibCurve(0.01, 200) },
+          { label: 'IB=15uA', color: '#2ecc71', points: ibCurve(0.015, 200) },
+          { label: 'IB=20uA', color: '#e74c3c', points: ibCurve(0.02, 200) },
+        ],
+        markers: [
+          { x: 6, y: 2.7, label: 'Q-point', color: '#8e44ad' },
+        ],
+      });
+    })();
+
+    // DC + AC time-domain view
+    (function() {
+      const dc = [], ac = [];
+      for (let t = 0; t <= 5; t += 0.05) {
+        dc.push([t, 6]);
+        ac.push([t, 6 - 2.5 * Math.sin(2 * Math.PI * t)]);
+      }
+      drawChart('chart-dc-ac', {
+        width: 500, height: 250,
+        xLabel: 'Time (ms)', yLabel: 'VCE (V)',
+        xMax: 5, yMax: 12,
+        series: [
+          { label: 'DC bias', color: '#95a5a6', points: dc },
+          { label: 'VCE (DC+AC)', color: '#e74c3c', points: ac },
+        ],
+      });
+    })();
+
+    // ═══════════════════════════════════════════════════════════════════
+    // Circuit Diagrams
+    // ═══════════════════════════════════════════════════════════════════
+
+    // Fixed bias
+    drawCircuit('circuit-fixed-bias', {
+      width: 350, height: 280, grid: 10,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
+      components: [
+        { id: 'V1', type: 'battery', x: 40, y: 140, label: 'VCC', value: '12V' },
+        { id: 'RB', type: 'resistor', x: 80, y: 40, toX: 160, toY: 40, label: 'RB', value: '430k\u03A9' },
+        { id: 'RC', type: 'resistor', x: 240, y: 40, toX: 240, toY: 110, label: 'RC', value: '2.2k\u03A9' },
+        { id: 'Q1', type: 'npn', x: 240, y: 170, label: 'Q1', value: '2N2222' },
+      ],
+      wires: [
+        ['V1.+', 'RB.1'],
+        ['RB.2', 'Q1.B'],
+        ['V1.+', 'RC.1'],
+        ['RC.2', 'Q1.C'],
+        ['Q1.E', 'V1.-'],
+      ],
+    });
+
+    // Collector feedback bias
+    drawCircuit('circuit-collector-fb', {
+      width: 350, height: 280, grid: 10,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
+      components: [
+        { id: 'V1', type: 'battery', x: 40, y: 140, label: 'VCC', value: '12V' },
+        { id: 'RC', type: 'resistor', x: 240, y: 40, toX: 240, toY: 110, label: 'RC', value: '2.2k\u03A9' },
+        { id: 'RB', type: 'resistor', x: 140, y: 120, toX: 200, toY: 120, label: 'RB', value: '270k\u03A9' },
+        { id: 'Q1', type: 'npn', x: 240, y: 170, label: 'Q1', value: '2N2222' },
+      ],
+      wires: [
+        ['V1.+', 'RC.1'],
+        ['RC.2', 'Q1.C'],
+        ['RC.2', 'RB.1'],
+        ['RB.2', 'Q1.B'],
+        ['Q1.E', 'V1.-'],
+      ],
+    });
+
+    // Voltage divider bias
+    drawCircuit('circuit-vd-bias', {
+      width: 400, height: 320, grid: 10,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
+      components: [
+        { id: 'V1', type: 'battery', x: 40, y: 160, label: 'VCC', value: '12V' },
+        { id: 'R1', type: 'resistor', x: 120, y: 30, toX: 120, toY: 100, label: 'R1', value: '100k\u03A9' },
+        { id: 'R2', type: 'resistor', x: 120, y: 160, toX: 120, toY: 230, label: 'R2', value: '18k\u03A9' },
+        { id: 'RC', type: 'resistor', x: 260, y: 30, toX: 260, toY: 100, label: 'RC', value: '2.2k\u03A9' },
+        { id: 'RE', type: 'resistor', x: 260, y: 230, toX: 260, toY: 280, label: 'RE', value: '620\u03A9' },
+        { id: 'Q1', type: 'npn', x: 260, y: 165, label: 'Q1', value: '2N2222' },
+      ],
+      wires: [
+        ['V1.+', 'R1.1'],
+        ['R1.2', 'R2.1'],
+        ['R2.2', 'V1.-'],
+        ['R1.2', 'Q1.B'],
+        ['V1.+', 'RC.1'],
+        ['RC.2', 'Q1.C'],
+        ['Q1.E', 'RE.1'],
+        ['RE.2', 'V1.-'],
+      ],
+    });
+
+    // Emitter bias (two-supply)
+    drawCircuit('circuit-emitter-bias', {
+      width: 350, height: 300, grid: 10,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
+      components: [
+        { id: 'Vcc', type: 'battery', x: 40, y: 80, label: 'VCC', value: '12V' },
+        { id: 'Vee', type: 'battery', x: 40, y: 220, label: 'VEE', value: '12V' },
+        { id: 'RC', type: 'resistor', x: 220, y: 30, toX: 220, toY: 100, label: 'RC', value: '2.2k\u03A9' },
+        { id: 'RE', type: 'resistor', x: 220, y: 210, toX: 220, toY: 270, label: 'RE', value: '5.6k\u03A9' },
+        { id: 'Q1', type: 'npn', x: 220, y: 155, label: 'Q1', value: '2N2222' },
+      ],
+      wires: [
+        ['Vcc.+', 'RC.1'],
+        ['RC.2', 'Q1.C'],
+        ['Q1.E', 'RE.1'],
+        ['RE.2', 'Vee.+'],
+        ['Vcc.-', 'Vee.-'],
+      ],
+    });
+
+    // CE amplifier with capacitors
+    drawCircuit('circuit-ce-amp-caps', {
+      width: 500, height: 340, grid: 10,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
+      components: [
+        { id: 'V1', type: 'battery', x: 40, y: 170, label: 'VCC', value: '12V' },
+        { id: 'R1', type: 'resistor', x: 140, y: 30, toX: 140, toY: 100, label: 'R1', value: '100k\u03A9' },
+        { id: 'R2', type: 'resistor', x: 140, y: 170, toX: 140, toY: 240, label: 'R2', value: '18k\u03A9' },
+        { id: 'RC', type: 'resistor', x: 280, y: 30, toX: 280, toY: 100, label: 'RC', value: '2.2k\u03A9' },
+        { id: 'RE', type: 'resistor', x: 280, y: 240, toX: 280, toY: 300, label: 'RE', value: '620\u03A9' },
+        { id: 'Q1', type: 'npn', x: 280, y: 170, label: 'Q1', value: '2N2222' },
+        { id: 'C1', type: 'capacitor', x: 60, y: 130, toX: 110, toY: 130, label: 'C1', value: '10\u00B5F' },
+        { id: 'C2', type: 'capacitor', x: 340, y: 110, toX: 400, toY: 110, label: 'C2', value: '10\u00B5F' },
+        { id: 'CE', type: 'capacitor', x: 350, y: 240, toX: 350, toY: 300, label: 'CE', value: '100\u00B5F' },
+      ],
+      wires: [
+        ['V1.+', 'R1.1'],
+        ['R1.2', 'R2.1'],
+        ['R2.2', 'V1.-'],
+        ['C1.2', 'R1.2'],
+        ['C1.2', 'Q1.B'],
+        ['V1.+', 'RC.1'],
+        ['RC.2', 'Q1.C'],
+        ['RC.2', 'C2.1'],
+        ['Q1.E', 'RE.1'],
+        ['RE.2', 'V1.-'],
+        ['Q1.E', 'CE.1'],
+        ['CE.2', 'V1.-'],
+      ],
+    });
+
+    // DC model (simplified: two parallel branches from VCC)
+    drawCircuit('circuit-dc-model', {
+      width: 400, height: 240, grid: 10,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
+      components: [
+        { id: 'V1', type: 'battery', x: 40, y: 120, label: 'VCC', value: '12V' },
+        { id: 'R1', type: 'resistor', x: 100, y: 30, toX: 180, toY: 30, label: 'RB' },
+        { id: 'Vbe', type: 'battery', x: 240, y: 120, label: 'VBE', value: '0.7V' },
+        { id: 'R2', type: 'resistor', x: 300, y: 30, toX: 300, toY: 100, label: 'RC' },
+      ],
+      wires: [
+        ['V1.+', 'R1.1'],
+        ['R1.2', 'Vbe.+'],
+        ['Vbe.-', 'V1.-'],
+        ['V1.+', 'R2.1'],
+        ['R2.2', 'V1.-'],
+      ],
+    });
+
+    CircuitEditor.enableInline();
+
+    // Interactive simulator
+    createSimulator('sim-biasing', {
+      vcc: 12, rc: 2200, hfe: 200,
+      ibSteps: [0.005, 0.01, 0.015, 0.02, 0.03, 0.05],
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transfer Characteristics Recording Sheet</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; padding: 1.5rem; max-width: 800px; margin: 0 auto; color: #222; }
+    h1 { font-size: 1.3rem; margin-bottom: 0.3rem; }
+    .subtitle { font-size: 0.85rem; color: #666; margin-bottom: 1rem; }
+    .info-row { display: flex; gap: 1.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .info-field { flex: 1; min-width: 150px; }
+    .info-field label { font-size: 0.75rem; color: #888; text-transform: uppercase; display: block; margin-bottom: 2px; }
+    .info-field .line { border-bottom: 1px solid #999; min-height: 1.5rem; padding: 2px 4px; font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; font-size: 0.85rem; }
+    th { background: #f0f0f0; padding: 6px 8px; border: 1px solid #ccc; text-align: center; font-size: 0.75rem; text-transform: uppercase; }
+    td { padding: 8px; border: 1px solid #ccc; text-align: center; }
+    td.label-col { text-align: right; font-weight: 600; background: #fafafa; width: 100px; }
+    .notes { margin-top: 1rem; }
+    .notes h3 { font-size: 0.85rem; margin-bottom: 0.3rem; }
+    .notes-area { border: 1px solid #ccc; min-height: 100px; padding: 8px; border-radius: 4px; font-size: 0.85rem; }
+    .condition { background: #f8f8f8; border: 1px solid #ddd; padding: 0.5rem; border-radius: 4px; margin-bottom: 0.5rem; font-size: 0.85rem; }
+    @media print { body { padding: 0.5cm; } .info-field .line { border-bottom: 1px solid #000; } }
+  </style>
+</head>
+<body>
+  <h1>Transfer Characteristics Recording Sheet</h1>
+  <p class="subtitle">I<sub>C</sub> vs V<sub>BE</sub> &mdash; Circuitpedia Transistor Experiment</p>
+
+  <div class="info-row">
+    <div class="info-field"><label>Student Name</label><div class="line" contenteditable></div></div>
+    <div class="info-field"><label>Date</label><div class="line" contenteditable></div></div>
+    <div class="info-field"><label>Transistor Part #</label><div class="line" contenteditable>2N2222A</div></div>
+    <div class="info-field"><label>Ambient Temp</label><div class="line" contenteditable>25&deg;C</div></div>
+  </div>
+
+  <div class="condition">
+    <strong>Test condition:</strong> V<sub>CE</sub> held constant at <span contenteditable style="border-bottom:1px solid #999;padding:0 4px">5.0</span> V
+  </div>
+
+  <table>
+    <tr>
+      <th>V<sub>BE</sub> (V)</th>
+      <th>I<sub>C</sub> (mA)</th>
+      <th>Notes</th>
+    </tr>
+    <tr><td class="label-col">0.00</td><td></td><td></td></tr>
+    <tr><td class="label-col">0.30</td><td></td><td></td></tr>
+    <tr><td class="label-col">0.40</td><td></td><td></td></tr>
+    <tr><td class="label-col">0.50</td><td></td><td></td></tr>
+    <tr><td class="label-col">0.55</td><td></td><td></td></tr>
+    <tr><td class="label-col">0.58</td><td></td><td></td></tr>
+    <tr><td class="label-col">0.60</td><td></td><td></td></tr>
+    <tr><td class="label-col">0.62</td><td></td><td></td></tr>
+    <tr><td class="label-col">0.64</td><td></td><td></td></tr>
+    <tr><td class="label-col">0.66</td><td></td><td></td></tr>
+    <tr><td class="label-col">0.68</td><td></td><td></td></tr>
+    <tr><td class="label-col">0.70</td><td></td><td></td></tr>
+    <tr><td class="label-col">0.72</td><td></td><td></td></tr>
+    <tr><td class="label-col">0.74</td><td></td><td></td></tr>
+    <tr><td class="label-col">0.76</td><td></td><td></td></tr>
+  </table>
+
+  <div class="notes">
+    <h3>Observations &amp; Notes</h3>
+    <div class="notes-area" contenteditable>
+      Expected: near-zero current until ~0.5V, then exponential rise. A 60mV increase in VBE should approximately double IC.
+    </div>
+  </div>
+</body>
+</html>

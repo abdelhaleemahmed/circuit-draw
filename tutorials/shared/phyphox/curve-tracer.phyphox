@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Phyphox Experiment: Transistor Curve Tracer
+  Tutorial: Lesson 6 - Transistor Characteristics (Method 3)
+
+  Hardware: Arduino + HM-10 BLE module sending CSV data
+  Data format from Arduino: "VCE,IC\n" (volts, milliamps)
+
+  Setup:
+    1. Connect HM-10 TX to Arduino TX (or SoftwareSerial)
+    2. Upload curve_tracer_output.ino sketch
+    3. Open this experiment in Phyphox
+    4. Connect to HM-10 BLE device
+    5. Data plots automatically as curves are swept
+
+  Note: HM-10 module defaults to 9600 baud. Modify Arduino sketch
+  to use 9600 instead of 115200 when using BLE, or configure HM-10
+  for 115200 with AT+BAUD4 command.
+-->
+<phyphox version="1.14">
+  <title>Transistor Curve Tracer</title>
+  <category>Circuitpedia</category>
+  <description>
+    Plot transistor output characteristics (IC vs VCE) in real-time
+    from an Arduino curve tracer via Bluetooth LE.
+
+    Connect an HM-10 BLE module to your Arduino running the
+    curve_tracer_output.ino sketch.
+  </description>
+  <icon>ic_tracer</icon>
+
+  <!-- BLE input: read CSV lines from HM-10 -->
+  <bluetooth>
+    <output char="FFE1" conversion="string" id="ble_raw">
+      <!-- HM-10 uses service FFE0, characteristic FFE1 -->
+    </output>
+  </bluetooth>
+
+  <!-- Data containers -->
+  <data-containers>
+    <container size="2000" init="">vce</container>
+    <container size="2000" init="">ic</container>
+    <container size="2000" init="">timestamp</container>
+    <container size="1" init="">latest_vce</container>
+    <container size="1" init="">latest_ic</container>
+    <container size="1" init="">point_count</container>
+  </data-containers>
+
+  <!-- Parse CSV: split "VCE,IC" into two values -->
+  <analysis>
+    <!-- Extract numbers from BLE string -->
+    <match>
+      <input>ble_raw</input>
+      <output clear="false">latest_vce</output>
+      <output clear="false">latest_ic</output>
+      <pattern>([0-9.]+),([0-9.]+)</pattern>
+    </match>
+
+    <!-- Append to history buffers -->
+    <append>
+      <input>latest_vce</input>
+      <output clear="false">vce</output>
+    </append>
+    <append>
+      <input>latest_ic</input>
+      <output clear="false">ic</output>
+    </append>
+
+    <!-- Count data points -->
+    <count>
+      <input>vce</input>
+      <output>point_count</output>
+    </count>
+  </analysis>
+
+  <!-- Views -->
+  <views>
+    <view label="Output Characteristics">
+      <graph label="IC vs VCE" labelX="VCE (V)" labelY="IC (mA)"
+             unitX="V" unitY="mA"
+             xPrecision="2" yPrecision="1"
+             style="dots"
+             partialUpdate="true">
+        <input axis="x">vce</input>
+        <input axis="y">ic</input>
+      </graph>
+      <value label="Data Points" size="1" precision="0">
+        <input>point_count</input>
+      </value>
+      <value label="Latest VCE" size="1" precision="3" unit="V">
+        <input>latest_vce</input>
+      </value>
+      <value label="Latest IC" size="1" precision="2" unit="mA">
+        <input>latest_ic</input>
+      </value>
+    </view>
+
+    <view label="Raw Data">
+      <graph label="VCE over time" labelX="Point #" labelY="VCE (V)"
+             unitY="V" partialUpdate="true">
+        <input axis="y">vce</input>
+      </graph>
+      <graph label="IC over time" labelX="Point #" labelY="IC (mA)"
+             unitY="mA" partialUpdate="true">
+        <input axis="y">ic</input>
+      </graph>
+    </view>
+  </views>
+
+  <export>
+    <set name="Curve Data">
+      <data name="VCE (V)">vce</data>
+      <data name="IC (mA)">ic</data>
+    </set>
+  </export>
+</phyphox>

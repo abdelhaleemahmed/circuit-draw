@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Electronics Fundamentals — Circuitpedia Tutorial Series</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../shared/tutorial.css">
+  <style>
+    .series-header { text-align: center; margin-bottom: 2rem; }
+    .series-header h1 { font-size: 1.8rem; margin-bottom: 0.5rem; }
+    .series-header .tagline { color: var(--muted); font-size: 1rem; }
+
+    .lesson-grid { display: grid; gap: 1rem; margin: 1.5rem 0; }
+    .lesson-card {
+      display: grid;
+      grid-template-columns: 50px 1fr auto;
+      align-items: center;
+      gap: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      background: var(--panel);
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .lesson-card:hover { border-color: var(--accent); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .lesson-num {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 1.1rem;
+    }
+    .lesson-num.done { background: #27ae60; }
+    .lesson-info h3 { font-size: 0.95rem; margin: 0 0 0.2rem; }
+    .lesson-info p { font-size: 0.8rem; color: var(--muted); margin: 0; line-height: 1.4; }
+    .lesson-meta { text-align: right; font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+    .lesson-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .tag-theory { background: rgba(41,128,185,0.12); color: #2980b9; }
+    .tag-lab { background: rgba(39,174,96,0.12); color: #27ae60; }
+    .tag-ref { background: rgba(142,68,173,0.12); color: #8e44ad; }
+
+    .section-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 2rem 0 0.5rem;
+      padding-bottom: 0.3rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* BOM */
+    .bom-section { margin-top: 2.5rem; }
+    .bom-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin: 0.5rem 0; }
+    .bom-table th { background: var(--bg); padding: 6px 10px; text-align: left; border: 1px solid var(--border); font-size: 0.75rem; text-transform: uppercase; }
+    .bom-table td { padding: 6px 10px; border: 1px solid var(--border); }
+    .bom-table .qty { text-align: center; font-weight: 600; }
+    .bom-total { font-weight: 700; font-size: 1rem; margin-top: 0.5rem; }
+
+    /* Progress */
+    .progress-bar-container {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin: 1rem 0;
+      text-align: center;
+    }
+    .progress-track {
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0.5rem 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #27ae60;
+      border-radius: 4px;
+      transition: width 0.3s;
+    }
+    .progress-text { font-size: 0.85rem; color: var(--muted); }
+
+    @media (max-width: 600px) {
+      .lesson-card { grid-template-columns: 40px 1fr; }
+      .lesson-meta { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="tutorial">
+    <div class="series-header">
+      <h1>Electronics Fundamentals</h1>
+      <p class="tagline">From "what is a diode?" to building a real amplifier — theory, experiments, and Arduino projects.</p>
+    </div>
+
+    <div class="progress-bar-container">
+      <div class="progress-text"><span id="progress-count">0</span> of 10 lessons completed</div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+
+    <!-- FOUNDATIONS -->
+    <div class="section-label">Foundations — Theory &amp; Understanding</div>
+    <div class="lesson-grid">
+      <a href="01-diodes.html" class="lesson-card" data-lesson="1">
+        <div class="lesson-num">1</div>
+        <div class="lesson-info">
+          <h3>Understanding Diodes</h3>
+          <p>Semiconductors, PN junctions, I-V curves, 5 analysis models, types &amp; applications</p>
+        </div>
+        <div class="lesson-meta"><span class="lesson-tag tag-theory">Theory</span><br>8 sections</div>
+      </a>
+      <a href="02-transistors.html" class="lesson-card" data-lesson="2">
+        <div class="lesson-num">2</div>
+        <div class="lesson-info">
+          <h3>Understanding Transistors</h3>
+          <p>BJT operation, amplification concept, the 2N2222, BJT vs MOSFET, characteristic curves</p>
+        </div>
+        <div class="lesson-meta"><span class="lesson-tag tag-theory">Theory</span><br>10 sections</div>
+      </a>
+      <a href="03-biasing.html" class="lesson-card" data-lesson="3">
+        <div class="lesson-num">3</div>
+        <div class="lesson-info">
+          <h3>Understanding Biasing</h3>
+          <p>Q-point, 4 bias methods, coupling &amp; bypass caps, hybrid-pi &amp; T-model, stability</p>
+        </div>
+        <div class="lesson-meta"><span class="lesson-tag tag-theory">Theory</span><br>8 sections</div>
+      </a>
+    </div>
+
+    <!-- EXPERIMENTS -->
+    <div class="section-label">Experiments — Hands-On with Arduino</div>
+    <div class="lesson-grid">
+      <a href="04-led.html" class="lesson-card" data-lesson="4">
+        <div class="lesson-num">4</div>
+        <div class="lesson-info">
+          <h3>LED Basics</h3>
+          <p>Resistor calculation, series &amp; parallel LEDs, Arduino digital pin driving</p>
+        </div>
+        <div class="lesson-meta"><span class="lesson-tag tag-lab">Lab</span><br>~30 min</div>
+      </a>
+      <a href="05-switch.html" class="lesson-card" data-lesson="5">
+        <div class="lesson-num">5</div>
+        <div class="lesson-info">
+          <h3>Transistor Switch</h3>
+          <p>NPN as switch, base resistor design, motor driver with flyback protection</p>
+        </div>
+        <div class="lesson-meta"><span class="lesson-tag tag-lab">Lab</span><br>~45 min</div>
+      </a>
+      <a href="06-curves.html" class="lesson-card" data-lesson="6">
+        <div class="lesson-num">6</div>
+        <div class="lesson-info">
+          <h3>Transistor Characteristics</h3>
+          <p>3 methods: manual bench, Arduino automated, Android phone. Output &amp; transfer curves.</p>
+        </div>
+        <div class="lesson-meta"><span class="lesson-tag tag-lab">Lab</span><br>~60 min</div>
+      </a>
+      <a href="07-biasing-lab.html" class="lesson-card" data-lesson="7">
+        <div class="lesson-num">7</div>
+        <div class="lesson-info">
+          <h3>Biasing Lab</h3>
+          <p>Build fixed &amp; voltage divider bias, draw load lines, measure Q-point with Arduino</p>
+        </div>
+        <div class="lesson-meta"><span class="lesson-tag tag-lab">Lab</span><br>~45 min</div>
+      </a>
+      <a href="08-amplifier.html" class="lesson-card" data-lesson="8">
+        <div class="lesson-num">8</div>
+        <div class="lesson-info">
+          <h3>CE Amplifier</h3>
+          <p>Design a common emitter amplifier, calculate gain, measure with Arduino ADC</p>
+        </div>
+        <div class="lesson-meta"><span class="lesson-tag tag-lab">Lab</span><br>~60 min</div>
+      </a>
+      <a href="09-problems.html" class="lesson-card" data-lesson="9">
+        <div class="lesson-num">9</div>
+        <div class="lesson-info">
+          <h3>Problems &amp; Quiz</h3>
+          <p>5 design problems + 15-question quiz covering the entire series</p>
+        </div>
+        <div class="lesson-meta"><span class="lesson-tag tag-lab">Practice</span><br>~30 min</div>
+      </a>
+    </div>
+
+    <!-- REFERENCE -->
+    <div class="section-label">Reference</div>
+    <div class="lesson-grid">
+      <a href="10-troubleshooting.html" class="lesson-card" data-lesson="10">
+        <div class="lesson-num">10</div>
+        <div class="lesson-info">
+          <h3>Troubleshooting Guide</h3>
+          <p>5-step systematic approach, common problems table, measurement techniques</p>
+        </div>
+        <div class="lesson-meta"><span class="lesson-tag tag-ref">Reference</span></div>
+      </a>
+      <a href="../shared/datasheets/how-to-read-datasheets.html" class="lesson-card">
+        <div class="lesson-num" style="background:var(--muted)">DS</div>
+        <div class="lesson-info">
+          <h3>How to Read Datasheets</h3>
+          <p>Beginner guide to transistor &amp; diode datasheets with real 2N2222A examples</p>
+        </div>
+        <div class="lesson-meta"><span class="lesson-tag tag-ref">Reference</span></div>
+      </a>
+    </div>
+
+    <!-- PRINTABLES -->
+    <div class="section-label">Printable Worksheets (for Lesson 6)</div>
+    <div class="lesson-grid">
+      <a href="../shared/printables/output-characteristics-sheet.html" class="lesson-card">
+        <div class="lesson-num" style="background:var(--muted);font-size:0.7rem">PDF</div>
+        <div class="lesson-info">
+          <h3>Output Characteristics Sheet</h3>
+          <p>Recording table for I<sub>C</sub> vs V<sub>CE</sub> at 5 I<sub>B</sub> values</p>
+        </div>
+        <div class="lesson-meta">Print</div>
+      </a>
+      <a href="../shared/printables/transfer-characteristics-sheet.html" class="lesson-card">
+        <div class="lesson-num" style="background:var(--muted);font-size:0.7rem">PDF</div>
+        <div class="lesson-info">
+          <h3>Transfer Characteristics Sheet</h3>
+          <p>Recording table for I<sub>C</sub> vs V<sub>BE</sub></p>
+        </div>
+        <div class="lesson-meta">Print</div>
+      </a>
+      <a href="../shared/printables/hfe-extraction-sheet.html" class="lesson-card">
+        <div class="lesson-num" style="background:var(--muted);font-size:0.7rem">PDF</div>
+        <div class="lesson-info">
+          <h3>h<sub>FE</sub> Extraction Worksheet</h3>
+          <p>Calculate current gain and compare with datasheet</p>
+        </div>
+        <div class="lesson-meta">Print</div>
+      </a>
+    </div>
+
+    <!-- BOM -->
+    <div class="bom-section">
+      <h2>Bill of Materials</h2>
+      <p>Everything you need to complete all experiments (lessons 4-8). Most students already have an Arduino.</p>
+
+      <h3>Required Components</h3>
+      <table class="bom-table">
+        <tr><th>Component</th><th>Value / Part</th><th class="qty">Qty</th><th>Used In</th></tr>
+        <tr><td>Arduino Uno</td><td>or compatible clone</td><td class="qty">1</td><td>All labs</td></tr>
+        <tr><td>Breadboard</td><td>830-point, full size</td><td class="qty">1</td><td>All labs</td></tr>
+        <tr><td>Jumper wires</td><td>M-M assortment</td><td class="qty">~20</td><td>All labs</td></tr>
+        <tr><td>USB cable</td><td>Type A to B (for Arduino)</td><td class="qty">1</td><td>All labs</td></tr>
+        <tr><td colspan="4" style="background:var(--bg);font-weight:600;font-size:0.8rem">Semiconductors</td></tr>
+        <tr><td>NPN transistor</td><td>2N2222A (TO-92)</td><td class="qty">3</td><td>Lessons 5-8</td></tr>
+        <tr><td>Red LED</td><td>5mm, standard</td><td class="qty">5</td><td>Lessons 4-5</td></tr>
+        <tr><td>Blue LED</td><td>5mm</td><td class="qty">1</td><td>Lesson 4</td></tr>
+        <tr><td>Signal diode</td><td>1N4148</td><td class="qty">2</td><td>Lesson 5</td></tr>
+        <tr><td>Rectifier diode</td><td>1N4007</td><td class="qty">2</td><td>Lesson 5</td></tr>
+        <tr><td colspan="4" style="background:var(--bg);font-weight:600;font-size:0.8rem">Resistors (1/4W)</td></tr>
+        <tr><td>10&Omega;</td><td>Sense resistor</td><td class="qty">2</td><td>Lessons 5-6</td></tr>
+        <tr><td>100&Omega;</td><td></td><td class="qty">2</td><td>Lesson 6</td></tr>
+        <tr><td>180&Omega;</td><td>LED current limiting</td><td class="qty">5</td><td>Lesson 4</td></tr>
+        <tr><td>220&Omega;</td><td></td><td class="qty">2</td><td>Lesson 7</td></tr>
+        <tr><td>330&Omega;</td><td></td><td class="qty">2</td><td>Lesson 4</td></tr>
+        <tr><td>390&Omega;</td><td></td><td class="qty">2</td><td>Lessons 4-5</td></tr>
+        <tr><td>1k&Omega;</td><td></td><td class="qty">3</td><td>Lessons 5, 7-8</td></tr>
+        <tr><td>2.2k&Omega;</td><td></td><td class="qty">2</td><td>Lessons 5, 7-8</td></tr>
+        <tr><td>10k&Omega;</td><td></td><td class="qty">3</td><td>Lessons 6-8</td></tr>
+        <tr><td>39k&Omega;</td><td></td><td class="qty">1</td><td>Lesson 7</td></tr>
+        <tr><td>100k&Omega;</td><td></td><td class="qty">1</td><td>Lesson 8</td></tr>
+        <tr><td>470k&Omega;</td><td></td><td class="qty">1</td><td>Lesson 7</td></tr>
+        <tr><td colspan="4" style="background:var(--bg);font-weight:600;font-size:0.8rem">Capacitors</td></tr>
+        <tr><td>10&mu;F electrolytic</td><td>25V</td><td class="qty">4</td><td>Lessons 6, 8</td></tr>
+        <tr><td>100&mu;F electrolytic</td><td>25V</td><td class="qty">1</td><td>Lesson 8</td></tr>
+        <tr><td>100nF ceramic</td><td>Decoupling</td><td class="qty">2</td><td>Lesson 8</td></tr>
+        <tr><td colspan="4" style="background:var(--bg);font-weight:600;font-size:0.8rem">Other</td></tr>
+        <tr><td>9V battery + clip</td><td>or bench supply</td><td class="qty">1</td><td>Lessons 4-5</td></tr>
+        <tr><td>Small DC motor</td><td>3-12V hobby motor</td><td class="qty">1</td><td>Lesson 5</td></tr>
+        <tr><td>Multimeter</td><td>Basic DMM with diode mode</td><td class="qty">1</td><td>All labs</td></tr>
+      </table>
+
+      <h3>Optional (for Lesson 6, Method 3)</h3>
+      <table class="bom-table">
+        <tr><th>Component</th><th>Value / Part</th><th class="qty">Qty</th><th>Notes</th></tr>
+        <tr><td>USB OTG cable</td><td>Micro-USB or USB-C to Type A</td><td class="qty">1</td><td>For phone method</td></tr>
+        <tr><td>BLE module</td><td>HM-10</td><td class="qty">1</td><td>For Phyphox real-time graphing</td></tr>
+      </table>
+
+      <p class="bom-total">Estimated total (excluding Arduino &amp; multimeter): ~$10-15</p>
+
+      <div class="callout callout-tip">
+        <strong>Starter kit alternative</strong>
+        Most Arduino starter kits ($15-25) include the breadboard, jumper wires, LEDs, resistor assortment, and a few transistors. You may only need to buy extra 2N2222A transistors and a 9V battery.
+      </div>
+    </div>
+
+    <!-- PREREQUISITES -->
+    <div style="margin-top:2rem">
+      <h2>Prerequisites</h2>
+      <ul>
+        <li><strong>Lessons 1-3 (theory):</strong> No prerequisites — start here if you're new to electronics</li>
+        <li><strong>Lessons 4-8 (labs):</strong> Basic Arduino familiarity (upload a sketch, use Serial Monitor)</li>
+        <li><strong>Lesson 6 Method 3:</strong> Android phone with USB OTG support</li>
+      </ul>
+    </div>
+  </main>
+
+  <script>
+    // Progress tracker
+    (function() {
+      const total = 10;
+      let done = 0;
+      for (let i = 1; i <= total; i++) {
+        if (localStorage.getItem('lesson_' + i + '_done') === '1') done++;
+      }
+      document.getElementById('progress-count').textContent = done;
+      document.getElementById('progress-fill').style.width = (done / total * 100) + '%';
+
+      // Mark completed lessons
+      document.querySelectorAll('.lesson-card[data-lesson]').forEach(card => {
+        const n = card.dataset.lesson;
+        if (localStorage.getItem('lesson_' + n + '_done') === '1') {
+          card.querySelector('.lesson-num').classList.add('done');
+          card.querySelector('.lesson-num').textContent = '\u2713';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

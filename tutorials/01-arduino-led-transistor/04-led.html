@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Part A: LED Basics with Arduino — Circuit-Draw Tutorial</title>
+  <title>4. LED Basics with Arduino — Circuit-Draw Tutorial</title>
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/editor.css">
   <link rel="stylesheet" href="../shared/tutorial.css">
 </head>
 <body>
   <main class="tutorial">
-    <h1>Part A: LED Basics with Arduino</h1>
+    <h1>4. LED Basics with Arduino</h1>
     <p class="subtitle">Learn how to safely drive LEDs — from reading a datasheet to calculating the right resistor.</p>
 
     <!-- ═══════════════════════════════════════════════════════════════ -->
@@ -65,11 +65,17 @@
         <div id="circuit-led-arduino"></div>
         <p class="caption">Figure 1: Arduino pin D13 driving a red LED through a 180ohm resistor</p>
       </div>
+      <button class="bb-toggle" onclick="this.classList.toggle('active');document.getElementById('bb-led').style.display=this.classList.contains('active')?'block':'none'">Show Breadboard Layout</button>
+      <div class="bb-container" id="bb-led" style="display:none">
+        <div id="bb-led-diagram"></div>
+        <p class="caption">Breadboard: R1 bridges rows a-e at columns 10-15, LED anode at row a col 15, cathode at row a col 20</p>
+      </div>
     </div>
 
     <div class="step">
       <span class="step-number">4</span>
       <h4>Write the Arduino code</h4>
+      <a href="../shared/sketches/blink_led.ino" class="calc-link" download>Download blink_led.ino</a>
       <pre>// Blink LED on pin 13
 const int LED_PIN = 13;
 
@@ -319,9 +325,26 @@ void loop() {
       <li><strong>Measure and verify</strong> — real circuits differ from calculations</li>
     </ul>
 
+    <h2>Quick Review</h2>
+    <div class="solution">
+      <h4>Q1: You have a green LED (V<sub>F</sub> = 2.2V) and a 3.3V supply. What resistor gives 15mA?</h4>
+      <button class="solution-toggle">Show Answer</button>
+      <div class="solution-body"><p>R = (3.3 - 2.2) / 0.015 = 1.1 / 0.015 = <strong>73&Omega;</strong>. Use the next standard value up: <strong>75&Omega;</strong> (actual current: 14.7mA).</p></div>
+    </div>
+    <div class="solution">
+      <h4>Q2: Why does each parallel LED need its own resistor?</h4>
+      <button class="solution-toggle">Show Answer</button>
+      <div class="solution-body"><p>LEDs have slightly different V<sub>F</sub> values. Without individual resistors, the LED with the lowest V<sub>F</sub> hogs most of the current and can burn out, while others stay dim. Individual resistors ensure each LED gets its designed current regardless of V<sub>F</sub> variation.</p></div>
+    </div>
+    <div class="solution">
+      <h4>Q3: An Arduino digital pin can source up to 40mA. Why do we design for 20mA?</h4>
+      <button class="solution-toggle">Show Answer</button>
+      <div class="solution-body"><p>40mA is the <strong>absolute maximum</strong> — exceeding it can damage the pin. 20mA is the <strong>recommended maximum</strong> for reliable operation. Also, there's a total current limit (~200mA) for all pins combined, so running every pin at 40mA is impossible.</p></div>
+    </div>
+
     <div class="tutorial-nav">
-      <span></span>
-      <a href="part-b-switch.html">Next: Part B — Transistor as Switch &rarr;</a>
+      <a href="03-biasing.html">&larr; 3. Understanding Biasing</a>
+      <a href="05-switch.html">5. Transistor Switch &rarr;</a>
     </div>
   </main>
 
@@ -425,6 +448,19 @@ void loop() {
         'bat.+ \u2192 R3 \u2192 D3 \u2192 bat.-',
       ],
       router: false,
+    });
+
+    // Breadboard layout: LED circuit
+    drawBreadboard('bb-led-diagram', {
+      cols: 30,
+      components: [
+        { type: 'resistor', label: 'R1 180\u03A9', row: 'c', col: 10, span: 5 },
+        { type: 'led', label: 'LED', row: 'c', col: 16, span: 4, color: '#e74c3c' },
+      ],
+      jumpers: [
+        { from: ['a', 10], to: ['+', 10], color: '#e74c3c', label: 'from D13' },
+        { from: ['a', 20], to: ['-', 20], color: '#333', label: 'GND' },
+      ],
     });
 
     // Enable inline editing on all diagrams

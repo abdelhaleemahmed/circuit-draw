@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>hFE Extraction Worksheet</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; padding: 1.5rem; max-width: 800px; margin: 0 auto; color: #222; }
+    h1 { font-size: 1.3rem; margin-bottom: 0.3rem; }
+    h2 { font-size: 1rem; margin-top: 1.5rem; margin-bottom: 0.5rem; border-bottom: 1px solid #ccc; padding-bottom: 0.3rem; }
+    .subtitle { font-size: 0.85rem; color: #666; margin-bottom: 1rem; }
+    .info-row { display: flex; gap: 1.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .info-field { flex: 1; min-width: 150px; }
+    .info-field label { font-size: 0.75rem; color: #888; text-transform: uppercase; display: block; margin-bottom: 2px; }
+    .info-field .line { border-bottom: 1px solid #999; min-height: 1.5rem; padding: 2px 4px; font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; font-size: 0.85rem; }
+    th { background: #f0f0f0; padding: 6px 8px; border: 1px solid #ccc; text-align: center; font-size: 0.75rem; text-transform: uppercase; }
+    td { padding: 8px; border: 1px solid #ccc; text-align: center; }
+    td.label-col { text-align: right; font-weight: 600; background: #fafafa; }
+    .formula { background: #f8f8f8; border: 1px solid #ddd; padding: 0.5rem; border-radius: 4px; margin: 0.5rem 0; font-family: Georgia, serif; text-align: center; font-size: 1rem; }
+    .notes { margin-top: 1rem; }
+    .notes h3 { font-size: 0.85rem; margin-bottom: 0.3rem; }
+    .notes-area { border: 1px solid #ccc; min-height: 80px; padding: 8px; border-radius: 4px; font-size: 0.85rem; }
+    p { font-size: 0.9rem; line-height: 1.6; margin: 0.3rem 0; }
+    @media print { body { padding: 0.5cm; } .info-field .line { border-bottom: 1px solid #000; } }
+  </style>
+</head>
+<body>
+  <h1>h<sub>FE</sub> Extraction Worksheet</h1>
+  <p class="subtitle">Calculate current gain from measured output characteristics &mdash; Circuitpedia</p>
+
+  <div class="info-row">
+    <div class="info-field"><label>Student Name</label><div class="line" contenteditable></div></div>
+    <div class="info-field"><label>Date</label><div class="line" contenteditable></div></div>
+    <div class="info-field"><label>Transistor Part #</label><div class="line" contenteditable>2N2222A</div></div>
+    <div class="info-field"><label>Method Used</label><div class="line" contenteditable></div></div>
+  </div>
+
+  <h2>Step 1: Read I<sub>C</sub> at V<sub>CE</sub> = 5V</h2>
+  <p>From your output characteristic curves, read I<sub>C</sub> at V<sub>CE</sub> = 5V for each I<sub>B</sub> value.</p>
+
+  <div class="formula">h<sub>FE</sub> = I<sub>C</sub> / I<sub>B</sub></div>
+
+  <table>
+    <tr>
+      <th>I<sub>B</sub> (&mu;A)</th>
+      <th>I<sub>C</sub> measured (mA)</th>
+      <th>h<sub>FE</sub> = I<sub>C</sub> / I<sub>B</sub></th>
+      <th>Datasheet range</th>
+      <th>Within range?</th>
+    </tr>
+    <tr><td class="label-col">10</td><td></td><td></td><td>100-300</td><td></td></tr>
+    <tr><td class="label-col">20</td><td></td><td></td><td>100-300</td><td></td></tr>
+    <tr><td class="label-col">50</td><td></td><td></td><td>100-300</td><td></td></tr>
+    <tr><td class="label-col">100</td><td></td><td></td><td>100-300</td><td></td></tr>
+    <tr><td class="label-col">200</td><td></td><td></td><td>100-300</td><td></td></tr>
+  </table>
+
+  <h2>Step 2: Plot h<sub>FE</sub> vs I<sub>C</sub></h2>
+  <p>Transfer your data to this summary table, then plot h<sub>FE</sub> (Y-axis) vs I<sub>C</sub> (X-axis, log scale recommended).</p>
+
+  <table>
+    <tr>
+      <th>I<sub>C</sub> (mA)</th>
+      <th>h<sub>FE</sub> (your measurement)</th>
+      <th>h<sub>FE</sub> (datasheet typical)</th>
+    </tr>
+    <tr><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td></tr>
+  </table>
+
+  <h2>Step 3: Analysis Questions</h2>
+
+  <p><strong>1. At what I<sub>C</sub> does h<sub>FE</sub> peak?</strong></p>
+  <div class="notes-area" contenteditable style="min-height:40px"></div>
+
+  <p style="margin-top:0.5rem"><strong>2. Does h<sub>FE</sub> drop at low and high I<sub>C</sub>? Why?</strong></p>
+  <div class="notes-area" contenteditable style="min-height:40px"></div>
+
+  <p style="margin-top:0.5rem"><strong>3. If you used this transistor in a bias circuit at I<sub>C</sub> = 2mA, what h<sub>FE</sub> would you use for calculations?</strong></p>
+  <div class="notes-area" contenteditable style="min-height:40px"></div>
+
+  <div class="notes" style="margin-top:1rem">
+    <h3>Additional Observations</h3>
+    <div class="notes-area" contenteditable></div>
+  </div>
+</body>
+</html>

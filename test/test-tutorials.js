@@ -290,11 +290,11 @@ function check(name, condition, message) {
   // QUIZ TEST
   // ═══════════════════════════════════════════════════════════════════
 
-  console.log(`\n\x1b[1m  problems.html (Quiz)\x1b[0m`);
+  console.log(`\n\x1b[1m  09-problems.html (Quiz)\x1b[0m`);
   const quizErrors = [];
   page.on('pageerror', err => quizErrors.push(err.message));
 
-  const quizPath = path.join(TUTORIAL_DIR, 'problems.html').replace(/\\/g, '/');
+  const quizPath = path.join(TUTORIAL_DIR, '09-problems.html').replace(/\\/g, '/');
   try {
     await page.goto('file:///' + quizPath, { waitUntil: 'networkidle', timeout: 15000 });
     await page.waitForTimeout(1000);

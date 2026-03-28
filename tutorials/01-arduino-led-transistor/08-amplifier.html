@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Part E: Common Emitter Amplifier — Circuit-Draw Tutorial</title>
+  <title>8. Common Emitter Amplifier — Circuit-Draw Tutorial</title>
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/editor.css">
   <link rel="stylesheet" href="../shared/tutorial.css">
 </head>
 <body>
   <main class="tutorial">
-    <h1>Part E: Common Emitter Amplifier</h1>
+    <h1>8. Common Emitter Amplifier</h1>
     <p class="subtitle">Design a CE amplifier from scratch, calculate voltage gain, and measure it with Arduino.</p>
 
     <!-- ═══════════════════════════════════════════════════════════════ -->
@@ -24,7 +24,7 @@
     </ul>
 
     <div class="callout">
-      <strong>Building on Part D:</strong> We use the voltage divider bias from Part D as the DC foundation. The AC signal rides on top of the DC bias point.
+      <strong>Building on lesson 7:</strong> We use the voltage divider bias from lesson 7 as the DC foundation. The AC signal rides on top of the DC bias point.
     </div>
 
     <!-- ═══════════════════════════════════════════════════════════════ -->
@@ -33,6 +33,11 @@
     <div class="circuit-demo">
       <div id="circuit-ce-amp"></div>
       <p class="caption">Figure 1: Common emitter amplifier with voltage divider bias and coupling capacitors</p>
+    </div>
+    <button class="bb-toggle" onclick="this.classList.toggle('active');document.getElementById('bb-ceamp').style.display=this.classList.contains('active')?'block':'none'">Show Breadboard Layout</button>
+    <div class="bb-container" id="bb-ceamp" style="display:none">
+      <div id="bb-ceamp-diagram"></div>
+      <p class="caption">Breadboard: Q1 at center (col 18). R1/R2 divider on left, RC above collector, RE below emitter. C1 input coupling, C2 output coupling, CE bypass.</p>
     </div>
 
     <h3>Component roles</h3>
@@ -50,7 +55,7 @@
     <!-- ═══════════════════════════════════════════════════════════════ -->
     <h2>3. DC Analysis (Bias Point)</h2>
 
-    <p>This is the same voltage divider bias from Part D:</p>
+    <p>This is the same voltage divider bias from lesson 7:</p>
 
     <div class="step">
       <span class="step-number">1</span>
@@ -299,9 +304,26 @@ void loop() {
       <li>Always verify: <strong>calculated gain ≠ measured gain</strong> due to real-world effects</li>
     </ul>
 
+    <h2>Quick Review</h2>
+    <div class="solution">
+      <h4>Q1: A CE amplifier has R<sub>C</sub> = 2.2k&Omega;, R<sub>E</sub> = 470&Omega; (bypassed), I<sub>CQ</sub> = 3mA. What is the voltage gain?</h4>
+      <button class="solution-toggle">Show Answer</button>
+      <div class="solution-body"><p>r<sub>e</sub> = 26mV / 3mA = 8.7&Omega;. With C<sub>E</sub> bypassing R<sub>E</sub>: A<sub>v</sub> = -R<sub>C</sub> / r<sub>e</sub> = -2200 / 8.7 = <strong>-253</strong>. Without bypass: A<sub>v</sub> = -R<sub>C</sub> / (r<sub>e</sub> + R<sub>E</sub>) = -2200 / 478.7 = <strong>-4.6</strong>.</p></div>
+    </div>
+    <div class="solution">
+      <h4>Q2: Your amplifier output is clipping on the positive peaks but not the negative. What's wrong?</h4>
+      <button class="solution-toggle">Show Answer</button>
+      <div class="solution-body"><p>The Q-point is <strong>too close to saturation</strong> — V<sub>CEQ</sub> is too low. When the output swings upward (toward V<sub>CC</sub>), it hits the saturation limit first. Fix: reduce I<sub>CQ</sub> by increasing R<sub>C</sub> or adjusting the bias divider to center V<sub>CEQ</sub> at ~V<sub>CC</sub>/2.</p></div>
+    </div>
+    <div class="solution">
+      <h4>Q3: Why does removing the input coupling capacitor C<sub>1</sub> destroy the amplifier's bias?</h4>
+      <button class="solution-toggle">Show Answer</button>
+      <div class="solution-body"><p>C<sub>1</sub> blocks DC from the signal source. Without it, the source's DC level connects directly to the base and shifts V<sub>B</sub> away from the designed bias point. A 0V source would pull the base to ground (cutoff). Even a small DC offset can push the Q-point into clipping.</p></div>
+    </div>
+
     <div class="tutorial-nav">
-      <a href="part-d-biasing.html">&larr; Part D: Biasing Methods</a>
-      <a href="problems.html">Problems & Quiz &rarr;</a>
+      <a href="07-biasing-lab.html">&larr; 7. Biasing Lab</a>
+      <a href="09-problems.html">9. Problems & Quiz &rarr;</a>
     </div>
   </main>
 
@@ -373,6 +395,35 @@ void loop() {
         // Ground rail
         ['RE.2', 'bat.-'],
         ['R2.2', 'bat.-'],
+      ],
+    });
+
+    // Breadboard: CE amplifier
+    drawBreadboard('bb-ceamp-diagram', {
+      cols: 30,
+      components: [
+        { type: 'transistor', label: 'Q1 2N2222', row: 'e', col: 18 },
+        { type: 'resistor', label: 'R1 39k\u03A9', row: 'b', col: 5, span: 6 },
+        { type: 'resistor', label: 'R2 8.2k\u03A9', row: 'd', col: 5, span: 6 },
+        { type: 'resistor', label: 'RC 1k\u03A9', row: 'a', col: 20, span: 5 },
+        { type: 'resistor', label: 'RE 220\u03A9', row: 'h', col: 18, span: 5 },
+        { type: 'capacitor', label: 'C1 10\u00B5F', row: 'b', col: 12, span: 4 },
+        { type: 'capacitor', label: 'C2 10\u00B5F', row: 'g', col: 25, span: 4 },
+        { type: 'capacitor', label: 'CE 100\u00B5F', row: 'i', col: 18, span: 5 },
+      ],
+      jumpers: [
+        { from: ['+', 5], to: ['a', 5], color: '#e74c3c', label: 'VCC' },
+        { from: ['a', 11], to: ['c', 5], color: '#f39c12', label: 'R1-R2' },
+        { from: ['a', 16], to: ['c', 19], color: '#f39c12', label: 'C1 to Base' },
+        { from: ['c', 11], to: ['-', 11], color: '#333', label: 'R2 to GND' },
+        { from: ['+', 20], to: ['a', 20], color: '#e74c3c', label: 'VCC' },
+        { from: ['a', 25], to: ['c', 20], color: '#2ecc71', label: 'RC to Collector' },
+        { from: ['a', 25], to: ['g', 25], color: '#9b59b6', label: 'C2 output' },
+        { from: ['f', 18], to: ['g', 18], color: '#9b59b6', label: 'E to RE' },
+        { from: ['g', 23], to: ['-', 23], color: '#333', label: 'RE to GND' },
+        { from: ['h', 23], to: ['-', 26], color: '#333', label: 'CE to GND' },
+        { from: ['+', 1], to: ['b', 12], color: '#3498db', label: 'Signal in' },
+        { from: ['g', 29], to: ['+', 29], color: '#3498db', label: 'Signal out' },
       ],
     });
 

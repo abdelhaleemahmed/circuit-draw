@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1. Understanding Diodes — Circuit-Draw Tutorial</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/editor.css">
+  <link rel="stylesheet" href="../shared/tutorial.css">
+</head>
+<body>
+  <main class="tutorial">
+    <h1>1. Understanding Diodes</h1>
+    <p class="subtitle">From silicon crystals to practical circuits — how diodes work, their models, and where to use them.</p>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>1. What is a Semiconductor?</h2>
+
+    <p>All electronic components are made from materials that fall into three categories:</p>
+    <ul>
+      <li><strong>Conductors</strong> (copper, aluminum) — electrons flow freely</li>
+      <li><strong>Insulators</strong> (glass, rubber) — electrons can't flow</li>
+      <li><strong>Semiconductors</strong> (silicon, germanium) — conductivity can be <em>controlled</em></li>
+    </ul>
+
+    <p>Pure silicon has 4 outer electrons that bond with neighboring atoms in a crystal lattice. By adding tiny amounts of other elements (<strong>doping</strong>), we change its electrical behavior:</p>
+
+    <div class="two-col">
+      <div class="callout">
+        <strong>N-type (extra electrons)</strong>
+        Add phosphorus (5 outer electrons) to silicon. The extra electron is free to move around.
+        Think of it as: a room with extra chairs — there are carriers available.
+      </div>
+      <div class="callout">
+        <strong>P-type (missing electrons = "holes")</strong>
+        Add boron (3 outer electrons) to silicon. This creates a "hole" where an electron could be.
+        Think of it as: a room with missing chairs — empty spots that move around as people shuffle.
+      </div>
+    </div>
+
+    <div class="callout callout-tip">
+      <strong>Why does this matter?</strong>
+      Every diode, transistor, and integrated circuit works because we can create regions of N-type and P-type material next to each other. The boundary between them is where the magic happens.
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>2. The PN Junction</h2>
+
+    <p>When N-type and P-type silicon are placed next to each other, something remarkable happens at the boundary:</p>
+
+    <ol>
+      <li><strong>Diffusion</strong>: Free electrons from the N-side drift across to fill holes on the P-side</li>
+      <li><strong>Depletion region</strong>: This creates a thin zone where all carriers have cancelled out — no free electrons, no holes</li>
+      <li><strong>Barrier potential</strong>: The depletion region creates an electric field that opposes further diffusion</li>
+    </ol>
+
+    <div class="formula">
+      Barrier potential: V<sub>barrier</sub> &asymp; <strong>0.7V</strong> (silicon) &nbsp;|&nbsp; <strong>0.3V</strong> (germanium)
+    </div>
+
+    <p>Think of it like a <strong>water dam</strong>: pressure builds up at the boundary. Water (current) can't flow until the pressure (voltage) exceeds the dam height (barrier potential).</p>
+
+    <div class="circuit-demo">
+      <div id="circuit-pn-junction"></div>
+      <p class="caption">Figure 1: PN junction — anode (P-side) and cathode (N-side) with depletion region</p>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>3. How a Diode Works</h2>
+
+    <p>A diode is simply a PN junction in a package with two terminals: <strong>anode</strong> (P) and <strong>cathode</strong> (N).</p>
+
+    <h3>Forward Bias (conducting)</h3>
+    <p>Connect the positive terminal of a battery to the anode and negative to cathode. This pushes against the depletion region, shrinking it. Once the applied voltage exceeds V<sub>barrier</sub> (~0.7V), current flows freely.</p>
+
+    <h3>Reverse Bias (blocking)</h3>
+    <p>Connect positive to cathode, negative to anode. This widens the depletion region. Only a tiny leakage current flows (nanoamps for silicon).</p>
+
+    <h3>Breakdown</h3>
+    <p>Apply too much reverse voltage and the electric field becomes strong enough to rip electrons free. Current surges — <strong>destructive</strong> for regular diodes, but <strong>useful</strong> for Zener diodes (designed to operate here safely).</p>
+
+    <div class="circuit-demo">
+      <div id="circuit-diode-bias"></div>
+      <p class="caption">Figure 2: Forward-biased diode in a simple circuit with resistor</p>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>4. The I-V Curve</h2>
+
+    <p>The current-voltage relationship of a diode is the most important graph in electronics:</p>
+
+    <div class="chart-container">
+      <h4 style="margin:0 0 0.5rem;font-size:0.9rem">Diode I-V Characteristic</h4>
+      <div id="chart-diode-iv"></div>
+    </div>
+
+    <h3>How to read the curve</h3>
+    <ul>
+      <li><strong>Forward region</strong> (right side): Current is near zero until V<sub>F</sub> &asymp; 0.5-0.7V, then rises exponentially</li>
+      <li><strong>Knee voltage</strong>: The point where the diode "turns on" — typically 0.5V for silicon signal diodes</li>
+      <li><strong>Reverse region</strong> (left side): Tiny reverse leakage current (nA to &mu;A)</li>
+      <li><strong>Breakdown</strong> (far left): Sudden current surge at V<sub>BR</sub></li>
+    </ul>
+
+    <h3>Extracting design parameters</h3>
+    <ul>
+      <li><strong>Find V<sub>F</sub> at your operating current</strong>: Draw a horizontal line at your target I<sub>F</sub>, read where it crosses the curve</li>
+      <li><strong>Read reverse leakage</strong>: At your reverse voltage, read I<sub>R</sub> from the curve (usually negligible)</li>
+      <li><strong>Temperature effect</strong>: V<sub>F</sub> decreases ~2mV/&deg;C — at 75&deg;C, V<sub>F</sub> drops by ~100mV</li>
+    </ul>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>5. Diode Models — From Simple to Accurate</h2>
+
+    <p>Real diodes are nonlinear. We use simplified models for hand calculations, choosing accuracy based on what we need:</p>
+
+    <h3>5a. Ideal Diode Model</h3>
+    <div class="two-col">
+      <div>
+        <p><strong>Forward:</strong> short circuit (0V drop). <strong>Reverse:</strong> open circuit.</p>
+        <p><strong>When to use:</strong> Quick mental estimates, understanding circuit topology.</p>
+        <p><strong>Accuracy:</strong> Rough — ignores the 0.7V drop entirely.</p>
+      </div>
+      <div class="circuit-demo">
+        <div id="circuit-model-ideal"></div>
+        <p class="caption">Ideal model: wire when ON, break when OFF</p>
+      </div>
+    </div>
+
+    <h3>5b. Constant-Voltage Model (most common)</h3>
+    <div class="two-col">
+      <div>
+        <p><strong>Forward:</strong> 0.7V voltage source in series. <strong>Reverse:</strong> open circuit.</p>
+        <p><strong>When to use:</strong> Most hand calculations, bias point estimation.</p>
+        <p><strong>Accuracy:</strong> Good enough for 90% of practical design.</p>
+        <p>This is what we use in <strong>all our tutorial calculations</strong>.</p>
+      </div>
+      <div class="circuit-demo">
+        <div id="circuit-model-cv"></div>
+        <p class="caption">Constant-voltage model: 0.7V source when ON</p>
+      </div>
+    </div>
+
+    <h3>5c. Piecewise-Linear Model</h3>
+    <div class="two-col">
+      <div>
+        <p><strong>Forward:</strong> 0.7V source + small resistance (r<sub>d</sub> &asymp; 10-50&Omega;).</p>
+        <p><strong>When to use:</strong> When diode current varies significantly and you need to account for the voltage change.</p>
+        <p><strong>Accuracy:</strong> Better than constant-voltage for large current swings.</p>
+      </div>
+      <div class="circuit-demo">
+        <div id="circuit-model-pwl"></div>
+        <p class="caption">Piecewise-linear: 0.7V source + dynamic resistance</p>
+      </div>
+    </div>
+
+    <h3>5d. Exponential (Shockley) Model</h3>
+    <div class="formula">
+      I<sub>D</sub> = I<sub>S</sub> &times; (e<sup>V<sub>D</sub> / nV<sub>T</sub></sup> - 1)
+    </div>
+    <p>Where I<sub>S</sub> &asymp; 10<sup>-14</sup>A (saturation current), n &asymp; 1 (ideality factor), V<sub>T</sub> = 26mV at 25&deg;C.</p>
+    <p><strong>When to use:</strong> SPICE simulation, precision analysis, understanding the physics.</p>
+    <p><strong>Why we don't use it for hand calculations:</strong> It requires a calculator and iteration — the equation can't be solved algebraically for V<sub>D</sub>.</p>
+
+    <h3>5e. Which Model When?</h3>
+    <table class="measurement-table">
+      <tr><th>Situation</th><th>Model</th><th>Why</th></tr>
+      <tr><td>"Will this circuit work?"</td><td>Ideal</td><td>Quick topology check</td></tr>
+      <tr><td>"What resistor do I need?"</td><td>Constant-voltage (0.7V)</td><td>Fast, accurate enough</td></tr>
+      <tr><td>"Why does voltage vary with current?"</td><td>Piecewise-linear</td><td>Captures dynamic resistance</td></tr>
+      <tr><td>SPICE simulation</td><td>Exponential (Shockley)</td><td>Maximum accuracy</td></tr>
+      <tr><td>Textbook homework</td><td>Usually constant-voltage</td><td>Unless told otherwise</td></tr>
+    </table>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>6. Diode Types and Applications</h2>
+
+    <table class="measurement-table">
+      <tr><th>Type</th><th>Key Feature</th><th>V<sub>F</sub></th><th>I<sub>F</sub> max</th><th>Common Parts</th><th>Use Case</th></tr>
+      <tr><td>Signal</td><td>Fast switching</td><td>0.7V</td><td>300mA</td><td>1N4148</td><td>Protection, switching, demodulation</td></tr>
+      <tr><td>Rectifier</td><td>High current</td><td>0.7-1.0V</td><td>1A</td><td>1N4001-1N4007</td><td>AC&rarr;DC power supplies</td></tr>
+      <tr><td>Zener</td><td>Controlled breakdown</td><td>varies</td><td>varies</td><td>BZX55 series</td><td>Voltage regulation, references</td></tr>
+      <tr><td>Schottky</td><td>Low V<sub>F</sub>, fast</td><td>0.2-0.4V</td><td>1A</td><td>1N5817-1N5819</td><td>Power supplies, solar, SMPS</td></tr>
+      <tr><td>LED</td><td>Emits light</td><td>1.8-3.4V</td><td>20mA</td><td>various</td><td>Indicators, lighting</td></tr>
+      <tr><td>Photodiode</td><td>Detects light</td><td>&mdash;</td><td>&mdash;</td><td>BPW34</td><td>Light sensors, optical comms</td></tr>
+      <tr><td>Varactor</td><td>Variable capacitance</td><td>&mdash;</td><td>&mdash;</td><td>BB109</td><td>Radio tuning, VCO</td></tr>
+    </table>
+
+    <div class="circuit-demo">
+      <div id="circuit-zener-regulator"></div>
+      <p class="caption">Figure 3: Zener diode voltage regulator — maintains stable output voltage</p>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>7. Practical Skills</h2>
+
+    <h3>Reading a diode datasheet</h3>
+    <p>The key parameters to find: V<sub>F</sub> (forward voltage), I<sub>F(max)</sub> (max forward current), V<sub>R(max)</sub> (max reverse voltage), I<sub>R</sub> (reverse leakage). See our <a href="../shared/datasheets/how-to-read-datasheets.html">complete datasheet guide</a>.</p>
+
+    <h3>Identifying polarity</h3>
+    <ul>
+      <li><strong>Regular diode</strong>: The <strong>band</strong> marks the cathode (-)</li>
+      <li><strong>LED</strong>: The <strong>longer leg</strong> is the anode (+). Inside the LED, the smaller element is the anode.</li>
+      <li><strong>SMD diode</strong>: The line/bar marks the cathode</li>
+    </ul>
+
+    <h3>Testing with a multimeter</h3>
+    <ol>
+      <li>Set multimeter to <strong>diode mode</strong> (diode symbol)</li>
+      <li>Touch red probe to anode, black to cathode</li>
+      <li>Display shows V<sub>F</sub> (~0.5-0.7V for silicon, 1.8-3.4V for LED)</li>
+      <li>Reverse the probes — should show "OL" (open line)</li>
+      <li>If it reads low in both directions: diode is <strong>shorted</strong></li>
+      <li>If it reads OL in both directions: diode is <strong>open</strong> (broken)</li>
+    </ol>
+
+    <div class="solution">
+      <h4>Practice Problem</h4>
+      <p>You test a diode with a multimeter in diode mode. Red probe on the banded end, black probe on the other end. The display shows 0.65V. Is the diode working correctly? Which end is the anode?</p>
+      <button class="solution-toggle">Show Solution</button>
+      <div class="solution-body">
+        <p>The diode is <strong>working correctly</strong>. The banded end is the cathode (connected to red/+), so current is flowing from anode to cathode. Wait — actually, the multimeter's red probe supplies positive voltage. So red on cathode means the diode is <strong>reverse biased</strong>... but we got 0.65V?</p>
+        <p>Actually: if red is on the banded end (cathode) and the meter reads 0.65V, the diode is <strong>reverse biased</strong> and the reading should be OL. A reading of 0.65V means you identified the band incorrectly — the end you think is cathode is actually the <strong>anode</strong>. Recheck the band marking!</p>
+        <p>This is a common confusion. Always verify: in diode mode, the meter reads V<sub>F</sub> when red is on anode and black is on cathode.</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>8. Common Diode Circuits</h2>
+
+    <h3>8a. Half-Wave Rectifier</h3>
+    <p>The simplest AC-to-DC converter: a single diode passes only the positive half of the AC waveform.</p>
+    <div class="circuit-demo">
+      <div id="circuit-half-wave"></div>
+      <p class="caption">Figure 4: Half-wave rectifier — diode blocks negative half-cycles</p>
+    </div>
+    <p>Output is pulsating DC. Add a filter capacitor to smooth it.</p>
+
+    <h3>8b. Full-Wave Bridge Rectifier</h3>
+    <p>Four diodes in a bridge arrangement pass both halves of the AC waveform, giving smoother DC with less ripple.</p>
+    <div class="circuit-demo">
+      <div id="circuit-bridge-rect"></div>
+      <p class="caption">Figure 5: Full-wave bridge rectifier — uses both half-cycles</p>
+    </div>
+    <p>The output loses 2 &times; V<sub>F</sub> &asymp; 1.4V due to two diodes always being in the path.</p>
+
+    <h3>8c. Voltage Clipper/Limiter</h3>
+    <p>Clips the signal voltage to prevent it from exceeding a set level. Protects sensitive inputs.</p>
+    <div class="circuit-demo">
+      <div id="circuit-clipper"></div>
+      <p class="caption">Figure 6: Voltage clipper — limits signal to &plusmn;0.7V</p>
+    </div>
+
+    <h3>8d. Flyback Protection</h3>
+    <p>When a relay or motor switches off, the collapsing magnetic field creates a voltage spike that can destroy transistors. A flyback diode clamps this spike.</p>
+    <div class="circuit-demo">
+      <div id="circuit-flyback"></div>
+      <p class="caption">Figure 7: Flyback diode across motor — absorbs voltage spikes</p>
+    </div>
+    <p>This is the same protection we used in <a href="05-switch.html">5. Transistor Switch</a>.</p>
+
+    <h3>8e. Zener Voltage Regulator</h3>
+    <p>A Zener diode operated in reverse breakdown maintains a stable voltage across it, regardless of load current changes (within limits).</p>
+    <div class="formula">
+      R<sub>S</sub> = (V<sub>in</sub> - V<sub>Z</sub>) / (I<sub>Z</sub> + I<sub>load</sub>)
+    </div>
+
+    <div class="solution">
+      <h4>Design Problem</h4>
+      <p>Design a 5.1V Zener regulator powered from a 12V supply. The load draws 20mA. The Zener needs a minimum current of 5mA to regulate properly. What series resistor do you need?</p>
+      <button class="solution-toggle">Show Solution</button>
+      <div class="solution-body">
+        <div class="formula">
+          R<sub>S</sub> = (12V - 5.1V) / (5mA + 20mA) = 6.9V / 25mA = <strong>276&Omega;</strong>
+        </div>
+        <p>Use <strong>270&Omega;</strong> standard value. Actual total current: I = 6.9 / 270 = 25.6mA.</p>
+        <p>Power in R<sub>S</sub>: P = 6.9 &times; 0.0256 = 177mW (use 1/4W resistor).</p>
+        <p>Power in Zener: P = 5.1 &times; 5.6mA = 29mW (well within most Zener ratings).</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>Quick Review</h2>
+    <div class="solution">
+      <h4>Q1: What is the forward voltage drop of a typical silicon diode?</h4>
+      <button class="solution-toggle">Show Answer</button>
+      <div class="solution-body"><p>Approximately <strong>0.7V</strong>. This is the constant-voltage model value used in most hand calculations. Germanium diodes have ~0.3V.</p></div>
+    </div>
+    <div class="solution">
+      <h4>Q2: You need to calculate a resistor value for an LED circuit. Which diode model should you use?</h4>
+      <button class="solution-toggle">Show Answer</button>
+      <div class="solution-body"><p>The <strong>constant-voltage model</strong> (0.7V drop for silicon, or the LED's V<sub>F</sub> from the datasheet). It's accurate enough for 90% of practical design. The ideal model ignores V<sub>F</sub> entirely, and the exponential model is overkill for hand calculations.</p></div>
+    </div>
+    <div class="solution">
+      <h4>Q3: Why does a flyback diode protect a transistor when switching a motor off?</h4>
+      <button class="solution-toggle">Show Answer</button>
+      <div class="solution-body"><p>When a motor (inductive load) switches off, the collapsing magnetic field generates a voltage spike that can exceed the transistor's V<sub>CEO</sub> rating and destroy it. The flyback diode provides a path for the induced current to flow, clamping the spike to ~0.7V above the supply voltage.</p></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>Summary</h2>
+
+    <ul>
+      <li>A <strong>diode</strong> is a PN junction that conducts in one direction</li>
+      <li>Silicon diodes have a forward voltage drop of ~<strong>0.7V</strong></li>
+      <li>Use the <strong>constant-voltage model</strong> (0.7V drop) for most hand calculations</li>
+      <li>The <strong>I-V curve</strong> shows forward conduction, reverse blocking, and breakdown</li>
+      <li>Different diode types serve different purposes: rectification, regulation, protection, light emission</li>
+      <li>Always check polarity and use a current-limiting resistor with LEDs</li>
+    </ul>
+
+    <div class="callout callout-tip">
+      <strong>Next steps</strong>
+      Now that you understand diodes, move on to <a href="02-transistors.html">2. Understanding Transistors</a> to learn how adding a second junction creates a device that can amplify and switch. Or jump to <a href="04-led.html">4. LED Basics</a> for hands-on experiments with diodes.
+    </div>
+
+    <div class="tutorial-nav">
+      <span></span>
+      <a href="02-transistors.html">2. Understanding Transistors &rarr;</a>
+    </div>
+  </main>
+
+  <script src="../../js/circuit-draw.js"></script>
+  <script src="../../js/circuit-auto.js"></script>
+  <script src="../../js/circuit-router.js"></script>
+  <script src="../../js/circuit-nets.js"></script>
+  <script src="../../js/circuit-editor.js"></script>
+  <script src="../shared/tutorial.js"></script>
+  <script>
+    // ═══════════════════════════════════════════════════════════════════
+    // Charts
+    // ═══════════════════════════════════════════════════════════════════
+
+    // Diode I-V curve
+    (function() {
+      const pts = [];
+      const Is = 1e-14, Vt = 0.026;
+      // Forward region
+      for (let v = 0; v <= 0.8; v += 0.01) {
+        const i = Is * (Math.exp(v / Vt) - 1) * 1000; // mA
+        if (i > 60) break;
+        pts.push([v, i]);
+      }
+      // Need reverse region too — use separate series
+      const revPts = [];
+      for (let v = -5; v <= 0; v += 0.1) {
+        revPts.push([v, -0.001]); // tiny leakage ~1µA shown as ~0
+      }
+
+      drawChart('chart-diode-iv', {
+        width: 500, height: 300,
+        xLabel: 'Voltage (V)', yLabel: 'Current (mA)',
+        xMax: 1.0, yMax: 50,
+        series: [
+          { label: 'I-V curve', color: '#e74c3c', points: pts },
+        ],
+        markers: [
+          { x: 0.6, y: 0.5, label: 'knee', color: '#27ae60' },
+          { x: 0.7, y: 8, label: 'VF at 8mA', color: '#2980b9' },
+        ],
+      });
+    })();
+
+    // ═══════════════════════════════════════════════════════════════════
+    // Circuit Diagrams
+    // ═══════════════════════════════════════════════════════════════════
+
+    // Figure 1: Simple diode symbol
+    drawCircuit('circuit-pn-junction', {
+      width: 400, height: 140, grid: 10,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
+      components: [
+        { id: 'D1', type: 'diode', x: 150, y: 70, toX: 250, toY: 70, label: 'D1' },
+      ],
+      wires: [],
+    });
+
+    // Figure 2: Forward-biased diode with resistor (series loop)
+    drawCircuit('circuit-diode-bias', {
+      width: 400, height: 220, grid: 10,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
+      components: [
+        { id: 'V1', type: 'battery', x: 40, y: 110, label: 'V1', value: '5V' },
+        { id: 'R1', type: 'resistor', x: 100, y: 30, toX: 200, toY: 30, label: 'R1', value: '330\u03A9' },
+        { id: 'D1', type: 'diode', x: 220, y: 30, toX: 320, toY: 30, label: 'D1', value: '1N4148' },
+      ],
+      wires: [
+        ['V1.+', 'R1.1'],
+        ['R1.2', 'D1.1'],
+        ['D1.2', 'V1.-'],
+      ],
+    });
+
+    // Figure 3: Zener regulator (branching: Rs feeds both Dz and RL)
+    drawCircuit('circuit-zener-regulator', {
+      width: 450, height: 260, grid: 10,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
+      components: [
+        { id: 'V1', type: 'battery', x: 40, y: 130, label: 'Vin', value: '12V' },
+        { id: 'Rs', type: 'resistor', x: 100, y: 40, toX: 220, toY: 40, label: 'Rs', value: '270\u03A9' },
+        { id: 'Dz', type: 'diode', x: 260, y: 60, toX: 260, toY: 160, label: 'Dz', value: '5.1V' },
+        { id: 'RL', type: 'resistor', x: 350, y: 60, toX: 350, toY: 160, label: 'RL', value: '255\u03A9' },
+      ],
+      wires: [
+        ['V1.+', 'Rs.1'],
+        ['Rs.2', 'Dz.2'],
+        ['Rs.2', 'RL.1'],
+        ['Dz.1', 'V1.-'],
+        ['RL.2', 'V1.-'],
+      ],
+    });
+
+    // Ideal model: battery + resistor in series loop
+    drawCircuit('circuit-model-ideal', {
+      width: 300, height: 180, grid: 10,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
+      components: [
+        { id: 'V1', type: 'battery', x: 40, y: 90, label: 'V', value: '5V' },
+        { id: 'R1', type: 'resistor', x: 100, y: 20, toX: 220, toY: 20, label: 'R', value: '330\u03A9' },
+      ],
+      wires: [
+        ['V1.+', 'R1.1'],
+        ['R1.2', 'V1.-'],
+      ],
+    });
+
+    // Constant-voltage model: V + R + 0.7V source in series
+    drawCircuit('circuit-model-cv', {
+      width: 380, height: 180, grid: 10,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
+      components: [
+        { id: 'V1', type: 'battery', x: 40, y: 90, label: 'V', value: '5V' },
+        { id: 'R1', type: 'resistor', x: 100, y: 20, toX: 200, toY: 20, label: 'R', value: '330\u03A9' },
+        { id: 'Vf', type: 'battery', x: 300, y: 90, label: 'VF', value: '0.7V' },
+      ],
+      wires: [
+        ['V1.+', 'R1.1'],
+        ['R1.2', 'Vf.+'],
+        ['Vf.-', 'V1.-'],
+      ],
+    });
+
+    // Piecewise-linear model: V + R + 0.7V + rd in series
+    drawCircuit('circuit-model-pwl', {
+      width: 460, height: 200, grid: 10,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
+      components: [
+        { id: 'V1', type: 'battery', x: 40, y: 100, label: 'V', value: '5V' },
+        { id: 'R1', type: 'resistor', x: 100, y: 20, toX: 190, toY: 20, label: 'R', value: '330\u03A9' },
+        { id: 'Vf', type: 'battery', x: 260, y: 100, label: 'VF', value: '0.7V' },
+        { id: 'rd', type: 'resistor', x: 310, y: 20, toX: 400, toY: 20, label: 'rd', value: '25\u03A9' },
+      ],
+      wires: [
+        ['V1.+', 'R1.1'],
+        ['R1.2', 'Vf.+'],
+        ['Vf.-', 'rd.1'],
+        ['rd.2', 'V1.-'],
+      ],
+    });
+
+    // Figure 4: Half-wave rectifier (series loop)
+    drawCircuit('circuit-half-wave', {
+      width: 400, height: 220, grid: 10,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
+      components: [
+        { id: 'Vac', type: 'battery', x: 40, y: 110, label: 'AC', value: '12V' },
+        { id: 'D1', type: 'diode', x: 100, y: 30, toX: 200, toY: 30, label: 'D1', value: '1N4007' },
+        { id: 'RL', type: 'resistor', x: 320, y: 50, toX: 320, toY: 160, label: 'RL', value: '1k\u03A9' },
+      ],
+      wires: [
+        ['Vac.+', 'D1.1'],
+        ['D1.2', 'RL.1'],
+        ['RL.2', 'Vac.-'],
+      ],
+    });
+
+    // Figure 5: Bridge rectifier (4 diodes + load)
+    drawCircuit('circuit-bridge-rect', {
+      width: 500, height: 300, grid: 10,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
+      components: [
+        { id: 'Vac', type: 'battery', x: 40, y: 150, label: 'AC', value: '12V' },
+        { id: 'D1', type: 'diode', x: 140, y: 60, toX: 240, toY: 60, label: 'D1' },
+        { id: 'D2', type: 'diode', x: 240, y: 240, toX: 140, toY: 240, label: 'D2' },
+        { id: 'D3', type: 'diode', x: 140, y: 240, toX: 140, toY: 140, label: 'D3' },
+        { id: 'D4', type: 'diode', x: 240, y: 140, toX: 240, toY: 240, label: 'D4' },
+        { id: 'RL', type: 'resistor', x: 380, y: 80, toX: 380, toY: 220, label: 'RL', value: '1k\u03A9' },
+      ],
+      wires: [
+        ['Vac.+', 'D1.1'],
+        ['D1.2', 'RL.1'],
+        ['RL.2', 'D2.1'],
+        ['D2.2', 'Vac.-'],
+        ['Vac.+', 'D3.2'],
+        ['D3.1', 'RL.2'],
+        ['Vac.-', 'D4.1'],
+        ['D4.2', 'RL.1'],
+      ],
+    });
+
+    // Figure 6: Voltage clipper (branching: R1 output to two diodes)
+    drawCircuit('circuit-clipper', {
+      width: 400, height: 260, grid: 10,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
+      components: [
+        { id: 'Vin', type: 'battery', x: 40, y: 130, label: 'Vin', value: '5V' },
+        { id: 'R1', type: 'resistor', x: 100, y: 40, toX: 220, toY: 40, label: 'R1', value: '1k\u03A9' },
+        { id: 'D1', type: 'diode', x: 280, y: 60, toX: 280, toY: 140, label: 'D1' },
+        { id: 'D2', type: 'diode', x: 340, y: 140, toX: 340, toY: 60, label: 'D2' },
+      ],
+      wires: [
+        ['Vin.+', 'R1.1'],
+        ['R1.2', 'D1.1'],
+        ['D1.2', 'Vin.-'],
+        ['R1.2', 'D2.2'],
+        ['D2.1', 'Vin.-'],
+      ],
+    });
+
+    // Figure 7: Flyback protection (branching: V1+ to motor and RB)
+    drawCircuit('circuit-flyback', {
+      width: 450, height: 300, grid: 10,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
+      components: [
+        { id: 'V1', type: 'battery', x: 40, y: 150, label: 'V', value: '12V' },
+        { id: 'M1', type: 'motor', x: 200, y: 60, label: 'M1' },
+        { id: 'D1', type: 'diode', x: 300, y: 60, toX: 300, toY: 160, label: 'D1', value: '1N4007' },
+        { id: 'Q1', type: 'npn', x: 200, y: 200, label: 'Q1', value: '2N2222' },
+        { id: 'RB', type: 'resistor', x: 80, y: 40, toX: 140, toY: 40, label: 'RB', value: '1k\u03A9' },
+      ],
+      wires: [
+        ['V1.+', 'M1.+'],
+        ['M1.-', 'Q1.C'],
+        ['Q1.E', 'V1.-'],
+        ['M1.+', 'D1.2'],
+        ['M1.-', 'D1.1'],
+        ['RB.1', 'V1.+'],
+        ['RB.2', 'Q1.B'],
+      ],
+    });
+
+    CircuitEditor.enableInline();
+  </script>
+</body>
+</html>

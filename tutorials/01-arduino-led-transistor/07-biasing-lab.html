@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Part D: Biasing Methods — Circuit-Draw Tutorial</title>
+  <title>7. Biasing Lab — Circuit-Draw Tutorial</title>
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/editor.css">
   <link rel="stylesheet" href="../shared/tutorial.css">
 </head>
 <body>
   <main class="tutorial">
-    <h1>Part D: Transistor Biasing Methods</h1>
+    <h1>7. Transistor Biasing Methods</h1>
     <p class="subtitle">Design fixed bias and voltage divider bias, draw load lines, select Q-points, and verify with Arduino.</p>
 
     <!-- ═══════════════════════════════════════════════════════════════ -->
@@ -76,6 +76,11 @@
           <div id="circuit-fixed-bias"></div>
           <p class="caption">Figure 1: Fixed bias circuit</p>
         </div>
+        <button class="bb-toggle" onclick="this.classList.toggle('active');document.getElementById('bb-fixed').style.display=this.classList.contains('active')?'block':'none'">Show Breadboard Layout</button>
+        <div class="bb-container" id="bb-fixed" style="display:none">
+          <div id="bb-fixed-diagram"></div>
+          <p class="caption">Breadboard: Q1 straddles center channel. RB from power rail to base, RC from VCC to collector.</p>
+        </div>
       </div>
       <div>
         <h4>Design equations</h4>
@@ -122,6 +127,11 @@
         <div class="circuit-demo">
           <div id="circuit-vd-bias"></div>
           <p class="caption">Figure 2: Voltage divider bias circuit</p>
+        </div>
+        <button class="bb-toggle" onclick="this.classList.toggle('active');document.getElementById('bb-vdiv').style.display=this.classList.contains('active')?'block':'none'">Show Breadboard Layout</button>
+        <div class="bb-container" id="bb-vdiv" style="display:none">
+          <div id="bb-vdiv-diagram"></div>
+          <p class="caption">Breadboard: R1/R2 divider on left, Q1 at center channel, RC above, RE below.</p>
         </div>
       </div>
       <div>
@@ -291,9 +301,26 @@ void loop() {
       <li><strong>Always verify with measurements</strong> — swap transistors to test stability</li>
     </ul>
 
+    <h2>Quick Review</h2>
+    <div class="solution">
+      <h4>Q1: In voltage divider bias, what happens to I<sub>C</sub> if you swap in a transistor with h<sub>FE</sub> = 100 instead of 300?</h4>
+      <button class="solution-toggle">Show Answer</button>
+      <div class="solution-body"><p>I<sub>C</sub> barely changes. V<sub>B</sub> is set by the resistor divider (independent of the transistor), so I<sub>C</sub> &asymp; (V<sub>B</sub> - 0.7V) / R<sub>E</sub> — which doesn't contain h<sub>FE</sub>. This is the whole point of voltage divider bias.</p></div>
+    </div>
+    <div class="solution">
+      <h4>Q2: You measure V<sub>CE</sub> = 11.8V with V<sub>CC</sub> = 12V. What region is the transistor in?</h4>
+      <button class="solution-toggle">Show Answer</button>
+      <div class="solution-body"><p><strong>Cutoff.</strong> V<sub>CE</sub> &asymp; V<sub>CC</sub> means almost no collector current is flowing — the transistor is off. Check: is V<sub>BE</sub> &lt; 0.5V? Is the base connection missing?</p></div>
+    </div>
+    <div class="solution">
+      <h4>Q3: Why do we set V<sub>E</sub> = 10% of V<sub>CC</sub> in voltage divider bias design?</h4>
+      <button class="solution-toggle">Show Answer</button>
+      <div class="solution-body"><p>V<sub>E</sub> across R<sub>E</sub> provides negative feedback for stability. Too small (1-2%) — not enough feedback, Q-point drifts. Too large (30-40%) — wastes voltage headroom, reduces the maximum signal swing. 10% is the standard compromise.</p></div>
+    </div>
+
     <div class="tutorial-nav">
-      <a href="part-c-curves.html">&larr; Part C: Transistor Curves</a>
-      <a href="part-e-amplifier.html">Part E: CE Amplifier &rarr;</a>
+      <a href="06-curves.html">&larr; 6. Transistor Curves</a>
+      <a href="08-amplifier.html">8. CE Amplifier &rarr;</a>
     </div>
   </main>
 
@@ -399,6 +426,48 @@ void loop() {
         ['R1.2', 'R2.1'],
         ['R1.2', 'Q1.B'],
         ['R2.2', 'bat.-'],
+      ],
+    });
+
+    // Breadboard: Fixed bias
+    drawBreadboard('bb-fixed-diagram', {
+      cols: 30,
+      components: [
+        { type: 'transistor', label: 'Q1 2N2222', row: 'e', col: 15 },
+        { type: 'resistor', label: 'RB 470k\u03A9', row: 'a', col: 5, span: 9 },
+        { type: 'resistor', label: 'RC 1k\u03A9', row: 'a', col: 17, span: 5 },
+      ],
+      jumpers: [
+        { from: ['+', 5], to: ['a', 5], color: '#e74c3c', label: 'VCC' },
+        { from: ['a', 14], to: ['c', 16], color: '#f39c12', label: 'to Base' },
+        { from: ['+', 17], to: ['a', 17], color: '#e74c3c', label: 'VCC' },
+        { from: ['a', 22], to: ['c', 17], color: '#2ecc71', label: 'to Collector' },
+        { from: ['f', 15], to: ['-', 15], color: '#333', label: 'E to GND' },
+        { from: ['c', 17], to: ['+', 24], color: '#3498db', label: 'A0 (VCE)' },
+      ],
+    });
+
+    // Breadboard: Voltage divider bias
+    drawBreadboard('bb-vdiv-diagram', {
+      cols: 30,
+      components: [
+        { type: 'transistor', label: 'Q1 2N2222', row: 'e', col: 18 },
+        { type: 'resistor', label: 'R1 39k\u03A9', row: 'b', col: 5, span: 6 },
+        { type: 'resistor', label: 'R2 8.2k\u03A9', row: 'd', col: 5, span: 6 },
+        { type: 'resistor', label: 'RC 1k\u03A9', row: 'a', col: 20, span: 5 },
+        { type: 'resistor', label: 'RE 220\u03A9', row: 'h', col: 18, span: 5 },
+      ],
+      jumpers: [
+        { from: ['+', 5], to: ['a', 5], color: '#e74c3c', label: 'VCC' },
+        { from: ['a', 11], to: ['c', 5], color: '#f39c12', label: 'R1-R2 junction' },
+        { from: ['c', 11], to: ['c', 19], color: '#f39c12', label: 'to Base' },
+        { from: ['c', 11], to: ['-', 11], color: '#333', label: 'R2 to GND' },
+        { from: ['+', 20], to: ['a', 20], color: '#e74c3c', label: 'VCC' },
+        { from: ['a', 25], to: ['c', 20], color: '#2ecc71', label: 'to Collector' },
+        { from: ['f', 18], to: ['g', 18], color: '#9b59b6', label: 'E to RE' },
+        { from: ['g', 23], to: ['-', 23], color: '#333', label: 'RE to GND' },
+        { from: ['c', 20], to: ['+', 27], color: '#3498db', label: 'A0 (VCE)' },
+        { from: ['g', 18], to: ['+', 28], color: '#3498db', label: 'A1 (VE)' },
       ],
     });
 
