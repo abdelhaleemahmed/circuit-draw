@@ -188,9 +188,66 @@ void loop() {
       </table>
     </div>
 
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>5. Beyond Arduino: When to Upgrade Your Tools</h2>
+
+    <p>Arduino's 10-bit ADC at ~10kHz is great for DC measurements and slow signals. But when you need more, here are affordable next steps:</p>
+
+    <table class="measurement-table">
+      <tr><th>Tool</th><th>What It Does</th><th>Price Range</th><th>When You Need It</th></tr>
+      <tr><td><strong>DSO138 oscilloscope kit</strong></td><td>1-channel, 200kHz bandwidth, build-it-yourself</td><td>$15-25</td><td>See AC waveforms, verify amplifier output, check PWM</td></tr>
+      <tr><td><strong>Hantek 6022BE USB scope</strong></td><td>2-channel, 20MHz, PC-based</td><td>$50-70</td><td>Serious analog work, frequency response testing, debugging oscillation</td></tr>
+      <tr><td><strong>Logic analyzer (Saleae clone)</strong></td><td>8-channel, 24MHz digital capture</td><td>$8-15</td><td>SPI, I2C, UART debugging, timing analysis</td></tr>
+      <tr><td><strong>Function generator (FY6900)</strong></td><td>Sine/square/triangle, 0.01Hz-60MHz</td><td>$50-80</td><td>Inject test signals for gain and frequency response measurement</td></tr>
+      <tr><td><strong>Bench power supply (RD6006)</strong></td><td>0-60V, 0-6A, programmable</td><td>$50-70</td><td>Replace 9V batteries, adjustable current limit for safety</td></tr>
+    </table>
+
+    <div class="callout callout-tip">
+      <strong>Best first upgrade:</strong> A USB oscilloscope ($50-70). It lets you see what's actually happening in your circuit — waveform shape, noise, ringing, timing. It's the difference between guessing and knowing.
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>6. From Breadboard to Permanent Circuit</h2>
+
+    <p>Breadboards are for prototyping. When your circuit works, here's how to make it permanent:</p>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>Perfboard / stripboard</h4>
+      <p>Copper-clad boards with holes on 2.54mm (0.1") spacing — same as breadboard. Solder components directly. Cost: ~$1-3 per board.</p>
+      <ul>
+        <li>Transfer your breadboard layout one-to-one</li>
+        <li>Use wire bridges for connections that were jumper wires</li>
+        <li>Cut traces with a drill bit where you need breaks</li>
+      </ul>
+    </div>
+
+    <div class="step">
+      <span class="step-number">2</span>
+      <h4>Custom PCB (when you're ready)</h4>
+      <p>Design in <strong>KiCad</strong> (free, open-source PCB design software). Order from JLCPCB or PCBWay for ~$2-5 for 5 boards.</p>
+      <ul>
+        <li>Draw schematic &rarr; assign footprints &rarr; layout PCB &rarr; generate Gerber files &rarr; order</li>
+        <li>First board design takes a few hours; gets faster with practice</li>
+        <li>Results look professional and work reliably</li>
+      </ul>
+    </div>
+
+    <div class="step">
+      <span class="step-number">3</span>
+      <h4>Soldering tips for beginners</h4>
+      <ul>
+        <li><strong>Temperature:</strong> 350&deg;C for leaded solder, 380&deg;C for lead-free</li>
+        <li><strong>Technique:</strong> Heat the pad and lead together for 2 seconds, then apply solder to the joint (not the iron)</li>
+        <li><strong>Good joint:</strong> Shiny, concave fillet. <strong>Bad joint:</strong> Dull, blobby, or cracked</li>
+        <li><strong>Flux:</strong> Use flux-core solder. Extra flux paste helps with difficult joints</li>
+        <li><strong>Order:</strong> Solder lowest components first (resistors), then tall ones (capacitors, ICs), then connectors</li>
+      </ul>
+    </div>
+
     <div class="tutorial-nav">
       <a href="09-problems.html">&larr; 9. Problems & Quiz</a>
-      <a href="01-diodes.html">Start Over: 1. Diodes &rarr;</a>
+      <a href="11-project.html">11. Capstone Project &rarr;</a>
     </div>
   </main>
 

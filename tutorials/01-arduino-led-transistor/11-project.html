@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11. Capstone Project: Audio Preamp — Circuit-Draw Tutorial</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/editor.css">
+  <link rel="stylesheet" href="../shared/tutorial.css">
+</head>
+<body>
+  <main class="tutorial">
+    <h1>11. Capstone Project: Electret Microphone Preamp</h1>
+    <p class="subtitle">Design, build, test, and troubleshoot a complete audio preamplifier — combining everything from lessons 1-10.</p>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>1. The Goal</h2>
+
+    <p>Build a single-transistor preamplifier that takes the tiny signal from an electret microphone (~5-20mV) and amplifies it to a level suitable for an Arduino ADC or a powered speaker input (~500mV-1V).</p>
+
+    <div class="callout">
+      <strong>Skills used from this series:</strong>
+      <ul>
+        <li><strong>Lesson 1 (Diodes):</strong> Understanding the microphone's bias circuit</li>
+        <li><strong>Lesson 3 (Biasing):</strong> Voltage divider bias design</li>
+        <li><strong>Lesson 5 (Switching):</strong> Understanding transistor as active device</li>
+        <li><strong>Lesson 7 (Biasing Lab):</strong> Setting the Q-point</li>
+        <li><strong>Lesson 8 (Amplifier):</strong> CE gain, coupling caps, bypass cap</li>
+        <li><strong>Lesson 10 (Troubleshooting):</strong> Systematic debugging</li>
+      </ul>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>2. Requirements</h2>
+
+    <table class="measurement-table">
+      <tr><th>Parameter</th><th>Requirement</th><th>Why</th></tr>
+      <tr><td>Input signal</td><td>5-20mV from electret mic</td><td>Typical electret output level</td></tr>
+      <tr><td>Voltage gain</td><td>40-100 (32-40dB)</td><td>Bring signal to 0.5-1V</td></tr>
+      <tr><td>Bandwidth</td><td>100Hz-10kHz</td><td>Voice range</td></tr>
+      <tr><td>Power supply</td><td>9V battery (single supply)</td><td>Portable, simple</td></tr>
+      <tr><td>Output coupling</td><td>AC-coupled, ~1k&Omega; drive</td><td>Connect to Arduino or speaker</td></tr>
+      <tr><td>Current draw</td><td>&lt;5mA total</td><td>Battery life</td></tr>
+    </table>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>3. Design Process</h2>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>Choose the transistor</h4>
+      <p>2N2222A — we know it well from lessons 5-8. For audio preamp: f<sub>T</sub> = 300MHz >> 10kHz (plenty fast), h<sub>FE</sub> = 200 typical, low noise for this application.</p>
+    </div>
+
+    <div class="step">
+      <span class="step-number">2</span>
+      <h4>Set the Q-point</h4>
+      <p>For maximum symmetric swing from 9V supply:</p>
+      <div class="formula">
+        V<sub>CEQ</sub> &asymp; V<sub>CC</sub> / 2 = 4.5V &nbsp;&nbsp;|&nbsp;&nbsp; I<sub>CQ</sub> = 1mA (good balance: low noise, reasonable gain)
+      </div>
+      <p>V<sub>E</sub> = 10% of V<sub>CC</sub> = 0.9V &rarr; R<sub>E</sub> = 0.9V / 1mA = <strong>910&Omega; &rarr; use 1k&Omega;</strong></p>
+      <p>V<sub>RC</sub> = 9 - 4.5 - 0.9 = 3.6V &rarr; R<sub>C</sub> = 3.6V / 1mA = <strong>3.6k&Omega; &rarr; use 3.3k&Omega;</strong></p>
+    </div>
+
+    <div class="step">
+      <span class="step-number">3</span>
+      <h4>Bias divider</h4>
+      <div class="formula">
+        V<sub>B</sub> = V<sub>E</sub> + 0.7 = 1.6V &nbsp;&nbsp;|&nbsp;&nbsp; I<sub>div</sub> = 10 &times; I<sub>B</sub> = 10 &times; 5&mu;A = 50&mu;A
+      </div>
+      <div class="formula">
+        R<sub>2</sub> = 1.6V / 50&mu;A = 32k &rarr; <strong>use 33k&Omega;</strong> &nbsp;&nbsp;|&nbsp;&nbsp; R<sub>1</sub> = (9 - 1.6) / 50&mu; = 148k &rarr; <strong>use 150k&Omega;</strong>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-number">4</span>
+      <h4>Gain calculation</h4>
+      <div class="formula">
+        r<sub>e</sub> = 26mV / 1mA = 26&Omega;
+      </div>
+      <p><strong>With full bypass</strong> (CE shorts RE at AC): A<sub>v</sub> = -R<sub>C</sub>/r<sub>e</sub> = -3300/26 = <strong>-127</strong> (too high, may distort)</p>
+      <p><strong>With partial bypass</strong>: Split R<sub>E</sub> into two parts. Bypass only one:</p>
+      <div class="formula">
+        R<sub>E1</sub> = 100&Omega; (unbypassed) + R<sub>E2</sub> = 910&Omega; (bypassed by C<sub>E</sub>)
+      </div>
+      <div class="formula">
+        A<sub>v</sub> = -R<sub>C</sub> / (r<sub>e</sub> + R<sub>E1</sub>) = -3300 / (26 + 100) = <strong>-26</strong>
+      </div>
+      <p>That gives |Av| = 26. For gain of ~50, use R<sub>E1</sub> = 39&Omega;:</p>
+      <div class="formula">
+        A<sub>v</sub> = -3300 / (26 + 39) = <strong>-51</strong> &nbsp; &#10004;
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-number">5</span>
+      <h4>Coupling and bypass capacitors</h4>
+      <p>For f<sub>L</sub> = 100Hz:</p>
+      <div class="formula">
+        C<sub>in</sub> = 1 / (2&pi; &times; 100 &times; R<sub>in</sub>). R<sub>in</sub> &asymp; R<sub>1</sub>||R<sub>2</sub>||&beta;(r<sub>e</sub>+R<sub>E1</sub>) &asymp; 12k&Omega;. C<sub>in</sub> = <strong>0.13&mu;F &rarr; use 1&mu;F</strong>
+      </div>
+      <div class="formula">
+        C<sub>out</sub> = 1 / (2&pi; &times; 100 &times; R<sub>L</sub>). R<sub>L</sub> = 10k&Omega;. C<sub>out</sub> = <strong>0.16&mu;F &rarr; use 1&mu;F</strong>
+      </div>
+      <div class="formula">
+        C<sub>E</sub> = 1 / (2&pi; &times; 100 &times; R<sub>E2</sub>). R<sub>E2</sub> = 910&Omega;. C<sub>E</sub> = <strong>1.7&mu;F &rarr; use 10&mu;F</strong>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-number">6</span>
+      <h4>Electret microphone bias</h4>
+      <p>An electret microphone contains a built-in FET. It needs a DC bias through a resistor (typically 2.2k-10k&Omega;) to the positive supply. The audio signal appears as a small AC voltage on top of this DC bias — the coupling capacitor C<sub>in</sub> blocks the DC and passes only the audio.</p>
+      <div class="formula">
+        R<sub>mic</sub> = 2.2k&Omega; (from V<sub>CC</sub> to mic + pin) &nbsp;&nbsp;|&nbsp;&nbsp; C<sub>in</sub> blocks DC, passes audio
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>4. Complete Circuit</h2>
+
+    <div class="circuit-demo">
+      <div id="circuit-preamp"></div>
+      <p class="caption">Figure 1: Complete electret microphone preamplifier</p>
+    </div>
+
+    <h3>Bill of Materials</h3>
+    <table class="measurement-table">
+      <tr><th>Component</th><th>Value</th><th>Purpose</th></tr>
+      <tr><td>Q1</td><td>2N2222A</td><td>Amplifying transistor</td></tr>
+      <tr><td>R1</td><td>150k&Omega;</td><td>Bias divider (upper)</td></tr>
+      <tr><td>R2</td><td>33k&Omega;</td><td>Bias divider (lower)</td></tr>
+      <tr><td>RC</td><td>3.3k&Omega;</td><td>Collector load</td></tr>
+      <tr><td>RE1</td><td>39&Omega;</td><td>Unbypassed emitter (sets gain)</td></tr>
+      <tr><td>RE2</td><td>910&Omega;</td><td>Bypassed emitter (DC stability)</td></tr>
+      <tr><td>Rmic</td><td>2.2k&Omega;</td><td>Electret mic bias</td></tr>
+      <tr><td>Cin</td><td>1&mu;F</td><td>Input coupling</td></tr>
+      <tr><td>Cout</td><td>1&mu;F</td><td>Output coupling</td></tr>
+      <tr><td>CE</td><td>10&mu;F</td><td>Emitter bypass</td></tr>
+      <tr><td>Cdec</td><td>100nF</td><td>Supply decoupling</td></tr>
+      <tr><td>Mic</td><td>Electret</td><td>~$0.50 each</td></tr>
+      <tr><td>Battery</td><td>9V + clip</td><td>Power supply</td></tr>
+    </table>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>5. Build and Test</h2>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>Build on breadboard</h4>
+      <p>Follow the breadboard layout. Double-check electret mic polarity (the pin connected to the metal case is usually ground).</p>
+    </div>
+
+    <div class="step">
+      <span class="step-number">2</span>
+      <h4>DC bias check (before testing audio)</h4>
+      <p>Measure with a multimeter — <strong>do this before connecting the mic</strong>:</p>
+      <table class="measurement-table">
+        <tr><th>Measurement</th><th>Expected</th><th>Yours</th></tr>
+        <tr><td>V<sub>B</sub></td><td>~1.6V</td><td><input placeholder="?"></td></tr>
+        <tr><td>V<sub>E</sub></td><td>~0.9V</td><td><input placeholder="?"></td></tr>
+        <tr><td>V<sub>CE</sub></td><td>~4-5V</td><td><input placeholder="?"></td></tr>
+        <tr><td>V<sub>CC</sub> (at circuit)</td><td>~9V</td><td><input placeholder="?"></td></tr>
+      </table>
+      <p>If V<sub>CE</sub> &lt; 1V: Q-point too high (saturated). If V<sub>CE</sub> &gt; 8V: Q-point too low (cutoff). Use the <a href="10-troubleshooting.html">troubleshooting guide</a>.</p>
+    </div>
+
+    <div class="step">
+      <span class="step-number">3</span>
+      <h4>Audio test</h4>
+      <ul>
+        <li>Connect the output to an Arduino A0 (add 2&times;100k divider to bias at 2.5V)</li>
+        <li>Or connect to a powered speaker/headphone amplifier input</li>
+        <li>Speak into the mic — you should see the signal on Serial Plotter or hear amplified audio</li>
+      </ul>
+    </div>
+
+    <div class="step">
+      <span class="step-number">4</span>
+      <h4>Measure gain</h4>
+      <pre>// Measure preamp gain with Arduino
+const int MIC_PIN = A0;
+int minVal = 1023, maxVal = 0;
+
+void setup() { Serial.begin(115200); }
+
+void loop() {
+  // Sample for 100ms to capture several audio cycles
+  minVal = 1023; maxVal = 0;
+  unsigned long start = millis();
+  while (millis() - start < 100) {
+    int v = analogRead(MIC_PIN);
+    if (v < minVal) minVal = v;
+    if (v > maxVal) maxVal = v;
+  }
+  float vpp = (maxVal - minVal) * 5.0 / 1023.0;
+  Serial.print("Vpp = "); Serial.print(vpp, 3);
+  Serial.println("V");
+  delay(500);
+}</pre>
+      <p>With normal speech ~30cm from mic: expect V<sub>pp</sub> &asymp; 0.3-1.0V at the output.</p>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>6. What Can Go Wrong</h2>
+
+    <table class="measurement-table">
+      <tr><th>Symptom</th><th>Likely Cause</th><th>Fix</th></tr>
+      <tr><td>No output at all</td><td>Mic polarity reversed, coupling cap missing</td><td>Check mic ground pin, verify Cin is connected</td></tr>
+      <tr><td>Output is DC only, no AC</td><td>Coupling cap shorted or wrong value</td><td>Replace Cin, check it's not a resistor</td></tr>
+      <tr><td>Loud hum/buzz</td><td>Ground loop, no decoupling cap</td><td>Add 100nF Cdec near Q1 VCC pin, shorten wires</td></tr>
+      <tr><td>Distorted audio</td><td>Q-point wrong, gain too high</td><td>Reduce gain (increase RE1), check VCE</td></tr>
+      <tr><td>Very quiet output</td><td>RE1 too large, mic not biased</td><td>Check Rmic is connected, reduce RE1</td></tr>
+      <tr><td>Oscillation (squealing)</td><td>Feedback from output to input</td><td>Separate input/output wires, add Cdec</td></tr>
+    </table>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>7. Modifications to Try</h2>
+
+    <ul>
+      <li><strong>Change the gain:</strong> Swap RE1 (39&Omega; &rarr; 22&Omega; for gain ~75, or 100&Omega; for gain ~26)</li>
+      <li><strong>Add a volume control:</strong> Put a 10k&Omega; potentiometer between Cout and the output</li>
+      <li><strong>LED level meter:</strong> Connect the output to an Arduino, use analogRead to drive LEDs based on volume</li>
+      <li><strong>Two-stage amplifier:</strong> Cascade two preamps for gain = 50 &times; 50 = 2500 (careful — noise amplifies too!)</li>
+      <li><strong>Replace with MOSFET:</strong> Try a 2N7000 N-MOSFET in common source configuration — compare noise and gain</li>
+    </ul>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>8. What You've Learned</h2>
+
+    <p>By completing this project, you've applied:</p>
+    <ul>
+      <li><strong>Bias design</strong> — choosing R1, R2, RC, RE for a specific Q-point</li>
+      <li><strong>Gain calculation</strong> — using r<sub>e</sub> and partial bypass for controlled gain</li>
+      <li><strong>Capacitor selection</strong> — coupling and bypass caps for a target bandwidth</li>
+      <li><strong>Measurement</strong> — DC bias verification, AC signal measurement with Arduino</li>
+      <li><strong>Troubleshooting</strong> — systematic debugging when things don't work</li>
+    </ul>
+
+    <div class="callout callout-tip">
+      <strong>Congratulations!</strong>
+      You've gone from "what is a diode?" to designing and building a real working amplifier. The same design principles scale to professional audio, radio, and instrumentation circuits — just with more stages, better components, and proper PCB layout.
+    </div>
+
+    <div class="tutorial-nav">
+      <a href="10-troubleshooting.html">&larr; 10. Troubleshooting</a>
+      <a href="index.html">Back to Index &rarr;</a>
+    </div>
+  </main>
+
+  <script src="../../js/circuit-draw.js"></script>
+  <script src="../../js/circuit-auto.js"></script>
+  <script src="../../js/circuit-router.js"></script>
+  <script src="../../js/circuit-nets.js"></script>
+  <script src="../../js/circuit-editor.js"></script>
+  <script src="../shared/search-index.js"></script>
+  <script src="../shared/tutorial.js"></script>
+  <script>
+    // Preamp circuit
+    drawCircuit('circuit-preamp', {
+      width: 600, height: 380, grid: 10,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
+      components: [
+        { id: 'V1', type: 'battery', x: 40, y: 190, label: 'V', value: '9V' },
+        { id: 'Rmic', type: 'resistor', x: 100, y: 30, toX: 100, toY: 100, label: 'Rmic', value: '2.2k\u03A9' },
+        { id: 'Cin', type: 'capacitor', x: 130, y: 150, toX: 190, toY: 150, label: 'Cin', value: '1\u00B5F' },
+        { id: 'R1', type: 'resistor', x: 220, y: 30, toX: 220, toY: 100, label: 'R1', value: '150k\u03A9' },
+        { id: 'R2', type: 'resistor', x: 220, y: 200, toX: 220, toY: 270, label: 'R2', value: '33k\u03A9' },
+        { id: 'RC', type: 'resistor', x: 360, y: 30, toX: 360, toY: 100, label: 'RC', value: '3.3k\u03A9' },
+        { id: 'RE1', type: 'resistor', x: 360, y: 250, toX: 360, toY: 290, label: 'RE1', value: '39\u03A9' },
+        { id: 'RE2', type: 'resistor', x: 360, y: 300, toX: 360, toY: 350, label: 'RE2', value: '910\u03A9' },
+        { id: 'CE', type: 'capacitor', x: 430, y: 300, toX: 430, toY: 350, label: 'CE', value: '10\u00B5F' },
+        { id: 'Cout', type: 'capacitor', x: 440, y: 110, toX: 520, toY: 110, label: 'Cout', value: '1\u00B5F' },
+        { id: 'Q1', type: 'npn', x: 360, y: 190, label: 'Q1', value: '2N2222' },
+      ],
+      wires: [
+        ['V1.+', 'Rmic.1'],
+        ['Rmic.2', 'Cin.1'],
+        ['Cin.2', 'R1.2'],
+        ['Cin.2', 'Q1.B'],
+        ['V1.+', 'R1.1'],
+        ['R1.2', 'R2.1'],
+        ['R2.2', 'V1.-'],
+        ['V1.+', 'RC.1'],
+        ['RC.2', 'Q1.C'],
+        ['RC.2', 'Cout.1'],
+        ['Q1.E', 'RE1.1'],
+        ['RE1.2', 'RE2.1'],
+        ['RE2.2', 'V1.-'],
+        ['RE1.2', 'CE.1'],
+        ['CE.2', 'V1.-'],
+      ],
+    });
+
+    CircuitEditor.enableInline();
+  </script>
+</body>
+</html>

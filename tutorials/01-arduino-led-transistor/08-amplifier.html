@@ -291,7 +291,52 @@ void loop() {
     </div>
 
     <!-- ═══════════════════════════════════════════════════════════════ -->
-    <h2>7. Summary</h2>
+    <h2>7. Frequency Response</h2>
+
+    <p>An amplifier doesn't have the same gain at all frequencies. The coupling and bypass capacitors create frequency-dependent behavior:</p>
+
+    <div class="chart-container">
+      <h4 style="margin:0 0 0.5rem;font-size:0.9rem">Frequency Response (Gain vs Frequency)</h4>
+      <div id="chart-freq-response"></div>
+    </div>
+
+    <h3>Three regions</h3>
+    <ul>
+      <li><strong>Low-frequency rolloff</strong> (below ~20Hz): Coupling capacitors C<sub>1</sub> and C<sub>2</sub> have high impedance at low frequencies, attenuating the signal. The -3dB point is: f<sub>L</sub> = 1 / (2&pi; &times; C &times; R)</li>
+      <li><strong>Midband</strong> (~20Hz to ~100kHz): Gain is flat at its designed value. This is where the amplifier works correctly.</li>
+      <li><strong>High-frequency rolloff</strong> (above ~100kHz): Parasitic capacitances in the transistor (C<sub>bc</sub>, C<sub>be</sub>) and circuit layout reduce gain. The transistor's f<sub>T</sub> sets the ultimate limit.</li>
+    </ul>
+
+    <div class="callout callout-tip">
+      <strong>Design rule:</strong> For audio (20Hz-20kHz), choose coupling caps so that f<sub>L</sub> &lt; 20Hz. With R<sub>in</sub> = 2k&Omega;: C = 1/(2&pi; &times; 20 &times; 2000) = <strong>4&mu;F</strong>. Use 10&mu;F for margin.
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>8. Multi-Stage Concept</h2>
+
+    <p>A single CE amplifier has limited gain and low input impedance. Real amplifiers often cascade multiple stages:</p>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>CE stage &rarr; Emitter Follower buffer</h4>
+      <p>The CE stage provides voltage gain but has low output impedance (~R<sub>C</sub> = 1-10k&Omega;). If you connect a low-impedance load directly, the gain drops. An <strong>emitter follower</strong> (common collector) stage after the CE stage solves this:</p>
+      <ul>
+        <li>Voltage gain &asymp; 1 (no voltage amplification)</li>
+        <li>Current gain = &beta; (high — can drive low-impedance loads)</li>
+        <li>Input impedance = &beta; &times; R<sub>E</sub> (high — doesn't load the CE stage)</li>
+        <li>Output impedance = r<sub>e</sub> (low — can drive headphones, speakers, cables)</li>
+      </ul>
+    </div>
+
+    <div class="step">
+      <span class="step-number">2</span>
+      <h4>Why this matters</h4>
+      <p>The CE stage gives gain. The emitter follower gives current drive. Together they make a practical amplifier that can actually drive real loads without losing gain.</p>
+      <p>This is the foundation of op-amp internal design: multiple gain stages followed by an output buffer.</p>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>9. Summary</h2>
 
     <ul>
       <li>The CE amplifier provides <strong>voltage gain with phase inversion</strong></li>
@@ -357,6 +402,31 @@ void loop() {
         { label: 'Output', color: '#e74c3c', points: genSine(1, 2, 4.3, Math.PI, 200) },
       ],
     });
+
+    // Frequency response (Bode-style)
+    (function() {
+      const pts = [];
+      // Low-freq rolloff from coupling caps, midband flat, high-freq rolloff from parasitics
+      const fL = 20, fH = 200000, Amid = 169; // midband gain
+      for (let logf = 0; logf <= 6; logf += 0.05) {
+        const f = Math.pow(10, logf);
+        const lowCut = f / Math.sqrt(f * f + fL * fL); // high-pass from coupling caps
+        const hiCut = fH / Math.sqrt(f * f + fH * fH); // low-pass from parasitics
+        const gain = Amid * lowCut * hiCut;
+        const dB = 20 * Math.log10(Math.max(gain, 0.01));
+        pts.push([logf, dB]);
+      }
+      drawChart('chart-freq-response', {
+        width: 500, height: 280,
+        xLabel: 'log₁₀(f) [Hz]', yLabel: 'Gain (dB)',
+        xMax: 6, yMax: 50,
+        series: [{ label: 'Av (dB)', color: '#e74c3c', points: pts }],
+        markers: [
+          { x: Math.log10(fL), y: 20 * Math.log10(Amid) - 3, label: 'fL=20Hz', color: '#3498db' },
+          { x: Math.log10(fH), y: 20 * Math.log10(Amid) - 3, label: 'fH=200kHz', color: '#27ae60' },
+        ],
+      });
+    })();
 
     // ═══════════════════════════════════════════════════════════════════
     // CE Amplifier circuit

@@ -119,6 +119,46 @@
       </div>
     </div>
 
+    <div class="solution">
+      <h4>Problem 6: Design from Requirements (Capstone)</h4>
+      <p>A temperature sensor outputs a 0-50mV signal. You need to amplify it to 0-5V for an Arduino ADC input. Design a <strong>complete single-stage CE amplifier</strong> including: bias resistors, coupling capacitors, and gain calculation. Use V<sub>CC</sub> = 12V, 2N2222A.</p>
+      <p><strong>Requirements:</strong> Gain = -100, bandwidth 1Hz-10kHz, output centered at 2.5V DC for the ADC.</p>
+      <button class="solution-toggle">Show Solution</button>
+      <div class="solution-body">
+        <p><strong>Step 1: Gain.</strong> Need |A<sub>v</sub>| = 100. With bypass: A<sub>v</sub> = -R<sub>C</sub>/r<sub>e</sub>. Without bypass (more stable): A<sub>v</sub> = -R<sub>C</sub>/R<sub>E</sub>. Use partial bypass for a middle ground.</p>
+        <p>Choose R<sub>E</sub> = 100&Omega; (unbypassed), so R<sub>C</sub> = 100 &times; 100 = <strong>10k&Omega;</strong>.</p>
+
+        <p><strong>Step 2: Q-point.</strong> V<sub>CEQ</sub> should be centered for maximum swing.</p>
+        <div class="formula">
+          I<sub>CQ</sub> = V<sub>RC</sub> / R<sub>C</sub>. Need V<sub>CEQ</sub> &asymp; V<sub>CC</sub>/2 = 6V.<br>
+          V<sub>E</sub> = I<sub>C</sub> &times; R<sub>E</sub>. V<sub>RC</sub> = V<sub>CC</sub> - V<sub>CE</sub> - V<sub>E</sub>.<br>
+          Try I<sub>CQ</sub> = 0.5mA: V<sub>E</sub> = 0.5 &times; 0.1 = 0.05V. V<sub>RC</sub> = 12 - 6 - 0.05 = 5.95V.<br>
+          Check: I<sub>C</sub> = 5.95/10k = 0.595mA. Close enough.
+        </div>
+
+        <p><strong>Step 3: Check r<sub>e</sub>.</strong> r<sub>e</sub> = 26mV/0.5mA = 52&Omega;. Since R<sub>E</sub> = 100 &gt; r<sub>e</sub> = 52, the gain is stable at &asymp; -R<sub>C</sub>/R<sub>E</sub> = -100. Good.</p>
+
+        <p><strong>Step 4: Bias divider.</strong></p>
+        <div class="formula">
+          V<sub>B</sub> = V<sub>E</sub> + 0.7 = 0.05 + 0.7 = 0.75V<br>
+          I<sub>B</sub> = 0.5mA/200 = 2.5&mu;A. I<sub>div</sub> = 25&mu;A<br>
+          R<sub>2</sub> = 0.75/25&mu; = 30k &rarr; <strong>use 27k</strong><br>
+          R<sub>1</sub> = (12-0.75)/25&mu; = 450k &rarr; <strong>use 470k</strong>
+        </div>
+
+        <p><strong>Step 5: Coupling caps.</strong> f<sub>L</sub> = 1Hz target.</p>
+        <div class="formula">
+          C<sub>in</sub> = 1/(2&pi; &times; 1 &times; R<sub>in</sub>) where R<sub>in</sub> &asymp; R<sub>1</sub>||R<sub>2</sub>||(&beta;&times;R<sub>E</sub>) &asymp; 20k<br>
+          C<sub>in</sub> = 1/(6.28 &times; 20k) = 8&mu;F &rarr; <strong>use 10&mu;F</strong><br>
+          C<sub>out</sub> = 1/(6.28 &times; 1 &times; 10k) = 16&mu;F &rarr; <strong>use 22&mu;F</strong>
+        </div>
+
+        <p><strong>Step 6: Output DC level.</strong> V<sub>CEQ</sub> = 6V appears at the collector. The coupling cap C<sub>out</sub> blocks this DC. The ADC sees 0V DC + the amplified AC signal. To center at 2.5V, add a resistive divider (2 &times; 100k&Omega;) from 5V to GND at the ADC input, biasing it to 2.5V.</p>
+
+        <p><strong>Final BOM:</strong> R<sub>1</sub>=470k, R<sub>2</sub>=27k, R<sub>C</sub>=10k, R<sub>E</sub>=100&Omega;, C<sub>in</sub>=10&mu;F, C<sub>out</sub>=22&mu;F, Q1=2N2222A</p>
+      </div>
+    </div>
+
     <!-- ═══════════════════════════════════════════════════════════════ -->
     <h2>Multiple Choice Quiz</h2>
     <p>Test your understanding — 15 questions covering all parts.</p>

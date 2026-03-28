@@ -276,7 +276,88 @@ void loop() {
     </div>
 
     <!-- ═══════════════════════════════════════════════════════════════ -->
-    <h2>7. Summary</h2>
+    <h2>7. MOSFET Switch: PWM Motor Speed Control</h2>
+
+    <p>For higher currents or better efficiency, use a <strong>MOSFET</strong> instead of a BJT. No base resistor needed — the gate is voltage-driven.</p>
+
+    <div class="two-col">
+      <div>
+        <h3>Why MOSFET here?</h3>
+        <table class="measurement-table">
+          <tr><th>Parameter</th><th>BJT (2N2222)</th><th>MOSFET (IRLZ44N)</th></tr>
+          <tr><td>Max current</td><td>800mA</td><td>47A</td></tr>
+          <tr><td>Voltage drop (ON)</td><td>V<sub>CE(sat)</sub> = 0.2-0.3V</td><td>R<sub>DS(on)</sub> &times; I = 0.022&Omega; &times; I</td></tr>
+          <tr><td>Power at 2A</td><td>0.3V &times; 2A = <strong>600mW</strong></td><td>0.022 &times; 4 = <strong>88mW</strong></td></tr>
+          <tr><td>Base/gate drive</td><td>Needs continuous I<sub>B</sub></td><td>Zero DC current</td></tr>
+          <tr><td>Drive resistor</td><td>Required (R<sub>B</sub>)</td><td>Not needed</td></tr>
+        </table>
+        <p>At 2A, the BJT wastes <strong>7x more power</strong> as heat. For anything above ~500mA, MOSFET wins.</p>
+      </div>
+      <div class="circuit-demo">
+        <div id="circuit-mosfet-pwm"></div>
+        <p class="caption">Figure 4: MOSFET PWM motor speed control — gate driven directly from Arduino D9</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>Circuit notes</h4>
+      <ul>
+        <li>No gate resistor needed — Arduino output drives the gate directly</li>
+        <li>10k&Omega; pull-down on gate ensures motor stays OFF when Arduino is resetting (pins float during boot)</li>
+        <li>Flyback diode still required — same reason as BJT circuit</li>
+        <li>IRLZ44N is "logic-level" — V<sub>GS(th)</sub> &asymp; 2V, fully on at 5V</li>
+      </ul>
+    </div>
+
+    <div class="step">
+      <span class="step-number">2</span>
+      <h4>Arduino PWM speed control</h4>
+      <pre>const int MOTOR_PIN = 9;  // PWM-capable pin
+
+void setup() {
+  pinMode(MOTOR_PIN, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  // Ramp up
+  for (int speed = 0; speed <= 255; speed += 5) {
+    analogWrite(MOTOR_PIN, speed);
+    Serial.print("PWM: "); Serial.print(speed);
+    Serial.print("  Duty: "); Serial.print(speed * 100 / 255);
+    Serial.println("%");
+    delay(100);
+  }
+  delay(2000);
+
+  // Ramp down
+  for (int speed = 255; speed >= 0; speed -= 5) {
+    analogWrite(MOTOR_PIN, speed);
+    delay(100);
+  }
+  delay(2000);
+}</pre>
+    </div>
+
+    <div class="callout callout-tip">
+      <strong>PWM frequency</strong>
+      Arduino pins 9 and 10 use ~490Hz PWM. For small DC motors this is fine. For larger motors or to reduce audible whine, you can increase the PWM frequency by modifying timer registers — but that's beyond this tutorial.
+    </div>
+
+    <div class="solution">
+      <h4>Practice Problem: BJT vs MOSFET power comparison</h4>
+      <p>A 12V motor draws 1.5A. Compare total power wasted in the switch for: (a) 2N2222 with V<sub>CE(sat)</sub>=0.3V, (b) IRLZ44N with R<sub>DS(on)</sub>=0.022&Omega;.</p>
+      <button class="solution-toggle">Show Solution</button>
+      <div class="solution-body">
+        <p>(a) BJT: P = V<sub>CE(sat)</sub> &times; I = 0.3 &times; 1.5 = <strong>450mW</strong> — needs heatsink consideration</p>
+        <p>(b) MOSFET: P = I<sup>2</sup> &times; R<sub>DS(on)</sub> = 2.25 &times; 0.022 = <strong>49.5mW</strong> — barely warm</p>
+        <p>The MOSFET wastes <strong>9x less power</strong>. Also, the 2N2222 can't handle 1.5A (max 800mA), so you'd need a TIP31 power BJT with even higher V<sub>CE(sat)</sub>.</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>8. Summary</h2>
 
     <ul>
       <li>Use a transistor when the load needs more current or voltage than an Arduino pin can provide</li>
@@ -286,6 +367,8 @@ void loop() {
       <li><strong>Measure and verify</strong> — real V<sub>CE(sat)</sub> and h<sub>FE</sub> differ from datasheet</li>
       <li>Choose the right transistor: 2N2222 for loads up to 800mA, BC547 for loads up to 100mA</li>
       <li><strong>Always use a flyback diode</strong> with inductive loads</li>
+      <li>For loads &gt;500mA, use a <strong>MOSFET</strong> — less power wasted, no base resistor needed</li>
+      <li>Add a <strong>gate pull-down resistor</strong> (10k&Omega;) on MOSFETs to prevent floating during boot</li>
     </ul>
 
     <h2>Quick Review</h2>
@@ -410,6 +493,31 @@ void loop() {
         // Flyback diode across motor (reverse polarity)
         ['bat.+', 'D1.2'],
         ['D1.1', 'Q1.C'],
+      ],
+    });
+
+    // Figure 4: MOSFET PWM motor driver
+    drawCircuit('circuit-mosfet-pwm', {
+      width: 500, height: 300, grid: 10,
+      showValidation: false, skipValidation: true, skipNearMiss: true,
+      components: [
+        { id: 'ARD', type: 'arduino', x: 80, y: 140, label: 'UNO', w: 140, h: 70 },
+        { id: 'Q1', type: 'nmos', x: 320, y: 160, label: 'Q1', value: 'IRLZ44N' },
+        { id: 'Rpd', type: 'resistor', x: 240, y: 200, toX: 240, toY: 260, label: 'Rpd', value: '10k\u03A9' },
+        { id: 'M1', type: 'motor', x: 320, y: 60, label: 'M1' },
+        { id: 'D1', type: 'diode', x: 400, y: 60, toX: 400, toY: 160, label: 'D1', value: '1N4007' },
+        { id: 'V1', type: 'battery', x: 440, y: 160, label: 'V', value: '12V' },
+      ],
+      wires: [
+        ['ARD.D9', 'Q1.G'],
+        ['ARD.D9', 'Rpd.1'],
+        ['Rpd.2', 'V1.-'],
+        ['V1.+', 'M1.+'],
+        ['M1.-', 'Q1.D'],
+        ['Q1.S', 'V1.-'],
+        ['ARD.GND', 'V1.-'],
+        ['V1.+', 'D1.2'],
+        ['D1.1', 'Q1.D'],
       ],
     });
 

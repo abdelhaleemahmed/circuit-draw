@@ -244,6 +244,29 @@
     </div>
     <p>The output loses 2 &times; V<sub>F</sub> &asymp; 1.4V due to two diodes always being in the path.</p>
 
+    <h3>Adding a Filter Capacitor</h3>
+    <p>The raw rectifier output is pulsating DC. A large electrolytic capacitor across the load smooths it:</p>
+    <div class="formula">
+      C = I<sub>load</sub> / (f &times; V<sub>ripple</sub>)
+    </div>
+    <p>Where f = ripple frequency (50Hz for half-wave, 100Hz for full-wave with 50Hz mains) and V<sub>ripple</sub> is the acceptable peak-to-peak ripple voltage.</p>
+
+    <div class="solution">
+      <h4>Worked Example: Filter Capacitor</h4>
+      <p>Full-wave bridge from 12V AC, load draws 100mA, acceptable ripple = 0.5V.</p>
+      <button class="solution-toggle">Show Solution</button>
+      <div class="solution-body">
+        <div class="formula">C = 0.1A / (100Hz &times; 0.5V) = <strong>2000&mu;F</strong></div>
+        <p>Use a <strong>2200&mu;F / 25V</strong> electrolytic capacitor (next standard value up).</p>
+        <p>DC output voltage: V<sub>DC</sub> = V<sub>peak</sub> - 2V<sub>F</sub> - V<sub>ripple</sub>/2 = (12 &times; 1.414) - 1.4 - 0.25 = <strong>15.3V</strong></p>
+        <p>Without the capacitor, the output drops to zero between pulses. With 2200&mu;F, it stays within 0.5V of peak — usable DC.</p>
+      </div>
+    </div>
+
+    <div class="callout callout-tip">
+      <strong>Rule of thumb:</strong> For every 1A of load current with 1V ripple at 100Hz: C &asymp; 10,000&mu;F. Halve the ripple → double the capacitor.
+    </div>
+
     <h3>8c. Voltage Clipper/Limiter</h3>
     <p>Clips the signal voltage to prevent it from exceeding a set level. Protects sensitive inputs.</p>
     <div class="circuit-demo">

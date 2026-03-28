@@ -571,6 +571,7 @@ const LESSONS = [
   { n: 8, file: '08-amplifier.html', title: 'Amplifier' },
   { n: 9, file: '09-problems.html', title: 'Problems' },
   { n: 10, file: '10-troubleshooting.html', title: 'Debug' },
+  { n: 11, file: '11-project.html', title: 'Project' },
 ];
 
 function initProgress() {
@@ -590,7 +591,7 @@ function initProgress() {
     const cls = isCurrent ? 'current' : isDone ? 'done' : '';
     html += `<a href="${l.file}" class="progress-dot ${cls}" title="${l.n}. ${l.title}">${l.n}</a>`;
   });
-  html += `<span class="progress-label">${done}/10</span>`;
+  html += `<span class="progress-label">${done}/${LESSONS.length}</span>`;
 
   // Mark complete button for current lesson
   if (currentLesson) {

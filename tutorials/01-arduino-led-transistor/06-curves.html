@@ -499,7 +499,45 @@ plt.show()</pre>
     </table>
 
     <!-- ═══════════════════════════════════════════════════════════════ -->
-    <h2>8. Method Comparison</h2>
+    <h2>8. Bonus: Temperature Experiment</h2>
+
+    <p>Temperature profoundly affects transistor behavior. This quick experiment makes it visible.</p>
+
+    <div class="step">
+      <span class="step-number">1</span>
+      <h4>Setup</h4>
+      <p>Use the Method 2 Arduino tracer. Run a sweep at room temperature (~25&deg;C) and record the data.</p>
+    </div>
+
+    <div class="step">
+      <span class="step-number">2</span>
+      <h4>Heat the transistor</h4>
+      <p>Gently warm the 2N2222 with a hair dryer on low heat for 10-15 seconds (don't melt the breadboard!). Immediately run another sweep.</p>
+    </div>
+
+    <div class="step">
+      <span class="step-number">3</span>
+      <h4>What to observe</h4>
+      <table class="measurement-table">
+        <tr><th>Parameter</th><th>Cold (~25&deg;C)</th><th>Warm (~50&deg;C)</th><th>Why</th></tr>
+        <tr><td>V<sub>BE</sub> turn-on</td><td>~0.65V</td><td>~0.60V</td><td>V<sub>BE</sub> drops ~2mV/&deg;C</td></tr>
+        <tr><td>h<sub>FE</sub></td><td>~200</td><td>~250-300</td><td>Minority carrier lifetime increases with temperature</td></tr>
+        <tr><td>I<sub>C</sub> (same bias)</td><td>lower</td><td>higher</td><td>Both VBE drop and hFE increase boost IC</td></tr>
+        <tr><td>I<sub>CEO</sub> (leakage)</td><td>very low</td><td>measurable</td><td>Doubles roughly every 10&deg;C</td></tr>
+      </table>
+    </div>
+
+    <div class="callout callout-warn">
+      <strong>This is why thermal runaway happens</strong>
+      Higher temperature &rarr; higher I<sub>C</sub> &rarr; more power dissipation &rarr; higher temperature &rarr; repeat. Without R<sub>E</sub> for negative feedback, this positive loop can destroy the transistor. See <a href="03-biasing.html">Lesson 3: Biasing</a> for how R<sub>E</sub> prevents this.
+    </div>
+
+    <div class="callout callout-danger">
+      <strong>Safety:</strong> Don't use an open flame or soldering iron to heat the transistor. A hair dryer on low or placing your thumb on the package is enough to see the effect. The TO-92 package is rated to 150&deg;C junction temperature, but keep it under 70&deg;C for this experiment.
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <h2>9. Method Comparison</h2>
 
     <table class="measurement-table">
       <tr><th>Aspect</th><th>Method 1: Manual</th><th>Method 2: Arduino+PC</th><th>Method 3: Arduino+Phone</th></tr>

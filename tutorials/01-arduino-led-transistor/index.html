@@ -106,7 +106,7 @@
     </div>
 
     <div class="progress-bar-container">
-      <div class="progress-text"><span id="progress-count">0</span> of 10 lessons completed</div>
+      <div class="progress-text"><span id="progress-count">0</span> of 11 lessons completed</div>
       <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
     </div>
 
@@ -192,6 +192,19 @@
       </a>
     </div>
 
+    <!-- CAPSTONE -->
+    <div class="section-label">Capstone Project</div>
+    <div class="lesson-grid">
+      <a href="11-project.html" class="lesson-card" data-lesson="11">
+        <div class="lesson-num">11</div>
+        <div class="lesson-info">
+          <h3>Electret Microphone Preamp</h3>
+          <p>Design, build, and test a complete audio preamplifier — combines everything from lessons 1-10</p>
+        </div>
+        <div class="lesson-meta"><span class="lesson-tag tag-lab">Project</span><br>~90 min</div>
+      </a>
+    </div>
+
     <!-- REFERENCE -->
     <div class="section-label">Reference</div>
     <div class="lesson-grid">
@@ -271,7 +284,11 @@
         <tr><td>2.2k&Omega;</td><td></td><td class="qty">2</td><td>Lessons 5, 7-8</td></tr>
         <tr><td>10k&Omega;</td><td></td><td class="qty">3</td><td>Lessons 6-8</td></tr>
         <tr><td>39k&Omega;</td><td></td><td class="qty">1</td><td>Lesson 7</td></tr>
+        <tr><td>39&Omega;</td><td></td><td class="qty">1</td><td>Lesson 11</td></tr>
+        <tr><td>910&Omega;</td><td></td><td class="qty">1</td><td>Lesson 11</td></tr>
+        <tr><td>33k&Omega;</td><td></td><td class="qty">1</td><td>Lesson 11</td></tr>
         <tr><td>100k&Omega;</td><td></td><td class="qty">1</td><td>Lesson 8</td></tr>
+        <tr><td>150k&Omega;</td><td></td><td class="qty">1</td><td>Lesson 11</td></tr>
         <tr><td>470k&Omega;</td><td></td><td class="qty">1</td><td>Lesson 7</td></tr>
         <tr><td colspan="4" style="background:var(--bg);font-weight:600;font-size:0.8rem">Capacitors</td></tr>
         <tr><td>10&mu;F electrolytic</td><td>25V</td><td class="qty">4</td><td>Lessons 6, 8</td></tr>
@@ -281,6 +298,7 @@
         <tr><td>9V battery + clip</td><td>or bench supply</td><td class="qty">1</td><td>Lessons 4-5</td></tr>
         <tr><td>Small DC motor</td><td>3-12V hobby motor</td><td class="qty">1</td><td>Lesson 5</td></tr>
         <tr><td>Multimeter</td><td>Basic DMM with diode mode</td><td class="qty">1</td><td>All labs</td></tr>
+        <tr><td>Electret microphone</td><td>Standard 2-pin electret</td><td class="qty">1</td><td>Lesson 11</td></tr>
       </table>
 
       <h3>Optional (for Lesson 6, Method 3)</h3>
@@ -312,7 +330,7 @@
   <script>
     // Progress tracker
     (function() {
-      const total = 10;
+      const total = 11;
       let done = 0;
       for (let i = 1; i <= total; i++) {
         if (localStorage.getItem('lesson_' + i + '_done') === '1') done++;

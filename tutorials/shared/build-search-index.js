@@ -26,6 +26,7 @@ const PAGES = [
   { file: '08-amplifier.html', title: '8. CE Amplifier' },
   { file: '09-problems.html', title: '9. Problems & Quiz' },
   { file: '10-troubleshooting.html', title: '10. Troubleshooting' },
+  { file: '11-project.html', title: '11. Capstone Project' },
 ];
 
 function stripHtml(html) {

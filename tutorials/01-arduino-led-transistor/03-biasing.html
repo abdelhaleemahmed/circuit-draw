@@ -73,6 +73,26 @@
     <p>Adjust V<sub>CC</sub>, R<sub>C</sub>, and I<sub>B</sub> to see how the Q-point moves. Try to center it on the load line for maximum swing.</p>
     <div class="sim-container" id="sim-biasing"></div>
 
+    <h3>AC Load Line vs DC Load Line</h3>
+    <p>The DC load line uses R<sub>C</sub> + R<sub>E</sub> (the total DC resistance). But for AC signals, the coupling capacitor connects an external load R<sub>L</sub> in parallel with R<sub>C</sub>:</p>
+    <div class="formula">
+      DC load: slope = -1 / (R<sub>C</sub> + R<sub>E</sub>) &nbsp;&nbsp;|&nbsp;&nbsp; AC load: slope = -1 / (R<sub>C</sub> || R<sub>L</sub> + R<sub>E</sub>)
+    </div>
+    <p>Since R<sub>C</sub>||R<sub>L</sub> &lt; R<sub>C</sub>, the AC load line is <strong>steeper</strong> than the DC load line. Both lines pass through the Q-point, but the AC line limits the actual signal swing more than the DC line suggests.</p>
+
+    <div class="callout callout-warn">
+      <strong>Why this matters</strong>
+      If you design using only the DC load line, you'll overestimate the maximum output swing. The AC load line gives the true swing limits. For example, with R<sub>C</sub> = 2.2k&Omega; and R<sub>L</sub> = 10k&Omega;: R<sub>C</sub>||R<sub>L</sub> = 1.8k&Omega; — the effective collector resistance drops by 18%, reducing your maximum undistorted swing accordingly.
+    </div>
+
+    <div class="solution">
+      <h4>When can you ignore the AC load line?</h4>
+      <button class="solution-toggle">Show Answer</button>
+      <div class="solution-body">
+        <p>When R<sub>L</sub> >> R<sub>C</sub> (at least 10x), the parallel combination R<sub>C</sub>||R<sub>L</sub> &asymp; R<sub>C</sub>, and the AC load line is nearly identical to the DC load line. This is common when driving high-impedance loads like another amplifier stage's input. But when driving low-impedance loads (speakers, headphones, long cables), the AC load line is significantly steeper.</p>
+      </div>
+    </div>
+
     <!-- ═══════════════════════════════════════════════════════════════ -->
     <h2>3. BJT Biasing Methods</h2>
 
