@@ -598,6 +598,13 @@ function initProgress() {
     html += `<button class="progress-mark ${isDone ? 'marked' : ''}" id="mark-done-btn">${isDone ? '\u2713 Done' : 'Mark Done'}</button>`;
   }
 
+  // Search box
+  html += `<div class="search-wrap">
+    <span class="search-icon">\u{1F50D}</span>
+    <input type="text" class="search-input" id="search-input" placeholder="Search tutorials..." autocomplete="off">
+    <div class="search-results" id="search-results"></div>
+  </div>`;
+
   bar.innerHTML = html;
   document.body.insertBefore(bar, document.body.firstChild);
 
@@ -614,7 +621,126 @@ function initProgress() {
       initProgress(); // rebuild
     });
   }
+
+  // Init search
+  initSearch();
 }
+
+// ═══════════════════════════════════════════════════════════════════════
+// SEARCH — client-side full-text search across all tutorial pages
+// ═══════════════════════════════════════════════════════════════════════
+
+function initSearch() {
+  const input = document.getElementById('search-input');
+  const resultsEl = document.getElementById('search-results');
+  if (!input || !resultsEl) return;
+
+  // Check if SEARCH_INDEX is loaded (from search-index.js)
+  if (typeof SEARCH_INDEX === 'undefined') return;
+
+  let debounceTimer = null;
+
+  input.addEventListener('input', function() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => doSearch(input.value.trim()), 150);
+  });
+
+  input.addEventListener('focus', function() {
+    if (input.value.trim().length >= 2) doSearch(input.value.trim());
+  });
+
+  // Close results when clicking outside
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('.search-wrap')) {
+      resultsEl.classList.remove('open');
+    }
+  });
+
+  // Keyboard: Escape closes, Enter goes to first result
+  input.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      resultsEl.classList.remove('open');
+      input.blur();
+    } else if (e.key === 'Enter') {
+      const first = resultsEl.querySelector('.search-result');
+      if (first) window.location.href = first.href;
+    }
+  });
+
+  function doSearch(query) {
+    if (query.length < 2) {
+      resultsEl.classList.remove('open');
+      resultsEl.innerHTML = '';
+      return;
+    }
+
+    const terms = query.toLowerCase().split(/\s+/).filter(t => t.length >= 2);
+    if (terms.length === 0) { resultsEl.classList.remove('open'); return; }
+
+    // Score each index entry
+    const scored = [];
+    for (const entry of SEARCH_INDEX) {
+      const textLow = (entry.heading + ' ' + entry.text).toLowerCase();
+      let score = 0;
+      let matched = true;
+      for (const term of terms) {
+        const idx = textLow.indexOf(term);
+        if (idx < 0) { matched = false; break; }
+        // Boost for heading match
+        if (entry.heading.toLowerCase().includes(term)) score += 10;
+        else score += 1;
+        // Boost for early match
+        if (idx < 50) score += 3;
+      }
+      if (matched && score > 0) {
+        scored.push({ entry, score });
+      }
+    }
+
+    // Sort by score descending, limit to 8 results
+    scored.sort((a, b) => b.score - a.score);
+    const top = scored.slice(0, 8);
+
+    if (top.length === 0) {
+      resultsEl.innerHTML = '<div class="search-empty">No results for "' + escHtml(query) + '"</div>';
+      resultsEl.classList.add('open');
+      return;
+    }
+
+    let html = '';
+    for (const { entry } of top) {
+      // Build snippet with highlighted terms
+      let snippet = entry.text.substring(0, 150);
+      // Find best snippet around first term occurrence
+      const textLow = entry.text.toLowerCase();
+      for (const term of terms) {
+        const idx = textLow.indexOf(term);
+        if (idx > 40) {
+          const start = Math.max(0, idx - 40);
+          snippet = '...' + entry.text.substring(start, start + 150);
+          break;
+        }
+      }
+      // Highlight terms in snippet
+      for (const term of terms) {
+        const re = new RegExp('(' + escRegex(term) + ')', 'gi');
+        snippet = snippet.replace(re, '<mark>$1</mark>');
+      }
+
+      html += `<a href="${entry.page}" class="search-result">
+        <div class="search-result-page">${escHtml(entry.pageTitle)}</div>
+        <div class="search-result-heading">${escHtml(entry.heading)}</div>
+        <div class="search-result-snippet">${snippet}...</div>
+      </a>`;
+    }
+
+    resultsEl.innerHTML = html;
+    resultsEl.classList.add('open');
+  }
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escRegex(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
 // ═══════════════════════════════════════════════════════════════════════
 // INIT
