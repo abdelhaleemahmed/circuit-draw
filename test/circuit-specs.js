@@ -643,6 +643,58 @@ const specs = [
       { name: 'Sense resistor path', terminals: ['Q1.E', 'Rs.1', 'Rs.2', 'V1.-'] },
     ],
   },
+
+  // ═══════════════════════════════════════════════════════════════════
+  // 05-SWITCH: MOSFET PWM motor driver
+  // ═══════════════════════════════════════════════════════════════════
+
+  {
+    id: 'circuit-mosfet-pwm',
+    page: '05-switch.html',
+    name: 'MOSFET PWM motor speed control',
+    design: 'Arduino D9 drives IRLZ44N gate, 10kohm pull-down, motor from 12V, flyback diode 1N4007',
+    structure: {
+      components: { arduino: 1, nmos: 1, resistor: 1, motor: 1, diode: 1, battery: 1 },
+      minWires: 6,
+    },
+    paths: [
+      { name: 'Gate drive', terminals: ['ARD.D9', 'Q1.G'] },
+      { name: 'Motor path', terminals: ['V1.+', 'M1.+', 'M1.-', 'Q1.D'] },
+    ],
+    rules: [
+      { type: 'connected', name: 'Gate pull-down resistor', terminal: 'Rpd.1' },
+      { type: 'connected', name: 'Flyback diode anode', terminal: 'D1.1' },
+      { type: 'connected', name: 'Flyback diode cathode', terminal: 'D1.2' },
+    ],
+  },
+
+  // ═══════════════════════════════════════════════════════════════════
+  // 11-PROJECT: Electret microphone preamplifier
+  // ═══════════════════════════════════════════════════════════════════
+
+  {
+    id: 'circuit-preamp',
+    page: '11-project.html',
+    name: 'Electret microphone preamplifier',
+    design: 'VCC=9V, VD bias (R1=150k, R2=33k), RC=3.3k, RE1=39ohm+RE2=910ohm partial bypass, Cin/Cout=1uF, CE=10uF, Rmic=2.2k for electret',
+    structure: {
+      components: { battery: 1, resistor: 6, npn: 1, capacitor: 3 },
+      minWires: 10,
+    },
+    paths: [
+      { name: 'Mic bias', terminals: ['V1.+', 'Rmic.1', 'Rmic.2', 'Cin.1'] },
+      { name: 'Input coupling to base', terminals: ['Cin.2', 'Q1.B'] },
+      { name: 'Collector path', terminals: ['V1.+', 'RC.1', 'RC.2', 'Q1.C'] },
+      { name: 'Output coupling', terminals: ['RC.2', 'Cout.1'] },
+      { name: 'Emitter to ground', terminals: ['Q1.E', 'RE1.1', 'RE1.2', 'RE2.1', 'RE2.2', 'V1.-'] },
+    ],
+    rules: [
+      { type: 'connected', name: 'Bypass cap CE at partial emitter', terminal: 'CE.1' },
+      { type: 'connected', name: 'Bypass cap CE to ground', terminal: 'CE.2' },
+      { type: 'connected', name: 'Base divider R1 from VCC', terminal: 'R1.1' },
+      { type: 'connected', name: 'Base divider R2 to ground', terminal: 'R2.2' },
+    ],
+  },
 ];
 
 module.exports = specs;
