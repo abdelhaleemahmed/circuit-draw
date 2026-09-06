@@ -322,6 +322,24 @@ assert(hasJ(aj, 50, 50) && aj.length === 1, 'four-way same-net cross gets one do
 assert(autoJunctions([]).length === 0, 'empty input yields no junctions');
 assert(autoJunctions([[[0, 0]]]).length === 0, 'degenerate one-point wire ignored');
 
+// ─────────────────────────────────────────────────────────────────────
+section('nearestFree direction bias (W5)');
+
+const gw5 = new RoutingGrid(200, 150, 10);
+gw5.markBlocked({ x: 50, y: 50, w: 0, h: 0 }, 0);   // block only cell (5,5)
+assert(gw5.isBlocked(5, 5) && !gw5.isBlocked(4, 5) && !gw5.isBlocked(6, 5),
+  'W5 setup: only (5,5) blocked, sides free');
+const w5r = gw5.nearestFree(5, 5, 10, { col: 20, row: 5 });
+assert(w5r.col === 6 && w5r.row === 5, 'W5: blocked terminal snaps toward goal (right)');
+const w5l = gw5.nearestFree(5, 5, 10, { col: 0, row: 5 });
+assert(w5l.col === 4 && w5l.row === 5, 'W5: blocked terminal snaps toward goal (left)');
+const w5n = gw5.nearestFree(5, 5);
+assert(w5n && !gw5.isBlocked(w5n.col, w5n.row) &&
+  Math.max(Math.abs(w5n.col - 5), Math.abs(w5n.row - 5)) === 1,
+  'W5: no-hint snap stays minimal (adjacent free cell, backward compatible)');
+const w5free = gw5.nearestFree(3, 3, 10, { col: 20, row: 20 });
+assert(w5free.col === 3 && w5free.row === 3, 'W5: an already-free terminal is not moved');
+
 // ═══════════════════════════════════════════════════════════════════════
 // SUMMARY
 // ═══════════════════════════════════════════════════════════════════════

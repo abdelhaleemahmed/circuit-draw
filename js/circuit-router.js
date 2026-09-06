@@ -210,22 +210,34 @@ class RoutingGrid {
   // ── Nearest free cell (for terminal snapping) ─────────────────────
 
   /**
-   * Find nearest unblocked cell to (col, row), searching outward in a spiral.
+   * Find nearest unblocked cell to (col, row), searching outward ring by ring.
    * Returns {col, row} or null if nothing found within maxRadius.
+   *
+   * W5: `toward` (a {col,row} hint, usually the partner terminal) breaks ties at
+   * the smallest ring in favour of the cell closest to that point, so a blocked
+   * terminal snaps toward its destination and the lead-in stub is clean instead of
+   * back-tracking. The minimal-displacement guarantee is preserved (we still take
+   * the first ring that has any free cell); with no hint the behaviour is unchanged.
    */
-  nearestFree(col, row, maxRadius = 10) {
+  nearestFree(col, row, maxRadius = 10, toward = null) {
     if (this._inBounds(col, row) && !this.isBlocked(col, row)) {
       return { col, row };
     }
     for (let r = 1; r <= maxRadius; r++) {
+      const ring = [];
       for (let dc = -r; dc <= r; dc++) {
         for (let dr = -r; dr <= r; dr++) {
           if (Math.abs(dc) !== r && Math.abs(dr) !== r) continue; // perimeter only
           const nc = col + dc, nr = row + dr;
-          if (this._inBounds(nc, nr) && !this.isBlocked(nc, nr)) {
-            return { col: nc, row: nr };
-          }
+          if (this._inBounds(nc, nr) && !this.isBlocked(nc, nr)) ring.push({ col: nc, row: nr });
         }
+      }
+      if (ring.length) {
+        if (!toward) return ring[0];
+        ring.sort((a, b) =>
+          (Math.abs(a.col - toward.col) + Math.abs(a.row - toward.row)) -
+          (Math.abs(b.col - toward.col) + Math.abs(b.row - toward.row)));
+        return ring[0];
       }
     }
     return null;
@@ -538,9 +550,10 @@ class CircuitRouter {
     const start = this.grid.toCell(startPx.x, startPx.y);
     const end   = this.grid.toCell(endPx.x, endPx.y);
 
-    // Snap to nearest free cell if terminal is inside an obstacle
-    const freeStart = this.grid.nearestFree(start.col, start.row);
-    const freeEnd   = this.grid.nearestFree(end.col, end.row);
+    // Snap to nearest free cell if terminal is inside an obstacle. W5: bias the
+    // snap toward the partner terminal so the lead-in stub heads the right way.
+    const freeStart = this.grid.nearestFree(start.col, start.row, 10, end);
+    const freeEnd   = this.grid.nearestFree(end.col, end.row, 10, start);
 
     if (!freeStart || !freeEnd) {
       console.warn(`circuit-router: cannot find free cell for net "${id}"`);
