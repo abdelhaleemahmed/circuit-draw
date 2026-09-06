@@ -6,4 +6,4 @@ Thumbs.db
 
 # Sphinx API docs (apidocs/)
 apidocs/_build/
-apidocs/locale/*/LC_MESSAGES/*.mo
+apidocs/locale/**/*.mo
