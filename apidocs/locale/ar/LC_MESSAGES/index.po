@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: circuit-draw.js \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-07 00:37+0400\n"
+"POT-Creation-Date: 2026-09-07 00:53+0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -21,57 +21,32 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: ../../index.rst:23
-msgid "Modules"
+#: ../../index.rst:12
+msgid "User Guide"
 msgstr ""
 
-#: ../../index.rst:2 27ee909de6444d4dac09281d768536d5
-msgid "circuit-draw.js — API reference"
+#: ../../index.rst:24
+msgid "API Reference"
+msgstr ""
+
+#: ../../index.rst:2 82c58c768dba4e1d88bb0225223d7149
+#, fuzzy
+msgid "circuit-draw.js — documentation"
 msgstr "circuit-draw.js — مرجع الواجهة البرمجية"
 
-#: ../../index.rst:4 a89b41fa200e4b0ba912a218a369fd3c
+#: ../../index.rst:4 da5de16022874d83bfe8f425c32534b3
 msgid ""
 "Lightweight, zero-dependency SVG circuit-schematic renderer with A\\* "
-"wire routing, net-based auto-layout, and an interactive editor. This "
-"reference is generated from the source ``/** */`` comments (via jsdoc + "
-"sphinx-js), so it tracks the code."
+"wire routing, net-based auto-layout, and an interactive editor. Zero "
+"framework dependencies, IEEE-standard component symbols."
 msgstr ""
 
-#: ../../index.rst:10 6941632f80924260ab4f6e3d1936e546
+#: ../../index.rst:8 4dac07cc49ef45a9a5a7430846ce0a9f
 msgid ""
-"For the narrative quick-start and the template/component tables, see the "
-"project ``README.md`` and ``docs/index.html``. The pages below are the "
-"generated API reference, one per module."
-msgstr ""
-
-#: ../../index.rst:14 1442cd9e755d4930b5a2b6326ee79fef
-msgid ""
-"The five modules layer cleanly — the core renderer stands alone, and each"
-" layer above uses only the ones below it:"
-msgstr ""
-
-#: ../../index.rst:17 272cbf9be7df419aacbbac74aa5385e9
-msgid ""
-"**core** (``circuit-draw.js``) — the SVG renderer: components, terminals,"
-" wires, validation."
-msgstr ""
-
-#: ../../index.rst:18 8c7fe81bea4446ed947bcc63ba87229e
-msgid "**auto** (``circuit-auto.js``) — auto-layout and the built-in templates."
-msgstr ""
-
-#: ../../index.rst:19 b40533016a6d4f7986121f3ae7f78742
-msgid ""
-"**router** (``circuit-router.js``) — the A\\* wire router and junction "
-"derivation."
-msgstr ""
-
-#: ../../index.rst:20 1a6d466dc82c4f5ba984c85db4893d69
-msgid "**nets** (``circuit-nets.js``) — net extraction and net-based placement."
-msgstr ""
-
-#: ../../index.rst:21 f8d6febfe5cc4767a452a6ed1cc05681
-msgid "**editor** (``circuit-editor.js``) — the interactive drag-and-drop editor."
+"This site has two parts: a **User Guide** (narrative — start here) and "
+"the **API Reference** (generated from the source ``/** */`` comments, so "
+"it tracks the code). Both are available in English and Arabic (right-to-"
+"left)."
 msgstr ""
 
 #~ msgid ""
@@ -284,5 +259,60 @@ msgstr ""
 #~ msgstr ""
 
 #~ msgid "**Array.<{id, pixelPath, success}>**"
+#~ msgstr ""
+
+#~ msgid "Modules"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "Lightweight, zero-dependency SVG circuit-"
+#~ "schematic renderer with A\\* wire "
+#~ "routing, net-based auto-layout, and "
+#~ "an interactive editor. This reference is"
+#~ " generated from the source ``/** */``"
+#~ " comments (via jsdoc + sphinx-js),"
+#~ " so it tracks the code."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "For the narrative quick-start and "
+#~ "the template/component tables, see the "
+#~ "project ``README.md`` and ``docs/index.html``. "
+#~ "The pages below are the generated "
+#~ "API reference, one per module."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "The five modules layer cleanly — "
+#~ "the core renderer stands alone, and "
+#~ "each layer above uses only the "
+#~ "ones below it:"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "**core** (``circuit-draw.js``) — the SVG"
+#~ " renderer: components, terminals, wires, "
+#~ "validation."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "**auto** (``circuit-auto.js``) — auto-"
+#~ "layout and the built-in templates."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "**router** (``circuit-router.js``) — the "
+#~ "A\\* wire router and junction "
+#~ "derivation."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "**nets** (``circuit-nets.js``) — net "
+#~ "extraction and net-based placement."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "**editor** (``circuit-editor.js``) — the "
+#~ "interactive drag-and-drop editor."
 #~ msgstr ""
 

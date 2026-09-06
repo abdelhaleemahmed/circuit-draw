@@ -1,28 +1,29 @@
-circuit-draw.js — API reference
+circuit-draw.js — documentation
 ===============================
 
 Lightweight, zero-dependency SVG circuit-schematic renderer with A\* wire routing,
-net-based auto-layout, and an interactive editor. This reference is generated from the
-source ``/** */`` comments (via jsdoc + sphinx-js), so it tracks the code.
+net-based auto-layout, and an interactive editor. Zero framework dependencies,
+IEEE-standard component symbols.
 
-.. note::
-
-   For the narrative quick-start and the template/component tables, see the project
-   ``README.md`` and ``docs/index.html``. The pages below are the generated API reference,
-   one per module.
-
-The five modules layer cleanly — the core renderer stands alone, and each layer above uses
-only the ones below it:
-
-* **core** (``circuit-draw.js``) — the SVG renderer: components, terminals, wires, validation.
-* **auto** (``circuit-auto.js``) — auto-layout and the built-in templates.
-* **router** (``circuit-router.js``) — the A\* wire router and junction derivation.
-* **nets** (``circuit-nets.js``) — net extraction and net-based placement.
-* **editor** (``circuit-editor.js``) — the interactive drag-and-drop editor.
+This site has two parts: a **User Guide** (narrative — start here) and the **API
+Reference** (generated from the source ``/** */`` comments, so it tracks the code). Both are
+available in English and Arabic (right-to-left).
 
 .. toctree::
    :maxdepth: 2
-   :caption: Modules
+   :caption: User Guide
+
+   guide/overview
+   guide/getting-started
+   guide/components
+   guide/templates
+   guide/wiring
+   guide/editor
+   guide/configuration
+
+.. toctree::
+   :maxdepth: 2
+   :caption: API Reference
 
    core
    auto

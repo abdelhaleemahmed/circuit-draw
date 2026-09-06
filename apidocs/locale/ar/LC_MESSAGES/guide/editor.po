@@ -1,0 +1,97 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, Ahmed Abdelhaleem
+# This file is distributed under the same license as the circuit-draw.js
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: circuit-draw.js \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-07 00:53+0400\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : "
+"n%100>=3 && n%100<=10 ? 3 : n%100>=0 && n%100<=2 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ../../guide/editor.rst:2 2f861410f22745eeb4389fdac1157264
+msgid "The interactive editor"
+msgstr ""
+
+#: ../../guide/editor.rst:4 f1a416c498604df19c02833cd45727bc
+msgid "Open ``editor.html`` for the standalone editor, or embed one:"
+msgstr ""
+
+#: ../../guide/editor.rst:12 a4182a8105384bcda4af2761a9b909d6
+msgid "Features"
+msgstr ""
+
+#: ../../guide/editor.rst:14 b3cf542dafde4611895a8056546f5636
+msgid ""
+"**Palette** — 20 component types with SVG icons, grouped by category; "
+"click to add."
+msgstr ""
+
+#: ../../guide/editor.rst:15 62027e01377e4a99afcb7a8b92dad211
+msgid "**Drag & drop** — move with grid snapping (``Alt`` for free position)."
+msgstr ""
+
+#: ../../guide/editor.rst:16 ed4a14aef95349e9bea4da57f05aef8e
+msgid ""
+"**Wiring** — click a terminal to start, click to pin corners, click a "
+"terminal to finish; ``Esc`` cancels."
+msgstr ""
+
+#: ../../guide/editor.rst:18 e3db54fd05f944dbbbdd15b1873eec40
+msgid ""
+"**Selection** — click components or wires; ``Delete`` removes; ``R`` "
+"rotates 90°, ``F`` flips."
+msgstr ""
+
+#: ../../guide/editor.rst:19 a2b95e843bd64896acc966ee506014d3
+msgid ""
+"**Property panel** — edit id, label, value, color, orientation per "
+"component."
+msgstr ""
+
+#: ../../guide/editor.rst:20 4a588fc35ca84910921e45f7c2a34d41
+msgid ""
+"**Live code panel** — see and edit the ``autoCircuit`` config in real "
+"time."
+msgstr ""
+
+#: ../../guide/editor.rst:21 e8ef9953b7b7410f971986ef4f3f90f4
+msgid "**Undo / redo** — ``Ctrl+Z`` / ``Ctrl+Y`` for every action."
+msgstr ""
+
+#: ../../guide/editor.rst:22 154a53e4046d440d8d48facf24f86da3
+msgid "**Persistence** — autosaves to ``localStorage``; Save / Load JSON files."
+msgstr ""
+
+#: ../../guide/editor.rst:23 1d4f1b140d7043dd8167394c1e9c21c5
+msgid "**Export** — copy JS code, download SVG, or download 2x PNG."
+msgstr ""
+
+#: ../../guide/editor.rst:24 2fd8671a7eec4c84957c86b246c28193
+msgid "**Auto-arrange** — reposition using the net-layout engine."
+msgstr ""
+
+#: ../../guide/editor.rst:27 49b981d4a07146828fa95ed27af3cb68
+msgid "Inline edit mode"
+msgstr ""
+
+#: ../../guide/editor.rst:29 f93abfbbe687459f80c29da2de3fdd1c
+msgid "Add an edit pencil to any already-rendered diagram:"
+msgstr ""
+
+#: ../../guide/editor.rst:35 7a702dc873ba4c70a3be364656868389
+msgid "The full class is documented at :js:class:`CircuitEditor`."
+msgstr ""
+

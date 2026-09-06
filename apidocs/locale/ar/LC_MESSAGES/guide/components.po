@@ -1,0 +1,104 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, Ahmed Abdelhaleem
+# This file is distributed under the same license as the circuit-draw.js
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: circuit-draw.js \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-07 00:53+0400\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : "
+"n%100>=3 && n%100<=10 ? 3 : n%100>=0 && n%100<=2 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ../../guide/components.rst:2 9622bf30d60b449ba7bebbebbd3d5477
+msgid "Components & terminals"
+msgstr ""
+
+#: ../../guide/components.rst:4 c0fcea20704741d5956c97c2c733b841
+msgid ""
+"Twenty built-in component types, each exposing **named terminals** you "
+"reference in wires (``bat.+``, ``R1.1``, ``Q1.B`` ...)."
+msgstr ""
+
+#: ../../guide/components.rst:11 40fe518526fa430eac73d7753ec36f0f
+msgid "Category"
+msgstr ""
+
+#: ../../guide/components.rst:12 9eed2377c20a4c859d270de2eb6954e0
+msgid "Types"
+msgstr ""
+
+#: ../../guide/components.rst:13 968231c507d84d9abb56138ab1cf9036
+msgid "Terminals"
+msgstr ""
+
+#: ../../guide/components.rst:14 108a178ae6a942a8aaf3387dba199c94
+msgid "Sources"
+msgstr ""
+
+#: ../../guide/components.rst:15 00811e855b544aba8fba003114a3547f
+msgid "``battery``, ``voltage_source``, ``ground``"
+msgstr ""
+
+#: ../../guide/components.rst:16 182f2190cc7f427eaca63da518bc5f37
+msgid "``+`` ``-`` / ``gnd``"
+msgstr ""
+
+#: ../../guide/components.rst:17 5a101569a29244ae96dc5f91a40d7de9
+msgid "Passive"
+msgstr ""
+
+#: ../../guide/components.rst:18 baa1dcd91a1f42f3b147c04f8b3a822b
+msgid "``resistor``, ``capacitor``, ``inductor``, ``pot``, ``fuse``"
+msgstr ""
+
+#: ../../guide/components.rst:19 7d34c63b2fe04cb6966bb7be93fb10b4
+msgid "``1`` ``2`` (+ ``wiper`` for ``pot``)"
+msgstr ""
+
+#: ../../guide/components.rst:20 88400474d411479982f25bb932fdd24e
+msgid "Semiconductors"
+msgstr ""
+
+#: ../../guide/components.rst:21 3124f555c98a48c094bca02e47d73012
+msgid "``led``, ``diode``, ``npn``, ``pnp``, ``nmos``, ``pmos``"
+msgstr ""
+
+#: ../../guide/components.rst:22 2593955d07a846f381701bcd7ee80e97
+msgid "``1`` ``2`` / ``B`` ``C`` ``E`` / ``G`` ``D`` ``S``"
+msgstr ""
+
+#: ../../guide/components.rst:23 45e7f2d3463b438997261b58dba97147
+msgid "Other"
+msgstr ""
+
+#: ../../guide/components.rst:24 5c37639442914fe78f271925067d6308
+msgid "``switch``, ``motor``, ``transformer``, ``relay``, ``ic``, ``opamp``"
+msgstr ""
+
+#: ../../guide/components.rst:25 b1f1815c824246378fcbe1145a3fa236
+msgid "varies"
+msgstr ""
+
+#: ../../guide/components.rst:27 26bbb09cdf3144768088832dc64a3e45
+msgid ""
+"Common properties (all components): ``id`` (required, unique), ``type``, "
+"``label``, ``value``, ``color``, and — for manual placement — ``x`` / "
+"``y`` (and ``orient`` or ``toX`` / ``toY`` for two-terminal parts)."
+msgstr ""
+
+#: ../../guide/components.rst:31 c2521a7386644f8996033a9594e2930c
+msgid "You can add your own types with :js:func:`registerCircuitComponent`."
+msgstr ""
+

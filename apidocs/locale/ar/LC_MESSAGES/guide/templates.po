@@ -1,0 +1,135 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, Ahmed Abdelhaleem
+# This file is distributed under the same license as the circuit-draw.js
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: circuit-draw.js \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-07 00:53+0400\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : "
+"n%100>=3 && n%100<=10 ? 3 : n%100>=0 && n%100<=2 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ../../guide/templates.rst:2 87c1a61c65c643679207d0d917a3189e
+msgid "Templates"
+msgstr ""
+
+#: ../../guide/templates.rst:4 5308499c3708448dad1f393e05b95702
+msgid ""
+"Eleven ready-made circuits. Instantiate one with :js:func:`autoTemplate` "
+"and your parameters."
+msgstr ""
+
+#: ../../guide/templates.rst:11 af28caf6b2b1415d8847a23f001eccb3
+msgid "Name"
+msgstr ""
+
+#: ../../guide/templates.rst:12 da11533d7cf941c1abee8b0e5c33c2d4
+msgid "Description"
+msgstr ""
+
+#: ../../guide/templates.rst:13 b7229d6178c443f2a165113a7aeb7007
+msgid "``simple``"
+msgstr ""
+
+#: ../../guide/templates.rst:14 510bf461e72046bbb6b73898212a9dd2
+msgid "Battery + a single component"
+msgstr ""
+
+#: ../../guide/templates.rst:15 c86cec8c12e441b99cd419bb09c92bb3
+msgid "``series``"
+msgstr ""
+
+#: ../../guide/templates.rst:16 24f42e3841ca468e8ea7b3dfc550667f
+msgid "Multiple components in series"
+msgstr ""
+
+#: ../../guide/templates.rst:17 ce2b197e78fd49169cf4a04b8a162d02
+msgid "``parallel``"
+msgstr ""
+
+#: ../../guide/templates.rst:18 08b1bbc1555a4f0fb411b921f0af56ff
+msgid "Multiple components in parallel"
+msgstr ""
+
+#: ../../guide/templates.rst:19 53a9db34c25044c48f047a05d89d5bc6
+msgid "``led``"
+msgstr ""
+
+#: ../../guide/templates.rst:20 d4b7e6b6c23142cc97934ae30adbb65a
+msgid "Battery + resistor + LED"
+msgstr ""
+
+#: ../../guide/templates.rst:21 07487f8325224f2996d44c6cb3da70b1
+msgid "``rc``"
+msgstr ""
+
+#: ../../guide/templates.rst:22 d1112daf89b9491a8a448a3a2f45cb24
+msgid "RC filter"
+msgstr ""
+
+#: ../../guide/templates.rst:23 fa94c8d27cc74e0989527838b95e35ca
+msgid "``rl``"
+msgstr ""
+
+#: ../../guide/templates.rst:24 3ce6206df033477f9ae5eb61cb4ce2a5
+msgid "RL filter"
+msgstr ""
+
+#: ../../guide/templates.rst:25 ae39ed54c74745d1b2b23e704685605c
+msgid "``voltage-divider``"
+msgstr ""
+
+#: ../../guide/templates.rst:26 d3d718299aec440e9df1c68453edba46
+msgid "Two-resistor voltage divider"
+msgstr ""
+
+#: ../../guide/templates.rst:27 08616c79e76b4120af69c5dc0240164d
+msgid "``regulator``"
+msgstr ""
+
+#: ../../guide/templates.rst:28 a84cca8a06d84ac29d2f31ce98cb6a91
+msgid "IC voltage regulator with a load"
+msgstr ""
+
+#: ../../guide/templates.rst:29 4c4861120f52409a932068f403432886
+msgid "``common-emitter``"
+msgstr ""
+
+#: ../../guide/templates.rst:30 84190770ab774affbce555c39819e8b2
+msgid "NPN amplifier with biasing resistors"
+msgstr ""
+
+#: ../../guide/templates.rst:31 478f9167dafd45f5b48c9b26fc5a4764
+msgid "``wheatstone``"
+msgstr ""
+
+#: ../../guide/templates.rst:32 a3bd79ee337b48fb9ddddb9033dceafd
+msgid "Four-resistor Wheatstone bridge"
+msgstr ""
+
+#: ../../guide/templates.rst:33 26bb9be868d94840b0790e6d0b015677
+msgid "``motor-driver``"
+msgstr ""
+
+#: ../../guide/templates.rst:34 f63613a158924c4d84baec978ca7082c
+msgid "NPN switch driving a DC motor"
+msgstr ""
+
+#: ../../guide/templates.rst:36 4bca1c0c4ae64f389776960546e3e11d
+msgid ""
+"Register your own with :js:func:`registerTemplate` (a function that "
+"receives parameters and returns an :js:func:`autoCircuit` description)."
+msgstr ""
+
