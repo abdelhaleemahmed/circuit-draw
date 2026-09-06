@@ -1,0 +1,129 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, Ahmed Abdelhaleem
+# This file is distributed under the same license as the circuit-draw.js
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: circuit-draw.js \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-07 00:37+0400\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : "
+"n%100>=3 && n%100<=10 ? 3 : n%100>=0 && n%100<=2 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ../../auto.rst:2 234dee83f3294d9ca754042cba39a63d
+msgid "Auto-layout & templates — ``circuit-auto.js``"
+msgstr ""
+
+#: ../../auto.rst:4 fabd531584c54aafa1411f009eb03e46
+msgid ""
+"Automatic placement and the built-in templates. Describe the parts and "
+"how they connect; the layout engine positions them and the router draws "
+"the wires."
+msgstr ""
+
+#: ../../auto.rst:3 861eb201ce1540088414bdf51f4c3db6
+msgid ""
+"Instantiate one of the built-in templates (led, rc, rl, voltage-divider, "
+"wheatstone, common-emitter, motor-driver, ...) with your parameters and "
+"render it - the quickest way to a diagram."
+msgstr ""
+
+#: ../../auto.rst 0e209d1b6abd41908c3d501475d73b51
+#: 6d034ca08a304485827dc8b21173c993 ded84cb6a87647d389531abf915b912e
+msgid "Arguments"
+msgstr ""
+
+#: ../../auto.rst:7 4629788ff161489da19a87d3020638c4
+msgid "template name, e.g. 'led' or 'voltage-divider'"
+msgstr ""
+
+#: ../../auto.rst:8 8fdb2a8959ad45cdad9e1ae6065698a6
+msgid "id of the DOM element to render into"
+msgstr ""
+
+#: ../../auto.rst:9 ce3f8d1c44e24c7fb2b16c6c93e691cf
+msgid "template-specific parameters (values, labels, flags)"
+msgstr ""
+
+#: ../../auto.rst 13057171697f421ba8e4e5f1cda9f1cb
+#: de4a2ac7631344aa8e5361752d8c3552
+msgid "Returns"
+msgstr ""
+
+#: ../../auto.rst:13 dd541dc6566440408655efb86e1353e5
+msgid ""
+"**SVGElement|undefined** -- the rendered <svg>, or undefined if the name "
+"is unknown"
+msgstr ""
+
+#: ../../auto.rst:3 01d7b9f1f6b84f6ea3e8e7b90a69fa5d
+#, python-brace-format
+msgid ""
+"Render a circuit with automatic placement and routing: describe the parts"
+" and how they connect, and the net-based layout engine positions them "
+"while the A* router draws the wires. The flexible middle ground between a"
+" template ({@link autoTemplate}) and full manual control ({@link "
+"drawCircuit})."
+msgstr ""
+
+#: ../../auto.rst:8 713f647f404a41c482a8c2242cfba453
+msgid "id of the DOM element to render the SVG into"
+msgstr ""
+
+#: ../../auto.rst:9 daea7833e756404aaf76523ea95ffd7b
+msgid "circuit description"
+msgstr ""
+
+#: ../../auto.rst:10 cf19d11178d142288356fa9149602642
+#, python-brace-format
+msgid "components, e.g. {id,type,label,value}"
+msgstr ""
+
+#: ../../auto.rst:11 e94f3f558b4d4dcf8ef3cc673d6627e9
+msgid "connection strings, e.g. 'bat.+ -> R1 -> bat.-'"
+msgstr ""
+
+#: ../../auto.rst:12 de1d6361d7214e3a9ec25103558e536a
+#, python-brace-format
+msgid "router options (see {@link CircuitRouter})"
+msgstr ""
+
+#: ../../auto.rst:13 419c89c0fe894c03bdd6d87bc967da6a
+msgid "draw current-direction arrows"
+msgstr ""
+
+#: ../../auto.rst:20 e2d2f9cef0524587aba23520931d39af
+msgid ""
+"**SVGElement|undefined** -- the rendered <svg>, or undefined if the "
+"container is missing"
+msgstr ""
+
+#: ../../auto.rst:3 293991071ecb43e2949b6f24a20290c1
+#, python-brace-format
+msgid ""
+"Register a custom template so it can be instantiated with {@link "
+"autoTemplate}."
+msgstr ""
+
+#: ../../auto.rst:5 d9172b1c7b8544cbbd532ede5b295dd1
+msgid "template name"
+msgstr ""
+
+#: ../../auto.rst:6 e4096de8f58e457daf0d2ca5919775d1
+#, python-brace-format
+msgid ""
+"builder that receives params and returns an {@link autoCircuit} "
+"description"
+msgstr ""
+

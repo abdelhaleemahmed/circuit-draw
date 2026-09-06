@@ -1,0 +1,79 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, Ahmed Abdelhaleem
+# This file is distributed under the same license as the circuit-draw.js
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: circuit-draw.js \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-07 00:37+0400\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : "
+"n%100>=3 && n%100<=10 ? 3 : n%100>=0 && n%100<=2 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ../../editor.rst:2 b53191a227284c0c9ccf34b664bbe02c
+msgid "Interactive editor — ``circuit-editor.js``"
+msgstr ""
+
+#: ../../editor.rst:4 fd6e3d6a30844767a5180c6392b2402c
+msgid ""
+"The drag-and-drop visual editor: palette, wiring, property panel, "
+"undo/redo, live code, and export. Built on the core renderer, router, and"
+" net layout."
+msgstr ""
+
+#: ../../editor.rst 09a00c40f556441ab6b663f79405afe7
+msgid "Arguments"
+msgstr ""
+
+#: ../../editor.rst:3 5f209961e3584c1aa22f4636d8e971d8
+msgid "— DOM element ID for the editor"
+msgstr ""
+
+#: ../../editor.rst:4 6c13cdcae2d841bea1030ee7fd6b182e
+#, python-brace-format
+msgid "— initial circuit { components, connections }"
+msgstr ""
+
+#: ../../editor.rst:10 ac89984839894ce6b39eac6bca5e26b3
+msgid "Clear cached waypoints on all connections involving a component"
+msgstr ""
+
+#: ../../editor.rst:14 0598c11686404eb9b72308553cd1189d
+#, python-brace-format
+msgid ""
+"Find which segment of a point list is nearest to (px, py). Returns { idx,"
+" dir } where idx is the segment index and dir is 'h' (horizontal) or 'v' "
+"(vertical)."
+msgstr ""
+
+#: ../../editor.rst:20 4024dd0887c7447f87653e5462b5696b
+msgid "Distance from point (px,py) to line segment (x1,y1)-(x2,y2)"
+msgstr ""
+
+#: ../../editor.rst:25 28c642145f364b23a568ff5f46659451
+msgid ""
+"Start inline editing on a specific container. Opens a full-screen overlay"
+" with the editor, preserving the original diagram."
+msgstr ""
+
+#: ../../editor.rst:31 048d76f8f9494808a778b58ef24eb142
+msgid ""
+"Enable inline editing on all circuit diagrams in the page. Call after all"
+" drawCircuit/autoCircuit calls are done."
+msgstr ""
+
+#: ../../editor.rst:34 abdcdca24db643ea80a46f862a88efac
+msgid "Usage: CircuitEditor.enableInline();"
+msgstr ""
+

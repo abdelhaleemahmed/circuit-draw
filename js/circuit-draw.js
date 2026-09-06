@@ -1190,6 +1190,22 @@ function drawCurrentArrow(layer, x, y, dir, color) {
 // MAIN RENDERER
 // ═══════════════════════════════════════════════════════════════════════
 
+/**
+ * Render a circuit from an explicit component + wire configuration (full manual
+ * control - components carry pixel positions; wires use terminal names and are
+ * routed by the A* router). For automatic placement use {@link autoCircuit}.
+ *
+ * @param {string} containerId - id of the DOM element to render the SVG into
+ * @param {Object} config - circuit definition
+ * @param {number} [config.width=500] - canvas width in px
+ * @param {number} [config.height=300] - canvas height in px
+ * @param {Array<Object>} config.components - components, e.g. {id,type,x,y,value}
+ * @param {Array<Array<string>>} [config.wires] - terminal-name pairs, e.g. ['bat.+','R1.1']
+ * @param {Array<string>} [config.junctions] - manual junction terminals (dots are auto-derived otherwise)
+ * @param {boolean} [config.autoJunctions=true] - derive junction dots from wire geometry
+ * @param {boolean} [config.animateCurrent=false] - animated current-flow overlay
+ * @returns {SVGElement|undefined} the rendered <svg>, or undefined if the container is missing
+ */
 function drawCircuit(containerId, config) {
   const container = document.getElementById(containerId);
   if (!container) { console.warn(`circuit-draw: #${containerId} not found`); return; }
@@ -1496,6 +1512,14 @@ function drawCircuit(containerId, config) {
 // Validates a circuit config and returns issues.
 // Levels: 'error' (will break), 'warn' (may look wrong), 'info' (suggestion)
 
+/**
+ * Check a circuit config for problems (missing/duplicate ids, orphan terminals,
+ * near-miss wires, out-of-bounds placement). Returns a list of issues, each with
+ * a level and a message.
+ *
+ * @param {Object} config - the same config passed to {@link drawCircuit}
+ * @returns {Array<{level:string,msg:string}>} issues found (empty array if clean)
+ */
 function validateCircuit(config) {
   const issues = [];
   const w = config.width || 500;
@@ -1861,6 +1885,14 @@ function renderValidationIssues(debugLayer, issues, w) {
 if (typeof window !== 'undefined') {
   window.drawCircuit = drawCircuit;
   window.validateCircuit = validateCircuit;
+  /**
+   * Register a custom component type (its SVG symbol and named terminals) so it
+   * can be used like the 20 built-ins.
+   *
+   * @function registerCircuitComponent
+   * @param {string} type - the component type name used in configs
+   * @param {Object} def - component definition: a draw function plus terminal positions
+   */
   window.registerCircuitComponent = registerComponent;
   window.getComponentBodyBounds = getComponentBodyBounds;
 }

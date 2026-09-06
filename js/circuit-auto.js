@@ -623,6 +623,20 @@ function routeWiresAStar(config, edges, containerId, routerOpts) {
 // PUBLIC API
 // ═══════════════════════════════════════════════════════════════════════
 
+/**
+ * Render a circuit with automatic placement and routing: describe the parts and
+ * how they connect, and the net-based layout engine positions them while the A*
+ * router draws the wires. The flexible middle ground between a template
+ * ({@link autoTemplate}) and full manual control ({@link drawCircuit}).
+ *
+ * @param {string} containerId - id of the DOM element to render the SVG into
+ * @param {Object} desc - circuit description
+ * @param {Array<Object>} desc.components - components, e.g. {id,type,label,value}
+ * @param {Array<string>} desc.connections - connection strings, e.g. 'bat.+ -> R1 -> bat.-'
+ * @param {Object} [desc.router] - router options (see {@link CircuitRouter})
+ * @param {boolean} [desc.showCurrent] - draw current-direction arrows
+ * @returns {SVGElement|undefined} the rendered <svg>, or undefined if the container is missing
+ */
 function autoCircuit(containerId, desc) {
   const components = desc.components || [];
   const compMap = {};
@@ -855,7 +869,24 @@ function _netAutoCircuit(containerId, desc, components, compMap) {
 // ═══════════════════════════════════════════════════════════════════════
 
 const _tpl = {};
+/**
+ * Register a custom template so it can be instantiated with {@link autoTemplate}.
+ *
+ * @param {string} n - template name
+ * @param {function(Object): Object} fn - builder that receives params and returns
+ *   an {@link autoCircuit} description
+ */
 function registerTemplate(n, fn) { _tpl[n] = fn; }
+/**
+ * Instantiate one of the built-in templates (led, rc, rl, voltage-divider,
+ * wheatstone, common-emitter, motor-driver, ...) with your parameters and render
+ * it - the quickest way to a diagram.
+ *
+ * @param {string} name - template name, e.g. 'led' or 'voltage-divider'
+ * @param {string} containerId - id of the DOM element to render into
+ * @param {Object} [params] - template-specific parameters (values, labels, flags)
+ * @returns {SVGElement|undefined} the rendered <svg>, or undefined if the name is unknown
+ */
 function autoTemplate(name, containerId, params) {
   const fn = _tpl[name];
   if (!fn) { console.error('circuit-auto: unknown template "' + name + '"'); return; }

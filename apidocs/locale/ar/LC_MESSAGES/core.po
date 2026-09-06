@@ -1,0 +1,136 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, Ahmed Abdelhaleem
+# This file is distributed under the same license as the circuit-draw.js
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: circuit-draw.js \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-07 00:37+0400\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : "
+"n%100>=3 && n%100<=10 ? 3 : n%100>=0 && n%100<=2 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ../../core.rst:2 4b9b60e0a3cf4813a66445fe077a956b
+msgid "Core renderer — ``circuit-draw.js``"
+msgstr ""
+
+#: ../../core.rst:4 6bbed14ddc604168b8fc4a36a5241e37
+msgid ""
+"The standalone SVG renderer: it turns a component + wire configuration "
+"into a schematic, derives junction dots, and validates the input. It has "
+"no dependencies on the other modules."
+msgstr ""
+
+#: ../../core.rst:3 57fc540559f342c191504fb61eb5f387
+#, python-brace-format
+msgid ""
+"Render a circuit from an explicit component + wire configuration (full "
+"manual control - components carry pixel positions; wires use terminal "
+"names and are routed by the A* router). For automatic placement use "
+"{@link autoCircuit}."
+msgstr ""
+
+#: ../../core.rst 3af5cbecca784812b184f16356b1803a
+#: a7dd30646414433c91e084aee489b57d dc17030cdb3f47c683f8caf58159ef6e
+msgid "Arguments"
+msgstr ""
+
+#: ../../core.rst:7 86878d0080f449c295ee77a27740d7b7
+msgid "id of the DOM element to render the SVG into"
+msgstr ""
+
+#: ../../core.rst:8 3744a5634aea43e1afa1690bb0f97c6d
+msgid "circuit definition"
+msgstr ""
+
+#: ../../core.rst:9 974f50624d83497f87001633477a4ece
+msgid "canvas width in px"
+msgstr ""
+
+#: ../../core.rst:10 d63e69630ea945db88afefcb129268e5
+msgid "canvas height in px"
+msgstr ""
+
+#: ../../core.rst:11 9aeb4494f60f439fb15e3d35a45b02f4
+#, python-brace-format
+msgid "components, e.g. {id,type,x,y,value}"
+msgstr ""
+
+#: ../../core.rst:12 3217369064b24db686ed5fa0779657e6
+msgid "terminal-name pairs, e.g. ['bat.+','R1.1']"
+msgstr ""
+
+#: ../../core.rst:13 2493828136f6484db7710c5eafcc1f15
+msgid "manual junction terminals (dots are auto-derived otherwise)"
+msgstr ""
+
+#: ../../core.rst:14 a29cb8d2ba284116ac6ab518ee57d1c9
+msgid "derive junction dots from wire geometry"
+msgstr ""
+
+#: ../../core.rst:15 bf483a1ffde34da4b339b2c4f7735ccf
+msgid "animated current-flow overlay"
+msgstr ""
+
+#: ../../core.rst 10ab857da72140718ec437f9c6fc9c3d
+#: e2d5afb3b5f7476ea1f34814d193e614
+msgid "Returns"
+msgstr ""
+
+#: ../../core.rst:25 7e48d370b6f84843a35897fe1de0b142
+msgid ""
+"**SVGElement|undefined** -- the rendered <svg>, or undefined if the "
+"container is missing"
+msgstr ""
+
+#: ../../core.rst:3 ba16d597bcd84b5b846d47cf6eeacfc0
+msgid ""
+"Check a circuit config for problems (missing/duplicate ids, orphan "
+"terminals, near-miss wires, out-of-bounds placement). Returns a list of "
+"issues, each with a level and a message."
+msgstr ""
+
+#: ../../core.rst:7 ce9d8c78bbc94505b4e17db7347b94dd
+#, python-brace-format
+msgid "the same config passed to {@link drawCircuit}"
+msgstr ""
+
+#: ../../core.rst:9 7a45ec29e4b64d3594958e3a7895049b
+#, python-brace-format
+msgid ""
+"**Array.<{level:string, msg:string}>** -- issues found (empty array if "
+"clean)"
+msgstr ""
+
+#: ../../core.rst:3 a32753d92e0147969ac54e29b8e57a5b
+msgid ""
+"Register a custom component type (its SVG symbol and named terminals) so "
+"it can be used like the 20 built-ins."
+msgstr ""
+
+#: ../../core.rst:6 7addb7eee603497093b36273e7b1ff6c
+msgid "the component type name used in configs"
+msgstr ""
+
+#: ../../core.rst:7 503baee817cb4fc5956d3fe5a62ccaee
+msgid "component definition: a draw function plus terminal positions"
+msgstr ""
+
+#: ../../core.rst:3 2ae7b0a94cbd4f008e5c87195f3ac8eb
+#, python-brace-format
+msgid ""
+"Get the body bounds for a component config. Returns {x,y,w,h} or null if "
+"not available."
+msgstr ""
+

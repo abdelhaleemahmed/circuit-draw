@@ -1,0 +1,276 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, Ahmed Abdelhaleem
+# This file is distributed under the same license as the circuit-draw.js
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: circuit-draw.js \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-07 00:37+0400\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : "
+"n%100>=3 && n%100<=10 ? 3 : n%100>=0 && n%100<=2 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ../../router.rst:2 61ade0b313a240069bb96d880bc8c2bd
+msgid "Wire router — ``circuit-router.js``"
+msgstr ""
+
+#: ../../router.rst:4 954c81ca2cc1448dafc849233611e2b5
+msgid ""
+"The A\\* grid router turns *what connects to what* into clean Manhattan "
+"wire paths, and derives junction dots from the resulting geometry."
+msgstr ""
+
+#: ../../router.rst 0f6fecbb58e94601849eeee8abf1b082
+#: 1786cb3d75234059a7aa8640c2cc9bfb 2c6446047ce2473bbf73a379280e5555
+#: 305be331040042a485c125bcb2b15f00 526cf2ab1ca74742b2f17530e3d32990
+#: 5d26a54ebaa941aeb6dba2d2093903df 721458712d7147f092b44677072968b4
+#: a99a0901830f4705969842e7673d6b27 ad35bb6d0e1a48a7b04cbb1fa571b775
+#: d96f7cf9ea584907b8ff693a6f9252bf
+msgid "Arguments"
+msgstr ""
+
+#: ../../router.rst:3 0bc7fcba2cf845a8846833ae249f518d
+msgid "— SVG width in pixels"
+msgstr ""
+
+#: ../../router.rst:4 64f9f6af65df4ac592df1a20dabc9878
+msgid "— SVG height in pixels"
+msgstr ""
+
+#: ../../router.rst:12 cca0b7f85f674a2299e23edf0a304bbe
+msgid "Add a net (wire) to route."
+msgstr ""
+
+#: ../../router.rst:14 2ff5671f10064f88a764ab7c3b8189d3
+msgid "— net identifier (e.g., 'bat.+→R1.1')"
+msgstr ""
+
+#: ../../router.rst:15 b25f4409b9f34998b0ac12a1f3c78d74
+msgid "— start point in pixel coords"
+msgstr ""
+
+#: ../../router.rst:16 fc3127d8fde84318a58e861564f3c215
+msgid "— end point in pixel coords"
+msgstr ""
+
+#: ../../router.rst:23 fbd295f98b6a46ed8a8ca1fa378e596c
+msgid "Add a component obstacle to the grid."
+msgstr ""
+
+#: ../../router.rst:25 9230bfc2bd7d40918302ae213cd79646
+msgid "— bounding box in pixels"
+msgstr ""
+
+#: ../../router.rst:26 4965a1af95194690955bd2426e8c65a2
+msgid "— override default componentPadding"
+msgstr ""
+
+#: ../../router.rst:32 9245da88fb334e2f9ad22c0b72fc804c
+msgid "Import obstacles from a CollisionMap's rect list."
+msgstr ""
+
+#: ../../router.rst:39 43c9200928be4747ad8f417efb53eed2
+msgid "Get grid state for debug rendering"
+msgstr ""
+
+#: ../../router.rst:43 e317291cc0a5422e97d53bd7bdc4d6b4
+msgid ""
+"Get wire configs suitable for drawCircuit(). Returns array of wire point "
+"arrays: [[x,y], [x,y], ...]"
+msgstr ""
+
+#: ../../router.rst:48 ee687d8dbf4743fe90d2b1eecd83cb5b
+msgid "Route all registered nets."
+msgstr ""
+
+#: ../../router.rst 4e7b26f3270940e793da3b2aa74c0043
+#: 7c7bf56f34874e7699bf3a29ad98225d acacd07b3ca04875808c3598bf07deba
+#: fc0b17e9d8cd480fa2c390fd5a44657c
+msgid "Returns"
+msgstr ""
+
+#: ../../router.rst:50 57094ea2bdcc4e76b91efde45062cf81
+#, python-brace-format
+msgid "**Array.<{id, pixelPath, success}>**"
+msgstr ""
+
+#: ../../router.rst:3 17b67c0e72634c1d8e48a7af42456eaa
+msgid "— SVG canvas width in pixels"
+msgstr ""
+
+#: ../../router.rst:4 d5f303a5e4f6469483654455a03281fd
+msgid "— SVG canvas height in pixels"
+msgstr ""
+
+#: ../../router.rst:5 d731fbf5c70046219c9a7d50dff44de2
+msgid "— grid cell size in pixels (default 10)"
+msgstr ""
+
+#: ../../router.rst:12 774307fb2f7f4bb9870cdd7f49fcabc5
+msgid "Clamp to grid bounds"
+msgstr ""
+
+#: ../../router.rst:16 a7a6f443b22c4d33a083f4bb835df2eb
+msgid "Unblock a specific cell (used to ensure start/end cells are routable)"
+msgstr ""
+
+#: ../../router.rst:20 d1325fed8c634e4a9cd041da15db8c2b
+msgid "Does this cell already have a wire?"
+msgstr ""
+
+#: ../../router.rst:24 29c254e5d76448dc811a3cacfcaf5ea9
+msgid "Is cell blocked by a component?"
+msgstr ""
+
+#: ../../router.rst:28 acf93795ea3445c7b9ada9701e282485
+msgid "Is any of the 8 neighbors blocked? (for proximity penalty)"
+msgstr ""
+
+#: ../../router.rst:32 a1947994e89242fc8faebe4d8b6ea284
+msgid "Mark a rectangular area as blocked."
+msgstr ""
+
+#: ../../router.rst:34 46e629951b26400f9eb44648cfc22221
+msgid "— pixel-space rectangle"
+msgstr ""
+
+#: ../../router.rst:35 b0dbc5219510418bab28cf707ad97ed9
+msgid "— extra pixels of padding around rect"
+msgstr ""
+
+#: ../../router.rst:41 d10dae5d680f4c859a7538939a2891a9
+msgid "Mark a cell as having a routed wire through it"
+msgstr ""
+
+#: ../../router.rst:45 0bef982449054398a6840b218ed75b00
+#, python-brace-format
+msgid ""
+"Find nearest unblocked cell to (col, row), searching outward ring by "
+"ring. Returns {col, row} or null if nothing found within maxRadius."
+msgstr ""
+
+#: ../../router.rst:48 6b29a5d2589c45a69be621723b7ddbf9
+#, python-brace-format
+msgid ""
+"W5: `toward` (a {col,row} hint, usually the partner terminal) breaks ties"
+" at the smallest ring in favour of the cell closest to that point, so a "
+"blocked terminal snaps toward its destination and the lead-in stub is "
+"clean instead of back-tracking. The minimal-displacement guarantee is "
+"preserved (we still take the first ring that has any free cell); with no "
+"hint the behaviour is unchanged."
+msgstr ""
+
+#: ../../router.rst:56 0257aa6a0a3b4f3f83ab7f7fa94fa908
+msgid "Pixel coords → grid cell"
+msgstr ""
+
+#: ../../router.rst:60 fc69906538a44509b599b19b1fbe77ca
+msgid "Grid cell → pixel coords (center of cell)"
+msgstr ""
+
+#: ../../router.rst:3 8bf59e793ac3407b8b2559aff3d7d95d
+msgid "A* pathfinder on the routing grid."
+msgstr ""
+
+#: ../../router.rst:5 75d6d83c41194f7e926c917ec2c6a966
+msgid ""
+"Direction-aware: each node is (col, row, direction), so turning has an "
+"explicit cost. This produces cleaner, straighter wires."
+msgstr ""
+
+#: ../../router.rst:11 75f1f65ea1aa4d7d9e5c1e24874a597a
+#, python-brace-format
+msgid "— { turn, crossing, proximity }"
+msgstr ""
+
+#: ../../router.rst:16 c0047c5a8d6d4c94b6dedccc536439b5
+#, python-brace-format
+msgid "**Array.<{col, row}>|null** -- — cell path, or null if no route"
+msgstr ""
+
+#: ../../router.rst:3 8cabb51641a7483bb1e1e86e13c5d5c1
+msgid ""
+"Route multiple nets on the same grid. Routes shortest nets first (fewer "
+"constraints = better paths). After each net, marks its path cells as "
+"wired so subsequent nets pay crossing penalties instead of being blocked."
+msgstr ""
+
+#: ../../router.rst:14 b8183076e6cb4572a6534425b02eb5a8
+#, python-brace-format
+msgid "**Array.<{id, pixelPath, cellPath, explored, success}>**"
+msgstr ""
+
+#: ../../router.rst:3 d67ae2d64c6341f4883ca3822aed24b0
+#, python-brace-format
+msgid ""
+"Remove collinear midpoints from a cell path. Input:  [{col:0,row:0}, "
+"{col:1,row:0}, {col:2,row:0}, {col:2,row:1}, {col:2,row:2}] Output: "
+"[{col:0,row:0}, {col:2,row:0}, {col:2,row:2}]"
+msgstr ""
+
+#: ../../router.rst:7 0545187b8e9d4c39aba4ab7ef57dac7e
+msgid "This produces clean SVG polylines with only corner points."
+msgstr ""
+
+#: ../../router.rst:3 d6fb41f566af4a8c94e27354083050c6
+msgid "Derive junction dots from routed wire geometry."
+msgstr ""
+
+#: ../../router.rst:5 77470e8aa79b4adaab41aeed02bd518e
+msgid ""
+"Rule: a dot is placed wherever **3+ wire-segment ends of the SAME "
+"electrical net meet** (a T or a star), and **never** where two "
+"*different* nets merely cross (a 4-way crossing whose point is interior "
+"to both wires — neither has a vertex there, so it scores 0 and gets no "
+"dot)."
+msgstr ""
+
+#: ../../router.rst:10 22811e9c820942c9ba88d00c2bd6c3c7
+msgid ""
+"Electrical nets are inferred by union-find: two wires are the same net if"
+" they share a vertex, or if a vertex of one lies on the interior of the "
+"other (a T). A different-net crossing is NOT unioned, so its ends are "
+"never tallied together."
+msgstr ""
+
+#: ../../router.rst:14 0f87f74fe0594d65bb918e58fd2290c0
+msgid "routed polylines, pixel points"
+msgstr ""
+
+#: ../../router.rst:16 78205ec5284b46e687afa9671a82495d
+#, python-brace-format
+msgid "**Array.<{x:number, y:number}>** -- junction points (deduped)"
+msgstr ""
+
+#: ../../router.rst:3 14a93c3d42144937871ac76ec88f6f95
+msgid ""
+"Render router debug overlay onto an SVG element. Shows: blocked cells "
+"(red), wired cells (blue), explored cells (yellow), routed paths (colored"
+" per net)."
+msgstr ""
+
+#: ../../router.rst:7 316133eb332d4b24ad0ddb137da87cf8
+msgid "— the circuit SVG element"
+msgstr ""
+
+#: ../../router.rst:8 f5545aeac2d54d0bb571066f88e6daae
+msgid "— from CircuitRouter.getDebugData()"
+msgstr ""
+
+#: ../../router.rst:3 537a0d8ebeae483c8add83ddf579d49b
+msgid ""
+"Binary min-heap priority queue used by the A* router: O(log n) push and "
+"extract-min, ordered by a numeric priority."
+msgstr ""
+

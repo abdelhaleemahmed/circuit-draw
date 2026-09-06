@@ -32,6 +32,10 @@
 // ═══════════════════════════════════════════════════════════════════════
 // Sorts by node.f (lowest first). O(log n) push/pop.
 
+/**
+ * Binary min-heap priority queue used by the A* router: O(log n) push and
+ * extract-min, ordered by a numeric priority.
+ */
 class MinHeap {
   constructor() {
     this._heap = [];
@@ -419,7 +423,7 @@ function simplifyPath(cellPath) {
  * Convert simplified cell path to pixel waypoints.
  * @param {Array<{col,row}>} cellPath
  * @param {RoutingGrid} grid
- * @returns {Array<[number,number]>} — pixel coordinate pairs
+ * @returns {Array<number[]>} — pixel coordinate pairs
  */
 function cellPathToPixels(cellPath, grid) {
   return cellPath.map(c => {
@@ -763,7 +767,7 @@ function renderRouterDebug(svg, debugData) {
  * share a vertex, or if a vertex of one lies on the interior of the other (a T).
  * A different-net crossing is NOT unioned, so its ends are never tallied together.
  *
- * @param {Array<Array<[number,number]>>} wires  routed polylines, pixel points
+ * @param {Array<Array<number[]>>} wires  routed polylines, pixel points
  * @returns {Array<{x:number,y:number}>}         junction points (deduped)
  */
 function autoJunctions(wires) {
