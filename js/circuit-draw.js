@@ -1382,10 +1382,12 @@ function drawCircuit(containerId, config) {
     }
   }
 
+  const resolvedWirePixels = [];   // W1: collect routed polylines for auto-junctions
   routedWires.forEach(pts => {
     if (!pts || pts.length < 2) return;
     const snapped = snapPath(pts, grid);
     const resolved = snapped.map(p => terms.resolve(p, grid));
+    resolvedWirePixels.push(resolved);
     const d = resolved.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0]},${p[1]}`).join(' ');
     wireLayer.appendChild(pathEl(d, 'var(--text)', 2, 'none', { opacity: 0.8 }));
 
@@ -1402,10 +1404,19 @@ function drawCircuit(containerId, config) {
   });
 
   // ── Phase 3: Junctions ───────────────────────────────────────────
-  (config.junctions || []).forEach(j => {
-    const [x, y] = terms.resolve(j, grid);
-    compLayer.appendChild(circleEl(x, y, 4, 'var(--text)'));
-  });
+  // Manual junctions (explicit override / supplement).
+  const manualJ = (config.junctions || []).map(j => terms.resolve(j, grid));
+  manualJ.forEach(([x, y]) => compLayer.appendChild(circleEl(x, y, 4, 'var(--text)')));
+
+  // W1: auto-derived junction dots — a dot where 3+ same-net wire ends meet,
+  // never at a different-net crossing. On by default; set autoJunctions:false to opt out.
+  if (config.autoJunctions !== false && typeof autoJunctions === 'function') {
+    const isManual = (x, y) =>
+      manualJ.some(m => Math.round(m[0]) === Math.round(x) && Math.round(m[1]) === Math.round(y));
+    autoJunctions(resolvedWirePixels).forEach(({ x, y }) => {
+      if (!isManual(x, y)) compLayer.appendChild(circleEl(x, y, 4, 'var(--text)'));
+    });
+  }
 
   // ── Phase 4: Current arrows ──────────────────────────────────────
   (config.currentArrows || []).forEach(a => {

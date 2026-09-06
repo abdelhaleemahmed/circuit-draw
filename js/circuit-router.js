@@ -735,6 +735,88 @@ function renderRouterDebug(svg, debugData) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════
+// AUTO-JUNCTIONS  (W1)
+// ═══════════════════════════════════════════════════════════════════════
+
+/**
+ * Derive junction dots from routed wire geometry.
+ *
+ * Rule: a dot is placed wherever **3+ wire-segment ends of the SAME electrical
+ * net meet** (a T or a star), and **never** where two *different* nets merely
+ * cross (a 4-way crossing whose point is interior to both wires — neither has a
+ * vertex there, so it scores 0 and gets no dot).
+ *
+ * Electrical nets are inferred by union-find: two wires are the same net if they
+ * share a vertex, or if a vertex of one lies on the interior of the other (a T).
+ * A different-net crossing is NOT unioned, so its ends are never tallied together.
+ *
+ * @param {Array<Array<[number,number]>>} wires  routed polylines, pixel points
+ * @returns {Array<{x:number,y:number}>}         junction points (deduped)
+ */
+function autoJunctions(wires) {
+  const R = (v) => Math.round(v);
+  const K = (x, y) => R(x) + ',' + R(y);
+  const eq = (a, b) => R(a[0]) === R(b[0]) && R(a[1]) === R(b[1]);
+  const polys = (wires || []).filter((w) => Array.isArray(w) && w.length >= 2);
+
+  // p strictly inside segment a—b (axis-aligned or general collinear), not an endpoint
+  function onSegInterior(p, a, b) {
+    const px = R(p[0]), py = R(p[1]);
+    const ax = R(a[0]), ay = R(a[1]), bx = R(b[0]), by = R(b[1]);
+    if ((px === ax && py === ay) || (px === bx && py === by)) return false;
+    if (ax === bx) return px === ax && py > Math.min(ay, by) && py < Math.max(ay, by);
+    if (ay === by) return py === ay && px > Math.min(ax, bx) && px < Math.max(ax, bx);
+    const cross = (bx - ax) * (py - ay) - (by - ay) * (px - ax);
+    if (cross !== 0) return false;
+    const dot = (px - ax) * (bx - ax) + (py - ay) * (by - ay);
+    const len2 = (bx - ax) ** 2 + (by - ay) ** 2;
+    return dot > 0 && dot < len2;
+  }
+
+  // union-find over wire indices -> electrical nets
+  const parent = polys.map((_, i) => i);
+  const find = (i) => { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+  const union = (i, j) => { const a = find(i), b = find(j); if (a !== b) parent[a] = b; };
+  const sharesVertex = (i, j) => polys[i].some((p) => polys[j].some((q) => eq(p, q)));
+  const vertexOnOther = (i, j) => polys[i].some((p) =>
+    polys[j].some((q, k) => k < polys[j].length - 1 && onSegInterior(p, polys[j][k], polys[j][k + 1])));
+  for (let i = 0; i < polys.length; i++)
+    for (let j = i + 1; j < polys.length; j++)
+      if (sharesVertex(i, j) || vertexOnOther(i, j) || vertexOnOther(j, i)) union(i, j);
+
+  // tally incident segment-ends at each point, grouped by net
+  const tally = new Map(); // key -> Map(net -> ends)
+  const bump = (x, y, net, n) => {
+    const k = K(x, y);
+    if (!tally.has(k)) tally.set(k, new Map());
+    const m = tally.get(k);
+    m.set(net, (m.get(net) || 0) + n);
+  };
+  polys.forEach((poly, i) => {
+    const net = find(i);
+    poly.forEach((v, k) => bump(v[0], v[1], net, (k === 0 || k === poly.length - 1) ? 1 : 2));
+  });
+  // T-junctions: a vertex lying on another wire's interior splits that segment (+2 ends)
+  polys.forEach((poly, i) => {
+    poly.forEach((v) => {
+      polys.forEach((other, j) => {
+        if (i === j) return;
+        for (let k = 0; k < other.length - 1; k++)
+          if (onSegInterior(v, other[k], other[k + 1])) bump(v[0], v[1], find(j), 2);
+      });
+    });
+  });
+
+  const out = [];
+  for (const [k, m] of tally) {
+    let isJ = false;
+    for (const ends of m.values()) if (ends >= 3) { isJ = true; break; }
+    if (isJ) { const [x, y] = k.split(',').map(Number); out.push({ x, y }); }
+  }
+  return out;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
 // EXPORTS
 // ═══════════════════════════════════════════════════════════════════════
 
@@ -745,12 +827,13 @@ if (typeof window !== 'undefined') {
   window.simplifyPath     = simplifyPath;
   window.routeAllNets     = routeAllNets;
   window.CircuitRouter    = CircuitRouter;
+  window.autoJunctions    = autoJunctions;
   window.renderRouterDebug = renderRouterDebug;
 }
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     MinHeap, RoutingGrid, aStarRoute, simplifyPath,
-    cellPathToPixels, routeAllNets, CircuitRouter,
+    cellPathToPixels, routeAllNets, CircuitRouter, autoJunctions,
   };
 }

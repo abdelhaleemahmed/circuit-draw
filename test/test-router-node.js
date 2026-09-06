@@ -5,7 +5,7 @@
 
 const {
   MinHeap, RoutingGrid, aStarRoute, simplifyPath,
-  cellPathToPixels, routeAllNets, CircuitRouter,
+  cellPathToPixels, routeAllNets, CircuitRouter, autoJunctions,
 } = require('../js/circuit-router.js');
 
 let passed = 0, failed = 0;
@@ -288,6 +288,39 @@ cr2.addObstaclesFromCollisionMap([
 ]);
 assert(cr2.grid.isBlocked(4, 4), 'collision map rect 1 blocks cells');
 assert(cr2.grid.isBlocked(10, 10), 'collision map rect 2 blocks cells');
+
+// ─────────────────────────────────────────────────────────────────────
+section('autoJunctions (W1)');
+
+const hasJ = (arr, x, y) => arr.some(p => p.x === x && p.y === y);
+
+// T-junction: wire B ends on wire A's interior (same net) -> one dot
+let aj = autoJunctions([[[0, 0], [100, 0]], [[50, 0], [50, 50]]]);
+assert(hasJ(aj, 50, 0) && aj.length === 1, 'T-junction gets exactly one dot');
+
+// Different-net crossing (interior to both, vertex of neither) -> no dot
+aj = autoJunctions([[[0, 0], [100, 0]], [[50, -50], [50, 50]]]);
+assert(aj.length === 0, 'different-net crossing gets no dot');
+
+// Star of three same-net endpoints -> one dot
+aj = autoJunctions([[[0, 50], [50, 50]], [[100, 50], [50, 50]], [[50, 0], [50, 50]]]);
+assert(hasJ(aj, 50, 50) && aj.length === 1, 'three-way star gets one dot');
+
+// A plain corner in a single wire is not a junction
+aj = autoJunctions([[[0, 0], [50, 0], [50, 50]]]);
+assert(aj.length === 0, 'a corner is not a junction');
+
+// Two collinear wires meeting end-to-end (continuation) -> no dot
+aj = autoJunctions([[[0, 0], [50, 0]], [[50, 0], [100, 0]]]);
+assert(aj.length === 0, 'straight continuation is not a junction');
+
+// Four-way same-net cross (both wires have a vertex at centre) -> one dot
+aj = autoJunctions([[[0, 50], [50, 50], [100, 50]], [[50, 0], [50, 50], [50, 100]]]);
+assert(hasJ(aj, 50, 50) && aj.length === 1, 'four-way same-net cross gets one dot');
+
+// Empty / degenerate input is safe
+assert(autoJunctions([]).length === 0, 'empty input yields no junctions');
+assert(autoJunctions([[[0, 0]]]).length === 0, 'degenerate one-point wire ignored');
 
 // ═══════════════════════════════════════════════════════════════════════
 // SUMMARY
