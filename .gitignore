@@ -3,3 +3,7 @@ test/screenshot-*.png
 .DS_Store
 Thumbs.db
 *.log
+
+# Sphinx API docs (apidocs/)
+apidocs/_build/
+apidocs/locale/*/LC_MESSAGES/*.mo

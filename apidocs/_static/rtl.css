@@ -1,0 +1,20 @@
+/* Arabic / RTL nudges for the API reference.
+   The RTD theme flips most of the layout when language = 'ar'; these rules keep the
+   generated code signatures and definition blocks readable left-to-right (code stays
+   LTR even in an RTL page) while prose flows right-to-left. */
+
+html[lang="ar"] body { direction: rtl; text-align: right; }
+
+/* Code, signatures, and API definition names are always left-to-right. */
+html[lang="ar"] .rst-content dl.js dt,
+html[lang="ar"] .rst-content pre,
+html[lang="ar"] .rst-content code,
+html[lang="ar"] .rst-content .sig,
+html[lang="ar"] .highlight {
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: embed;
+}
+
+/* Keep the left nav on the left even in RTL (it's the theme's home). */
+html[lang="ar"] .wy-nav-side { direction: ltr; }
