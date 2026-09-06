@@ -1,12 +1,18 @@
 @echo off
-REM Build the circuit-draw.js API reference (sphinx-js -> HTML), multi-language.
-REM Puts jsdoc (../node_modules/.bin) and the node.cmd shim (bin/) on PATH so
-REM sphinx-js can run jsdoc on Windows.
+REM Build the circuit-draw.js documentation (User Guide + API reference), multi-language.
+REM Uses the books-hub (bbb) infrastructure: offline mermaid via /vendor/, en/ar switcher.
+REM Puts jsdoc (../node_modules/.bin) and the node.cmd shim (bin/) on PATH for sphinx-js.
 REM
-REM   make            English HTML   -> _build\html\en
-REM   make html-ar    Arabic  HTML   -> _build\html\ar   (RTL)
-REM   make update-po  refresh Arabic .po from the source (translate the .po, then rebuild)
+REM Build layout matches lang-switch.js (sibling html/ + html-ar/):
+REM   make            English  -> _build\html
+REM   make html-ar    Arabic   -> _build\html-ar   (RTL)
+REM   make update-po  refresh the Arabic .po from the source
 REM   make clean      remove _build
+REM
+REM NOTE: mermaid + toolbar assets load from root-relative /vendor/ URLs, so serve the
+REM docs over HTTP from the circuit-draw repo root (which has /vendor/), e.g.
+REM   python -m http.server 8000    (from the repo root), then open
+REM   http://localhost:8000/apidocs/_build/html/index.html
 setlocal
 set "HERE=%~dp0"
 set "PATH=%HERE%bin;%HERE%..\node_modules\.bin;%PATH%"
@@ -15,12 +21,12 @@ if "%TARGET%"=="" set "TARGET=html"
 
 if /I "%TARGET%"=="html" (
   set SPHINX_LANG=en
-  python -m sphinx -b html . _build\html\en
+  python -m sphinx -b html . _build\html
   goto :eof
 )
 if /I "%TARGET%"=="html-ar" (
   set SPHINX_LANG=ar
-  python -m sphinx -b html . _build\html\ar
+  python -m sphinx -b html . _build\html-ar
   goto :eof
 )
 if /I "%TARGET%"=="update-po" (

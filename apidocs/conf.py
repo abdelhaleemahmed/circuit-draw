@@ -1,18 +1,22 @@
-"""Sphinx configuration for the circuit-draw.js API reference.
+"""Sphinx configuration for the circuit-draw.js documentation.
 
-Generated from the JS ``/** */`` comments via sphinx-js (jsdoc under the hood), so
-the reference stays in sync with the code. Multi-language is wired exactly like the
-reading hub: the build language comes from the ``SPHINX_LANG`` env var (default
-``en``); Arabic (``ar``) builds right-to-left. Translations live as gettext ``.po``
-files under ``locale/`` and are filled in by hand (Sphinx scaffolds/updates them).
+User Guide (narrative) + API Reference (generated from the JS ``/** */`` comments via
+sphinx-js / jsdoc, so it tracks the code).
 
-    # English
-    SPHINX_LANG=en  sphinx-build -b html . _build/html/en
-    # Arabic (RTL)
-    SPHINX_LANG=ar  sphinx-build -b html . _build/html/ar
+This reuses the books-hub ("bbb") documentation infrastructure:
 
-jsdoc must be on PATH — the project ships it as a devDependency, so prepend
-``../node_modules/.bin`` (see Makefile / make.bat).
+* ``sphinx_rtd_theme`` with the shared theme options.
+* **Offline mermaid** via the vendored ``/vendor/`` shim + the diagram-viewer toolbar
+  (zoom / pan / fit / fullscreen / export) — no CDN.
+* An **en/ar language switcher** (``lang-switch.js``) plus **RTL** support for Arabic.
+
+Build language comes from ``SPHINX_LANG`` (default ``en``). The mermaid + toolbar assets
+are referenced with root-relative ``/vendor/...`` URLs (one copy, works from every page
+depth), so the docs must be **served over HTTP from a root that exposes** ``/vendor/`` —
+the circuit-draw repo root. See ``apidocs/README.md``.
+
+    make.bat            English -> _build/html
+    make.bat html-ar    Arabic  -> _build/html-ar   (RTL)
 """
 import os
 
@@ -22,30 +26,49 @@ author = 'Ahmed Abdelhaleem'
 copyright = '2026, Ahmed Abdelhaleem'
 
 # -- Extensions -------------------------------------------------------------
-# sphinx_js: generate the API reference from the JS /** */ comments via jsdoc.
-# sphinxcontrib.mermaid: render the architecture/flow diagrams in the User Guide.
+# sphinx_js: API reference from jsdoc.  sphinxcontrib.mermaid: guide diagrams.
 extensions = ['sphinx_js', 'sphinxcontrib.mermaid']
+
+# sphinx-js (JS -> docs via jsdoc)
 js_language = 'javascript'
-# Where the JS source lives, relative to this conf.py.
 js_source_path = '../js'
-# Anchor for relative paths shown in the docs.
 root_for_relative_js_paths = '..'
-# The .js domain is primary so bare :func: refs resolve to JS symbols.
 primary_domain = 'js'
 
-# -- Internationalization — mirror the reading hub --------------------------
+source_suffix = '.rst'
+master_doc = 'index'
+exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
+
+# -- Internationalization — gettext pipeline (bbb pattern) ------------------
 _build_lang = os.environ.get('SPHINX_LANG', 'en')
 language = _build_lang
-locale_dirs = ['locale/']       # locale/<lang>/LC_MESSAGES/*.po
-gettext_compact = False         # one .po per source file
-gettext_uuid = True             # stable message ids across edits
-gettext_location = True         # keep source locations in the .po
+locale_dirs = ['locale/']
+gettext_compact = False
+gettext_uuid = True
+gettext_location = True
 
-# -- HTML output ------------------------------------------------------------
+# -- HTML output (bbb infrastructure) ---------------------------------------
 html_theme = 'sphinx_rtd_theme'
 html_static_path = ['_static']
-# Arabic gets the RTL stylesheet (the RTD theme already flips much of the layout
-# when `language = 'ar'`; rtl.css nudges the API-signature blocks).
-html_css_files = ['rtl.css'] if _build_lang == 'ar' else []
+html_theme_options = {
+    'navigation_depth': 3,
+    'collapse_navigation': False,
+    'sticky_navigation': True,
+    'includehidden': True,
+    'titles_only': False,
+}
 
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
+# Offline mermaid: the vendored ESM shim loads the IIFE bundle (no CDN); the
+# diagram-viewer toolbar wraps each diagram. Root-relative so the same value works
+# from every page depth — do NOT change to relative-up paths (Sphinx would mangle them).
+mermaid_fullscreen = False
+mermaid_use_local = '/vendor/mermaid-shim.js'
+d3_use_local = '/vendor/d3-stub.js'
+
+# Language switcher + shared styling; Arabic adds the RTL sheet + fix-up JS.
+html_css_files = ['lang-switch.css', 'reading-guide.css', '/vendor/diagram-viewer.css']
+html_js_files = ['lang-switch.js', '/vendor/diagram-viewer.js']
+if _build_lang == 'ar':
+    html_css_files = ['lang-switch.css', 'reading-guide.css', 'rtl.css',
+                      '/vendor/diagram-viewer.css']
+    html_js_files = ['lang-switch.js', 'fix-rtl.js', '/vendor/diagram-viewer.js']

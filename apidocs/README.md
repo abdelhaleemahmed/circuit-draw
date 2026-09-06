@@ -16,11 +16,23 @@ npm install                      # installs jsdoc (devDependency)
 ## Build
 
 ```
-apidocs\make.bat            ->  _build\html\en   (English)
+apidocs\make.bat            ->  _build\html      (English)
 apidocs\make.bat html-ar    ->  _build\html\ar   (Arabic, RTL)
 ```
 
 or from the repo root: `npm run docs`  /  `npm run docs:ar`.
+
+**Serving:** the mermaid + toolbar assets load from root-relative `/vendor/` URLs
+(one copy, works at every page depth — the books-hub method), so the docs must be
+**served over HTTP from the repo root** (which has `/vendor/`):
+
+```
+python -m http.server 8000        # from the circuit-draw repo root
+# open http://localhost:8000/apidocs/_build/html/index.html
+```
+
+The en/ar switcher (top of the sidebar) swaps the sibling `html/` and `html-ar/`
+build directories.
 
 ## Translating to Arabic
 

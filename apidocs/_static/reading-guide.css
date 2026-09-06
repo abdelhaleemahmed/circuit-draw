@@ -1,0 +1,130 @@
+/* Reading-hub voice & attribution styles (hub-wide convention).
+ *
+ * A guided reading interleaves two voices and the reader must never confuse
+ * them. We mark the BOOK and leave the GUIDE as the default unmarked prose:
+ *
+ *   * the author's verbatim content goes in sepia "From the book" frames
+ *       - prose / theorems / definitions  -> .. admonition:: ... :class: book-quote
+ *       - tables / code listings          -> .. container:: book-source
+ *       - figures (scans)                 -> .. figure:: with a "from the book" caption
+ *   * the guide's explanation is ordinary prose — no box, no limit.
+ *
+ * So a page reads: [book frame] -> our explanation -> [book frame] -> ...
+ * The ``.rst-content`` prefix matches the RTD theme's own selectors' specificity
+ * so these rules reliably win. See rbb ch02 "Voice & attribution". */
+
+/* --------------------------------------------------------------------------
+ * guide-note (teal) — RESERVED. The guide is normally the unboxed default
+ * voice, so this is NOT for ordinary explanation; keep it for a rare,
+ * deliberate call-out only. White body + teal accent + book icon, distinct
+ * from note (blue) / tip (green).
+ * ------------------------------------------------------------------------- */
+.rst-content .admonition.guide-note {
+    background: #ffffff;
+    border: 1px solid #d6dee0;
+    border-left: 4px solid #1a7f8e;          /* teal accent stripe */
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
+}
+.rst-content .admonition.guide-note > .admonition-title {
+    background: #e8f4f5;
+    color: #14606c;
+    font-weight: 700;
+}
+.rst-content .admonition.guide-note > .admonition-title::before {
+    content: "\f02d";                        /* FontAwesome fa-book */
+    font-family: FontAwesome;
+    font-weight: normal;
+    margin-right: .5em;
+}
+.rst-content .admonition.guide-note > :not(.admonition-title) {
+    color: inherit;
+}
+
+/* --------------------------------------------------------------------------
+ * book-quote (sepia) — "From the book" for the author's VERBATIM prose:
+ * theorems, definitions, key sentences. Parchment + quote icon so it reads as
+ * "a quote from the page." Title:  From the book — <what>
+ * ------------------------------------------------------------------------- */
+.rst-content .admonition.book-quote {
+    background: #faf6ec;
+    border: 1px solid #e4d9bf;
+    border-left: 4px solid #b08d3f;          /* warm gold accent stripe */
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
+}
+.rst-content .admonition.book-quote > .admonition-title {
+    background: #f1e7cd;
+    color: #6f5a23;
+    font-weight: 700;
+}
+.rst-content .admonition.book-quote > .admonition-title::before {
+    content: "\f10d";                        /* FontAwesome fa-quote-left */
+    font-family: FontAwesome;
+    font-weight: normal;
+    margin-right: .5em;
+}
+.rst-content .admonition.book-quote > :not(.admonition-title) {
+    color: inherit;
+}
+
+/* --------------------------------------------------------------------------
+ * book-source (sepia frame) — the SAME "From the book" identity for block
+ * content that does not fit an admonition: the author's TABLES and code
+ * LISTINGS (and, if wanted, a figure). A plain container, so the table/code
+ * keeps its normal layout. Write the label as the first line — it is styled
+ * like the frame's title:
+ *
+ *     .. container:: book-source
+ *
+ *        **From the book — Table 2-1. ...**
+ *
+ *        .. list-table::
+ *           ...
+ * ------------------------------------------------------------------------- */
+.rst-content .book-source {
+    background: #faf6ec;
+    border: 1px solid #e4d9bf;
+    border-left: 4px solid #b08d3f;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
+    padding: 12px 14px 2px;
+    margin-bottom: 24px;
+}
+.rst-content .book-source > p:first-child {
+    color: #6f5a23;
+    font-weight: 700;
+    margin-bottom: .7em;
+}
+.rst-content .book-source > p:first-child::before {
+    content: "\f10d";                        /* FontAwesome fa-quote-left */
+    font-family: FontAwesome;
+    font-weight: normal;
+    margin-right: .5em;
+}
+
+/* --------------------------------------------------------------------------
+ * Figures (the book's scans — equations, tables, code listings as images).
+ * Hub-wide format: render at NATIVE size (never upscale a low-res scan, which
+ * blurs/stretches it), CENTRED, with generous SPACE above and below so the
+ * image is not crowded against the surrounding text. In the directive use
+ * ``.. figure::`` with ``:align: center`` and NO ``:width:``. (rbb figure rule.)
+ * ------------------------------------------------------------------------- */
+.rst-content figure,
+.rst-content div.figure,
+.rst-content figure.align-center,            /* beat the theme's .align-center{margin:auto}, */
+.rst-content div.figure.align-center {       /* which would otherwise zero the vertical margin */
+    text-align: center;                  /* centre the image */
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 1.6em;
+    margin-bottom: 2em;                  /* breathing room below each figure */
+}
+.rst-content figure img,
+.rst-content div.figure img {
+    display: inline-block;
+    height: auto;                        /* keep aspect ratio (no stretch) */
+    max-width: 100%;                     /* safety only: native size otherwise */
+    margin-bottom: 1rem;                 /* 1rem gap under each image, before its caption */
+}
+.rst-content figure > figcaption,
+.rst-content div.figure > .caption {
+    text-align: center;
+}
