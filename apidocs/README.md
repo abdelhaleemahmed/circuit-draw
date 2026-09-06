@@ -9,7 +9,7 @@ right-to-left**. Prose is translated by hand into gettext `.po` files under `loc
 ## One-time setup
 
 ```
-pip install sphinx sphinx-js sphinx-intl sphinx-rtd-theme
+pip install sphinx sphinx-js sphinx-intl sphinx-rtd-theme sphinxcontrib-mermaid
 npm install                      # installs jsdoc (devDependency)
 ```
 

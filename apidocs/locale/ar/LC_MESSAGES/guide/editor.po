@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: circuit-draw.js \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-07 00:53+0400\n"
+"POT-Creation-Date: 2026-09-07 01:12+0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -21,77 +21,241 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: ../../guide/editor.rst:2 2f861410f22745eeb4389fdac1157264
-msgid "The interactive editor"
+#: ../../guide/editor.rst:2 3e93e303df5c4becba2c3341f7f39e86
+msgid "Interactive Editor"
 msgstr ""
 
-#: ../../guide/editor.rst:4 f1a416c498604df19c02833cd45727bc
-msgid "Open ``editor.html`` for the standalone editor, or embed one:"
+#: ../../guide/editor.rst:4 0c74e1c81e1e46eeb128961e72146905
+msgid "**circuit-editor.js** provides a full visual circuit builder."
 msgstr ""
 
-#: ../../guide/editor.rst:12 a4182a8105384bcda4af2761a9b909d6
-msgid "Features"
+#: ../../guide/editor.rst:7 7db88a040bb44cebb5c4d02fc69192db
+msgid "Standalone editor"
 msgstr ""
 
-#: ../../guide/editor.rst:14 b3cf542dafde4611895a8056546f5636
-msgid ""
-"**Palette** — 20 component types with SVG icons, grouped by category; "
-"click to add."
-msgstr ""
-
-#: ../../guide/editor.rst:15 62027e01377e4a99afcb7a8b92dad211
-msgid "**Drag & drop** — move with grid snapping (``Alt`` for free position)."
-msgstr ""
-
-#: ../../guide/editor.rst:16 ed4a14aef95349e9bea4da57f05aef8e
-msgid ""
-"**Wiring** — click a terminal to start, click to pin corners, click a "
-"terminal to finish; ``Esc`` cancels."
-msgstr ""
-
-#: ../../guide/editor.rst:18 e3db54fd05f944dbbbdd15b1873eec40
-msgid ""
-"**Selection** — click components or wires; ``Delete`` removes; ``R`` "
-"rotates 90°, ``F`` flips."
-msgstr ""
-
-#: ../../guide/editor.rst:19 a2b95e843bd64896acc966ee506014d3
-msgid ""
-"**Property panel** — edit id, label, value, color, orientation per "
-"component."
-msgstr ""
-
-#: ../../guide/editor.rst:20 4a588fc35ca84910921e45f7c2a34d41
-msgid ""
-"**Live code panel** — see and edit the ``autoCircuit`` config in real "
-"time."
-msgstr ""
-
-#: ../../guide/editor.rst:21 e8ef9953b7b7410f971986ef4f3f90f4
-msgid "**Undo / redo** — ``Ctrl+Z`` / ``Ctrl+Y`` for every action."
-msgstr ""
-
-#: ../../guide/editor.rst:22 154a53e4046d440d8d48facf24f86da3
-msgid "**Persistence** — autosaves to ``localStorage``; Save / Load JSON files."
-msgstr ""
-
-#: ../../guide/editor.rst:23 1d4f1b140d7043dd8167394c1e9c21c5
-msgid "**Export** — copy JS code, download SVG, or download 2x PNG."
-msgstr ""
-
-#: ../../guide/editor.rst:24 2fd8671a7eec4c84957c86b246c28193
-msgid "**Auto-arrange** — reposition using the net-layout engine."
-msgstr ""
-
-#: ../../guide/editor.rst:27 49b981d4a07146828fa95ed27af3cb68
+#: ../../guide/editor.rst:17 ae352647790c4f3fa6168af0223e5937
 msgid "Inline edit mode"
 msgstr ""
 
-#: ../../guide/editor.rst:29 f93abfbbe687459f80c29da2de3fdd1c
-msgid "Add an edit pencil to any already-rendered diagram:"
+#: ../../guide/editor.rst:19 a9f31bbf81d444d39595d0499817b2dc
+msgid "Add editable pencil buttons to any existing circuit diagram:"
 msgstr ""
 
-#: ../../guide/editor.rst:35 7a702dc873ba4c70a3be364656868389
-msgid "The full class is documented at :js:class:`CircuitEditor`."
+#: ../../guide/editor.rst:26 bfc139acfd714c82ab638ac6dc4363c6
+msgid "Editor features"
 msgstr ""
+
+#: ../../guide/editor.rst:31 5a42f7f41c7c40a79889a3cda9da14a0
+msgid "Feature"
+msgstr ""
+
+#: ../../guide/editor.rst:32 6f610aca4ba24b759a1f297f34c7f225
+msgid "How"
+msgstr ""
+
+#: ../../guide/editor.rst:33 7494889cfa874ae6bb25362e62c938af
+msgid "Add component"
+msgstr ""
+
+#: ../../guide/editor.rst:34 342f44e63d2044d5af69d924abbd6b87
+msgid "Click in palette (20 types with search)"
+msgstr ""
+
+#: ../../guide/editor.rst:35 770f806fcc564921aacbee46ce76b0ac
+msgid "Select"
+msgstr ""
+
+#: ../../guide/editor.rst:36 e7156d2ec31b43288f263ff751f9914f
+msgid "Click component (Shift+click for multi-select)"
+msgstr ""
+
+#: ../../guide/editor.rst:37 098131398e0745d785ae5b54575792f5
+msgid "Move"
+msgstr ""
+
+#: ../../guide/editor.rst:38 e040a3d6baa94af0bb180010e7cdc9a2
+msgid "Drag component (grid snapping, toggle with Snap button)"
+msgstr ""
+
+#: ../../guide/editor.rst:39 860f51b3b2fe45cdbcb7bf4f20e9002c
+msgid "Wire"
+msgstr ""
+
+#: ../../guide/editor.rst:40 d44eddbf29da4f6db3a1caf6cab2aa51
+msgid "Click terminal → click to pin corners → click terminal to finish"
+msgstr ""
+
+#: ../../guide/editor.rst:41 2737bb1791d84875a43e70b68de64290
+msgid "Drag wire"
+msgstr ""
+
+#: ../../guide/editor.rst:42 589a233b6e7f49b8839cd099858c554b
+msgid "Click+drag wire segment (perpendicular movement)"
+msgstr ""
+
+#: ../../guide/editor.rst:43 4d01946b94aa4958b5da67e7377b78db
+msgid "Rotate"
+msgstr ""
+
+#: ../../guide/editor.rst:44 68db514759314867a4348a7ae3eeb814
+msgid "R key or Rotate button (90-degree rotation)"
+msgstr ""
+
+#: ../../guide/editor.rst:45 bcf7e1fc9c9b4777b54f5439e4e2e4dc
+msgid "Flip"
+msgstr ""
+
+#: ../../guide/editor.rst:46 44f81e38d4a04da6955bbeb8581cc0a0
+msgid "F key or Flip button (reverse pin direction)"
+msgstr ""
+
+#: ../../guide/editor.rst:47 b258ee7178d449e1a191fc0ec0d098bf
+msgid "Delete"
+msgstr ""
+
+#: ../../guide/editor.rst:48 bb909b3e135846319ac97ac7dec1e58b
+msgid "Delete key (components, wires, or multi-selection)"
+msgstr ""
+
+#: ../../guide/editor.rst:49 57c498d3c2e44be2835bc0bff5f2f5e6
+msgid "Copy/Paste"
+msgstr ""
+
+#: ../../guide/editor.rst:50 2b0bb37c1d7544ae824996e58bfbe6cd
+msgid "Ctrl+C / Ctrl+V (duplicates with new IDs)"
+msgstr ""
+
+#: ../../guide/editor.rst:51 380282a342894fc59e5f8adc88221e28
+msgid "Undo/Redo"
+msgstr ""
+
+#: ../../guide/editor.rst:52 84c0a0dcdb2745feb01f5b636cf055e2
+msgid "Ctrl+Z / Ctrl+Y"
+msgstr ""
+
+#: ../../guide/editor.rst:53 ddf5b81b3bcc4c51a409e37d4b71b80d
+msgid "Zoom/Pan"
+msgstr ""
+
+#: ../../guide/editor.rst:54 3e4a827e924b404686b3f678ec6ac096
+msgid "Scroll to zoom, middle-drag or Ctrl+drag to pan"
+msgstr ""
+
+#: ../../guide/editor.rst:55 21f9368fe829445eac8fcd0848127dc8
+msgid "Properties"
+msgstr ""
+
+#: ../../guide/editor.rst:56 70f322b8c84749bb89103f37f113581c
+msgid "Right panel: edit ID, label, value, color, orientation"
+msgstr ""
+
+#: ../../guide/editor.rst:57 890581c0a18e48a6b292642e64b330e8
+msgid "Live code"
+msgstr ""
+
+#: ../../guide/editor.rst:58 819bfb5bdf8a43d386b0e31962813a65
+msgid "Code tab: view/edit circuit config, Apply/Reset"
+msgstr ""
+
+#: ../../guide/editor.rst:59 b08468b8ce4d40039b8f993df2ef6f32
+msgid "Export"
+msgstr ""
+
+#: ../../guide/editor.rst:60 3ef8ae8c729d4c09a6ed4d4ffa219100
+msgid "Copy Code (JS), SVG, PNG (2x resolution)"
+msgstr ""
+
+#: ../../guide/editor.rst:61 43da1fefdcdd44fe94aa3297cdcd1bb9
+msgid "Save/Load"
+msgstr ""
+
+#: ../../guide/editor.rst:62 2e2821db197f46aba89c5660d4db6ac5
+msgid "JSON file save/load + localStorage auto-save"
+msgstr ""
+
+#: ../../guide/editor.rst:63 fadbe83212104d6bbf74e6bbb007c710
+msgid "Auto-arrange"
+msgstr ""
+
+#: ../../guide/editor.rst:64 3938ebda9c2e42b49e41886a48ec1cbb
+msgid "Repositions using net layout engine"
+msgstr ""
+
+#: ../../guide/editor.rst:65 863595a1a6164f35bd2616d37608c58c
+msgid "Dark mode"
+msgstr ""
+
+#: ../../guide/editor.rst:66 c5c778e87ed143dbbb05cbd8360e58df
+msgid "Toggle button in toolbar"
+msgstr ""
+
+#: ../../guide/editor.rst:67 ae8308120390400090a075635bed0744
+msgid "Keyboard help"
+msgstr ""
+
+#: ../../guide/editor.rst:68 e8c03a221472433f99df12ec4052df7e
+msgid "? key shows shortcut overlay"
+msgstr ""
+
+#~ msgid "The interactive editor"
+#~ msgstr ""
+
+#~ msgid "Open ``editor.html`` for the standalone editor, or embed one:"
+#~ msgstr ""
+
+#~ msgid "Features"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "**Palette** — 20 component types with"
+#~ " SVG icons, grouped by category; "
+#~ "click to add."
+#~ msgstr ""
+
+#~ msgid "**Drag & drop** — move with grid snapping (``Alt`` for free position)."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "**Wiring** — click a terminal to "
+#~ "start, click to pin corners, click "
+#~ "a terminal to finish; ``Esc`` cancels."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "**Selection** — click components or "
+#~ "wires; ``Delete`` removes; ``R`` rotates "
+#~ "90°, ``F`` flips."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "**Property panel** — edit id, label, "
+#~ "value, color, orientation per component."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "**Live code panel** — see and edit"
+#~ " the ``autoCircuit`` config in real "
+#~ "time."
+#~ msgstr ""
+
+#~ msgid "**Undo / redo** — ``Ctrl+Z`` / ``Ctrl+Y`` for every action."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "**Persistence** — autosaves to "
+#~ "``localStorage``; Save / Load JSON "
+#~ "files."
+#~ msgstr ""
+
+#~ msgid "**Export** — copy JS code, download SVG, or download 2x PNG."
+#~ msgstr ""
+
+#~ msgid "**Auto-arrange** — reposition using the net-layout engine."
+#~ msgstr ""
+
+#~ msgid "Add an edit pencil to any already-rendered diagram:"
+#~ msgstr ""
+
+#~ msgid "The full class is documented at :js:class:`CircuitEditor`."
+#~ msgstr ""
 

@@ -1,0 +1,75 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, Ahmed Abdelhaleem
+# This file is distributed under the same license as the circuit-draw.js
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: circuit-draw.js \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-07 01:12+0400\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : "
+"n%100>=3 && n%100<=10 ? 3 : n%100>=0 && n%100<=2 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ../../guide/net-layout.rst:2 29d8b5f5871041d4afdf9ddae7ee7151
+msgid "Net-Based Layout"
+msgstr ""
+
+#: ../../guide/net-layout.rst:4 6f9020af83ec4eeabb0e248f9e3caaa2
+msgid ""
+"**circuit-nets.js** provides advanced layout for complex topologies that "
+"the zone-based engine can't handle."
+msgstr ""
+
+#: ../../guide/net-layout.rst:7 9d6d89132cb34361b08c208316cd2dc3
+msgid "Features"
+msgstr ""
+
+#: ../../guide/net-layout.rst:9 4f9f0fca7f55403f9a2c582d227e442c
+msgid ""
+"**Net extraction** — groups connected terminals into electrical nets "
+"using Union-Find"
+msgstr ""
+
+#: ../../guide/net-layout.rst:10 e33c2d0b5ec34e59b852ccce15be0901
+msgid "**Net classification** — identifies power, ground, and signal nets"
+msgstr ""
+
+#: ../../guide/net-layout.rst:11 2ef543df135442deb1faf73599a0d231
+msgid ""
+"**Topological sort** — orders components by signal flow (Kahn's algorithm"
+" with cycle detection)"
+msgstr ""
+
+#: ../../guide/net-layout.rst:12 4bee1c0e5ff74c79b499b4e192c9790b
+msgid ""
+"**Crossing minimization** — barycenter heuristic reorders rows to reduce "
+"wire crossings"
+msgstr ""
+
+#: ../../guide/net-layout.rst:13 ab0e61227f6d4dfdbde84a222745827f
+msgid ""
+"**Bus detection** — identifies nets connecting 3+ components "
+"(power/ground rails)"
+msgstr ""
+
+#: ../../guide/net-layout.rst:14 17a3a85e0def458b9496a384cc6e69b4
+msgid ""
+"**Multi-source support** — detects multiple voltage sources and floating "
+"sub-circuits"
+msgstr ""
+
+#: ../../guide/net-layout.rst:17 974b76cf8f6842ac94569d65ae2b9ab1
+msgid "Usage"
+msgstr ""
+

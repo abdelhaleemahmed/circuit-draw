@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: circuit-draw.js \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-07 00:53+0400\n"
+"POT-Creation-Date: 2026-09-07 01:12+0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -21,84 +21,401 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: ../../guide/components.rst:2 9622bf30d60b449ba7bebbebbd3d5477
-msgid "Components & terminals"
+#: ../../guide/components.rst:2 f681cab682024a8b85fccfd68653b13a
+msgid "Component Reference"
 msgstr ""
 
-#: ../../guide/components.rst:4 c0fcea20704741d5956c97c2c733b841
-msgid ""
-"Twenty built-in component types, each exposing **named terminals** you "
-"reference in wires (``bat.+``, ``R1.1``, ``Q1.B`` ...)."
+#: ../../guide/components.rst:5 d6d3870741204bae9826df7d23a019e0
+msgid "Two-terminal components twoterm"
 msgstr ""
 
-#: ../../guide/components.rst:11 40fe518526fa430eac73d7753ec36f0f
-msgid "Category"
+#: ../../guide/components.rst:7 f17527a77dda4fffb6b1a85a1d738789
+msgid "Positioned by start and end points: ``x, y, toX, toY``"
 msgstr ""
 
-#: ../../guide/components.rst:12 9eed2377c20a4c859d270de2eb6954e0
-msgid "Types"
+#: ../../guide/components.rst:12 ../../guide/components.rst:57
+#: 231d0c27faea4a7d98118ab1e057c1dd f37df88a21894e22b03bead252cd4f7d
+msgid "Type"
 msgstr ""
 
-#: ../../guide/components.rst:13 968231c507d84d9abb56138ab1cf9036
+#: ../../guide/components.rst:13 4f9fc81606d44641b6f76ce255f6b714
+msgid "Color"
+msgstr ""
+
+#: ../../guide/components.rst:14 ../../guide/components.rst:58
+#: 58577639faaa409db5a9863226b02149 8c1f154deb594b50badc45a1c3b4c4b9
 msgid "Terminals"
 msgstr ""
 
-#: ../../guide/components.rst:14 108a178ae6a942a8aaf3387dba199c94
-msgid "Sources"
+#: ../../guide/components.rst:15 ../../guide/components.rst:59
+#: cc54ff2933064c26bd6e80b438b647d4 f7017d3ad0a04a8cab628a03ad933eb6
+msgid "Properties"
 msgstr ""
 
-#: ../../guide/components.rst:15 00811e855b544aba8fba003114a3547f
-msgid "``battery``, ``voltage_source``, ``ground``"
+#: ../../guide/components.rst:16 30801bf1827e481f9a18abb3401c162c
+msgid "resistor"
 msgstr ""
 
-#: ../../guide/components.rst:16 182f2190cc7f427eaca63da518bc5f37
-msgid "``+`` ``-`` / ``gnd``"
+#: ../../guide/components.rst:17 ../../guide/components.rst:41
+#: 3e02ff5781e841ecadd684d9fc8fc0ca f178b8451dfe4126971533d3807db73a
+msgid "#2980b9 (blue)"
 msgstr ""
 
-#: ../../guide/components.rst:17 5a101569a29244ae96dc5f91a40d7de9
-msgid "Passive"
+#: ../../guide/components.rst:18 ../../guide/components.rst:22
+#: ../../guide/components.rst:26 ../../guide/components.rst:30
+#: ../../guide/components.rst:34 ../../guide/components.rst:38
+#: ../../guide/components.rst:46 2d64aa0e4d1e43a2b13aedb0fe51ec26
+#: 327a77740f22478c80ff8593dfbe7382 80486fff61d042708e1eb906a9fbfb60
+#: 81eb32d8329b44ba9eee6d87996d7e0c a14023b052a54382b4e9c76c64c34ad5
+#: abfbf3087e834422a007300ca877f54c dad8b3464f8d42d0b35955da6a71bcf0
+msgid "1, 2"
 msgstr ""
 
-#: ../../guide/components.rst:18 baa1dcd91a1f42f3b147c04f8b3a822b
-msgid "``resistor``, ``capacitor``, ``inductor``, ``pot``, ``fuse``"
+#: ../../guide/components.rst:19 ../../guide/components.rst:23
+#: ../../guide/components.rst:27 ../../guide/components.rst:31
+#: ../../guide/components.rst:35 749f53f848714252b873644f6e88171d
+#: af66c869f2af45618cf57f5eb26fc2e9 e7c58d61197741ccb73d2145a7ed3c57
+#: fe2a602e1197401ca66c769c9c883b7d ffd9183ef7e24a709b622be36e1f0526
+msgid "label, value, color, labelPos"
 msgstr ""
 
-#: ../../guide/components.rst:19 7d34c63b2fe04cb6966bb7be93fb10b4
-msgid "``1`` ``2`` (+ ``wiper`` for ``pot``)"
+#: ../../guide/components.rst:20 98235e4e91e04596be5ba784af57ca96
+msgid "capacitor"
 msgstr ""
 
-#: ../../guide/components.rst:20 88400474d411479982f25bb932fdd24e
-msgid "Semiconductors"
+#: ../../guide/components.rst:21 b51094316d684e16a3f0e519b35467eb
+msgid "#27ae60 (green)"
 msgstr ""
 
-#: ../../guide/components.rst:21 3124f555c98a48c094bca02e47d73012
-msgid "``led``, ``diode``, ``npn``, ``pnp``, ``nmos``, ``pmos``"
+#: ../../guide/components.rst:24 efbc44de4250416dbce4203d27fcdbbf
+msgid "inductor"
 msgstr ""
 
-#: ../../guide/components.rst:22 2593955d07a846f381701bcd7ee80e97
-msgid "``1`` ``2`` / ``B`` ``C`` ``E`` / ``G`` ``D`` ``S``"
+#: ../../guide/components.rst:25 a92e7ba007a94174af2cc73a4553ae61
+msgid "#8e44ad (purple)"
 msgstr ""
 
-#: ../../guide/components.rst:23 45e7f2d3463b438997261b58dba97147
-msgid "Other"
+#: ../../guide/components.rst:28 ef1a58ea5007497585b3c80f02366273
+msgid "led"
 msgstr ""
 
-#: ../../guide/components.rst:24 5c37639442914fe78f271925067d6308
-msgid "``switch``, ``motor``, ``transformer``, ``relay``, ``ic``, ``opamp``"
+#: ../../guide/components.rst:29 1a1d64d564854ad5b45e44d4324bd250
+msgid "#e74c3c (red)"
 msgstr ""
 
-#: ../../guide/components.rst:25 b1f1815c824246378fcbe1145a3fa236
-msgid "varies"
+#: ../../guide/components.rst:32 94a3ac95d3d546f1a5e697ceb3a8b747
+msgid "diode"
 msgstr ""
 
-#: ../../guide/components.rst:27 26bbb09cdf3144768088832dc64a3e45
-msgid ""
-"Common properties (all components): ``id`` (required, unique), ``type``, "
-"``label``, ``value``, ``color``, and — for manual placement — ``x`` / "
-"``y`` (and ``orient`` or ``toX`` / ``toY`` for two-terminal parts)."
+#: ../../guide/components.rst:33 73ca5a83978f4178a3d9a93134b66c84
+msgid "#e67e22 (orange)"
 msgstr ""
 
-#: ../../guide/components.rst:31 c2521a7386644f8996033a9594e2930c
-msgid "You can add your own types with :js:func:`registerCircuitComponent`."
+#: ../../guide/components.rst:36 7aab5f1acec64e22a4dab716e9a3b6be
+msgid "switch"
 msgstr ""
+
+#: ../../guide/components.rst:37 ../../guide/components.rst:45
+#: 3346c7286843476e985c1a89d9dae02d 585f278d15a64f199e697706d2e711e5
+msgid "var(--text)"
+msgstr ""
+
+#: ../../guide/components.rst:39 ../../guide/components.rst:43
+#: 54aa3edf36484b1898d00bef78481511 ef5e14f63ca24a93ad1e0fe7d8059456
+msgid "label, value, labelPos"
+msgstr ""
+
+#: ../../guide/components.rst:40 70b4fd4f58b64256968fdd3dbed0bc50
+msgid "pot"
+msgstr ""
+
+#: ../../guide/components.rst:42 3a17f93c031341ca8c34a2e2ce37f446
+msgid "1, 2, wiper"
+msgstr ""
+
+#: ../../guide/components.rst:44 6c04007be6c543e4aa72ba6b986a091b
+msgid "fuse new"
+msgstr ""
+
+#: ../../guide/components.rst:47 ../../guide/components.rst:77
+#: ../../guide/components.rst:80 ../../guide/components.rst:83
+#: ../../guide/components.rst:86 ../../guide/components.rst:92
+#: ../../guide/components.rst:95 3ebfa462188342969c394ee19e0208dd
+#: 6022f308d78e46e1ad40381c66f01722 9e07478a3d38435abb4fee35cb42d2e1
+#: a7620d6994f1428b9642bd0c458cfd81 ba9508a5aef74b84bf9de322bc2955ff
+#: c675da0817d5400b9a6826f971d873c6 ff927c325a0b4799a8728c010adcab68
+msgid "label, value, color"
+msgstr ""
+
+#: ../../guide/components.rst:50 bb04201782464857aeeda910dec848ce
+msgid "Point components point"
+msgstr ""
+
+#: ../../guide/components.rst:52 b5df41c3239043739f7d073fdf5ade58
+msgid "Positioned by center: ``x, y``"
+msgstr ""
+
+#: ../../guide/components.rst:60 afd19c174c224160a2cfa085044671d3
+msgid "battery"
+msgstr ""
+
+#: ../../guide/components.rst:61 ../../guide/components.rst:64
+#: ../../guide/components.rst:88 374e4ea90e3743e8abf8425f3b7b1554
+#: 9c4a98fc00eb4208b5f86af9f2d6cd44 a0776c656445466393cf3b4f8f95408c
+msgid "+, -"
+msgstr ""
+
+#: ../../guide/components.rst:62 a228e3b6b0dc4e2c9881ddc12607d0a7
+msgid "value, orient ('vertical'|'horizontal'), label"
+msgstr ""
+
+#: ../../guide/components.rst:63 4d0ed08fb0484c479afe3ad8f098b80b
+msgid "voltage_source"
+msgstr ""
+
+#: ../../guide/components.rst:65 b3ece2606632430c805a69815074780f
+msgid "value, orient, label"
+msgstr ""
+
+#: ../../guide/components.rst:66 56eab74023594572bd9fb4dc28f3f4b3
+msgid "ground"
+msgstr ""
+
+#: ../../guide/components.rst:67 ca0e32b28bfb412c913c19aeeae3bbba
+msgid "gnd"
+msgstr ""
+
+#: ../../guide/components.rst:68 24b0c619d59f4992974259d6dc88f102
+msgid "orient, label"
+msgstr ""
+
+#: ../../guide/components.rst:69 6fefc992118a4b1685ccb8a7a101ef3d
+msgid "ic"
+msgstr ""
+
+#: ../../guide/components.rst:70 c78154e95e2b423994d541875e650290
+msgid "*from pins config*"
+msgstr ""
+
+#: ../../guide/components.rst:71 7ef0a519579c4c98ae98caf5b5c1db39
+#, python-brace-format
+msgid "label, sublabel, color, w, h, pins: {name: side}"
+msgstr ""
+
+#: ../../guide/components.rst:72 e6f76abeb8e64ad79cf71b82efaa7162
+msgid "opamp"
+msgstr ""
+
+#: ../../guide/components.rst:73 36ccf86ac28a466089d34beb2cc3054d
+msgid "in+, in-, out (V+, V-)"
+msgstr ""
+
+#: ../../guide/components.rst:74 e968a96ed9e14a749f394ed1ad5e28fb
+msgid "label, value, w, h, showPower"
+msgstr ""
+
+#: ../../guide/components.rst:75 eebbea28479245a8b227d61403305089
+msgid "npn new"
+msgstr ""
+
+#: ../../guide/components.rst:76 d4134d24a29947bf8c8ea14961485449
+msgid "B, C, E"
+msgstr ""
+
+#: ../../guide/components.rst:78 cd896a0e72494997a537da83c0da9d72
+msgid "pnp new"
+msgstr ""
+
+#: ../../guide/components.rst:79 aef27a96944d416cbdcec4a24cbf8892
+msgid "B, E, C"
+msgstr ""
+
+#: ../../guide/components.rst:81 ca02d6ee5980425a9ab3075bfcfc769b
+msgid "nmos new"
+msgstr ""
+
+#: ../../guide/components.rst:82 1956cbc257e1436f9947f74353be7f21
+msgid "G, D, S"
+msgstr ""
+
+#: ../../guide/components.rst:84 8dfc6984865543f2941bc882b1162bc4
+msgid "pmos new"
+msgstr ""
+
+#: ../../guide/components.rst:85 e65181faa6174aae9fdf02d38a6bf188
+msgid "G, S, D"
+msgstr ""
+
+#: ../../guide/components.rst:87 c0a75b39848f4052a30ba4c4a88a3ea6
+msgid "motor new"
+msgstr ""
+
+#: ../../guide/components.rst:89 50412935cdd14e0cad43770fa0936789
+msgid "label, value, orient, color"
+msgstr ""
+
+#: ../../guide/components.rst:90 7fe572b63bf44c358f57df290879be23
+msgid "transformer new"
+msgstr ""
+
+#: ../../guide/components.rst:91 67c9f80d23574ceb907cdd183b7a1a59
+msgid "P1, P2, S1, S2"
+msgstr ""
+
+#: ../../guide/components.rst:93 bf5bffad7f434e509363244724aefb19
+msgid "relay new"
+msgstr ""
+
+#: ../../guide/components.rst:94 cd9d9e084a93469e8fa1f74b873e6ebc
+msgid "C1, C2, COM, NO"
+msgstr ""
+
+#: ../../guide/components.rst:98 524ebc7d0adc43d5ad3fa9f56d0de89a
+msgid "Common properties (all components)"
+msgstr ""
+
+#: ../../guide/components.rst:103 dc3d5a93ae424984bfc70f090a1790db
+msgid "Property"
+msgstr ""
+
+#: ../../guide/components.rst:104 dc92f838fe894b1eb78adba2e793b077
+msgid "Required"
+msgstr ""
+
+#: ../../guide/components.rst:105 fc21a329f93c457a8ab403df764dca3c
+msgid "Description"
+msgstr ""
+
+#: ../../guide/components.rst:106 ab5f244dd1e84bc3b8b8a3df4d1a33b2
+msgid "id"
+msgstr ""
+
+#: ../../guide/components.rst:107 ../../guide/components.rst:110
+#: 3e7da46f66ec43d0abd910b508a26c65 f2f5a5fad5a04b73bf63ac49fb52db2f
+msgid "Yes"
+msgstr ""
+
+#: ../../guide/components.rst:108 db9c0c66392841eab1b4070d2a5caae1
+msgid "Unique identifier, used for terminal references"
+msgstr ""
+
+#: ../../guide/components.rst:109 fd7916ba873f477880d2eefb384d0c9d
+msgid "type"
+msgstr ""
+
+#: ../../guide/components.rst:111 5962538f25e647fb930c707652549e0a
+msgid "Component type name"
+msgstr ""
+
+#: ../../guide/components.rst:112 2934d5a4bb49433ebdfa721a35fdf3d0
+msgid "label"
+msgstr ""
+
+#: ../../guide/components.rst:113 ../../guide/components.rst:116
+#: ../../guide/components.rst:119 ../../guide/components.rst:122
+#: ../../guide/components.rst:125 2ac01872efe14674840ffc2bf51556c7
+#: 37a550ddf93c49d5962ddeea3505b85b ba19fe1cf321455f9ccf3f5d6b541e49
+#: cefaa3ef79e74e47966dc247ecc0f276 db06648067994f6eb523ae72263760c7
+msgid "No"
+msgstr ""
+
+#: ../../guide/components.rst:114 71d082a4b304428ea12cce3a591e9e2c
+msgid "Display label (set ``''`` to explicitly hide)"
+msgstr ""
+
+#: ../../guide/components.rst:115 1c53ca63d92a403bbc33e037022ab51e
+msgid "value"
+msgstr ""
+
+#: ../../guide/components.rst:117 2d2dea939c564818962289b757f4ddc7
+msgid "Component value shown below label"
+msgstr ""
+
+#: ../../guide/components.rst:118 a961630618f3480cbaa99d39be62c577
+msgid "labelPos"
+msgstr ""
+
+#: ../../guide/components.rst:120 0b8229d9b2a04683b966ced76d3e50a3
+msgid "'top' (default horizontal), 'bottom', 'left', 'right'"
+msgstr ""
+
+#: ../../guide/components.rst:121 3056cf300f4647d699e2a072d14be21f
+msgid "color"
+msgstr ""
+
+#: ../../guide/components.rst:123 0e15e0fe66514cf4a06db705e30ff66a
+msgid "Override component color"
+msgstr ""
+
+#: ../../guide/components.rst:124 90001ecb8e524da4ad6b3ecaf6acbd24
+msgid "row"
+msgstr ""
+
+#: ../../guide/components.rst:126 f776c2fb69064ee3ab5c8306ca0da58c
+msgid "Auto-layout hint: which parallel row (0, 1, 2...)"
+msgstr ""
+
+#~ msgid "Components & terminals"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "Twenty built-in component types, each"
+#~ " exposing **named terminals** you reference"
+#~ " in wires (``bat.+``, ``R1.1``, ``Q1.B``"
+#~ " ...)."
+#~ msgstr ""
+
+#~ msgid "Category"
+#~ msgstr ""
+
+#~ msgid "Types"
+#~ msgstr ""
+
+#~ msgid "Sources"
+#~ msgstr ""
+
+#~ msgid "``battery``, ``voltage_source``, ``ground``"
+#~ msgstr ""
+
+#~ msgid "``+`` ``-`` / ``gnd``"
+#~ msgstr ""
+
+#~ msgid "Passive"
+#~ msgstr ""
+
+#~ msgid "``resistor``, ``capacitor``, ``inductor``, ``pot``, ``fuse``"
+#~ msgstr ""
+
+#~ msgid "``1`` ``2`` (+ ``wiper`` for ``pot``)"
+#~ msgstr ""
+
+#~ msgid "Semiconductors"
+#~ msgstr ""
+
+#~ msgid "``led``, ``diode``, ``npn``, ``pnp``, ``nmos``, ``pmos``"
+#~ msgstr ""
+
+#~ msgid "``1`` ``2`` / ``B`` ``C`` ``E`` / ``G`` ``D`` ``S``"
+#~ msgstr ""
+
+#~ msgid "Other"
+#~ msgstr ""
+
+#~ msgid "``switch``, ``motor``, ``transformer``, ``relay``, ``ic``, ``opamp``"
+#~ msgstr ""
+
+#~ msgid "varies"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "Common properties (all components): ``id`` "
+#~ "(required, unique), ``type``, ``label``, "
+#~ "``value``, ``color``, and — for manual"
+#~ " placement — ``x`` / ``y`` (and "
+#~ "``orient`` or ``toX`` / ``toY`` for "
+#~ "two-terminal parts)."
+#~ msgstr ""
+
+#~ msgid "You can add your own types with :js:func:`registerCircuitComponent`."
+#~ msgstr ""
 

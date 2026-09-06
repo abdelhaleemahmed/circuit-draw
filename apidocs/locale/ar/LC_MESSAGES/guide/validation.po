@@ -1,0 +1,103 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, Ahmed Abdelhaleem
+# This file is distributed under the same license as the circuit-draw.js
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: circuit-draw.js \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-07 01:12+0400\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : "
+"n%100>=3 && n%100<=10 ? 3 : n%100>=0 && n%100<=2 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ../../guide/validation.rst:2 1ba23850aec143c6af34c11c6c0061db
+msgid "Validation System"
+msgstr ""
+
+#: ../../guide/validation.rst:4 3dfc1e7540444cfe8aa23ea06d61486b
+msgid ""
+"Validation runs automatically and logs to the browser console. With "
+"``showValidation: true`` (default), errors and warnings appear as an "
+"overlay on the diagram."
+msgstr ""
+
+#: ../../guide/validation.rst:7 62dd602a07db48b5aa81df69eeb908cf
+msgid "What it catches"
+msgstr ""
+
+#: ../../guide/validation.rst:12 8b1b22e065b74cc89af8ef4666eb1ccc
+msgid "Level"
+msgstr ""
+
+#: ../../guide/validation.rst:13 39c7930d1277481c898acd972b14f8ff
+msgid "Check"
+msgstr ""
+
+#: ../../guide/validation.rst:14 ../../guide/validation.rst:16
+#: ../../guide/validation.rst:18 ../../guide/validation.rst:20
+#: ../../guide/validation.rst:22 01daf63cc39644ac8b8702752b52a52a
+#: 3a965800c1fd40bfad77d8b45b03b55c 5402ddaff3664147a63dfc0c917bea3a
+#: 6b4b2b5e3af04f8581b5570381ed381f d2377090f4d74de58f2670ef33a11f61
+msgid "✗ Error"
+msgstr ""
+
+#: ../../guide/validation.rst:15 2eeea69f6985456da318e426124d7f49
+msgid "Missing component ``id``"
+msgstr ""
+
+#: ../../guide/validation.rst:17 f32418751de140f6a80fbe9e4e2ba379
+msgid "Duplicate component ``id``"
+msgstr ""
+
+#: ../../guide/validation.rst:19 a36202cb884142c6b6ff69ae8cc322f1
+msgid "Unknown component ``type``"
+msgstr ""
+
+#: ../../guide/validation.rst:21 b6ad661b2fda43169b5368207ca64883
+msgid "Zero-length component (start = end)"
+msgstr ""
+
+#: ../../guide/validation.rst:23 0ad24b1fb9d749ebaa1f6824941ca9f7
+msgid "Wire references non-existent terminal"
+msgstr ""
+
+#: ../../guide/validation.rst:24 ../../guide/validation.rst:26
+#: ../../guide/validation.rst:28 ../../guide/validation.rst:30
+#: 38380bd1261b427a9113e537abd4149f 649fdea245f042aabf2d0c45c3b7e983
+#: 97312e0d9fa4478bb8e79a435218b165 a1062e70169f43f4981880ae912129db
+msgid "⚠ Warning"
+msgstr ""
+
+#: ../../guide/validation.rst:25 1d2a3c73342a45f28bc27b01c6365c69
+msgid "Component or label outside viewBox"
+msgstr ""
+
+#: ../../guide/validation.rst:27 8ae18c12692546968ebcb76231b047d4
+msgid "Label text clipped by viewBox edge"
+msgstr ""
+
+#: ../../guide/validation.rst:29 f4b74b272d4646a4bc1d6313d14ac8df
+msgid "Orphan terminal (no wire connected)"
+msgstr ""
+
+#: ../../guide/validation.rst:31 f75515f2fb8f4e218682841e4b4f8b50
+msgid ""
+"Near-miss: wire point within 20px of terminal (should use terminal "
+"reference)"
+msgstr ""
+
+#: ../../guide/validation.rst:34 b8c8683171664dad960fed2aeba14292
+msgid "Validation Flow"
+msgstr ""
+

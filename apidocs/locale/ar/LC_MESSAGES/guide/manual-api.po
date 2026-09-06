@@ -1,0 +1,216 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, Ahmed Abdelhaleem
+# This file is distributed under the same license as the circuit-draw.js
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: circuit-draw.js \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-07 01:12+0400\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : "
+"n%100>=3 && n%100<=10 ? 3 : n%100>=0 && n%100<=2 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ../../guide/manual-api.rst:2 9450a0263f64478e870d978d3143b92d
+msgid "Manual API - drawCircuit()"
+msgstr ""
+
+#: ../../guide/manual-api.rst:9 ba2728919be146de9985202f960df266
+msgid "Config properties"
+msgstr ""
+
+#: ../../guide/manual-api.rst:14 165acd40859947cf922b7ce96471901e
+msgid "Property"
+msgstr ""
+
+#: ../../guide/manual-api.rst:15 bc1a2a829eae4c52aea932e27189af82
+msgid "Type"
+msgstr ""
+
+#: ../../guide/manual-api.rst:16 cf7cc698cea4474c9f0211f8c3206deb
+msgid "Default"
+msgstr ""
+
+#: ../../guide/manual-api.rst:17 374a8c6686b94e228a40cadcc9cf467d
+msgid "Description"
+msgstr ""
+
+#: ../../guide/manual-api.rst:18 28708912e1d24970819fa6b204ac0635
+msgid "width"
+msgstr ""
+
+#: ../../guide/manual-api.rst:19 ../../guide/manual-api.rst:23
+#: ../../guide/manual-api.rst:27 67559e77f2f741f4a7065fdcd837b0c8
+#: 77150408b28444c8a50dea7e86340f52 fc53dbe6f8674c98854a09cba2fe0884
+msgid "number"
+msgstr ""
+
+#: ../../guide/manual-api.rst:20 0a512354bbb14a21b232a06ef100b138
+msgid "500"
+msgstr ""
+
+#: ../../guide/manual-api.rst:21 0f603de1eb7d4c46bdf19aa4b34522a6
+msgid "SVG viewBox width"
+msgstr ""
+
+#: ../../guide/manual-api.rst:22 7b0073ba0f4b4819a774272940c06e70
+msgid "height"
+msgstr ""
+
+#: ../../guide/manual-api.rst:24 1b6b23fe44b345dda20134b26e4edf31
+msgid "300"
+msgstr ""
+
+#: ../../guide/manual-api.rst:25 08a32e14b1b24702b592ee22e08af636
+msgid "SVG viewBox height"
+msgstr ""
+
+#: ../../guide/manual-api.rst:26 21adc4f1c9304cc28f6c042859188397
+msgid "grid"
+msgstr ""
+
+#: ../../guide/manual-api.rst:28 6579cd7b7a114bdba3e27e06b3c772b5
+msgid "0"
+msgstr ""
+
+#: ../../guide/manual-api.rst:29 1e11e78fedf24e2fa7738e9bd27bf718
+msgid "Grid snap size (0 = off)"
+msgstr ""
+
+#: ../../guide/manual-api.rst:30 fe798f6cb82c4d409795cab1c0ea14ca
+msgid "components"
+msgstr ""
+
+#: ../../guide/manual-api.rst:31 ../../guide/manual-api.rst:35
+#: ../../guide/manual-api.rst:39 ../../guide/manual-api.rst:43
+#: ../../guide/manual-api.rst:47 ../../guide/manual-api.rst:51
+#: 0862ca34464b45109724d932b2699a2a 64e90a53bf2c4acfbddf6df8c717abf6
+#: 71d11a50de7b441e86ca35ccb286ed8c 7ac00829ea9f476e81eda790bbb7b0b6
+#: 7e15ec43f51545109a0b0867fb456f13 8dfdf10619444c449384cad9b5a6730e
+msgid "array"
+msgstr ""
+
+#: ../../guide/manual-api.rst:32 ../../guide/manual-api.rst:36
+#: ../../guide/manual-api.rst:40 ../../guide/manual-api.rst:44
+#: ../../guide/manual-api.rst:48 ../../guide/manual-api.rst:52
+#: 1e0d9ad3a0164e0688e3af93afba3685 611f044034a6414f96d0e458d50ce6c9
+#: 6bb1f60c066b4dbbb3126b3a95444373 862c47f4315b400ea8046ee4db4bd826
+#: a16650f9e6694f54a2d63747d7412d3d ec4179d44d0942349fcc2326f47b4495
+msgid "[]"
+msgstr ""
+
+#: ../../guide/manual-api.rst:33 43fbe05bda1b4168b3bddc478e855403
+msgid "Component objects (see §6)"
+msgstr ""
+
+#: ../../guide/manual-api.rst:34 e3ce0adbd0a04d319ed41967b0597495
+msgid "wires"
+msgstr ""
+
+#: ../../guide/manual-api.rst:37 17a925e5d84b41f1a8284db77e18b292
+msgid "Wire paths (see §8)"
+msgstr ""
+
+#: ../../guide/manual-api.rst:38 f5b8a4c427f24adfbe11d459181a7ee6
+msgid "junctions"
+msgstr ""
+
+#: ../../guide/manual-api.rst:41 6d95acdde9b24427b08133a9ecd8f65e
+msgid "Junction dots: ``[x,y]`` or ``'R1.2'``"
+msgstr ""
+
+#: ../../guide/manual-api.rst:42 48789fe00f694800b74b1fffe0800461
+msgid "currentArrows"
+msgstr ""
+
+#: ../../guide/manual-api.rst:45 52447d3cffe94923b84f6b2f14cfe4c1
+#, python-brace-format
+msgid "``{ x, y, dir: 'right' }`` or ``{ at: 'R1.1', dir }``"
+msgstr ""
+
+#: ../../guide/manual-api.rst:46 479c5b8841924d8cb32e722aac1b8a1c
+msgid "labels"
+msgstr ""
+
+#: ../../guide/manual-api.rst:49 8c1e54fd1af0424983c6c6a21c228361
+#, python-brace-format
+msgid "``{ x, y, text, color, size, anchor }``"
+msgstr ""
+
+#: ../../guide/manual-api.rst:50 169415e1f8214e5db46ae189d6e85ce1
+msgid "annotations"
+msgstr ""
+
+#: ../../guide/manual-api.rst:53 1c10b3719bde4f779a9701858b175ee4
+msgid "Same as labels, rendered in muted color"
+msgstr ""
+
+#: ../../guide/manual-api.rst:54 37318dc805414335a05b97a6a118a31b
+msgid "showValidation"
+msgstr ""
+
+#: ../../guide/manual-api.rst:55 ../../guide/manual-api.rst:59
+#: ../../guide/manual-api.rst:63 ../../guide/manual-api.rst:67
+#: ../../guide/manual-api.rst:71 2f0102576c2a4872ba0030e3b9eeeaf7
+#: 610c9d29632c41a6882138b1d11cc994 74056ee34fd44204adcb2c33c965b81e
+#: 877371e5fef7468cb2b072e9f72cb190 edb0bca4bf8a4a36a29dd5c75dd2bd74
+msgid "bool"
+msgstr ""
+
+#: ../../guide/manual-api.rst:56 a80985600e7a490dbc9fe17c82c9db42
+msgid "true"
+msgstr ""
+
+#: ../../guide/manual-api.rst:57 2b1adaa3d64d47f18674d21fa156701f
+msgid "Show validation error overlay"
+msgstr ""
+
+#: ../../guide/manual-api.rst:58 967085be708a40ff961ab6e0fff3817c
+msgid "showTerminals"
+msgstr ""
+
+#: ../../guide/manual-api.rst:60 ../../guide/manual-api.rst:64
+#: ../../guide/manual-api.rst:68 ../../guide/manual-api.rst:72
+#: 73551d21f7144ad5a5e66065acc1de5d afe6a40b3d5d4658914f7cdc5c9a6a04
+#: dd1f2469924d46f9b79bc2042c50463c fd853059484e41349c1abbdbe148c089
+msgid "false"
+msgstr ""
+
+#: ../../guide/manual-api.rst:61 975a6916a927472bbc34314a5541025a
+msgid "Red dots at all pin positions"
+msgstr ""
+
+#: ../../guide/manual-api.rst:62 7b1cc1b282124fc2ae061ca87688c00e
+msgid "showCollisions"
+msgstr ""
+
+#: ../../guide/manual-api.rst:65 379de18ce15a4208860fb7fbfe071493
+msgid "Red overlay on collision rects"
+msgstr ""
+
+#: ../../guide/manual-api.rst:66 9e389dcdc69d4905a8d4a9a155fcca08
+msgid "showGrid"
+msgstr ""
+
+#: ../../guide/manual-api.rst:69 507860847a3b49e3a526b6a9279a1cb0
+msgid "Visible grid lines"
+msgstr ""
+
+#: ../../guide/manual-api.rst:70 04b0bb57c5ac43ee809675336ef36ec9
+msgid "skipNearMiss"
+msgstr ""
+
+#: ../../guide/manual-api.rst:73 55fc756d94fc48f4b08cade5b3bdd3ba
+msgid "Skip near-miss proximity warnings"
+msgstr ""
+

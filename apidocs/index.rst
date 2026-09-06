@@ -15,11 +15,21 @@ available in English and Arabic (right-to-left).
 
    guide/overview
    guide/getting-started
-   guide/components
+   guide/manual-api
+   guide/auto-layout
    guide/templates
+   guide/components
+   guide/terminals
    guide/wiring
+   guide/labels
+   guide/validation
+   guide/debugging
+   guide/collision
+   guide/custom-components
+   guide/best-practices
+   guide/router-guide
+   guide/net-layout
    guide/editor
-   guide/configuration
 
 .. toctree::
    :maxdepth: 2

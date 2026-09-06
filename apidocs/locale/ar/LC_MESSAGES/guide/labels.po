@@ -1,0 +1,127 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, Ahmed Abdelhaleem
+# This file is distributed under the same license as the circuit-draw.js
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: circuit-draw.js \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-07 01:12+0400\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : "
+"n%100>=3 && n%100<=10 ? 3 : n%100>=0 && n%100<=2 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ../../guide/labels.rst:2 0c1ab5e608394df799858ee243cac7c0
+msgid "Labels & Annotations"
+msgstr ""
+
+#: ../../guide/labels.rst:14 b7a10b5cb1c346159561da266e89b7d4
+msgid ""
+"Labels and annotations are **collision-aware** — they auto-nudge to avoid"
+" overlapping components and other labels."
+msgstr ""
+
+#: ../../guide/labels.rst:17 49910575ea914f4c8053a42f03ef0ccf
+msgid "Label properties"
+msgstr ""
+
+#: ../../guide/labels.rst:22 009ee6bee6f34032836e08ee53d7ecac
+msgid "Property"
+msgstr ""
+
+#: ../../guide/labels.rst:23 d19a629837564e8f89639c783b6c7ff6
+msgid "Default"
+msgstr ""
+
+#: ../../guide/labels.rst:24 b5746a342e294e329c01a9296dbb8afe
+msgid "Description"
+msgstr ""
+
+#: ../../guide/labels.rst:25 bb1acbc9bb92464d9a7cf98f92185019
+msgid "x, y"
+msgstr ""
+
+#: ../../guide/labels.rst:26 ../../guide/labels.rst:29
+#: ../../guide/labels.rst:32 66defeb19a3d46fe81882dac435385ca
+#: b92de4b235774345ae3cf0e4c7159085 e91e1c68526c41b186b99f8b96d99c9d
+msgid "—"
+msgstr ""
+
+#: ../../guide/labels.rst:27 99413bbbba6c4655a3afb7a48d9a681b
+msgid "Position (or use ``at`` for terminal reference)"
+msgstr ""
+
+#: ../../guide/labels.rst:28 ce4a418c1cc643668bbc218698b74b65
+msgid "at"
+msgstr ""
+
+#: ../../guide/labels.rst:30 4a1335ebbf1a472eb6f90d6ecaf076f3
+msgid "Terminal reference for position: ``'R1.2'``"
+msgstr ""
+
+#: ../../guide/labels.rst:31 dbe8997b0e294518839b49feebc39a37
+msgid "text"
+msgstr ""
+
+#: ../../guide/labels.rst:33 8a0bf0eaad50495081ba6e4a02f3fd34
+msgid "Label text content"
+msgstr ""
+
+#: ../../guide/labels.rst:34 3b80b4a06b9841bc810f8e3458c5e87c
+msgid "color"
+msgstr ""
+
+#: ../../guide/labels.rst:35 dcb8fe1b53554efbae3ed0d4ff034c33
+msgid "var(--text)"
+msgstr ""
+
+#: ../../guide/labels.rst:36 8035910147db477f81360419d9ca593d
+msgid "Text color"
+msgstr ""
+
+#: ../../guide/labels.rst:37 376e91b1872044ad9d96bec8eadae7ea
+msgid "size"
+msgstr ""
+
+#: ../../guide/labels.rst:38 d485a289e38e4a82898bcdfc3f142fdf
+msgid "12"
+msgstr ""
+
+#: ../../guide/labels.rst:39 54964158bf144a1cb0754839e02349b8
+msgid "Font size in px"
+msgstr ""
+
+#: ../../guide/labels.rst:40 9bbc278370ce4550875d6d38b040dc89
+msgid "anchor"
+msgstr ""
+
+#: ../../guide/labels.rst:41 b992772c6dca4d12a481fee6a2011370
+msgid "'middle'"
+msgstr ""
+
+#: ../../guide/labels.rst:42 56f433043b7f4944a936f8aff5998af1
+msgid "'start', 'middle', 'end'"
+msgstr ""
+
+#: ../../guide/labels.rst:43 640ade473b404abd81850f9ffe3e6fca
+msgid "weight"
+msgstr ""
+
+#: ../../guide/labels.rst:44 231f0b8049cc43b088a61a0c30d3c133
+msgid "'normal'"
+msgstr ""
+
+#: ../../guide/labels.rst:45 56aff7fb11e14487acd5832b70f162ac
+msgid "'bold', '600', etc."
+msgstr ""
+

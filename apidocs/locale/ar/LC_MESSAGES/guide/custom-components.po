@@ -1,0 +1,71 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, Ahmed Abdelhaleem
+# This file is distributed under the same license as the circuit-draw.js
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: circuit-draw.js \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-07 01:12+0400\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : "
+"n%100>=3 && n%100<=10 ? 3 : n%100>=0 && n%100<=2 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ../../guide/custom-components.rst:2 5226fc58b26841ed865f13fed2b4d27b
+msgid "Custom Components (Plugins)"
+msgstr ""
+
+#: ../../guide/custom-components.rst:4 e9a425c128df4bc9b40c581befd06614
+msgid "Register new component types using the plugin API:"
+msgstr ""
+
+#: ../../guide/custom-components.rst:25 4df1f07ed65f4788b827b30f6dc8936f
+msgid "Component modes"
+msgstr ""
+
+#: ../../guide/custom-components.rst:30 6250b99a64c14e13830aea34aecb061b
+msgid "Mode"
+msgstr ""
+
+#: ../../guide/custom-components.rst:31 cb61eacdaa5a46aabd438c58bf403170
+msgid "Positioned by"
+msgstr ""
+
+#: ../../guide/custom-components.rst:32 65643228c0d44a9d87fd243d8cc6b6cf
+msgid "Renderer signature"
+msgstr ""
+
+#: ../../guide/custom-components.rst:33 ccfda95afc90493b9c230ae72eb61858
+msgid "twoterm"
+msgstr ""
+
+#: ../../guide/custom-components.rst:34 8aff50c67c564b3ba62d8d7bb61faefe
+msgid "x, y → toX, toY"
+msgstr ""
+
+#: ../../guide/custom-components.rst:35 572db179bed440c78a2c86619459d6fa
+msgid "(g, ll, x1, y1, x2, y2, comp, terms, col)"
+msgstr ""
+
+#: ../../guide/custom-components.rst:36 9b38e88b0bca46caab2436679d761993
+msgid "point"
+msgstr ""
+
+#: ../../guide/custom-components.rst:37 6475b01688e9479dac29ba61ab4e2258
+msgid "x, y (center)"
+msgstr ""
+
+#: ../../guide/custom-components.rst:38 64bcf239ad914c948104e19d73838c4d
+msgid "(g, ll, x, y, comp, terms, col)"
+msgstr ""
+

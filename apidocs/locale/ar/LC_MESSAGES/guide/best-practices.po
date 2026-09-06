@@ -1,0 +1,105 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, Ahmed Abdelhaleem
+# This file is distributed under the same license as the circuit-draw.js
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: circuit-draw.js \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-07 01:12+0400\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : "
+"n%100>=3 && n%100<=10 ? 3 : n%100>=0 && n%100<=2 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ../../guide/best-practices.rst:2 c650aea6a75b49609cc3c3a663cc07da
+msgid "Best Practices"
+msgstr ""
+
+#: ../../guide/best-practices.rst:5 a7ef7886e6ad45b9b8c6184bfb75c587
+msgid "For manual circuits"
+msgstr ""
+
+#: ../../guide/best-practices.rst:7 5d272309fbec44d0b3acd0efd99867c8
+msgid ""
+"**Always use terminal references** for wire endpoints — ``'R1.2'`` not "
+"``[270, 40]``"
+msgstr ""
+
+#: ../../guide/best-practices.rst:8 aeb298efe9b94fbb9f579a158a9d6a80
+msgid "**Use raw [x,y] only for routing corners** where the wire turns"
+msgstr ""
+
+#: ../../guide/best-practices.rst:9 192d324919fc4722931c4bef065c12d3
+msgid "**Keep corners >20px from terminals** to avoid near-miss warnings"
+msgstr ""
+
+#: ../../guide/best-practices.rst:10 a59a7cea22b449dc874c358bf8793da9
+msgid "**Use showTerminals: true** during development to verify pin positions"
+msgstr ""
+
+#: ../../guide/best-practices.rst:11 47d180dba1104d3083b6ea84078a9e6d
+msgid "**Give every component a unique id**"
+msgstr ""
+
+#: ../../guide/best-practices.rst:12 e6cc6a41e5da4e53a3295c1f3d41e0e8
+msgid ""
+"**Set label: ''** explicitly if you want no label (don't omit it and get "
+"confused)"
+msgstr ""
+
+#: ../../guide/best-practices.rst:15 9a1b1dbea7cc4bcf93ae23f06445aada
+msgid "For auto-layout circuits"
+msgstr ""
+
+#: ../../guide/best-practices.rst:17 5d2d6aaa9e5041d38be1878687f253f8
+msgid "**Use row hints** (``row: 0``, ``row: 1``) when auto-detection fails"
+msgstr ""
+
+#: ../../guide/best-practices.rst:18 9c9e78d5631f466484301e2f3a6b6bb3
+msgid "**Use showPoints: true** to see the connection point table for debugging"
+msgstr ""
+
+#: ../../guide/best-practices.rst:19 d06f85bbde06456ab8a880a1db88a9c6
+msgid "**Keep connection strings simple** — one path per string"
+msgstr ""
+
+#: ../../guide/best-practices.rst:20 99e877b7fa3645658664b25a856c01e1
+msgid "**Use explicit terminal names** for IC pins: ``'U1.IN'`` not just ``'U1'``"
+msgstr ""
+
+#: ../../guide/best-practices.rst:23 67b9d96cc93542e5b57b83004d70e1be
+msgid "General"
+msgstr ""
+
+#: ../../guide/best-practices.rst:25 f90cd40866914db7a992eb13dec5d311
+msgid "**Start with templates** for common circuits, then customize"
+msgstr ""
+
+#: ../../guide/best-practices.rst:26 833093f2c27d4d6c92165eead8a7836d
+msgid ""
+"**Use the test page** (``test-circuits.html``) as a reference for working"
+" examples"
+msgstr ""
+
+#: ../../guide/best-practices.rst:27 33d456d3e367482a956c8ab51e76eeb0
+msgid ""
+"**Check the browser console** for validation warnings even when the "
+"overlay is hidden"
+msgstr ""
+
+#: ../../guide/best-practices.rst:28 b164a9ff54a1414b82f94b5fb1ecfe8a
+msgid ""
+"**Design the layout structure first** — define zones, rows, columns "
+"before placing components"
+msgstr ""
+

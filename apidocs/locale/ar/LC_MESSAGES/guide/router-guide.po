@@ -1,0 +1,76 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, Ahmed Abdelhaleem
+# This file is distributed under the same license as the circuit-draw.js
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: circuit-draw.js \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-07 01:12+0400\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : "
+"n%100>=3 && n%100<=10 ? 3 : n%100>=0 && n%100<=2 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ../../guide/router-guide.rst:2 9f1ff41428a040f6b8615483c1057636
+msgid "A* Wire Router"
+msgstr ""
+
+#: ../../guide/router-guide.rst:4 885b3a23cb3b48cead6c9b27ba83175c
+msgid ""
+"**circuit-router.js** provides intelligent Manhattan wire routing that "
+"avoids component obstacles."
+msgstr ""
+
+#: ../../guide/router-guide.rst:7 8496d09b8629409e8f13c527c4de266c
+msgid "How it works"
+msgstr ""
+
+#: ../../guide/router-guide.rst:9 fb1b9e2ec6b240d68b88764d97fa394c
+msgid "**Grid overlay** — canvas is divided into cells (default 10px)"
+msgstr ""
+
+#: ../../guide/router-guide.rst:10 e0c13f32b620448eb7f120a3df9c2e10
+msgid "**Obstacle marking** — component body bounds block grid cells"
+msgstr ""
+
+#: ../../guide/router-guide.rst:11 854033a69624452e81d5ed9120979945
+msgid "**A* pathfinding** — direction-aware search with configurable penalties"
+msgstr ""
+
+#: ../../guide/router-guide.rst:12 8b07d8c9a2da49208b5aba27eb14bf68
+msgid ""
+"**Path simplification** — cell-by-cell paths reduced to corner-only "
+"waypoints"
+msgstr ""
+
+#: ../../guide/router-guide.rst:13 060400ada4394bb5add3b7eb455fae2c
+msgid ""
+"**Multi-net routing** — routes shortest nets first, crossing penalty for "
+"later nets"
+msgstr ""
+
+#: ../../guide/router-guide.rst:16 dc987c4fc63545fbb0d41d479098a7a9
+msgid "Configuration"
+msgstr ""
+
+#: ../../guide/router-guide.rst:31 2843712bb4534cc9a8ece1677ba427cf
+msgid ""
+"Set ``router: false`` to force zone-based routing. The router is "
+"automatically used for series circuits; parallel circuits fall back to "
+"zone routing."
+msgstr ""
+
+#: ../../guide/router-guide.rst:34 2295e2a7b2314d69b2132ab2e223adfa
+msgid "Standalone usage"
+msgstr ""
+

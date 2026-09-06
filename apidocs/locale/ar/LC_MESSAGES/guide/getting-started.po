@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: circuit-draw.js \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-07 00:53+0400\n"
+"POT-Creation-Date: 2026-09-07 01:12+0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -21,76 +21,86 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: ../../guide/getting-started.rst:2 2014915751b74b678900ac1daae74ca3
-msgid "Getting started"
+#: ../../guide/getting-started.rst:2 7e15fbaa691841b6a18437b477c690f3
+msgid "Quick Start"
 msgstr ""
 
-#: ../../guide/getting-started.rst:5 0f47534dfbf44c779d585062f7f5ea93
+#: ../../guide/getting-started.rst:5 2820bd625ad54b27af077e57df7c4fdc
 msgid "Include the scripts"
 msgstr ""
 
-#: ../../guide/getting-started.rst:7 f445a15f7b504a018a4eb79da14d7c41
-msgid ""
-"Load the modules you need, in dependency order (core first). No build "
-"step, no CDN."
-msgstr ""
-
-#: ../../guide/getting-started.rst:15 a0f2baa6e5bd46eca481767bdf0a8d6c
-msgid ""
-"For the interactive editor, also add ``circuit-nets.js`` + ``circuit-"
-"editor.js`` and the two stylesheets (``css/style.css``, "
-"``css/editor.css``)."
-msgstr ""
-
-#: ../../guide/getting-started.rst:19 115599efabd84a2dbcff4efa9fe1a89a
+#: ../../guide/getting-started.rst:13 1f82f78d455740158e58ba60278a7660
 msgid "Which API should I use?"
 msgstr ""
 
-#: ../../guide/getting-started.rst:21 99cc35e2088c4c92b855f46b99486919
-msgid "**Just want a standard circuit?** Use a **template** (below)."
+#: ../../guide/getting-started.rst:34 3565d298fe97445d999189f6e975703f
+msgid "Method 1: Template (easiest)"
 msgstr ""
 
-#: ../../guide/getting-started.rst:22 7fd56ae9d22e4ed0b3c745a9ade0387f
-msgid ""
-"**Have a specific set of parts and connections?** Use **auto-layout** "
-"(``autoCircuit``)."
+#: ../../guide/getting-started.rst:49 9e2682d2a5bd48b7a04cef2110a64e3b
+msgid "Method 2: Auto-layout (flexible)"
 msgstr ""
 
-#: ../../guide/getting-started.rst:23 d97e4b0730184ed7ae64085b676461db
-msgid "**Need pixel-exact placement?** Use **manual** (``drawCircuit``)."
+#: ../../guide/getting-started.rst:67 941bbc77d83a4ef693a42aaa4951d9e9
+msgid "Method 3: Manual (full control)"
 msgstr ""
 
-#: ../../guide/getting-started.rst:26 50565d2bc4a14f039b804200c3db180f
-msgid "Method 1 — template (easiest)"
-msgstr ""
+#~ msgid "Getting started"
+#~ msgstr ""
 
-#: ../../guide/getting-started.rst:40 a1d0b53b347943e681ca6323445be2ac
-msgid "See :doc:`templates` for the full list."
-msgstr ""
+#~ msgid ""
+#~ "Load the modules you need, in "
+#~ "dependency order (core first). No build"
+#~ " step, no CDN."
+#~ msgstr ""
 
-#: ../../guide/getting-started.rst:43 99b63fa26b7a487aad45e068ac82cda4
-msgid "Method 2 — auto-layout (flexible)"
-msgstr ""
+#~ msgid ""
+#~ "For the interactive editor, also add "
+#~ "``circuit-nets.js`` + ``circuit-editor.js``"
+#~ " and the two stylesheets "
+#~ "(``css/style.css``, ``css/editor.css``)."
+#~ msgstr ""
 
-#: ../../guide/getting-started.rst:45 40e28bd8110a4abe959ffee8df17acd0
-msgid ""
-"Describe the parts and how they connect; the layout engine and router do "
-"the rest."
-msgstr ""
+#~ msgid "**Just want a standard circuit?** Use a **template** (below)."
+#~ msgstr ""
 
-#: ../../guide/getting-started.rst:61 543b827b2b94409fbe8d9cd4abb1ac2d
-msgid "Method 3 — manual (full control)"
-msgstr ""
+#~ msgid ""
+#~ "**Have a specific set of parts and"
+#~ " connections?** Use **auto-layout** "
+#~ "(``autoCircuit``)."
+#~ msgstr ""
 
-#: ../../guide/getting-started.rst:63 fd4bd52ec985428c9f70cc3572c0557a
-msgid ""
-"Place components at pixel positions; wire named terminals (never pixel "
-"coordinates — see :doc:`wiring`)."
-msgstr ""
+#~ msgid "**Need pixel-exact placement?** Use **manual** (``drawCircuit``)."
+#~ msgstr ""
 
-#: ../../guide/getting-started.rst:79 bcefff12fed24329b1b83c60eddbd6df
-msgid ""
-"The precise parameters of each call are in the API reference: "
-":js:func:`drawCircuit`, :js:func:`autoCircuit`, :js:func:`autoTemplate`."
-msgstr ""
+#~ msgid "Method 1 — template (easiest)"
+#~ msgstr ""
+
+#~ msgid "See :doc:`templates` for the full list."
+#~ msgstr ""
+
+#~ msgid "Method 2 — auto-layout (flexible)"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "Describe the parts and how they "
+#~ "connect; the layout engine and router"
+#~ " do the rest."
+#~ msgstr ""
+
+#~ msgid "Method 3 — manual (full control)"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "Place components at pixel positions; "
+#~ "wire named terminals (never pixel "
+#~ "coordinates — see :doc:`wiring`)."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "The precise parameters of each call "
+#~ "are in the API reference: "
+#~ ":js:func:`drawCircuit`, :js:func:`autoCircuit`, "
+#~ ":js:func:`autoTemplate`."
+#~ msgstr ""
 

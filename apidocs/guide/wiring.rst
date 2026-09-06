@@ -1,40 +1,77 @@
-Wiring, junctions & validation
-==============================
+Wiring Guide
+============
 
-Always wire by terminal name
-----------------------------
+Correct wire syntax
+-------------------
 
-**Use terminal names in wires. Never hardcode pixel waypoints.** The A\* router
-(:js:func:`aStarRoute`, :js:func:`routeAllNets`) computes the Manhattan path automatically —
-you specify only *what* connects to *what*.
+.. code-block:: javascript
 
-.. code-block:: js
-
+   // CORRECT — terminal names only, router handles the path
    wires: [
-     ['bat.+', 'R1.1'],   // router finds the path
+     ['bat.+', 'R1.1'],
      ['R1.2', 'D1.1'],
-     ['D1.2', 'bat.-'],   // routes around obstacles automatically
+     ['D1.2', 'bat.-'],
    ]
 
-Why this matters: terminal positions are computed at render time (they vary with component
-size, stroke width, and orientation), so hardcoded coordinates drift and leave gaps, and the
-router already avoids obstacles. If you move a component, terminal-name wires re-route
-automatically.
+Wrong wire syntax (do NOT use)
+------------------------------
 
-For documentation and teaching, prefer :js:func:`autoCircuit` with connection strings — it
-handles both placement and routing.
+.. code-block:: javascript
 
-Junctions are automatic
+   // WRONG — hardcoded pixel coordinates
+   wires: [
+     ['bat.+', [50, 80], 'R1.1'],                          // pixel waypoint
+     ['R1.2', [300, 80], [300, 180], [50, 180], 'bat.-'],  // manual routing
+   ]
+
+**Why this matters:**
+
+* Terminal positions are computed at render time — they vary with component size, strokeWidth, and orientation
+* Hardcoded pixel coordinates will NOT match actual terminal positions, creating visible gaps
+* The A\* router avoids obstacles automatically — manual waypoints don't
+* If you move a component, terminal-name wires re-route automatically; pixel waypoints break
+
+When pixel coordinates are acceptable (rare)
+--------------------------------------------
+
+* Only if the A\* router produces a visually bad path for a specific wire
+* Add ONE intermediate ``[x, y]`` as a routing hint: ``['bat.+', [200, 50], 'R1.1']``
+* Always try terminal-only wires first
+
+Best approach - use autoCircuit
+-------------------------------
+
+.. code-block:: javascript
+
+   // Handles BOTH placement and routing automatically
+   autoCircuit('my-circuit', {
+     components: [
+       { id: 'bat', type: 'battery', value: '9V' },
+       { id: 'R1', type: 'resistor', label: 'R1', value: '330Ω' },
+     ],
+     connections: ['bat.+ → R1 → bat.-'],
+   });
+
+Additional wiring rules
+-----------------------
+
+* **Keep wires orthogonal** — the router produces Manhattan (90°) paths automatically
+* **Place junctions** where 3+ wires meet at the same point
+* **Include circuit-router.js** script tag — without it, wires render as straight lines between terminals
+
+Junction placement rules
 ------------------------
 
-A **junction dot** is drawn wherever three or more wire ends of the *same* electrical net
-meet (a T or a star), and **never** where two *different* nets merely cross. This is derived
-from the wire geometry (:js:func:`autoJunctions`) — you do not list junctions by hand. To
-force or suppress a dot, use the ``junctions`` config or set ``autoJunctions: false``.
+.. list-table::
+   :header-rows: 1
 
-Validation
-----------
-
-:js:func:`validateCircuit` checks a config for problems and returns a list of issues (each
-with a ``level`` and a ``msg``): missing or duplicate ids, orphan terminals, near-miss
-wires, and out-of-bounds placement. It runs automatically unless ``skipValidation`` is set.
+   * - Scenario
+     - Junction needed?
+   * - 3+ wires meet (T-junction or cross)
+     - Yes ✓
+   * - Wire turns a corner (2 segments)
+     - No ✗
+   * - Wire connects to component terminal
+     - No ✗ (terminal is the connection)
+   * - Two wires cross without connecting
+     - No ✗ (but avoid crossings)

@@ -1,0 +1,79 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, Ahmed Abdelhaleem
+# This file is distributed under the same license as the circuit-draw.js
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: circuit-draw.js \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-07 01:12+0400\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : "
+"n%100>=3 && n%100<=10 ? 3 : n%100>=0 && n%100<=2 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ../../guide/debugging.rst:2 5540c03e90ce4f88ab4c294707f37c3c
+msgid "Debug Modes"
+msgstr ""
+
+#: ../../guide/debugging.rst:7 d930c78792b343be91df7f6274bc15d0
+msgid "Flag"
+msgstr ""
+
+#: ../../guide/debugging.rst:8 652fff91cb044628963249486cf199e9
+msgid "Effect"
+msgstr ""
+
+#: ../../guide/debugging.rst:9 149046fd2e8c42bbb4c6ef5e056bbbe2
+msgid "showTerminals: true"
+msgstr ""
+
+#: ../../guide/debugging.rst:10 09cffe2dd57e4b37beb1bb75cb0692ea
+msgid "Red dots with names at every component pin"
+msgstr ""
+
+#: ../../guide/debugging.rst:11 16a073f33f174f4db332d8770c5ecafc
+msgid "showCollisions: true"
+msgstr ""
+
+#: ../../guide/debugging.rst:12 64c396d564a247ac9ac52b6625cea556
+msgid "Red overlay showing collision detection bounding boxes"
+msgstr ""
+
+#: ../../guide/debugging.rst:13 6dce5efe09174d788f97a9a19c7c114b
+msgid "showGrid: true"
+msgstr ""
+
+#: ../../guide/debugging.rst:14 54ee8fed3dee4a97aef05634b287c42a
+msgid "Visible grid lines (requires ``grid`` > 0)"
+msgstr ""
+
+#: ../../guide/debugging.rst:15 9ecb5523c0b14cfeacb75b2f828e13b3
+msgid "showValidation: true"
+msgstr ""
+
+#: ../../guide/debugging.rst:16 f48fdd111eaf4d6db0bf9278f8c73451
+msgid "Error/warning overlay on diagram (default: on)"
+msgstr ""
+
+#: ../../guide/debugging.rst:17 2aa124f19012472fb746849d497f6d1a
+msgid "showPoints: true"
+msgstr ""
+
+#: ../../guide/debugging.rst:18 937823de62884459a8dc3b495dd075fa
+msgid "auto only Numbered dots on SVG + HTML connection table"
+msgstr ""
+
+#: ../../guide/debugging.rst:20 4b95dba10be248bbb7fdef424d769985
+msgid "Combine multiple flags for comprehensive debugging:"
+msgstr ""
+

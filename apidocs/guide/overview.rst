@@ -1,45 +1,116 @@
-Overview
-========
+Overview & Architecture
+=======================
 
-**circuit-draw.js** is a lightweight, zero-dependency SVG circuit-schematic renderer with
-an interactive editor, A\* wire routing, and net-based auto-layout, drawn with
-IEEE-standard component symbols. It runs in the browser with no framework.
+**circuit-draw.js** is a zero-dependency SVG circuit schematic renderer for educational documentation. It provides five modules:
 
-Three ways to draw a circuit
-----------------------------
-
-There are three APIs, from easiest to most control. Most documentation and teaching use the
-first two.
-
-#. **Templates** — one call for a common circuit (LED, RC, voltage divider, ...).
-   See :doc:`getting-started`.
-#. **Auto-layout** — you list the parts and how they connect; the engine places them and the
-   router draws the wires.
-#. **Manual** — you place components at pixel coordinates and the router draws the wires
-   between named terminals.
+* **circuit-draw.js** — Core SVG renderer with 20 IEEE-standard components
+* **circuit-auto.js** — Auto-layout engine with zone-based placement and 11 templates
+* **circuit-router.js** — A\* grid-based wire router with turn/crossing penalties
+* **circuit-nets.js** — Net-based layout engine with topological sort and crossing minimization
+* **circuit-editor.js** — Interactive visual editor with drag-and-drop, wiring, undo/redo, and export
 
 Architecture
 ------------
 
-Five modules layer cleanly — each uses only the ones below it:
+.. mermaid::
 
-* **core** (``circuit-draw.js``) — the SVG renderer: components, terminals, wires, validation.
-* **auto** (``circuit-auto.js``) — auto-layout and the built-in templates.
-* **router** (``circuit-router.js``) — the A\* wire router and junction derivation.
-* **nets** (``circuit-nets.js``) — net extraction and net-based placement.
-* **editor** (``circuit-editor.js``) — the interactive drag-and-drop editor.
+   graph TD
+       subgraph AUTO["circuit-auto.js"]
+           CP["Connection Parser"] --> TA["Topology Analyzer"]
+           TA --> ZL["Zone-Based Layout Engine"]
+           ZL --> CG["Config Generator"]
+       end
+   
+       CG -->|"drawCircuit(config)"| DRAW
+   
+       subgraph DRAW["circuit-draw.js"]
+           TM["Terminal Map"] --> SVG["SVG Renderer"]
+           CR["Component Registry"] --> SVG
+           CD["Collision Detection"] --> SVG
+           SVG --> VE["Validation Engine"]
+       end
+   
+       SVG -->|"Layered output"| OUT["grid → wires → components → labels"]
+       VE -->|"Errors & warnings"| DBG["Console + Overlay"]
+   
+       style AUTO fill:#e8f4fd,stroke:#2980b9,color:#1a1a2e
+       style DRAW fill:#e8f8e8,stroke:#27ae60,color:#1a1a2e
+       style CP fill:#fff,stroke:#2980b9
+       style TA fill:#fff,stroke:#2980b9
+       style ZL fill:#fff,stroke:#2980b9
+       style CG fill:#fff,stroke:#2980b9
+       style TM fill:#fff,stroke:#27ae60
+       style CR fill:#fff,stroke:#27ae60
+       style CD fill:#fff,stroke:#27ae60
+       style SVG fill:#fff,stroke:#27ae60
+       style VE fill:#fff,stroke:#e67e22
 
-Each is documented in the :doc:`../core` / :doc:`../auto` / :doc:`../router` / :doc:`../nets`
-/ :doc:`../editor` API pages.
-
-Key features
+Key Features
 ------------
 
-* 20 built-in IEEE symbols (resistor, capacitor, inductor, LED, diode, switch,
-  potentiometer, battery, ground, op-amp, transistors, MOSFETs, motor, transformer, relay, ...).
-* A\* Manhattan wire routing with turn / crossing / proximity penalties.
-* Net-based auto-layout (topological ordering, crossing minimization, bus detection).
-* Automatic junction dots derived from wire geometry (no manual bookkeeping).
-* Interactive editor with palette, wiring, undo/redo, live code panel, and export.
-* Export to SVG, 2x PNG, or copyable JS; ``localStorage`` autosave and JSON save/load.
-* Dark-mode aware via CSS variables.
+* 20 built-in IEEE-standard component symbols
+* Terminal-aware connectivity (no more guessing pin positions)
+* Label collision detection with auto-nudge
+* Validation with visual error overlay
+* Zone-based auto-layout for common circuit types
+* 11 pre-built templates (series, parallel, LED, RC, RL, etc.)
+* Dark mode compatible (CSS variables)
+* Zero dependencies, ~2600 lines total
+
+Rendering Pipeline
+------------------
+
+.. mermaid::
+
+   flowchart LR
+       P1["Phase 1\nComponents"] --> P2["Phase 2\nWires"]
+       P2 --> P3["Phase 3\nJunctions"]
+       P3 --> P4["Phase 4\nCurrent Arrows"]
+       P4 --> P5["Phase 5\nLabels"]
+       P5 --> P6["Phase 6\nValidation"]
+   
+       P1 -->|"Populates"| TM["Terminal Map"]
+       P1 -->|"Registers"| CM["Collision Map"]
+       TM -->|"Resolves positions"| P2
+       CM -->|"Nudges overlaps"| P5
+   
+       style P1 fill:#e8f4fd,stroke:#2980b9
+       style P2 fill:#e8f4fd,stroke:#2980b9
+       style P3 fill:#e8f4fd,stroke:#2980b9
+       style P4 fill:#e8f4fd,stroke:#2980b9
+       style P5 fill:#e8f4fd,stroke:#2980b9
+       style P6 fill:#fef3e2,stroke:#e67e22
+       style TM fill:#d4edda,stroke:#27ae60
+       style CM fill:#d4edda,stroke:#27ae60
+
+Component Type Hierarchy
+------------------------
+
+.. mermaid::
+
+   graph TD
+       COMP["Component"] --> TT["Two-Terminal\n(x,y → toX,toY)"]
+       COMP --> PT["Point\n(x,y center)"]
+   
+       TT --> R["resistor"]
+       TT --> C["capacitor"]
+       TT --> L["inductor"]
+       TT --> LED["led"]
+       TT --> DI["diode"]
+       TT --> SW["switch"]
+       TT --> POT["pot"]
+   
+       PT --> BAT["battery"]
+       PT --> VS["voltage_source"]
+       PT --> GND["ground"]
+       PT --> IC["ic"]
+       PT --> OP["opamp"]
+   
+       style COMP fill:#fff,stroke:#333
+       style TT fill:#e8f4fd,stroke:#2980b9
+       style PT fill:#fde8e8,stroke:#c0392b
+       style R fill:#dbeafe,stroke:#2980b9
+       style C fill:#d1fae5,stroke:#27ae60
+       style L fill:#ede9fe,stroke:#8e44ad
+       style LED fill:#fee2e2,stroke:#e74c3c
+       style DI fill:#ffedd5,stroke:#e67e22

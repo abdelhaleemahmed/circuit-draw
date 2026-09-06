@@ -1,0 +1,117 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, Ahmed Abdelhaleem
+# This file is distributed under the same license as the circuit-draw.js
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: circuit-draw.js \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-07 01:12+0400\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : "
+"n%100>=3 && n%100<=10 ? 3 : n%100>=0 && n%100<=2 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ../../guide/terminals.rst:2 db4054ddec124373a2ab9e47f3968a5a
+msgid "Terminal Reference"
+msgstr ""
+
+#: ../../guide/terminals.rst:4 8338d1be1bda4560acd8448da8547a9d
+msgid ""
+"Terminals are the exact connection points of each component. Reference "
+"them as ``componentId.terminalName``."
+msgstr ""
+
+#: ../../guide/terminals.rst:9 2c8ff2a96c0b432ba4c161c8f076726d
+msgid "Component"
+msgstr ""
+
+#: ../../guide/terminals.rst:10 7667d7e6b1cc4c64b74bc2f930eeb0bd
+msgid "Terminals"
+msgstr ""
+
+#: ../../guide/terminals.rst:11 2ab4685615d44cdb9705614d6e96487d
+msgid "Description"
+msgstr ""
+
+#: ../../guide/terminals.rst:12 91a807d6d7b8448e848c1cde8183bbb0
+msgid "Resistor, Capacitor, Inductor, LED, Diode, Switch"
+msgstr ""
+
+#: ../../guide/terminals.rst:13 a5764f6c8e294b3d9a24346f392daf54
+msgid "R1.1, R1.2"
+msgstr ""
+
+#: ../../guide/terminals.rst:14 f6df3dd28df4434a901a56e9922849d9
+msgid "Pin 1 = input/start, Pin 2 = output/end"
+msgstr ""
+
+#: ../../guide/terminals.rst:15 e1af4167b05041b3a7b53a8157618ef9
+msgid "Potentiometer"
+msgstr ""
+
+#: ../../guide/terminals.rst:16 05ed6a275bcb438eab44e923e3730c85
+msgid "P1.1, P1.2, P1.wiper"
+msgstr ""
+
+#: ../../guide/terminals.rst:17 186b6f8e740044c89004656bc6eb3c1e
+msgid "End terminals + adjustable wiper"
+msgstr ""
+
+#: ../../guide/terminals.rst:18 383d5a9ea66b4a17b725b1318655f807
+msgid "Battery, Voltage Source"
+msgstr ""
+
+#: ../../guide/terminals.rst:19 2dbeb2e244844177aeacbff12612ecad
+msgid "bat.+, bat.-"
+msgstr ""
+
+#: ../../guide/terminals.rst:20 693bdcf549ba4309a8d5167ae3cc6f57
+msgid "Positive and negative terminals"
+msgstr ""
+
+#: ../../guide/terminals.rst:21 64e34766b9504987b9685326c3fd297a
+msgid "Ground"
+msgstr ""
+
+#: ../../guide/terminals.rst:22 68782e8c4b2d4c729b6ce0c038dcf445
+msgid "G1.gnd"
+msgstr ""
+
+#: ../../guide/terminals.rst:23 4973468af40e4f91b6c7a126401dbe0e
+msgid "Ground connection point"
+msgstr ""
+
+#: ../../guide/terminals.rst:24 ed85ef11999f4b728a6d6acc94273502
+msgid "IC"
+msgstr ""
+
+#: ../../guide/terminals.rst:25 015e5861a35042a38f399163afeefa2d
+msgid "U1.IN, U1.OUT, U1.GND"
+msgstr ""
+
+#: ../../guide/terminals.rst:26 f3ce0594c1474ef6b9ceeca37729df8d
+msgid "Named from ``pins`` config"
+msgstr ""
+
+#: ../../guide/terminals.rst:27 26044b99160d4fd8bca0d0db22106aaf
+msgid "Op-Amp"
+msgstr ""
+
+#: ../../guide/terminals.rst:28 8001f1259a244463baf1585d4e46e369
+msgid "U1.in+, U1.in-, U1.out"
+msgstr ""
+
+#: ../../guide/terminals.rst:29 5e436c6e4d804d31b3f7424ea44cebd7
+msgid "Optional: U1.V+, U1.V- with showPower"
+msgstr ""
+

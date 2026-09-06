@@ -1,0 +1,123 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, Ahmed Abdelhaleem
+# This file is distributed under the same license as the circuit-draw.js
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: circuit-draw.js \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-07 01:12+0400\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : "
+"n%100>=3 && n%100<=10 ? 3 : n%100>=0 && n%100<=2 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ../../guide/collision.rst:2 fbe4efc92f9943ef99d2580025d82184
+msgid "Collision Detection"
+msgstr ""
+
+#: ../../guide/collision.rst:4 c6e0fea5df9749fe94a320a2b32401cf
+msgid ""
+"The ``CollisionMap`` tracks bounding boxes of all placed labels and "
+"component bodies. Each new label checks for overlap and auto-nudges to a "
+"clear position."
+msgstr ""
+
+#: ../../guide/collision.rst:7 119151f10889459fb9e6f5912c2b3566
+msgid "How it works"
+msgstr ""
+
+#: ../../guide/collision.rst:30 978a57f23d9349009c6d3073f06ff3c5
+msgid "Component-specific padding"
+msgstr ""
+
+#: ../../guide/collision.rst:35 07ad0a94a5b24fe78170d3e78383e48c
+msgid "Component"
+msgstr ""
+
+#: ../../guide/collision.rst:36 a5bed1b05a7d4fbd9d3c2e4d76982d9f
+msgid "Padding"
+msgstr ""
+
+#: ../../guide/collision.rst:37 80887be0c2fc4f22b70913c0587f351f
+msgid "Why"
+msgstr ""
+
+#: ../../guide/collision.rst:38 7d977f30982d4dfd96c6cf6149077935
+msgid "Resistor"
+msgstr ""
+
+#: ../../guide/collision.rst:39 ../../guide/collision.rst:48
+#: 0007ada2274b4c479fc76d6f6bfd56bb d198d53a875549a7897fefe2b3cf6553
+msgid "12px"
+msgstr ""
+
+#: ../../guide/collision.rst:40 bd365c44e55b481ca50e2a30974a866c
+msgid "Zigzag amplitude 8px + margin"
+msgstr ""
+
+#: ../../guide/collision.rst:41 19c798088c8a4a75a4c87f5803f33cd4
+msgid "LED"
+msgstr ""
+
+#: ../../guide/collision.rst:42 bef922bd1f774567b2497136d5fd2120
+msgid "18px"
+msgstr ""
+
+#: ../../guide/collision.rst:43 f8e9372b5e564500acf62e664b8c6bf7
+msgid "Triangle 10px + emission arrows"
+msgstr ""
+
+#: ../../guide/collision.rst:44 c94475e1dd88430ca291b56c5ac11853
+msgid "Diode"
+msgstr ""
+
+#: ../../guide/collision.rst:45 11c8d6f7c7a74c1d9ef92b893b7fc1ac
+msgid "14px"
+msgstr ""
+
+#: ../../guide/collision.rst:46 d059d92e32274a119d0e717ac9a3f81a
+msgid "Triangle height + margin"
+msgstr ""
+
+#: ../../guide/collision.rst:47 a798db166af54d5993957ef5055691fa
+msgid "Capacitor, Inductor"
+msgstr ""
+
+#: ../../guide/collision.rst:49 c281f147d84e4899ab050a5d895f8d88
+msgid "Plate/bump height + margin"
+msgstr ""
+
+#: ../../guide/collision.rst:50 f4c35004ef3d473999a9fea7d94d0426
+msgid "Switch"
+msgstr ""
+
+#: ../../guide/collision.rst:51 9ac2f68c11dd4d5f81fe9e0864a3656c
+msgid "16px"
+msgstr ""
+
+#: ../../guide/collision.rst:52 49cb872a01d04d449d05a83a92c7f12d
+msgid "Diagonal arm extends 12px"
+msgstr ""
+
+#: ../../guide/collision.rst:53 dcd1dd2536514b90a14adba4a74dd38d
+msgid "IC"
+msgstr ""
+
+#: ../../guide/collision.rst:54 7ba2306b4ca446b0bf663386d0c30347
+msgid "exact rect"
+msgstr ""
+
+#: ../../guide/collision.rst:55 b7c93faa7ac8481a8dcf99b16bcd372b
+msgid "Box dimensions from config"
+msgstr ""
+

@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: circuit-draw.js \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-07 00:53+0400\n"
+"POT-Creation-Date: 2026-09-07 01:12+0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -21,124 +21,205 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: ../../guide/overview.rst:2 4a0f2a23fa124654a2c9136755b24f7a
-msgid "Overview"
+#: ../../guide/overview.rst:2 b33ff74ff3b346249563e69db68269af
+msgid "Overview & Architecture"
 msgstr ""
 
-#: ../../guide/overview.rst:4 16f1b7139a454b258d38e46d15d0eecb
+#: ../../guide/overview.rst:4 b8f096e5a34c41278bdc37183c020d92
 msgid ""
-"**circuit-draw.js** is a lightweight, zero-dependency SVG circuit-"
-"schematic renderer with an interactive editor, A\\* wire routing, and "
-"net-based auto-layout, drawn with IEEE-standard component symbols. It "
-"runs in the browser with no framework."
+"**circuit-draw.js** is a zero-dependency SVG circuit schematic renderer "
+"for educational documentation. It provides five modules:"
 msgstr ""
 
-#: ../../guide/overview.rst:9 e1efb7eef0924ea8aed1e0360e8997ff
-msgid "Three ways to draw a circuit"
+#: ../../guide/overview.rst:6 408b9673ab4e415f9108ac208f83ba87
+msgid "**circuit-draw.js** — Core SVG renderer with 20 IEEE-standard components"
 msgstr ""
 
-#: ../../guide/overview.rst:11 958d2b8efa0c4ff095009290a8d64452
+#: ../../guide/overview.rst:7 d6c09af6cafc48c18fbd7148a30a7959
 msgid ""
-"There are three APIs, from easiest to most control. Most documentation "
-"and teaching use the first two."
+"**circuit-auto.js** — Auto-layout engine with zone-based placement and 11"
+" templates"
 msgstr ""
 
-#: ../../guide/overview.rst:14 e1d047c25b584df98cb1a8972d4373ac
+#: ../../guide/overview.rst:8 1ea15b854f1f47f7ad9ac5f74d85cedb
 msgid ""
-"**Templates** — one call for a common circuit (LED, RC, voltage divider, "
-"...). See :doc:`getting-started`."
+"**circuit-router.js** — A\\* grid-based wire router with turn/crossing "
+"penalties"
 msgstr ""
 
-#: ../../guide/overview.rst:16 c08c1c30767745a9a726706abc1752b5
+#: ../../guide/overview.rst:9 c1133aeaf7c441cbb186c936afdf7782
 msgid ""
-"**Auto-layout** — you list the parts and how they connect; the engine "
-"places them and the router draws the wires."
+"**circuit-nets.js** — Net-based layout engine with topological sort and "
+"crossing minimization"
 msgstr ""
 
-#: ../../guide/overview.rst:18 c1d95588149642d98862c0ba08a3932a
+#: ../../guide/overview.rst:10 8987a11e740f4a94bd12dc6db73ebcdc
 msgid ""
-"**Manual** — you place components at pixel coordinates and the router "
-"draws the wires between named terminals."
+"**circuit-editor.js** — Interactive visual editor with drag-and-drop, "
+"wiring, undo/redo, and export"
 msgstr ""
 
-#: ../../guide/overview.rst:22 ce21f50d5f95401bace6ff61ae981563
+#: ../../guide/overview.rst:13 4ac18a7550364f018de93476e9ae0e5e
 msgid "Architecture"
 msgstr ""
 
-#: ../../guide/overview.rst:24 7afbae367bec4928b5101bafc47d42ba
-msgid "Five modules layer cleanly — each uses only the ones below it:"
+#: ../../guide/overview.rst:49 8fcae04c58eb4a599afa3ac4e117ea7b
+msgid "Key Features"
 msgstr ""
 
-#: ../../guide/overview.rst:26 70ad86088d4d40c39616622a1eeda449
-msgid ""
-"**core** (``circuit-draw.js``) — the SVG renderer: components, terminals,"
-" wires, validation."
+#: ../../guide/overview.rst:51 b11c0e90e14148379e97a21cfd9e1085
+msgid "20 built-in IEEE-standard component symbols"
 msgstr ""
 
-#: ../../guide/overview.rst:27 92902c40278a4fcfa87eadbc4c0de71b
-msgid "**auto** (``circuit-auto.js``) — auto-layout and the built-in templates."
+#: ../../guide/overview.rst:52 0e8e879484834bcbb85ccc353e8d61d7
+msgid "Terminal-aware connectivity (no more guessing pin positions)"
 msgstr ""
 
-#: ../../guide/overview.rst:28 a21997f8a5424f60ac2b3baa6aff25e6
-msgid ""
-"**router** (``circuit-router.js``) — the A\\* wire router and junction "
-"derivation."
+#: ../../guide/overview.rst:53 227ba499f492437796071f977515304d
+msgid "Label collision detection with auto-nudge"
 msgstr ""
 
-#: ../../guide/overview.rst:29 c23bd17872bf4cc497e1c618d8b873cf
-msgid "**nets** (``circuit-nets.js``) — net extraction and net-based placement."
+#: ../../guide/overview.rst:54 ddd10a36df3047a39ce7c5c17f23362c
+msgid "Validation with visual error overlay"
 msgstr ""
 
-#: ../../guide/overview.rst:30 7f4f71da837a4f77a0ae8d7bfd8f2725
-msgid "**editor** (``circuit-editor.js``) — the interactive drag-and-drop editor."
+#: ../../guide/overview.rst:55 351a53e1bcb04423a400fbe591192707
+msgid "Zone-based auto-layout for common circuit types"
 msgstr ""
 
-#: ../../guide/overview.rst:32 c705fe344bf14c929235148aa1d641e5
-msgid ""
-"Each is documented in the :doc:`../core` / :doc:`../auto` / "
-":doc:`../router` / :doc:`../nets` / :doc:`../editor` API pages."
+#: ../../guide/overview.rst:56 110fa3d2f29446f98c32426babf1c1d2
+msgid "11 pre-built templates (series, parallel, LED, RC, RL, etc.)"
 msgstr ""
 
-#: ../../guide/overview.rst:36 86bd5e3dae10400b87e833cc9c65e994
-msgid "Key features"
+#: ../../guide/overview.rst:57 3b6f237b2df24b12abdf26fbeeb335e1
+msgid "Dark mode compatible (CSS variables)"
 msgstr ""
 
-#: ../../guide/overview.rst:38 0ec6cd8930c44637acb7075a91f29201
-msgid ""
-"20 built-in IEEE symbols (resistor, capacitor, inductor, LED, diode, "
-"switch, potentiometer, battery, ground, op-amp, transistors, MOSFETs, "
-"motor, transformer, relay, ...)."
+#: ../../guide/overview.rst:58 30da528db65742d2af47c9f13e8169e1
+msgid "Zero dependencies, ~2600 lines total"
 msgstr ""
 
-#: ../../guide/overview.rst:40 105b9b0df0404a7b92725b594bb9236b
-msgid "A\\* Manhattan wire routing with turn / crossing / proximity penalties."
+#: ../../guide/overview.rst:61 790bcf9b458b4a14baac0647590fb925
+msgid "Rendering Pipeline"
 msgstr ""
 
-#: ../../guide/overview.rst:41 d3b417a4c6d4417abb89477a3922fd86
-msgid ""
-"Net-based auto-layout (topological ordering, crossing minimization, bus "
-"detection)."
+#: ../../guide/overview.rst:87 64cd139b70e04b4381dad6f9662798e7
+msgid "Component Type Hierarchy"
 msgstr ""
 
-#: ../../guide/overview.rst:42 881640cb8197425eb8ecf76eff9c8682
-msgid ""
-"Automatic junction dots derived from wire geometry (no manual "
-"bookkeeping)."
-msgstr ""
+#~ msgid "Overview"
+#~ msgstr ""
 
-#: ../../guide/overview.rst:43 8259aa3c86684188ab63fd394036459f
-msgid ""
-"Interactive editor with palette, wiring, undo/redo, live code panel, and "
-"export."
-msgstr ""
+#~ msgid ""
+#~ "**circuit-draw.js** is a lightweight, "
+#~ "zero-dependency SVG circuit-schematic "
+#~ "renderer with an interactive editor, "
+#~ "A\\* wire routing, and net-based "
+#~ "auto-layout, drawn with IEEE-standard "
+#~ "component symbols. It runs in the "
+#~ "browser with no framework."
+#~ msgstr ""
 
-#: ../../guide/overview.rst:44 129a6a7cab1647dfa9f7c4b734ac4cf6
-msgid ""
-"Export to SVG, 2x PNG, or copyable JS; ``localStorage`` autosave and JSON"
-" save/load."
-msgstr ""
+#~ msgid "Three ways to draw a circuit"
+#~ msgstr ""
 
-#: ../../guide/overview.rst:45 68708121035e41f99c2c853c6953b169
-msgid "Dark-mode aware via CSS variables."
-msgstr ""
+#~ msgid ""
+#~ "There are three APIs, from easiest "
+#~ "to most control. Most documentation and"
+#~ " teaching use the first two."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "**Templates** — one call for a "
+#~ "common circuit (LED, RC, voltage "
+#~ "divider, ...). See :doc:`getting-started`."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "**Auto-layout** — you list the "
+#~ "parts and how they connect; the "
+#~ "engine places them and the router "
+#~ "draws the wires."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "**Manual** — you place components at "
+#~ "pixel coordinates and the router draws"
+#~ " the wires between named terminals."
+#~ msgstr ""
+
+#~ msgid "Five modules layer cleanly — each uses only the ones below it:"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "**core** (``circuit-draw.js``) — the SVG"
+#~ " renderer: components, terminals, wires, "
+#~ "validation."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "**auto** (``circuit-auto.js``) — auto-"
+#~ "layout and the built-in templates."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "**router** (``circuit-router.js``) — the "
+#~ "A\\* wire router and junction "
+#~ "derivation."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "**nets** (``circuit-nets.js``) — net "
+#~ "extraction and net-based placement."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "**editor** (``circuit-editor.js``) — the "
+#~ "interactive drag-and-drop editor."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "Each is documented in the :doc:`../core`"
+#~ " / :doc:`../auto` / :doc:`../router` / "
+#~ ":doc:`../nets` / :doc:`../editor` API pages."
+#~ msgstr ""
+
+#~ msgid "Key features"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "20 built-in IEEE symbols (resistor, "
+#~ "capacitor, inductor, LED, diode, switch, "
+#~ "potentiometer, battery, ground, op-amp, "
+#~ "transistors, MOSFETs, motor, transformer, "
+#~ "relay, ...)."
+#~ msgstr ""
+
+#~ msgid "A\\* Manhattan wire routing with turn / crossing / proximity penalties."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "Net-based auto-layout (topological "
+#~ "ordering, crossing minimization, bus "
+#~ "detection)."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "Automatic junction dots derived from "
+#~ "wire geometry (no manual bookkeeping)."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "Interactive editor with palette, wiring, "
+#~ "undo/redo, live code panel, and export."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "Export to SVG, 2x PNG, or copyable"
+#~ " JS; ``localStorage`` autosave and JSON "
+#~ "save/load."
+#~ msgstr ""
+
+#~ msgid "Dark-mode aware via CSS variables."
+#~ msgstr ""
 

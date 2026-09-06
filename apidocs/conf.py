@@ -21,8 +21,10 @@ project = 'circuit-draw.js'
 author = 'Ahmed Abdelhaleem'
 copyright = '2026, Ahmed Abdelhaleem'
 
-# -- sphinx-js (JS -> docs via jsdoc) ---------------------------------------
-extensions = ['sphinx_js']
+# -- Extensions -------------------------------------------------------------
+# sphinx_js: generate the API reference from the JS /** */ comments via jsdoc.
+# sphinxcontrib.mermaid: render the architecture/flow diagrams in the User Guide.
+extensions = ['sphinx_js', 'sphinxcontrib.mermaid']
 js_language = 'javascript'
 # Where the JS source lives, relative to this conf.py.
 js_source_path = '../js'

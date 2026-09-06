@@ -1,35 +1,68 @@
-The interactive editor
-======================
+Interactive Editor
+==================
 
-Open ``editor.html`` for the standalone editor, or embed one:
+**circuit-editor.js** provides a full visual circuit builder.
+
+Standalone editor
+-----------------
 
 .. code-block:: html
 
    <div id="editor" style="height:600px"></div>
-   <script>const editor = new CircuitEditor('editor');</script>
-
-Features
---------
-
-* **Palette** — 20 component types with SVG icons, grouped by category; click to add.
-* **Drag & drop** — move with grid snapping (``Alt`` for free position).
-* **Wiring** — click a terminal to start, click to pin corners, click a terminal to finish;
-  ``Esc`` cancels.
-* **Selection** — click components or wires; ``Delete`` removes; ``R`` rotates 90°, ``F`` flips.
-* **Property panel** — edit id, label, value, color, orientation per component.
-* **Live code panel** — see and edit the ``autoCircuit`` config in real time.
-* **Undo / redo** — ``Ctrl+Z`` / ``Ctrl+Y`` for every action.
-* **Persistence** — autosaves to ``localStorage``; Save / Load JSON files.
-* **Export** — copy JS code, download SVG, or download 2x PNG.
-* **Auto-arrange** — reposition using the net-layout engine.
+   <script>
+   const editor = new CircuitEditor('editor');
+   </script>
 
 Inline edit mode
 ----------------
 
-Add an edit pencil to any already-rendered diagram:
+Add editable pencil buttons to any existing circuit diagram:
 
 .. code-block:: html
 
-   <script>CircuitEditor.enableInline();  // call after circuits are rendered</script>
+   <script>CircuitEditor.enableInline();</script>
 
-The full class is documented at :js:class:`CircuitEditor`.
+Editor features
+---------------
+
+.. list-table::
+   :header-rows: 1
+
+   * - Feature
+     - How
+   * - Add component
+     - Click in palette (20 types with search)
+   * - Select
+     - Click component (Shift+click for multi-select)
+   * - Move
+     - Drag component (grid snapping, toggle with Snap button)
+   * - Wire
+     - Click terminal → click to pin corners → click terminal to finish
+   * - Drag wire
+     - Click+drag wire segment (perpendicular movement)
+   * - Rotate
+     - R key or Rotate button (90-degree rotation)
+   * - Flip
+     - F key or Flip button (reverse pin direction)
+   * - Delete
+     - Delete key (components, wires, or multi-selection)
+   * - Copy/Paste
+     - Ctrl+C / Ctrl+V (duplicates with new IDs)
+   * - Undo/Redo
+     - Ctrl+Z / Ctrl+Y
+   * - Zoom/Pan
+     - Scroll to zoom, middle-drag or Ctrl+drag to pan
+   * - Properties
+     - Right panel: edit ID, label, value, color, orientation
+   * - Live code
+     - Code tab: view/edit circuit config, Apply/Reset
+   * - Export
+     - Copy Code (JS), SVG, PNG (2x resolution)
+   * - Save/Load
+     - JSON file save/load + localStorage auto-save
+   * - Auto-arrange
+     - Repositions using net layout engine
+   * - Dark mode
+     - Toggle button in toolbar
+   * - Keyboard help
+     - ? key shows shortcut overlay

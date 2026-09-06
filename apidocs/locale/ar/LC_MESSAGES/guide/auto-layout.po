@@ -1,0 +1,125 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, Ahmed Abdelhaleem
+# This file is distributed under the same license as the circuit-draw.js
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: circuit-draw.js \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-07 01:12+0400\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : "
+"n%100>=3 && n%100<=10 ? 3 : n%100>=0 && n%100<=2 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ../../guide/auto-layout.rst:2 17fb70d7eb444bbbb6d736b301057e4b
+msgid "Auto-Layout API - autoCircuit()"
+msgstr ""
+
+#: ../../guide/auto-layout.rst:8 78a5268036764df78aad45fd95db615c
+msgid ""
+"No coordinates needed. Describe components and connections — the zone-"
+"based engine handles positioning."
+msgstr ""
+
+#: ../../guide/auto-layout.rst:11 d35d4c14481b40b2a28d62821c49ff1c
+msgid "Desc properties"
+msgstr ""
+
+#: ../../guide/auto-layout.rst:16 6c91047daf124591aa56292a6cb9e0ab
+msgid "Property"
+msgstr ""
+
+#: ../../guide/auto-layout.rst:17 321b4e7dfb494f909688c7b1e974ccee
+msgid "Type"
+msgstr ""
+
+#: ../../guide/auto-layout.rst:18 7988f4435ceb444e82ddc50cc449d0ef
+msgid "Description"
+msgstr ""
+
+#: ../../guide/auto-layout.rst:19 e11fad435e1f48fd85742623e05db5fc
+msgid "components"
+msgstr ""
+
+#: ../../guide/auto-layout.rst:20 ../../guide/auto-layout.rst:23
+#: ../../guide/auto-layout.rst:32 ../../guide/auto-layout.rst:35
+#: 56f330332bb74022af486c59dcaaadc5 58b7ee9b24054e81b58662961ff9e328
+#: 98aa2df159344213a0a5c1960ee805a1 e0842b3cf5aa45dd80a5e7505efd1d62
+msgid "array"
+msgstr ""
+
+#: ../../guide/auto-layout.rst:21 7523ae9c1c3d42ee862c1f8809067e9e
+msgid "Component objects with ``id`` and ``type`` (no x/y needed)"
+msgstr ""
+
+#: ../../guide/auto-layout.rst:22 64aedd55c64a494083b60df7b6d55381
+msgid "connections"
+msgstr ""
+
+#: ../../guide/auto-layout.rst:24 f4a346e35a9844659c72b84704fe4a73
+msgid "Connection strings: ``'bat.+ → R1 → R2 → bat.-'``"
+msgstr ""
+
+#: ../../guide/auto-layout.rst:25 61458d3467374a00ae783b44bf111029
+msgid "showCurrent"
+msgstr ""
+
+#: ../../guide/auto-layout.rst:26 ../../guide/auto-layout.rst:29
+#: 89c7efa9b6864ebca2c3853b2013e14a f1dc4c1c830a4dcab8cf2349e6b3049d
+msgid "bool"
+msgstr ""
+
+#: ../../guide/auto-layout.rst:27 f5f56cd4907049d6acb2047b84f8d5a0
+msgid "Show current direction arrow"
+msgstr ""
+
+#: ../../guide/auto-layout.rst:28 d205cc5322fb486485856d296401a627
+msgid "showPoints"
+msgstr ""
+
+#: ../../guide/auto-layout.rst:30 754997af88d947ed9612702bdff2079d
+msgid "Debug: numbered dots + connection table"
+msgstr ""
+
+#: ../../guide/auto-layout.rst:31 a1bb33732f0b43a88673339050c24cdf
+msgid "labels"
+msgstr ""
+
+#: ../../guide/auto-layout.rst:33 22e0118708914be5b6132ef26f31b94e
+msgid "Extra labels (positioned by x/y)"
+msgstr ""
+
+#: ../../guide/auto-layout.rst:34 d445965e5de8450db95b8463388148b0
+msgid "annotations"
+msgstr ""
+
+#: ../../guide/auto-layout.rst:36 ced3774a88d44e75b5605425ddc0410c
+msgid "Extra annotations"
+msgstr ""
+
+#: ../../guide/auto-layout.rst:39 627f221aabc84b2e843bdc029322e6b1
+msgid "Connection string syntax"
+msgstr ""
+
+#: ../../guide/auto-layout.rst:56 41917e9bf77545dd8fdddd4ea918eee9
+msgid "Zone-based layout"
+msgstr ""
+
+#: ../../guide/auto-layout.rst:77 7dfcc5b7ea684236a26ada5ef739f4f1
+msgid "Row hints"
+msgstr ""
+
+#: ../../guide/auto-layout.rst:79 b3461ee9c11343b09002dc4a3f0a26a2
+msgid "Override auto-detection by specifying which row each component belongs to:"
+msgstr ""
+

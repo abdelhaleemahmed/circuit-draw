@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: circuit-draw.js \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-07 00:53+0400\n"
+"POT-Creation-Date: 2026-09-07 01:12+0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -21,60 +21,191 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: ../../guide/wiring.rst:2 635b0ba8728b4294b47b0371bf2c0051
-msgid "Wiring, junctions & validation"
+#: ../../guide/wiring.rst:2 d02308cee4264adf9e1c1ab2f863c655
+msgid "Wiring Guide"
 msgstr ""
 
-#: ../../guide/wiring.rst:5 c62bd199e7694ca8b8a411832e7ae308
-msgid "Always wire by terminal name"
+#: ../../guide/wiring.rst:5 47921f03b57e4d62b82d27480d4c80d3
+msgid "Correct wire syntax"
 msgstr ""
 
-#: ../../guide/wiring.rst:7 bb42e322af554f24ac1936a3589c390e
+#: ../../guide/wiring.rst:17 6c61dd5f5ea34359b368ac7849d17202
+msgid "Wrong wire syntax (do NOT use)"
+msgstr ""
+
+#: ../../guide/wiring.rst:27 6763f06fbf1a4553ab482e7497fda598
+msgid "**Why this matters:**"
+msgstr ""
+
+#: ../../guide/wiring.rst:29 69fdf6a0434c4ba0ab16c6b94dd0717b
 msgid ""
-"**Use terminal names in wires. Never hardcode pixel waypoints.** The A\\*"
-" router (:js:func:`aStarRoute`, :js:func:`routeAllNets`) computes the "
-"Manhattan path automatically — you specify only *what* connects to "
-"*what*."
+"Terminal positions are computed at render time — they vary with component"
+" size, strokeWidth, and orientation"
 msgstr ""
 
-#: ../../guide/wiring.rst:19 b1acf9323fc547fe872e6bc81a58e10b
+#: ../../guide/wiring.rst:30 d0dadf76a4024e5b9aa4a226829f321a
 msgid ""
-"Why this matters: terminal positions are computed at render time (they "
-"vary with component size, stroke width, and orientation), so hardcoded "
-"coordinates drift and leave gaps, and the router already avoids "
-"obstacles. If you move a component, terminal-name wires re-route "
-"automatically."
+"Hardcoded pixel coordinates will NOT match actual terminal positions, "
+"creating visible gaps"
 msgstr ""
 
-#: ../../guide/wiring.rst:24 16d943114aea4f38b90d696213808ff9
+#: ../../guide/wiring.rst:31 83e2fe340df24b51acdb0cf4944698c3
+msgid "The A\\* router avoids obstacles automatically — manual waypoints don't"
+msgstr ""
+
+#: ../../guide/wiring.rst:32 73e4a08874ae4b5d8f6c0c0db89b0834
 msgid ""
-"For documentation and teaching, prefer :js:func:`autoCircuit` with "
-"connection strings — it handles both placement and routing."
+"If you move a component, terminal-name wires re-route automatically; "
+"pixel waypoints break"
 msgstr ""
 
-#: ../../guide/wiring.rst:28 5596f15980284cf6bfbdd2483ad51e85
-msgid "Junctions are automatic"
+#: ../../guide/wiring.rst:35 0ff191f9527b4c2fada52a16eb9a9c30
+msgid "When pixel coordinates are acceptable (rare)"
 msgstr ""
 
-#: ../../guide/wiring.rst:30 f019874bf88e4f46a535c4569d2c23ff
+#: ../../guide/wiring.rst:37 913a08beadbd42638a6931a73169acb3
+msgid "Only if the A\\* router produces a visually bad path for a specific wire"
+msgstr ""
+
+#: ../../guide/wiring.rst:38 e8312e47380e448e97d1acad3efa3b51
 msgid ""
-"A **junction dot** is drawn wherever three or more wire ends of the "
-"*same* electrical net meet (a T or a star), and **never** where two "
-"*different* nets merely cross. This is derived from the wire geometry "
-"(:js:func:`autoJunctions`) — you do not list junctions by hand. To force "
-"or suppress a dot, use the ``junctions`` config or set ``autoJunctions: "
-"false``."
+"Add ONE intermediate ``[x, y]`` as a routing hint: ``['bat.+', [200, 50],"
+" 'R1.1']``"
 msgstr ""
 
-#: ../../guide/wiring.rst:36 fd5a07532d424b41b510b1c0f0825463
-msgid "Validation"
+#: ../../guide/wiring.rst:39 2174c7d90f7046fdbd8d214b908c0ecd
+msgid "Always try terminal-only wires first"
 msgstr ""
 
-#: ../../guide/wiring.rst:38 d8b76ae9b11149a98a11922f0a8dcb73
+#: ../../guide/wiring.rst:42 58e97f8cdc7c449daa57d0b297037e04
+msgid "Best approach - use autoCircuit"
+msgstr ""
+
+#: ../../guide/wiring.rst:56 162edf7371184905bcfa124df4bc4a3c
+msgid "Additional wiring rules"
+msgstr ""
+
+#: ../../guide/wiring.rst:58 a786c7eb31944283905684215f38c0f1
 msgid ""
-":js:func:`validateCircuit` checks a config for problems and returns a "
-"list of issues (each with a ``level`` and a ``msg``): missing or "
-"duplicate ids, orphan terminals, near-miss wires, and out-of-bounds "
-"placement. It runs automatically unless ``skipValidation`` is set."
+"**Keep wires orthogonal** — the router produces Manhattan (90°) paths "
+"automatically"
 msgstr ""
+
+#: ../../guide/wiring.rst:59 3ed91a6d19644342bb52ff450753916d
+msgid "**Place junctions** where 3+ wires meet at the same point"
+msgstr ""
+
+#: ../../guide/wiring.rst:60 e3f03266feb24acea74db5d12fb4a024
+msgid ""
+"**Include circuit-router.js** script tag — without it, wires render as "
+"straight lines between terminals"
+msgstr ""
+
+#: ../../guide/wiring.rst:63 b823cb9c11194e85aa83925e0d466618
+msgid "Junction placement rules"
+msgstr ""
+
+#: ../../guide/wiring.rst:68 4d4ae082e3344f67a0429b6e5e0543c7
+msgid "Scenario"
+msgstr ""
+
+#: ../../guide/wiring.rst:69 47ec8ad705394ac79adbfa0b84ace9f6
+msgid "Junction needed?"
+msgstr ""
+
+#: ../../guide/wiring.rst:70 1638fc190d824d71b72dddc985533657
+msgid "3+ wires meet (T-junction or cross)"
+msgstr ""
+
+#: ../../guide/wiring.rst:71 58e1864c5cb240918308101d031a89ed
+msgid "Yes ✓"
+msgstr ""
+
+#: ../../guide/wiring.rst:72 14d5e9db8cb64272939486a9c8d075cd
+msgid "Wire turns a corner (2 segments)"
+msgstr ""
+
+#: ../../guide/wiring.rst:73 f3b6e32e8083415fa1e695de41046b7a
+msgid "No ✗"
+msgstr ""
+
+#: ../../guide/wiring.rst:74 e90ff60d18044d4cb6aec34b8a138728
+msgid "Wire connects to component terminal"
+msgstr ""
+
+#: ../../guide/wiring.rst:75 b912d8fe92f14617ab57ff76eeb11b90
+msgid "No ✗ (terminal is the connection)"
+msgstr ""
+
+#: ../../guide/wiring.rst:76 aaa827a825184a09b5e68469a9c0f182
+msgid "Two wires cross without connecting"
+msgstr ""
+
+#: ../../guide/wiring.rst:77 68553c66362c4ae6ac8fd26bf93d3aec
+msgid "No ✗ (but avoid crossings)"
+msgstr ""
+
+#~ msgid "Wiring, junctions & validation"
+#~ msgstr ""
+
+#~ msgid "Always wire by terminal name"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "**Use terminal names in wires. Never "
+#~ "hardcode pixel waypoints.** The A\\* "
+#~ "router (:js:func:`aStarRoute`, :js:func:`routeAllNets`)"
+#~ " computes the Manhattan path automatically"
+#~ " — you specify only *what* connects"
+#~ " to *what*."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "Why this matters: terminal positions are"
+#~ " computed at render time (they vary"
+#~ " with component size, stroke width, "
+#~ "and orientation), so hardcoded coordinates "
+#~ "drift and leave gaps, and the "
+#~ "router already avoids obstacles. If you"
+#~ " move a component, terminal-name "
+#~ "wires re-route automatically."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "For documentation and teaching, prefer "
+#~ ":js:func:`autoCircuit` with connection strings "
+#~ "— it handles both placement and "
+#~ "routing."
+#~ msgstr ""
+
+#~ msgid "Junctions are automatic"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "A **junction dot** is drawn wherever "
+#~ "three or more wire ends of the "
+#~ "*same* electrical net meet (a T or"
+#~ " a star), and **never** where two "
+#~ "*different* nets merely cross. This is"
+#~ " derived from the wire geometry "
+#~ "(:js:func:`autoJunctions`) — you do not "
+#~ "list junctions by hand. To force "
+#~ "or suppress a dot, use the "
+#~ "``junctions`` config or set ``autoJunctions:"
+#~ " false``."
+#~ msgstr ""
+
+#~ msgid "Validation"
+#~ msgstr ""
+
+#~ msgid ""
+#~ ":js:func:`validateCircuit` checks a config for"
+#~ " problems and returns a list of "
+#~ "issues (each with a ``level`` and "
+#~ "a ``msg``): missing or duplicate ids,"
+#~ " orphan terminals, near-miss wires, "
+#~ "and out-of-bounds placement. It "
+#~ "runs automatically unless ``skipValidation`` "
+#~ "is set."
+#~ msgstr ""
 
