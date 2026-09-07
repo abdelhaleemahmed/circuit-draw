@@ -1191,6 +1191,45 @@ function drawCurrentArrow(layer, x, y, dir, color) {
 // ═══════════════════════════════════════════════════════════════════════
 
 /**
+ * Build a plain-language text alternative for a circuit (O9 accessibility): a short
+ * ``title`` (component and connection counts) and a longer ``desc`` listing the
+ * components with their values and the terminal-to-terminal connections. Used as the
+ * SVG ``<title>`` / ``<desc>`` so screen readers can announce the schematic; overridden
+ * by ``config.ariaLabel`` and ``config.description`` when given.
+ *
+ * @param {Object} config - a drawCircuit config (components + wires)
+ * @returns {{title: string, desc: string}} the accessible name and description
+ */
+function circuitSummary(config) {
+  const comps = (config.components || []).filter((c) => c && c.id);
+  const NAMES = {
+    battery: 'battery', voltage_source: 'voltage source', source: 'source',
+    resistor: 'resistor', led: 'LED', diode: 'diode', capacitor: 'capacitor',
+    inductor: 'inductor', ground: 'ground', switch: 'switch', transistor: 'transistor',
+  };
+  const parts = comps.map((c) => {
+    const nm = NAMES[String(c.type || '').toLowerCase()] || c.type || 'component';
+    return c.value ? `${nm} ${c.id} (${c.value})` : `${nm} ${c.id}`;
+  });
+  const conns = [];
+  (config.wires || []).forEach((w) => {
+    if (!Array.isArray(w)) return;
+    const named = w.filter((p) => typeof p === 'string');
+    if (named.length >= 2) conns.push(named.join(' to '));
+  });
+  const title = config.ariaLabel ||
+    `Circuit schematic with ${comps.length} component${comps.length === 1 ? '' : 's'} ` +
+    `and ${conns.length} connection${conns.length === 1 ? '' : 's'}`;
+  let desc = config.description || '';
+  if (!desc) {
+    if (parts.length) desc += 'Components: ' + parts.join('; ') + '. ';
+    if (conns.length) desc += 'Connections: ' + conns.join('; ') + '.';
+    desc = desc.trim();
+  }
+  return { title, desc };
+}
+
+/**
  * Render a circuit from an explicit component + wire configuration (full manual
  * control - components carry pixel positions; wires use terminal names and are
  * routed by the A* router). For automatic placement use {@link autoCircuit}.
@@ -1205,7 +1244,13 @@ function drawCurrentArrow(layer, x, y, dir, color) {
  * @param {boolean} [config.autoJunctions=true] - derive junction dots from wire geometry
  * @param {boolean} [config.animateCurrent=false] - animated current-flow overlay; with
  *   circuit-solve.js loaded the flow speed on each wire scales with its actual current
- *   (O8) — faster where more current flows, none where none does
+ *   (O8) — faster where more current flows, none where none does. Honours
+ *   ``prefers-reduced-motion``.
+ * @param {boolean} [config.showValues=false] - solve the circuit and print each
+ *   component's current and each net label's voltage on the diagram (needs circuit-solve.js)
+ * @param {Object} [config.solveOptions] - options passed to solveDC, e.g. ``{ ledVf, diodeVf }``
+ * @param {string} [config.ariaLabel] - override the generated accessible name (SVG title)
+ * @param {string} [config.description] - override the generated long description (SVG desc)
  * @returns {SVGElement|undefined} the rendered <svg>, or undefined if the container is missing
  */
 function drawCircuit(containerId, config) {
@@ -1223,6 +1268,25 @@ function drawCircuit(containerId, config) {
     style: `width:100%;max-width:${w}px`,
     xmlns: 'http://www.w3.org/2000/svg'
   });
+
+  // ── O9: accessibility — role, keyboard focus, and a <title>/<desc> text alternative
+  // so the schematic is announced by screen readers (SVG is otherwise opaque to them).
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('tabindex', '0');
+  const a11y = circuitSummary(config);
+  const titleEl = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+  titleEl.setAttribute('id', `${containerId}-title`);
+  titleEl.textContent = a11y.title;
+  svg.appendChild(titleEl);
+  if (a11y.desc) {
+    const descEl = document.createElementNS('http://www.w3.org/2000/svg', 'desc');
+    descEl.setAttribute('id', `${containerId}-desc`);
+    descEl.textContent = a11y.desc;
+    svg.appendChild(descEl);
+    svg.setAttribute('aria-labelledby', `${containerId}-title ${containerId}-desc`);
+  } else {
+    svg.setAttribute('aria-labelledby', `${containerId}-title`);
+  }
 
   // Layers (z-order: grid → wires → components → labels → debug)
   const gridLayer = svgEl('g', { 'data-layer': 'grid' });
@@ -1245,6 +1309,7 @@ function drawCircuit(containerId, config) {
     style.textContent = `
       @keyframes current-flow { to { stroke-dashoffset: -28; } }
       .circuit-current-flow { animation: current-flow 0.6s linear infinite; }
+      @media (prefers-reduced-motion: reduce) { .circuit-current-flow { animation: none; } }
     `;
     svg.insertBefore(style, svg.firstChild);
   }
@@ -2008,4 +2073,10 @@ if (typeof window !== 'undefined') {
    */
   window.registerCircuitComponent = registerComponent;
   window.getComponentBodyBounds = getComponentBodyBounds;
+  window.circuitSummary = circuitSummary;
+}
+
+// Node: expose the DOM-free helpers for unit tests (drawCircuit itself needs a DOM).
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { circuitSummary };
 }
