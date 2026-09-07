@@ -1453,6 +1453,56 @@ function drawCircuit(containerId, config) {
     labelLayer.appendChild(textEl(tx, ty, nl.net, { size: 11, weight: 'bold', anchor }));
   });
 
+  // ── Phase 3d: Solved values (O7) ─ print the schematic's own V/I ─────
+  // Opt-in via config.showValues; needs circuit-solve.js loaded (solveDC).
+  if (config.showValues && typeof solveDC === 'function') {
+    const eedges = [];
+    (config.wires || []).forEach((w) => {
+      if (!Array.isArray(w)) return;
+      for (let i = 0; i < w.length - 1; i++)
+        if (typeof w[i] === 'string' && typeof w[i + 1] === 'string')
+          eedges.push({ from: w[i], to: w[i + 1] });
+    });
+    if (typeof expandNetLabels === 'function') eedges.push(...expandNetLabels(config.netLabels));
+    let sol = null;
+    try { sol = solveDC(config.components || [], eedges, config.solveOptions || {}); }
+    catch (e) { sol = null; }
+    if (sol && sol.ok) {
+      const fmtI = (i) => {
+        const a = Math.abs(i);
+        if (a >= 1) return i.toFixed(2) + 'A';
+        if (a >= 1e-3) return (i * 1e3).toFixed(a >= 1e-2 ? 0 : 1) + 'mA';
+        if (a > 0) return (i * 1e6).toFixed(0) + 'µA';
+        return '0';
+      };
+      const fmtV = (v) => (Math.abs(v) >= 1 ? v.toFixed(2) : v.toFixed(3)) + 'V';
+      const pins = (c) => {
+        const t = String(c.type || '').toLowerCase();
+        return (t === 'battery' || t === 'voltage_source' || t === 'source')
+          ? [c.id + '.+', c.id + '.-'] : [c.id + '.1', c.id + '.2'];
+      };
+      (config.components || []).forEach((c) => {
+        if (!c || sol.current[c.id] == null) return;
+        const [pa, pb] = pins(c);
+        let A, B;
+        try { A = terms.resolve(pa, grid); B = terms.resolve(pb, grid); } catch (e) { return; }
+        if (!A || !B) return;
+        const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
+        labelLayer.appendChild(textEl(mx, my - 14, fmtI(Math.abs(sol.current[c.id])), {
+          size: 10, weight: 'bold', anchor: 'middle', fill: 'var(--accent, #d97706)',
+        }));
+      });
+      (config.netLabels || []).forEach((nl) => {
+        if (!nl || !nl.at || sol.terminalV[nl.at] == null) return;
+        let p; try { p = terms.resolve(nl.at, grid); } catch (e) { return; }
+        if (!p) return;
+        labelLayer.appendChild(textEl(p[0], p[1] + 22, fmtV(sol.terminalV[nl.at]), {
+          size: 10, anchor: 'middle', fill: 'var(--accent, #d97706)',
+        }));
+      });
+    }
+  }
+
   // ── Phase 4: Current arrows ──────────────────────────────────────
   (config.currentArrows || []).forEach(a => {
     const [x, y] = a.at ? terms.resolve(a.at, grid) : [a.x, a.y];

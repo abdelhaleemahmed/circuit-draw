@@ -39,4 +39,5 @@ available in English and Arabic (right-to-left).
    auto
    router
    nets
+   solve
    editor
