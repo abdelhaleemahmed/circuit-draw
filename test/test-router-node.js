@@ -365,6 +365,44 @@ assert(nseg === 2, 'addTree: 3 terminals -> 2 tree segments');
 const rres = rtree.route();
 assert(rres.length === 2 && rres.every(r => r.success), 'addTree: every tree segment routes');
 
+// ─────────────────────────────────────────────────────────────────────
+section('rip-up & reroute (W3)');
+
+// clearAllWires resets wire marks but keeps obstacles
+const gRip = new RoutingGrid(200, 200, 10);
+gRip.markBlocked({ x: 50, y: 50, w: 20, h: 20 }, 0);
+gRip.markWire(3, 3);
+assert(gRip.hasWire(3, 3), 'W3: markWire sets a wire');
+gRip.clearAllWires();
+assert(!gRip.hasWire(3, 3) && gRip.isBlocked(5, 5), 'W3: clearAllWires rips wires but keeps obstacles');
+
+// congestion scenario: 4 parallel nets past a wall with a gap
+const w3nets = [
+  { id: 'n1', start: { col: 2, row: 2 }, end: { col: 38, row: 2 } },
+  { id: 'n2', start: { col: 2, row: 8 }, end: { col: 38, row: 8 } },
+  { id: 'n3', start: { col: 2, row: 14 }, end: { col: 38, row: 14 } },
+  { id: 'n4', start: { col: 2, row: 20 }, end: { col: 38, row: 20 } },
+];
+const w3grid = () => { const g = new RoutingGrid(400, 300, 10); g.markBlocked({ x: 180, y: 0, w: 20, h: 180 }, 0); return g; };
+const w3score = (res) => {
+  const seen = new Set(); let cr = 0, f = 0;
+  for (const r of res) { if (!r.success) { f++; continue; }
+    for (const c of r.fullPath) { const k = c.col + ',' + c.row; if (seen.has(k)) cr++; else seen.add(k); } }
+  return { f, cr };
+};
+const w3single = routeAllNets(w3grid(), w3nets, { ripUp: false });
+const w3multi = routeAllNets(w3grid(), w3nets, {});
+assert(w3multi.every(r => r.success), 'W3: every net still routes');
+assert(w3score(w3multi).f <= w3score(w3single).f && w3score(w3multi).cr <= w3score(w3single).cr,
+  'W3: rip-up/reroute is never worse than a single pass (best-of)');
+assert(w3score(w3multi).cr < w3score(w3single).cr,
+  'W3: on this congested scenario it strictly reduces crossings');
+const w3multi2 = routeAllNets(w3grid(), w3nets, {});
+assert(JSON.stringify(w3multi.map(r => r.cellPath)) === JSON.stringify(w3multi2.map(r => r.cellPath)),
+  'W3: routing is deterministic');
+assert(routeAllNets(w3grid(), [w3nets[0]], {}).every(r => r.success),
+  'W3: a single net (no conflict) routes fine');
+
 // ═══════════════════════════════════════════════════════════════════════
 // SUMMARY
 // ═══════════════════════════════════════════════════════════════════════

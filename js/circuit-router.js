@@ -195,6 +195,11 @@ class RoutingGrid {
     return this._wired[this._idx(col, row)] > 0;
   }
 
+  /** Rip up every routed wire (obstacles are kept). Used by rip-up/reroute. */
+  clearAllWires() {
+    this._wired.fill(0);
+  }
+
   // ── Proximity detection ───────────────────────────────────────────
 
   /** Is any of the 8 neighbors blocked? (for proximity penalty) */
@@ -437,62 +442,111 @@ function cellPathToPixels(cellPath, grid) {
 // ═══════════════════════════════════════════════════════════════════════
 
 /**
- * Route multiple nets on the same grid.
- * Routes shortest nets first (fewer constraints = better paths).
- * After each net, marks its path cells as wired so subsequent nets
- * pay crossing penalties instead of being blocked.
+ * Route multiple nets on the same grid, with **rip-up and reroute** (W3). Nets are
+ * routed one at a time (marking their cells wired so later nets pay crossing penalties),
+ * but a single order can wedge a net or pile up crossings — so this re-routes the whole
+ * set from scratch in several orders (shortest-first, longest-first, then failures-first)
+ * and keeps the lowest-cost result: fewest unroutable nets, then fewest crossings. The
+ * result is never worse than one pass. Pass ``penalties.ripUp = false`` for a single pass,
+ * or ``penalties.maxPasses`` to cap the attempts (default 4).
  *
  * @param {RoutingGrid} grid
  * @param {Array<{id, start:{col,row}, end:{col,row}}>} nets
- * @param {object} penalties
- * @returns {Array<{id, pixelPath, cellPath, explored, success}>}
+ * @param {object} penalties - routing penalties, plus ``ripUp`` and ``maxPasses``
+ * @returns {Array<{id, pixelPath, cellPath, fullPath, explored, success}>}
  */
 function routeAllNets(grid, nets, penalties = {}) {
-  // Sort: shortest Manhattan distance first
-  const sorted = [...nets].sort((a, b) => {
-    const da = Math.abs(a.end.col - a.start.col) + Math.abs(a.end.row - a.start.row);
-    const db = Math.abs(b.end.col - b.start.col) + Math.abs(b.end.row - b.start.row);
-    return da - db;
-  });
+  const shortestFirst = (a, b) => (
+    (Math.abs(a.end.col - a.start.col) + Math.abs(a.end.row - a.start.row)) -
+    (Math.abs(b.end.col - b.start.col) + Math.abs(b.end.row - b.start.row))
+  );
+  const base = [...nets].sort(shortestFirst);
 
+  // One pass (rip-up off, or too few nets to conflict): the original behaviour.
+  if (penalties.ripUp === false || base.length < 2) {
+    grid.clearAllWires();
+    const results = _routeInOrder(grid, base, penalties);
+    results.forEach((r) => { if (!r.success) console.warn(`circuit-router: no path found for net "${r.id}"`); });
+    return results;
+  }
+
+  // Rip-up & reroute: try several global orderings and keep the lowest-cost result.
+  // Nets are routed one at a time, so a poor order can wedge a net or pile up crossings;
+  // re-routing from scratch in a better order (longest-first, or failures-first) escapes
+  // that without a full negotiated-congestion router.
+  const maxPasses = penalties.maxPasses || 4;
+  let best = null, bestScore = null;
+  for (let pass = 0; pass < maxPasses; pass++) {
+    let order;
+    if (pass === 0) order = base;                       // shortest-first
+    else if (pass === 1) order = [...base].reverse();   // longest-first
+    else order = _failedFirst(base, best);              // give the still-failing nets priority
+    grid.clearAllWires();
+    const results = _routeInOrder(grid, order, penalties);
+    const score = _scoreRouting(results);
+    if (best === null || _betterRouting(score, bestScore)) { best = results; bestScore = score; }
+    if (score.failures === 0 && score.crossings === 0) break;   // optimal — stop early
+    if (pass >= 1 && bestScore.failures === 0) break;           // nothing left to prioritise
+  }
+
+  // Re-apply the winning wires so the grid matches the returned paths (autoJunctions etc.).
+  grid.clearAllWires();
+  for (const r of best) if (r.success && r.fullPath) for (const c of r.fullPath) grid.markWire(c.col, c.row);
+  best.forEach((r) => { if (!r.success) console.warn(`circuit-router: no path found for net "${r.id}"`); });
+  return best;
+}
+
+/** Route a fixed ordering of nets on the current grid (one rip-up/reroute pass). */
+function _routeInOrder(grid, order, penalties) {
   const results = [];
-
-  for (const net of sorted) {
-    // Ensure start and end cells are not blocked
+  for (const net of order) {
     grid.clearCell(net.start.col, net.start.row);
     grid.clearCell(net.end.col, net.end.row);
-
     const result = aStarRoute(grid, net.start, net.end, penalties);
-
     if (result) {
       const simplified = simplifyPath(result.path);
-      const pixels = cellPathToPixels(simplified, grid);
-
-      // Mark all cells along the full (unsimplified) path as wired
-      for (const cell of result.path) {
-        grid.markWire(cell.col, cell.row);
-      }
-
+      for (const cell of result.path) grid.markWire(cell.col, cell.row);
       results.push({
         id: net.id,
-        pixelPath: pixels,
+        pixelPath: cellPathToPixels(simplified, grid),
         cellPath: simplified,
+        fullPath: result.path,
         explored: result.explored,
         success: true,
       });
     } else {
-      results.push({
-        id: net.id,
-        pixelPath: null,
-        cellPath: null,
-        explored: [],
-        success: false,
-      });
-      console.warn(`circuit-router: no path found for net "${net.id}"`);
+      results.push({ id: net.id, pixelPath: null, cellPath: null, fullPath: null, explored: [], success: false });
     }
   }
-
   return results;
+}
+
+/** Cost of one routing: unroutable nets dominate, then wire crossings (shared cells). */
+function _scoreRouting(results) {
+  const seen = new Set();
+  let crossings = 0, failures = 0;
+  for (const r of results) {
+    if (!r.success) { failures++; continue; }
+    for (const c of r.fullPath) {
+      const k = c.col + ',' + c.row;
+      if (seen.has(k)) crossings++; else seen.add(k);
+    }
+  }
+  return { failures, crossings };
+}
+
+/** Fewer failures wins; on a tie, fewer crossings wins. */
+function _betterRouting(a, b) {
+  if (a.failures !== b.failures) return a.failures < b.failures;
+  return a.crossings < b.crossings;
+}
+
+/** Re-order so nets that failed last pass are routed first this pass. */
+function _failedFirst(base, results) {
+  if (!results) return base;
+  const failed = new Set(results.filter((r) => !r.success).map((r) => r.id));
+  if (!failed.size) return base;
+  return [...base.filter((n) => failed.has(n.id)), ...base.filter((n) => !failed.has(n.id))];
 }
 
 // ═══════════════════════════════════════════════════════════════════════
