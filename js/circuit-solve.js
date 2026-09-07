@@ -18,6 +18,14 @@
  */
 
 // ── value parsing ──────────────────────────────────────────────────────────
+/**
+ * Parse a component value into a plain number, honouring an SI prefix and an optional
+ * unit: ``'330'`` → 330, ``'2.2kΩ'`` → 2200, ``'1MΩ'`` → 1e6 (mega, not milli),
+ * ``'9V'`` → 9. A number passes through unchanged; anything unparseable returns NaN.
+ *
+ * @param {string|number} v - the value, e.g. '2.2kΩ', '9V', or 470
+ * @returns {number} the value in base units (ohms, volts, …), or NaN
+ */
 function parseValue(v) {
   if (typeof v === 'number') return v;
   if (v == null) return NaN;
@@ -62,6 +70,20 @@ function _nets(edges) {
 }
 
 // ── the solver ──────────────────────────────────────────────────────────────
+/**
+ * Solve the DC operating point of a circuit by Modified Nodal Analysis — node voltages
+ * and branch currents for resistor networks, batteries / voltage sources, and a
+ * constant-forward-drop (Vf) model for LEDs and diodes. The ground reference (0 V) is a
+ * ``ground`` component's net, else the first source's ``.-`` terminal; without either it
+ * returns ``ok: false``.
+ *
+ * @param {Object[]} components - each ``{ id, type, value }``
+ * @param {Object[]} edges - terminal connections, each ``{ from, to }``
+ * @param {Object} [opts] - ``{ ledVf = 2.0, diodeVf = 0.7 }`` forward-drop overrides
+ * @returns {Object} ``{ ok, issues, nodeVoltages, terminalV, current }`` — ``terminalV[t]``
+ *   is the voltage at terminal ``t``; ``current[id]`` the current through a component
+ *   (resistor .1 to .2, source + to -)
+ */
 function solveDC(components, edges, opts = {}) {
   const Vf_LED = opts.ledVf != null ? opts.ledVf : 2.0;
   const Vf_D = opts.diodeVf != null ? opts.diodeVf : 0.7;
@@ -153,6 +175,16 @@ function solveDC(components, edges, opts = {}) {
 }
 
 // ── SPICE export ─────────────────────────────────────────────────────────────
+/**
+ * Export the circuit as a SPICE netlist (ground = node ``0``). Resistors emit ``R``
+ * lines, sources ``V`` lines, and LEDs / diodes a ``D`` device plus a ``.model`` line;
+ * the deck ends with ``.op`` and ``.end``.
+ *
+ * @param {Object[]} components - each ``{ id, type, value }``
+ * @param {Object[]} edges - terminal connections, each ``{ from, to }``
+ * @param {Object} [opts] - reserved for future options
+ * @returns {string} the SPICE netlist text
+ */
 function toSPICE(components, edges, opts = {}) {
   components = (components || []).filter((c) => c && c.id);
   edges = (edges || []).filter((e) => e && e.from && e.to);

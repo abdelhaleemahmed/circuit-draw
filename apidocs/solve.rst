@@ -13,12 +13,12 @@ module.
 What it models
 --------------
 
-* **Resistors** — a conductance :math:`G = 1/R` between the two terminals ``.1`` and ``.2``.
-* **Batteries / voltage sources** (``battery``, ``voltage_source``, ``source``) — an ideal
-  voltage between ``.+`` and ``.-``.
-* **LEDs and diodes** — a **constant forward-drop** model: a fixed :math:`V_f` source
-  from anode (``.1``) to cathode (``.2``), 2.0 V for an LED and 0.7 V for a diode by
-  default (override with ``opts.ledVf`` / ``opts.diodeVf``).
+* **Resistors** -- a conductance (1/R) between the two terminals, ``R1.1`` and ``R1.2``.
+* **Batteries / voltage sources** (types ``battery``, ``voltage_source``, ``source``) --
+  an ideal voltage between the ``+`` and ``-`` terminals.
+* **LEDs and diodes** -- a **constant forward-drop** model: a fixed ``Vf`` source from
+  anode to cathode, 2.0 V for an LED and 0.7 V for a diode by default (override with
+  ``opts.ledVf`` / ``opts.diodeVf``).
 
 .. note::
 

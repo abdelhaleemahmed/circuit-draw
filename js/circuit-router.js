@@ -778,7 +778,7 @@ function renderRouterDebug(svg, debugData) {
  * clean T-branches (whose dots autoJunctions then derives).
  *
  * @param {Array<{x:number,y:number}>} points - terminal positions
- * @returns {Array<[number,number]>} tree edges as index pairs (points.length - 1 of them)
+ * @returns {number[][]} tree edges as index pairs [i, j] (points.length - 1 of them)
  */
 function rectilinearMST(points) {
   const n = (points || []).length;
