@@ -6,7 +6,7 @@
 const {
   UnionFind, extractNets, classifyNets, buildComponentGraph,
   topoSort, assignGrid, minimizeCrossings, detectBuses,
-  detectMultiSource, NetLayout, electricalIssues,
+  detectMultiSource, NetLayout, electricalIssues, expandNetLabels,
 } = require('../js/circuit-nets.js');
 
 let passed = 0, failed = 0;
@@ -407,6 +407,32 @@ assert(ei.filter(i => /unpowered/.test(i.msg)).length === 1,
 // empty / degenerate input is safe
 assert(electricalIssues([], []).length === 0, 'empty input: no issues');
 assert(electricalIssues(null, null).length === 0, 'null input: no issues');
+
+// ─────────────────────────────────────────────────────────────────────
+section('expandNetLabels (W4)');
+
+// three terminals on one net -> star of 2 edges to the first
+let ee = expandNetLabels([{ at: 'a', net: 'V' }, { at: 'b', net: 'V' }, { at: 'c', net: 'V' }]);
+assert(ee.length === 2 && ee.every(e => e.from === 'a'), 'same net: star of N-1 edges');
+
+// different net names never cross
+ee = expandNetLabels([{ at: 'a', net: 'VCC' }, { at: 'b', net: 'GND' }]);
+assert(ee.length === 0, 'different net names produce no edge');
+
+// a lone label is a no-op
+assert(expandNetLabels([{ at: 'a', net: 'V' }]).length === 0, 'single label: no edge');
+
+// malformed / empty entries are ignored
+assert(expandNetLabels([null, { at: 'a' }, { net: 'V' }, {}]).length === 0, 'malformed labels ignored');
+assert(expandNetLabels(null).length === 0, 'null input safe');
+
+// integration: components joined ONLY by net labels are one connected, powered net
+const nlEdges = expandNetLabels([
+  { at: 'bat.+', net: 'A' }, { at: 'R1.1', net: 'A' },
+  { at: 'R1.2', net: 'B' }, { at: 'bat.-', net: 'B' }]);
+const viaLabels = electricalIssues(
+  [{ id: 'bat', type: 'battery' }, { id: 'R1', type: 'resistor' }], nlEdges);
+assert(viaLabels.length === 0, 'net-label-only wiring: connected + powered, no issues');
 
 // ═══════════════════════════════════════════════════════════════════════
 // SUMMARY

@@ -720,6 +720,29 @@ class NetLayout {
 // ═══════════════════════════════════════════════════════════════════════
 
 /**
+ * Expand net labels into electrical edges. Terminals sharing a net NAME (e.g. two
+ * `VCC` labels) are the same net without a drawn wire - this returns the edges that
+ * join them (a star to the first terminal of each name), for extractNets / validation.
+ *
+ * @param {Array<{at:string,net:string}>} netLabels - {at: terminal, net: name}
+ * @returns {Array<{from:string,to:string}>} edges joining same-named terminals
+ */
+function expandNetLabels(netLabels) {
+  const byNet = {};
+  (netLabels || []).forEach((nl) => {
+    if (!nl || !nl.at || !nl.net) return;
+    (byNet[nl.net] = byNet[nl.net] || []).push(nl.at);
+  });
+  const edges = [];
+  for (const net in byNet) {
+    const ts = byNet[net];
+    for (let i = 1; i < ts.length; i++) edges.push({ from: ts[0], to: ts[i] });
+  }
+  return edges;
+}
+
+
+/**
  * Electrical-sanity checks over the netlist (complements the geometric checks in
  * validateCircuit). Reuses extractNets + UnionFind.
  *
@@ -786,12 +809,13 @@ if (typeof window !== 'undefined') {
   window.detectMultiSource    = detectMultiSource;
   window.NetLayout            = NetLayout;
   window.electricalIssues     = electricalIssues;
+  window.expandNetLabels      = expandNetLabels;
 }
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     UnionFind, extractNets, classifyNets, buildComponentGraph,
     topoSort, assignGrid, minimizeCrossings, detectBuses,
-    detectMultiSource, NetLayout, electricalIssues,
+    detectMultiSource, NetLayout, electricalIssues, expandNetLabels,
   };
 }

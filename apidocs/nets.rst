@@ -27,3 +27,5 @@ classify them, sort components by signal flow, and reduce crossings.
 .. js:autofunction:: detectMultiSource
 
 .. js:autofunction:: electricalIssues
+
+.. js:autofunction:: expandNetLabels

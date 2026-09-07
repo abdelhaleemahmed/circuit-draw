@@ -1434,6 +1434,25 @@ function drawCircuit(containerId, config) {
     });
   }
 
+  // ── Phase 3c: Net labels (W4) ─ connect by name, no drawn wire ───────
+  (config.netLabels || []).forEach((nl) => {
+    if (!nl || !nl.at || !nl.net) return;
+    const [x, y] = terms.resolve(nl.at, grid);
+    const dir = nl.dir || 'up';
+    const L = 12, bar = 6;
+    const d = { up: [0, -L], down: [0, L], left: [-L, 0], right: [L, 0] }[dir] || [0, -L];
+    const ex = x + d[0], ey = y + d[1];
+    wireLayer.appendChild(lineEl(x, y, ex, ey, 'var(--text)', 2));   // stub
+    if (dir === 'up' || dir === 'down')
+      wireLayer.appendChild(lineEl(ex - bar, ey, ex + bar, ey, 'var(--text)', 2)); // rail tick
+    else
+      wireLayer.appendChild(lineEl(ex, ey - bar, ex, ey + bar, 'var(--text)', 2));
+    const tx = dir === 'left' ? ex - 4 : dir === 'right' ? ex + 4 : ex;
+    const ty = dir === 'down' ? ey + 15 : ey - 7;
+    const anchor = dir === 'left' ? 'end' : dir === 'right' ? 'start' : 'middle';
+    labelLayer.appendChild(textEl(tx, ty, nl.net, { size: 11, weight: 'bold', anchor }));
+  });
+
   // ── Phase 4: Current arrows ──────────────────────────────────────
   (config.currentArrows || []).forEach(a => {
     const [x, y] = a.at ? terms.resolve(a.at, grid) : [a.x, a.y];
@@ -1732,6 +1751,7 @@ function validateCircuit(config) {
         if (typeof a === 'string' && typeof b === 'string') eedges.push({ from: a, to: b });
       }
     });
+    if (typeof expandNetLabels === 'function') eedges.push(...expandNetLabels(config.netLabels));
     try { issues.push(...electricalIssues(config.components || [], eedges)); }
     catch (e) { /* nets module optional */ }
   }

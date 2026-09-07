@@ -75,3 +75,23 @@ Junction placement rules
      - No ✗ (terminal is the connection)
    * - Two wires cross without connecting
      - No ✗ (but avoid crossings)
+
+Net labels (connect by name)
+----------------------------
+
+For power rails and buses, drawing a wire to every pin is noisy. A **net label** joins
+terminals that share a **name** — no wire between them — and draws a small labelled stub at
+each:
+
+.. code-block:: js
+
+   netLabels: [
+     { at: 'bat.+', net: 'VCC', dir: 'up' },
+     { at: 'U1.VCC', net: 'VCC', dir: 'up' },   // same net as bat.+, no wire drawn
+     { at: 'bat.-', net: 'GND', dir: 'down' },
+     { at: 'U1.GND', net: 'GND', dir: 'down' },
+   ]
+
+Terminals with the same ``net`` are one electrical net (for junctions and validation);
+``dir`` (``up`` / ``down`` / ``left`` / ``right``) orients the stub. Internally
+:js:func:`expandNetLabels` turns the labels into the connecting edges.
