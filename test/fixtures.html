@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>circuit-draw visual fixtures</title>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="../js/circuit-draw.js"></script>
+  <script src="../js/circuit-auto.js"></script>
+  <script src="../js/circuit-router.js"></script>
+  <script src="../js/circuit-nets.js"></script>
+  <script src="../js/circuit-solve.js"></script>
+  <script src="visual-fixtures.js"></script>
+  <script>
+    // Render every fixture into a stable container id and return { name: svgString }.
+    // The same id keeps internal ids (a11y title/desc) stable across fixtures.
+    window.renderAllFixtures = function () {
+      const out = {};
+      const stage = document.getElementById('stage');
+      for (const fx of window.VISUAL_FIXTURES) {
+        stage.innerHTML = '';
+        const host = document.createElement('div');
+        host.id = 'fx';
+        stage.appendChild(host);
+        try { fx.draw('fx'); } catch (e) { out[fx.name] = 'ERROR: ' + e.message; continue; }
+        const svg = host.querySelector('svg');
+        out[fx.name] = svg ? new XMLSerializer().serializeToString(svg) : 'NO_SVG';
+      }
+      return out;
+    };
+  </script>
+</body>
+</html>

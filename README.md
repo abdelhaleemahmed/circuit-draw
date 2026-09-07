@@ -255,10 +255,19 @@ drawCircuit('id', {
 ## Testing
 
 ```bash
-npm test              # Run all tests (Node.js + Playwright)
-npm run test:node     # 128 unit tests (router + nets)
-npm run test:browser  # Headless browser tests
+npm test                     # All tests: Node unit + Playwright + visual regression
+npm run test:node            # Unit tests (router + nets + solver + a11y)
+npm run test:browser         # Headless browser integration tests
+npm run test:visual          # Golden-SVG visual-regression tests
+npm run test:visual:update   # Re-bless the goldens after an intentional visual change
 ```
+
+**Visual regression (golden-SVG).** `test/visual-fixtures.js` renders a set of fixture
+circuits in a headless browser; each serialized `<svg>` is compared byte-for-byte against
+a committed golden in `test/golden/`. Because the goldens are the DOM we build (not a
+rasterized image), they are stable across Chromium versions and any unintended change to
+rendering, layout, the solver labels, or the accessibility markup shows up as a diff. When
+a change is intentional, run `test:visual:update` and commit the new goldens.
 
 ## Author
 

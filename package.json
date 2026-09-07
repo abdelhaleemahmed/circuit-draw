@@ -15,9 +15,11 @@
     "README.md"
   ],
   "scripts": {
-    "test": "node test/test-router-node.js && node test/test-nets-node.js && node test/test-solve-node.js && node test/test-a11y-node.js && node test/test-browser.js --page test-router.html",
+    "test": "node test/test-router-node.js && node test/test-nets-node.js && node test/test-solve-node.js && node test/test-a11y-node.js && node test/test-browser.js --page test-router.html && node test/test-visual-node.js",
     "test:node": "node test/test-router-node.js && node test/test-nets-node.js && node test/test-solve-node.js && node test/test-a11y-node.js",
     "test:browser": "node test/test-browser.js",
+    "test:visual": "node test/test-visual-node.js",
+    "test:visual:update": "node test/test-visual-node.js --update",
     "docs": "apidocs\\make.bat html",
     "docs:ar": "apidocs\\make.bat html-ar",
     "docs:po": "apidocs\\make.bat update-po"

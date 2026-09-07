@@ -1,0 +1,3 @@
+
+# Golden SVG fixtures: pin to LF so visual-regression compares are stable cross-platform
+test/golden/*.svg text eol=lf
