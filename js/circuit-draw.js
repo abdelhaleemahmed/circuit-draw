@@ -1720,6 +1720,22 @@ function validateCircuit(config) {
     }
   });
 
+  // ── Electrical sanity (O6) ───────────────────────────
+  // Short (a source's + and - on one net) and unpowered subcircuit, via the nets
+  // module when loaded. Always runs (independent of skipNearMiss).
+  if (typeof electricalIssues === 'function') {
+    const eedges = [];
+    (config.wires || []).forEach((w) => {
+      if (!Array.isArray(w)) return;
+      for (let i = 0; i < w.length - 1; i++) {
+        const a = w[i], b = w[i + 1];
+        if (typeof a === 'string' && typeof b === 'string') eedges.push({ from: a, to: b });
+      }
+    });
+    try { issues.push(...electricalIssues(config.components || [], eedges)); }
+    catch (e) { /* nets module optional */ }
+  }
+
   // ── Near-miss proximity detection ─────────────────────────────────
   // Detect raw [x,y] wire points that are close to a terminal but not
   // using the terminal reference. This catches the common mistake of

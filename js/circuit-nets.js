@@ -719,6 +719,61 @@ class NetLayout {
 // EXPORTS
 // ═══════════════════════════════════════════════════════════════════════
 
+/**
+ * Electrical-sanity checks over the netlist (complements the geometric checks in
+ * validateCircuit). Reuses extractNets + UnionFind.
+ *
+ * Catches a **short** (a source whose + and - land on the same net) and an
+ * **unpowered subcircuit** (a connected group of 2+ components with no power source).
+ * Floating terminals are already reported by validateCircuit's orphan detection, and
+ * reversed polarity is intentionally NOT checked here - it needs current direction,
+ * which arrives with the DC solver (O7).
+ *
+ * @param {Array<Object>} components - config components ({id,type,...})
+ * @param {Array<{from:string,to:string}>} edges - terminal-pair connections
+ * @returns {Array<{level:string,msg:string}>} issues (empty if clean)
+ */
+function electricalIssues(components, edges) {
+  const issues = [];
+  components = components || [];
+  edges = (edges || []).filter((e) => e && e.from && e.to);
+  const SOURCE = new Set(['battery', 'voltage_source', 'source']);
+  const typeById = {};
+  components.forEach((c) => { if (c && c.id) typeById[c.id] = String(c.type || '').toLowerCase(); });
+  const compOf = (t) => String(t).split('.')[0];
+
+  const nets = extractNets(edges);
+  const netIndex = new Map();
+  nets.forEach((n, i) => { for (const t of n.terminals) netIndex.set(t, i); });
+
+  // (1) short: a source with + and - on the same net
+  components.forEach((c) => {
+    if (!c || !SOURCE.has(typeById[c.id])) return;
+    const p = netIndex.get(c.id + '.+'), m = netIndex.get(c.id + '.-');
+    if (p !== undefined && p === m)
+      issues.push({ level: 'error', msg: `short circuit: ${c.id}.+ and ${c.id}.- are on the same net` });
+  });
+
+  // (2) unpowered: a connected component-group (2+) with no source
+  const uf = new UnionFind();
+  components.forEach((c) => { if (c && c.id) uf.find(c.id); });
+  nets.forEach((n) => {
+    const ids = [...n.terminals].map(compOf);
+    for (let i = 1; i < ids.length; i++) uf.union(ids[0], ids[i]);
+  });
+  for (const [, members] of uf.groups()) {
+    if (members.size < 2) continue;               // singletons are floating (orphan check)
+    let hasSource = false;
+    for (const id of members) if (SOURCE.has(typeById[id])) { hasSource = true; break; }
+    if (!hasSource)
+      issues.push({ level: 'warn',
+        msg: `unpowered: subcircuit {${[...members].sort().join(', ')}} has no power source` });
+  }
+
+  return issues;
+}
+
+
 if (typeof window !== 'undefined') {
   window.UnionFind            = UnionFind;
   window.extractNets          = extractNets;
@@ -730,12 +785,13 @@ if (typeof window !== 'undefined') {
   window.detectBuses          = detectBuses;
   window.detectMultiSource    = detectMultiSource;
   window.NetLayout            = NetLayout;
+  window.electricalIssues     = electricalIssues;
 }
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     UnionFind, extractNets, classifyNets, buildComponentGraph,
     topoSort, assignGrid, minimizeCrossings, detectBuses,
-    detectMultiSource, NetLayout,
+    detectMultiSource, NetLayout, electricalIssues,
   };
 }

@@ -6,7 +6,7 @@
 const {
   UnionFind, extractNets, classifyNets, buildComponentGraph,
   topoSort, assignGrid, minimizeCrossings, detectBuses,
-  detectMultiSource, NetLayout,
+  detectMultiSource, NetLayout, electricalIssues,
 } = require('../js/circuit-nets.js');
 
 let passed = 0, failed = 0;
@@ -364,6 +364,49 @@ nl4.compute();
 const s4 = nl4.getSummary();
 assert(s4.sourceCount === 2, 'multi-source: 2 sources');
 assert(s4.subCircuitCount === 2, 'multi-source: 2 sub-circuits');
+
+// ─────────────────────────────────────────────────────────────────────
+section('electricalIssues (O6)');
+
+const lvls = (c, e) => electricalIssues(c, e).map(i => i.level);
+const msgs = (c, e) => electricalIssues(c, e).map(i => i.msg).join(' | ');
+
+// valid battery + LED loop -> no issues
+let ei = electricalIssues(
+  [{ id: 'bat', type: 'battery' }, { id: 'LED1', type: 'led' }],
+  [{ from: 'bat.+', to: 'LED1.1' }, { from: 'LED1.2', to: 'bat.-' }]);
+assert(ei.length === 0, 'valid loop: no electrical issues');
+
+// short: source + and - on the same net -> one error
+ei = electricalIssues([{ id: 'bat', type: 'battery' }], [{ from: 'bat.+', to: 'bat.-' }]);
+assert(ei.length === 1 && ei[0].level === 'error' && /short circuit/.test(ei[0].msg),
+  'short: source +/- on one net raises an error');
+
+// unpowered: two resistors, no source -> one warn
+ei = electricalIssues(
+  [{ id: 'R1', type: 'resistor' }, { id: 'R2', type: 'resistor' }],
+  [{ from: 'R1.2', to: 'R2.1' }]);
+assert(ei.length === 1 && ei[0].level === 'warn' && /unpowered/.test(ei[0].msg),
+  'unpowered: sourceless subcircuit raises a warning');
+
+// a resistor across the battery is powered (no unpowered warn), not a short
+ei = electricalIssues(
+  [{ id: 'bat', type: 'battery' }, { id: 'R1', type: 'resistor' }],
+  [{ from: 'bat.+', to: 'R1.1' }, { from: 'R1.2', to: 'bat.-' }]);
+assert(ei.length === 0, 'battery + resistor loop: powered, not shorted');
+
+// two independent subcircuits: one powered, one not -> exactly one unpowered warn
+ei = electricalIssues(
+  [{ id: 'bat', type: 'battery' }, { id: 'R1', type: 'resistor' },
+   { id: 'R8', type: 'resistor' }, { id: 'R9', type: 'resistor' }],
+  [{ from: 'bat.+', to: 'R1.1' }, { from: 'R1.2', to: 'bat.-' },
+   { from: 'R8.2', to: 'R9.1' }]);
+assert(ei.filter(i => /unpowered/.test(i.msg)).length === 1,
+  'mixed: only the sourceless subcircuit is flagged');
+
+// empty / degenerate input is safe
+assert(electricalIssues([], []).length === 0, 'empty input: no issues');
+assert(electricalIssues(null, null).length === 0, 'null input: no issues');
 
 // ═══════════════════════════════════════════════════════════════════════
 // SUMMARY

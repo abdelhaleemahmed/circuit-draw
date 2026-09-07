@@ -25,3 +25,5 @@ classify them, sort components by signal flow, and reduce crossings.
 .. js:autofunction:: detectBuses
 
 .. js:autofunction:: detectMultiSource
+
+.. js:autofunction:: electricalIssues
