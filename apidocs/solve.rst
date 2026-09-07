@@ -58,6 +58,16 @@ voltage — a divider or an LED-and-resistor schematic then *shows its own answe
       showValues: true,          // → "21mA" on R1, the LED drops 2V
     });
 
+Animating current flow to scale
+-------------------------------
+
+With ``circuit-solve.js`` loaded, ``animateCurrent: true`` no longer flows every wire at
+one uniform rate: each wire's flow speed is scaled by the current it actually carries, so
+a heavily-loaded branch visibly races while a high-value divider leg barely creeps, and a
+wire with no current does not animate at all. :js:func:`wireCurrent` does the per-wire
+mapping — at a fan-out node a wire carries the *branch* (smaller) current, not the node
+total. Without the solver, the animation falls back to the original uniform rate.
+
 Exporting to SPICE
 ------------------
 
@@ -77,5 +87,7 @@ API
 .. js:autofunction:: solveDC
 
 .. js:autofunction:: toSPICE
+
+.. js:autofunction:: wireCurrent
 
 .. js:autofunction:: parseValue

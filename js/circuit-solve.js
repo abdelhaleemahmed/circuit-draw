@@ -228,12 +228,37 @@ function toSPICE(components, edges, opts = {}) {
   return lines.join('\n') + '\n';
 }
 
+// ── wire → current (for physical current animation, O8) ─────────────────────
+/**
+ * The current magnitude carried by a drawn wire, read from a :js:func:`solveDC` result.
+ * A wire's endpoints name terminals (e.g. ``'R1.2'``); in a series path both endpoint
+ * components carry the same current, and at a fan-out node the wire carries the branch
+ * (smaller) current — so this returns the smaller of the endpoint components' magnitudes.
+ *
+ * @param {Array} wire - a wire polyline; its endpoints may be ``'comp.term'`` strings
+ * @param {Object} solution - a solveDC() result (uses ``solution.current``)
+ * @returns {number|null} current magnitude in amps, or ``null`` if it cannot be determined
+ */
+function wireCurrent(wire, solution) {
+  if (!wire || !wire.length || !solution || !solution.current) return null;
+  const ends = [wire[0], wire[wire.length - 1]];
+  const mags = [];
+  for (const e of ends) {
+    if (typeof e === 'string' && e.indexOf('.') > -1) {
+      const id = e.slice(0, e.indexOf('.'));
+      if (solution.current[id] != null) mags.push(Math.abs(solution.current[id]));
+    }
+  }
+  return mags.length ? Math.min(...mags) : null;
+}
+
 // ── exports ──────────────────────────────────────────────────────────────────
 if (typeof window !== 'undefined') {
   window.solveDC = solveDC;
   window.toSPICE = toSPICE;
   window.parseValue = parseValue;
+  window.wireCurrent = wireCurrent;
 }
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { solveDC, toSPICE, parseValue };
+  module.exports = { solveDC, toSPICE, parseValue, wireCurrent };
 }

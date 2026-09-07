@@ -4,7 +4,7 @@
  * Run: node test/test-solve-node.js
  */
 'use strict';
-const { solveDC, toSPICE, parseValue } = require('../js/circuit-solve.js');
+const { solveDC, toSPICE, parseValue, wireCurrent } = require('../js/circuit-solve.js');
 
 let passed = 0, failed = 0;
 function section(name) { console.log('\n\x1b[36m' + name + '\x1b[0m'); }
@@ -113,6 +113,23 @@ section('toSPICE — netlist text');
                        { id: 'R1', type: 'resistor', value: '330' }, { id: 'D1', type: 'led' }],
                       [{ from: 'bat.+', to: 'R1.1' }, { from: 'R1.2', to: 'D1.1' }, { from: 'D1.2', to: 'bat.-' }]);
   assert(/DD1 \d+ \d+ LED/.test(led) && /\.model LED D\(\)/.test(led), 'LED emits a D device + a .model line');
+}
+
+// ─────────────────────────────────────────────────────────────────────
+section('wireCurrent — per-wire current for flow animation (O8)');
+{
+  // parallel: bat.+ fans out to R1 (90 mA) and R2 (45 mA); bat carries 135 mA
+  const c = [{ id: 'bat', type: 'battery', value: '9V' },
+             { id: 'R1', type: 'resistor', value: '100' }, { id: 'R2', type: 'resistor', value: '200' }];
+  const e = [{ from: 'bat.+', to: 'R1.1' }, { from: 'bat.+', to: 'R2.1' },
+             { from: 'R1.2', to: 'bat.-' }, { from: 'R2.2', to: 'bat.-' }];
+  const s = solveDC(c, e);
+  assert(near(wireCurrent(['bat.+', 'R1.1'], s), 0.09), 'fan-out wire carries the branch (min) current, not the total');
+  assert(near(wireCurrent(['bat.+', 'R2.1'], s), 0.045), 'the other branch carries its own current');
+  assert(near(wireCurrent(['R1.2', 'bat.-'], s), 0.09), 'series wire = shared current');
+  assert(wireCurrent([{ x: 1, y: 1 }, { x: 2, y: 2 }], s) === null, 'a pixel-only wire is unknown -> null');
+  assert(wireCurrent(['Zz.1', 'Q9.2'], s) === null, 'unknown components -> null');
+  assert(wireCurrent(['R1.1'], null) === null && wireCurrent(null, s) === null, 'missing args -> null');
 }
 
 // ─────────────────────────────────────────────────────────────────────

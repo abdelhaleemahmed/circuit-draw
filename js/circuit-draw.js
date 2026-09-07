@@ -1203,7 +1203,9 @@ function drawCurrentArrow(layer, x, y, dir, color) {
  * @param {Array<Array<string>>} [config.wires] - terminal-name pairs, e.g. ['bat.+','R1.1']
  * @param {Array<string>} [config.junctions] - manual junction terminals (dots are auto-derived otherwise)
  * @param {boolean} [config.autoJunctions=true] - derive junction dots from wire geometry
- * @param {boolean} [config.animateCurrent=false] - animated current-flow overlay
+ * @param {boolean} [config.animateCurrent=false] - animated current-flow overlay; with
+ *   circuit-solve.js loaded the flow speed on each wire scales with its actual current
+ *   (O8) — faster where more current flows, none where none does
  * @returns {SVGElement|undefined} the rendered <svg>, or undefined if the container is missing
  */
 function drawCircuit(containerId, config) {
@@ -1398,6 +1400,28 @@ function drawCircuit(containerId, config) {
     }
   }
 
+  // ── O7/O8: solve the DC operating point once, if values or flow-speed need it ──
+  let _solution = null, _Imax = 0, _Imed = 0;
+  if ((config.animateCurrent || config.showValues) && typeof solveDC === 'function') {
+    const _ee = [];
+    (config.wires || []).forEach((w) => {
+      if (!Array.isArray(w)) return;
+      for (let i = 0; i < w.length - 1; i++)
+        if (typeof w[i] === 'string' && typeof w[i + 1] === 'string')
+          _ee.push({ from: w[i], to: w[i + 1] });
+    });
+    if (typeof expandNetLabels === 'function') _ee.push(...expandNetLabels(config.netLabels));
+    try { _solution = solveDC(config.components || [], _ee, config.solveOptions || {}); }
+    catch (e) { _solution = null; }
+    if (_solution && _solution.ok) {
+      const mags = Object.keys(_solution.current)
+        .map((k) => Math.abs(_solution.current[k]))
+        .filter((v) => v > 1e-12).sort((a, b) => a - b);
+      _Imax = mags.length ? mags[mags.length - 1] : 0;
+      _Imed = mags.length ? mags[Math.floor(mags.length / 2)] : 0;
+    }
+  }
+
   const resolvedWirePixels = [];   // W1: collect routed polylines for auto-junctions
   routedWires.forEach(pts => {
     if (!pts || pts.length < 2) return;
@@ -1407,7 +1431,7 @@ function drawCircuit(containerId, config) {
     const d = resolved.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0]},${p[1]}`).join(' ');
     wireLayer.appendChild(pathEl(d, 'var(--text)', 2, 'none', { opacity: 0.8 }));
 
-    // Animated current flow overlay
+    // Animated current-flow overlay
     if (animateCurrent) {
       const anim = pathEl(d, 'var(--accent)', 2, 'none', {
         opacity: 0.6,
@@ -1415,7 +1439,20 @@ function drawCircuit(containerId, config) {
         'stroke-linecap': 'round',
       });
       anim.setAttribute('class', 'circuit-current-flow');
-      wireLayer.appendChild(anim);
+      // O8: scale flow speed by the wire's actual current — faster where more current
+      // flows, no overlay where none does. Falls back to the uniform rate if unsolved.
+      if (_solution && _solution.ok && _Imax > 0 && typeof wireCurrent === 'function') {
+        const I = wireCurrent(pts, _solution);
+        const ref = (I == null) ? _Imed : I;
+        if (ref > 1e-9) {
+          const dur = Math.min(2.5, Math.max(0.3, 0.35 * _Imax / ref));
+          anim.style.animationDuration = dur.toFixed(2) + 's';
+          wireLayer.appendChild(anim);
+        }
+        // ref ≈ 0 → no current in this wire → leave it un-animated
+      } else {
+        wireLayer.appendChild(anim);
+      }
     }
   });
 
@@ -1454,19 +1491,9 @@ function drawCircuit(containerId, config) {
   });
 
   // ── Phase 3d: Solved values (O7) ─ print the schematic's own V/I ─────
-  // Opt-in via config.showValues; needs circuit-solve.js loaded (solveDC).
-  if (config.showValues && typeof solveDC === 'function') {
-    const eedges = [];
-    (config.wires || []).forEach((w) => {
-      if (!Array.isArray(w)) return;
-      for (let i = 0; i < w.length - 1; i++)
-        if (typeof w[i] === 'string' && typeof w[i + 1] === 'string')
-          eedges.push({ from: w[i], to: w[i + 1] });
-    });
-    if (typeof expandNetLabels === 'function') eedges.push(...expandNetLabels(config.netLabels));
-    let sol = null;
-    try { sol = solveDC(config.components || [], eedges, config.solveOptions || {}); }
-    catch (e) { sol = null; }
+  // Opt-in via config.showValues; reuses the operating-point solved above (O7/O8).
+  if (config.showValues) {
+    const sol = _solution;
     if (sol && sol.ok) {
       const fmtI = (i) => {
         const a = Math.abs(i);
