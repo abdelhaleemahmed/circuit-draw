@@ -5,7 +5,7 @@
 
 const {
   MinHeap, RoutingGrid, aStarRoute, simplifyPath,
-  cellPathToPixels, routeAllNets, CircuitRouter, autoJunctions,
+  cellPathToPixels, routeAllNets, CircuitRouter, autoJunctions, rectilinearMST,
 } = require('../js/circuit-router.js');
 
 let passed = 0, failed = 0;
@@ -339,6 +339,31 @@ assert(w5n && !gw5.isBlocked(w5n.col, w5n.row) &&
   'W5: no-hint snap stays minimal (adjacent free cell, backward compatible)');
 const w5free = gw5.nearestFree(3, 3, 10, { col: 20, row: 20 });
 assert(w5free.col === 3 && w5free.row === 3, 'W5: an already-free terminal is not moved');
+
+// ─────────────────────────────────────────────────────────────────────
+section('rectilinearMST + addTree (W2)');
+
+const mLen = (pts, e) =>
+  e.reduce((s, [i, j]) => s + Math.abs(pts[i].x - pts[j].x) + Math.abs(pts[i].y - pts[j].y), 0);
+
+assert(rectilinearMST([]).length === 0 && rectilinearMST([{ x: 0, y: 0 }]).length === 0,
+  'MST: fewer than two points yields no edges');
+
+const collinear = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 20, y: 0 }];
+const cE = rectilinearMST(collinear);
+assert(cE.length === 2, 'MST: N points -> N-1 tree edges');
+assert(mLen(collinear, cE) === 20, 'MST: collinear -> chain (20), not star (30)');
+
+// four points on a plus: all arms connect to the centre; tree length = sum of arms
+const plus = [{ x: 50, y: 50 }, { x: 0, y: 50 }, { x: 100, y: 50 }, { x: 50, y: 0 }];
+assert(mLen(plus, rectilinearMST(plus)) === 150, 'MST: plus layout minimal tree length');
+
+// addTree wires a 3-terminal net as a 2-segment tree that routes
+const rtree = new CircuitRouter(220, 220, { cellSize: 10 });
+const nseg = rtree.addTree('N1', [{ x: 20, y: 20 }, { x: 180, y: 20 }, { x: 100, y: 180 }]);
+assert(nseg === 2, 'addTree: 3 terminals -> 2 tree segments');
+const rres = rtree.route();
+assert(rres.length === 2 && rres.every(r => r.success), 'addTree: every tree segment routes');
 
 // ═══════════════════════════════════════════════════════════════════════
 // SUMMARY

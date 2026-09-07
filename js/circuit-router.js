@@ -573,6 +573,22 @@ class CircuitRouter {
     });
   }
 
+  /**
+   * Add a multi-terminal net as a rectilinear minimum spanning tree (W2): connect the
+   * terminals with a minimal-length tree instead of a star or hand-written pairs. Call
+   * route() afterwards; junction dots at the branches are derived by autoJunctions.
+   *
+   * @param {string} id - base net id (segments get ':t0', ':t1', ... suffixes)
+   * @param {Array<{x:number,y:number}>} pointsPx - the net's terminal pixel positions
+   * @returns {number} number of tree segments added (terminals - 1)
+   */
+  addTree(id, pointsPx) {
+    const pts = pointsPx || [];
+    const edges = rectilinearMST(pts);
+    edges.forEach(([i, j], k) => this.addNet(id + ':t' + k, pts[i], pts[j]));
+    return edges.length;
+  }
+
   // ── Routing ────────────────────────────────────────────────────────
 
   /**
@@ -752,6 +768,45 @@ function renderRouterDebug(svg, debugData) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════
+// MULTI-TERMINAL TREES  (W2)
+// ═══════════════════════════════════════════════════════════════════════
+
+/**
+ * Rectilinear minimum spanning tree over a set of points (Prim's algorithm on
+ * Manhattan distance). Connects N terminals with a minimal-length TREE instead of a
+ * star (every terminal back to one pin) or hand-written pairs - shorter total wire and
+ * clean T-branches (whose dots autoJunctions then derives).
+ *
+ * @param {Array<{x:number,y:number}>} points - terminal positions
+ * @returns {Array<[number,number]>} tree edges as index pairs (points.length - 1 of them)
+ */
+function rectilinearMST(points) {
+  const n = (points || []).length;
+  if (n < 2) return [];
+  const man = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+  const inTree = new Array(n).fill(false);
+  const dist = new Array(n).fill(Infinity);
+  const parent = new Array(n).fill(-1);
+  dist[0] = 0;
+  const edges = [];
+  for (let k = 0; k < n; k++) {
+    let u = -1, best = Infinity;
+    for (let i = 0; i < n; i++) if (!inTree[i] && dist[i] < best) { best = dist[i]; u = i; }
+    if (u === -1) break;
+    inTree[u] = true;
+    if (parent[u] !== -1) edges.push([parent[u], u]);
+    for (let v = 0; v < n; v++) {
+      if (!inTree[v]) {
+        const d = man(points[u], points[v]);
+        if (d < dist[v]) { dist[v] = d; parent[v] = u; }
+      }
+    }
+  }
+  return edges;
+}
+
+
+// ═══════════════════════════════════════════════════════════════════════
 // AUTO-JUNCTIONS  (W1)
 // ═══════════════════════════════════════════════════════════════════════
 
@@ -845,12 +900,13 @@ if (typeof window !== 'undefined') {
   window.routeAllNets     = routeAllNets;
   window.CircuitRouter    = CircuitRouter;
   window.autoJunctions    = autoJunctions;
+  window.rectilinearMST   = rectilinearMST;
   window.renderRouterDebug = renderRouterDebug;
 }
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     MinHeap, RoutingGrid, aStarRoute, simplifyPath,
-    cellPathToPixels, routeAllNets, CircuitRouter, autoJunctions,
+    cellPathToPixels, routeAllNets, CircuitRouter, autoJunctions, rectilinearMST,
   };
 }

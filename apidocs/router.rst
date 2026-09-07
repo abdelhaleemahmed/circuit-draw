@@ -22,3 +22,5 @@ derives junction dots from the resulting geometry.
 
 .. js:autoclass:: MinHeap
    :members:
+
+.. js:autofunction:: rectilinearMST
