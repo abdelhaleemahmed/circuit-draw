@@ -1485,9 +1485,8 @@ function drawCircuit(containerId, config) {
     const _ee = [];
     (config.wires || []).forEach((w) => {
       if (!Array.isArray(w)) return;
-      for (let i = 0; i < w.length - 1; i++)
-        if (typeof w[i] === 'string' && typeof w[i + 1] === 'string')
-          _ee.push({ from: w[i], to: w[i + 1] });
+      const ts = w.filter((p) => typeof p === 'string');   // drop pixel waypoints
+      for (let i = 0; i < ts.length - 1; i++) _ee.push({ from: ts[i], to: ts[i + 1] });
     });
     if (typeof expandNetLabels === 'function') _ee.push(...expandNetLabels(config.netLabels));
     try { _solution = solveDC(config.components || [], _ee, config.solveOptions || {}); }
@@ -1921,10 +1920,8 @@ function validateCircuit(config) {
     const eedges = [];
     (config.wires || []).forEach((w) => {
       if (!Array.isArray(w)) return;
-      for (let i = 0; i < w.length - 1; i++) {
-        const a = w[i], b = w[i + 1];
-        if (typeof a === 'string' && typeof b === 'string') eedges.push({ from: a, to: b });
-      }
+      const ts = w.filter((p) => typeof p === 'string');   // drop pixel waypoints
+      for (let i = 0; i < ts.length - 1; i++) eedges.push({ from: ts[i], to: ts[i + 1] });
     });
     if (typeof expandNetLabels === 'function') eedges.push(...expandNetLabels(config.netLabels));
     try { issues.push(...electricalIssues(config.components || [], eedges)); }

@@ -105,6 +105,15 @@ class CircuitEditor {
     this._canvasH = 500;
     this._grid = 10;
 
+    // Render / simulation options (Stage 2 — same controls as the playground)
+    this._renderOpts = {
+      showComponentLabels: true,
+      showNetLabels: true,
+      showValues: false,
+      animateCurrent: false,
+      valueColor: '#f0a44a',
+    };
+
     // Undo stack
     this._undoStack = [];
     this._redoStack = [];
@@ -230,6 +239,12 @@ class CircuitEditor {
       <button class="ce-btn" data-action="auto-arrange" title="Auto-arrange">Auto-arrange</button>
       <button class="ce-btn ce-btn-toggle active" data-action="snap-grid" title="Snap to grid (hold Alt to free-position)">Snap</button>
       <button class="ce-btn" data-action="zoom-fit" title="Fit to view (reset zoom)">Fit</button>
+      <span class="ce-toolbar-sep"></span>
+      <button class="ce-btn ce-btn-primary" data-action="run-sim" title="Solve the DC operating point">▶ Run</button>
+      <button class="ce-btn ce-btn-toggle" data-action="toggle-values" title="Show solved V / I on the schematic">Values</button>
+      <button class="ce-btn ce-btn-toggle active" data-action="toggle-labels" title="Show component labels">Labels</button>
+      <button class="ce-btn ce-btn-toggle" data-action="toggle-anim" title="Animate current flow">Flow</button>
+      <input class="ce-btn" type="color" data-action="value-color" value="#f0a44a" title="Solved-value label color" style="width:34px;padding:2px">
       <span class="ce-toolbar-sep"></span>
       <button class="ce-btn" data-action="save-file" title="Save circuit to JSON file">Save</button>
       <button class="ce-btn" data-action="load-file" title="Load circuit from JSON file">Load</button>
@@ -448,7 +463,36 @@ class CircuitEditor {
       else if (action === 'help') this._toggleHelp();
       else if (action === 'save-file') this.saveToFile();
       else if (action === 'load-file') this._fileInput.click();
+      else if (action === 'run-sim') this._runSim();
+      else if (action === 'toggle-values') { this.setRenderOption('showValues', !this._renderOpts.showValues); btn.classList.toggle('active', this._renderOpts.showValues); }
+      else if (action === 'toggle-labels') { this.setRenderOption('showComponentLabels', !this._renderOpts.showComponentLabels); btn.classList.toggle('active', this._renderOpts.showComponentLabels); }
+      else if (action === 'toggle-anim') { this.setRenderOption('animateCurrent', !this._renderOpts.animateCurrent); btn.classList.toggle('active', this._renderOpts.animateCurrent); }
     });
+
+    // Value-label color picker fires 'input', not 'click'.
+    this._toolbarEl.addEventListener('input', e => {
+      const c = e.target.closest('[data-action="value-color"]');
+      if (c) this.setRenderOption('valueColor', c.value);
+    });
+  }
+
+  // Run the DC solve and report a one-line result in the toolbar status.
+  _runSim() {
+    const sol = this.runSimulation();
+    const vbtn = this._toolbarEl.querySelector('[data-action="toggle-values"]');
+    if (vbtn) vbtn.classList.add('active');   // runSimulation turns showValues on
+    const st = document.getElementById(`${this.containerId}-status`);
+    if (!st) return;
+    if (!sol || !sol.ok) {
+      st.textContent = 'Sim: ' + ((sol && sol.issues && sol.issues[0] && sol.issues[0].msg) || 'could not solve');
+      return;
+    }
+    let supply = null;
+    for (const c of this.components)
+      if (/battery|source/.test(c.type) && sol.current[c.id] != null) { supply = Math.abs(sol.current[c.id]); break; }
+    const warns = (sol.issues || []).filter(i => i.level === 'warn').length;
+    st.textContent = 'Solved ✓' + (supply != null ? ` · supply ${(supply * 1000).toFixed(1)} mA` : '')
+      + (warns ? ` · ${warns} warning` : '');
   }
 
   // ═══════════════════════════════════════════════════════════════════
@@ -1564,6 +1608,12 @@ class CircuitEditor {
       components: this.components.map(c => ({ ...c })),
       wires: [],
       junctions: [],
+      // Stage 2: label visibility + solved-value overlay, driven by the toolbar controls.
+      showComponentLabels: this._renderOpts.showComponentLabels,
+      showNetLabels: this._renderOpts.showNetLabels,
+      showValues: this._renderOpts.showValues,
+      animateCurrent: this._renderOpts.animateCurrent,
+      valueColor: this._renderOpts.valueColor,
     };
 
     // Route wires via A*
@@ -1662,6 +1712,21 @@ class CircuitEditor {
     // Update live code view and auto-save
     this._updateCodeView();
     this._autoSave();
+  }
+
+  /** Set a label or simulation render option (see this._renderOpts) and redraw. */
+  setRenderOption(key, value) {
+    if (key in this._renderOpts) { this._renderOpts[key] = value; this.render(); }
+  }
+
+  /** Solve the circuit's DC operating point, show the solved values, and return the result. */
+  runSimulation() {
+    if (typeof solveDC !== 'function') return { ok: false, issues: [{ level: 'warn', msg: 'circuit-solve.js not loaded' }] };
+    const edges = this.connections.map(c => ({ from: c.from, to: c.to }));
+    const sol = solveDC(this.components.map(c => ({ ...c })), edges, {});
+    this._renderOpts.showValues = true;
+    this.render();
+    return sol;
   }
 
   _renderThrottled() {
