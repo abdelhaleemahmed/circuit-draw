@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>circuit-draw — playground</title>
+  <style>
+    :root { --bg:#0f1420; --panel:#171e2e; --text:#e6ebf5; --muted:#93a1bd;
+            --accent:#f0a44a; --ok:#6bd08a; --warn:#f0c674; --err:#e06b6b; --line:#2a3550; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text);
+           font:14px/1.5 system-ui,Segoe UI,Roboto,sans-serif; padding:24px; }
+    h1 { font-size:20px; margin:0 0 4px; }
+    .sub { color:var(--muted); margin:0 0 18px; }
+    .grid { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:20px; align-items:start; }
+    @media (max-width:940px){ .grid{ grid-template-columns:1fr; } }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; min-width:0; }
+    .card h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 12px; }
+    #stage { background:#0b1018; border-radius:8px; padding:8px; min-height:220px; }
+    .row { display:flex; align-items:center; gap:8px; margin:7px 0; }
+    label.ctl { display:flex; align-items:center; gap:8px; cursor:pointer; user-select:none; }
+    input[type=color]{ width:34px; height:24px; border:1px solid var(--line); border-radius:5px; background:none; padding:0; cursor:pointer; }
+    button { font:inherit; border:1px solid var(--line); background:#20293d; color:var(--text);
+             border-radius:7px; padding:8px 14px; cursor:pointer; }
+    button:hover { border-color:var(--accent); }
+    button.primary { background:var(--accent); color:#221600; border-color:var(--accent); font-weight:700; }
+    textarea { width:100%; min-height:190px; background:#0b1018; color:#cdd7ee; border:1px solid var(--line);
+               border-radius:6px; padding:10px; font:12.5px/1.5 ui-monospace,Consolas,monospace; resize:vertical; }
+    table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; margin-top:6px; }
+    th,td { text-align:left; padding:3px 8px; border-bottom:1px solid var(--line); }
+    th { color:var(--muted); font-weight:600; }
+    td.n { text-align:right; color:var(--accent); }
+    pre { background:#0b1018; border:1px solid var(--line); border-radius:6px; padding:10px; overflow:auto;
+          color:#cdd7ee; font-size:12px; margin:6px 0 0; white-space:pre-wrap; word-break:break-word; }
+    .msg { padding:6px 10px; border-radius:6px; margin:6px 0; font-size:13px; }
+    .msg.ok{ background:rgba(107,208,138,.12); color:var(--ok); }
+    .msg.warn{ background:rgba(240,198,116,.12); color:var(--warn); }
+    .msg.err{ background:rgba(224,107,107,.12); color:var(--err); }
+    hr { border:0; border-top:1px solid var(--line); margin:14px 0; }
+  </style>
+</head>
+<body>
+  <h1>circuit-draw — playground</h1>
+  <p class="sub">Edit the circuit, toggle and recolor labels live, then <b>Run</b> to simulate the DC operating point.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Schematic</h2>
+      <div id="stage"></div>
+      <hr>
+      <h2>Circuit (editable JSON)</h2>
+      <textarea id="cfg" spellcheck="false"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button id="apply" class="primary">Apply changes</button>
+        <button id="reset">Reset</button>
+        <span id="cfgmsg" class="msg" style="display:none"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Labels</h2>
+      <label class="ctl"><input type="checkbox" id="cbComp" checked> Component labels (R1, 330Ω)</label>
+      <label class="ctl"><input type="checkbox" id="cbNet" checked> Net labels (VCC, GND)</label>
+      <label class="ctl"><input type="checkbox" id="cbVal" checked> Solved values (V / I)</label>
+      <label class="ctl"><input type="checkbox" id="cbAnim" checked> Animate current flow</label>
+      <div class="row" style="margin-top:10px">
+        <input type="color" id="colVal" value="#f0a44a"><span>Value-label color</span>
+      </div>
+      <div class="row">
+        <input type="color" id="colNet" value="#e6ebf5"><span>Net-label color</span>
+      </div>
+
+      <hr>
+      <h2>Simulate</h2>
+      <button id="run" class="primary">▶ Run simulation</button>
+      <div id="simmsg"></div>
+      <table id="results"><thead><tr><th>Node / part</th><th>Value</th></tr></thead><tbody></tbody></table>
+      <h2 style="margin-top:14px">SPICE netlist</h2>
+      <pre id="spice">—</pre>
+    </div>
+  </div>
+
+  <script src="../js/circuit-draw.js"></script>
+  <script src="../js/circuit-auto.js"></script>
+  <script src="../js/circuit-router.js"></script>
+  <script src="../js/circuit-nets.js"></script>
+  <script src="../js/circuit-solve.js"></script>
+  <script>
+    const DEFAULT = {
+      width: 520, height: 360, grid: 10,
+      components: [
+        { id: 'bat', type: 'battery',  x: 70,  y: 190, orient: 'vertical', value: '9V' },
+        { id: 'R1',  type: 'resistor', x: 230, y: 80,  toX: 230, toY: 160, label: 'R1', value: '330Ω' },
+        { id: 'D1',  type: 'led',      x: 230, y: 160, toX: 230, toY: 280, label: 'D1' },
+        { id: 'R2',  type: 'resistor', x: 400, y: 80,  toX: 400, toY: 160, label: 'R2', value: '1kΩ' },
+        { id: 'D2',  type: 'led',      x: 400, y: 160, toX: 400, toY: 280, label: 'D2' }
+      ],
+      wires: [
+        ['bat.+', 'R1.1'], ['R1.1', 'R2.1'],
+        ['bat.-', 'D1.2'], ['D1.2', 'D2.2'],
+        ['R1.2', 'D1.1'], ['R2.2', 'D2.1']
+      ],
+      netLabels: [
+        { at: 'R2.1', net: 'VCC', dir: 'up' },
+        { at: 'D2.2', net: 'GND', dir: 'down' }
+      ]
+    };
+
+    const $ = (id) => document.getElementById(id);
+    let circuit = JSON.parse(JSON.stringify(DEFAULT));
+
+    function edgesOf(cfg) {
+      const e = [];
+      (cfg.wires || []).forEach(w => {
+        if (!Array.isArray(w)) return;
+        for (let i = 0; i < w.length - 1; i++)
+          if (typeof w[i] === 'string' && typeof w[i + 1] === 'string') e.push({ from: w[i], to: w[i + 1] });
+      });
+      if (typeof expandNetLabels === 'function') e.push(...expandNetLabels(cfg.netLabels));
+      return e;
+    }
+
+    // Merge the live label controls onto the edited circuit, then render.
+    function draw() {
+      const cfg = Object.assign({}, circuit, {
+        showComponentLabels: $('cbComp').checked,
+        showNetLabels: $('cbNet').checked,
+        showValues: $('cbVal').checked,
+        animateCurrent: $('cbAnim').checked,
+        valueColor: $('colVal').value,
+        netLabelColor: $('colNet').value
+      });
+      try { drawCircuit('stage', cfg); }
+      catch (e) { $('stage').innerHTML = '<div class="msg err">render error: ' + e.message + '</div>'; }
+    }
+
+    function run() {
+      const edges = edgesOf(circuit);
+      let sol;
+      try { sol = solveDC(circuit.components, edges, {}); }
+      catch (e) { $('simmsg').innerHTML = '<div class="msg err">solver error: ' + e.message + '</div>'; return; }
+      const tb = $('results').querySelector('tbody');
+      const fmtI = i => { const a = Math.abs(i); return a >= 1e-3 ? (i * 1e3).toFixed(2) + ' mA' : (i * 1e6).toFixed(0) + ' µA'; };
+      const fmtV = v => v.toFixed(3) + ' V';
+      if (!sol.ok) {
+        $('simmsg').innerHTML = '<div class="msg warn">could not solve: ' + ((sol.issues[0] || {}).msg || 'check the circuit') + '</div>';
+        tb.innerHTML = '';
+      } else {
+        const warns = (sol.issues || []).filter(i => i.level === 'warn');
+        $('simmsg').innerHTML = '<div class="msg ok">solved ✓' + (warns.length ? ' (' + warns.length + ' warning)' : '') + '</div>';
+        const rows = [];
+        Object.keys(sol.terminalV).sort().forEach(t => { if (/\.(\+|1)$/.test(t)) rows.push(['V(' + t + ')', fmtV(sol.terminalV[t])]); });
+        Object.keys(sol.current).forEach(id => rows.push(['I(' + id + ')', fmtI(sol.current[id])]));
+        tb.innerHTML = rows.map(r => '<tr><td>' + r[0] + '</td><td class="n">' + r[1] + '</td></tr>').join('');
+      }
+      $('spice').textContent = toSPICE(circuit.components, edges);
+    }
+
+    function applyConfig() {
+      try {
+        circuit = JSON.parse($('cfg').value);
+        $('cfgmsg').style.display = 'none';
+        draw(); run();
+      } catch (e) {
+        const m = $('cfgmsg'); m.style.display = ''; m.className = 'msg err'; m.textContent = 'invalid JSON: ' + e.message;
+      }
+    }
+
+    function loadEditor() { $('cfg').value = JSON.stringify(circuit, null, 2); }
+
+    ['cbComp', 'cbNet', 'cbVal', 'cbAnim', 'colVal', 'colNet'].forEach(id => $(id).addEventListener('input', draw));
+    $('apply').addEventListener('click', applyConfig);
+    $('run').addEventListener('click', run);
+    $('reset').addEventListener('click', () => { circuit = JSON.parse(JSON.stringify(DEFAULT)); loadEditor(); draw(); run(); });
+
+    loadEditor(); draw(); run();
+  </script>
+</body>
+</html>
