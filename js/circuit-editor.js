@@ -114,6 +114,7 @@ class CircuitEditor {
       valueColor: '#f0a44a',
     };
     this._valueOffsets = {};   // drag offsets for solved-value labels, keyed by label id
+    this._valueStyles = {};    // per-label style (size/font/color) for solved-value labels
 
     // Undo stack
     this._undoStack = [];
@@ -1463,6 +1464,9 @@ class CircuitEditor {
   _reverseCommand(cmd) {
     if (cmd.type === 'label-move') {
       this._setLabelOffset(cmd.labelId, -cmd.ddx, -cmd.ddy);
+    } else if (cmd.type === 'label-style') {
+      const t = this._labelTarget(cmd.labelId);
+      if (t) t.set(cmd.oldStyle ? { ...cmd.oldStyle } : null);
     } else if (cmd.type === 'add') {
       this.components = this.components.filter(c => c.id !== cmd.comp.id);
     } else if (cmd.type === 'delete') {
@@ -1618,6 +1622,7 @@ class CircuitEditor {
       animateCurrent: this._renderOpts.animateCurrent,
       valueColor: this._renderOpts.valueColor,
       valueOffsets: this._valueOffsets,
+      valueStyles: this._valueStyles,
     };
 
     // Route wires via A*
@@ -1783,9 +1788,9 @@ class CircuitEditor {
   }
 
   /**
-   * Make every label (component name/value, net label, solved V/I) draggable. Each label
-   * text carries a data-label-id from drawCircuit; dragging one stores a pixel offset so
-   * it stays where you drop it and follows the part when the part moves.
+   * Make every label (component name/value, net label, solved V/I) interactive: DRAG to
+   * reposition (stores a pixel offset that follows the part), or CLICK to open a small
+   * popover for its size / font / color. Each label carries a data-label-id from drawCircuit.
    */
   _addLabelHandles(svg) {
     // Raise the label groups above the terminal/wire overlays so they can be grabbed.
@@ -1801,8 +1806,10 @@ class CircuitEditor {
         e.preventDefault();
         const labelId = txt.getAttribute('data-label-id');
         const start = this._svgPoint(e);
+        let moved = false;
         const onMove = (ev) => {
           const p = this._svgPoint(ev);
+          if (Math.abs(p.x - start.x) > 2 || Math.abs(p.y - start.y) > 2) moved = true;
           txt.setAttribute('transform', `translate(${p.x - start.x},${p.y - start.y})`);
         };
         const onUp = (ev) => {
@@ -1810,12 +1817,93 @@ class CircuitEditor {
           document.removeEventListener('mouseup', onUp);
           const p = this._svgPoint(ev);
           const ddx = Math.round(p.x - start.x), ddy = Math.round(p.y - start.y);
-          if (ddx || ddy) { this._pushUndo({ type: 'label-move', labelId, ddx, ddy }); this._setLabelOffset(labelId, ddx, ddy); this.render(); }
+          if (moved && (ddx || ddy)) {
+            this._pushUndo({ type: 'label-move', labelId, ddx, ddy });
+            this._setLabelOffset(labelId, ddx, ddy);
+            this.render();
+          } else {
+            txt.removeAttribute('transform');           // it was a click, not a drag
+            this._openLabelStyle(labelId, txt);
+          }
         };
         document.addEventListener('mousemove', onMove);
         document.addEventListener('mouseup', onUp);
       });
     });
+  }
+
+  /** Resolve where a label's style/offset lives, by its data-label-id. */
+  _labelTarget(labelId) {
+    if (labelId.startsWith('c:')) {
+      const parts = labelId.split(':'); const kind = parts.pop(); const id = parts.slice(1).join(':');
+      const comp = this.components.find((c) => c.id === id);
+      if (!comp) return null;
+      const key = kind === 'value' ? 'valueStyle' : 'labelStyle';
+      return { get: () => comp[key], set: (v) => { if (v) comp[key] = v; else delete comp[key]; } };
+    }
+    if (labelId.startsWith('v:')) {
+      return { get: () => this._valueStyles[labelId], set: (v) => { if (v) this._valueStyles[labelId] = v; else delete this._valueStyles[labelId]; } };
+    }
+    if (labelId.startsWith('n:')) {
+      const nl = (this.netLabels || []).find((x) => x.at === labelId.slice(2));
+      if (!nl) return null;
+      return { get: () => nl.labelStyle, set: (v) => { if (v) nl.labelStyle = v; else delete nl.labelStyle; } };
+    }
+    return null;
+  }
+
+  /** Apply a style patch ({size, font, color}) to a label, undoably, and redraw. */
+  _setLabelStyle(labelId, patch) {
+    const t = this._labelTarget(labelId); if (!t) return;
+    const old = t.get(); const oldCopy = old ? { ...old } : null;
+    const next = Object.assign({}, old, patch);
+    Object.keys(next).forEach((k) => { if (next[k] == null || next[k] === '') delete next[k]; });
+    this._pushUndo({ type: 'label-style', labelId, oldStyle: oldCopy });
+    t.set(Object.keys(next).length ? next : null);
+    this.render();
+  }
+
+  /** A small popover to set a single label's size / font / color; click elsewhere closes it. */
+  _openLabelStyle(labelId, txtEl) {
+    this._closeLabelStyle();
+    const FONTS = [
+      ['Default', ''], ['Sans', 'system-ui, sans-serif'], ['Serif', 'Georgia, serif'],
+      ['Mono', 'ui-monospace, Consolas, monospace'], ['Condensed', '"Arial Narrow", sans-serif'],
+    ];
+    const curSize = Math.round(parseFloat(txtEl.getAttribute('font-size')) || 12);
+    const curFill = txtEl.getAttribute('fill') || '';
+    const curFont = txtEl.getAttribute('font-family') || '';
+    const colorHex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(curFill) ? curFill : '#333333';
+    const pop = document.createElement('div');
+    pop.className = 'ce-label-style-pop';
+    pop.innerHTML =
+      `<div class="lsp-row"><span>Size</span><input type="number" min="6" max="60" step="1" data-f="size" value="${curSize}"></div>` +
+      `<div class="lsp-row"><span>Font</span><select data-f="font">` +
+        FONTS.map(([n, v]) => `<option value="${v}"${v === curFont ? ' selected' : ''}>${n}</option>`).join('') +
+      `</select></div>` +
+      `<div class="lsp-row"><span>Color</span><input type="color" data-f="color" value="${colorHex}"></div>` +
+      `<div class="lsp-row lsp-actions"><button data-act="reset">Reset</button><button data-act="close">Done</button></div>`;
+    const r = txtEl.getBoundingClientRect();
+    const host = this.container.getBoundingClientRect();
+    pop.style.cssText = `position:absolute;z-index:50;left:${r.left - host.left + 10}px;top:${r.top - host.top + 20}px;`;
+    this.container.appendChild(pop);
+    this._labelPop = pop;
+
+    pop.addEventListener('mousedown', (e) => e.stopPropagation());
+    pop.querySelectorAll('[data-f]').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        const f = inp.dataset.f;
+        this._setLabelStyle(labelId, { [f]: f === 'size' ? Number(inp.value) : inp.value });
+      });
+    });
+    pop.querySelector('[data-act="reset"]').addEventListener('click', () => { this._setLabelStyle(labelId, { size: null, font: null, color: null }); this._closeLabelStyle(); });
+    pop.querySelector('[data-act="close"]').addEventListener('click', () => this._closeLabelStyle());
+    setTimeout(() => document.addEventListener('mousedown', this._closeLabelStyleBound = () => this._closeLabelStyle(), { once: true }), 0);
+  }
+
+  _closeLabelStyle() {
+    if (this._labelPop) { this._labelPop.remove(); this._labelPop = null; }
+    if (this._closeLabelStyleBound) { document.removeEventListener('mousedown', this._closeLabelStyleBound); this._closeLabelStyleBound = null; }
   }
 
   /** Add a drag delta to a label's stored offset, dispatched by its data-label-id. */

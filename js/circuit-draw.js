@@ -267,10 +267,27 @@ function addLabels(layer, x1, y1, x2, y2, comp, collisions) {
  * @param {Object} opts - textEl options
  * @returns {SVGTextElement}
  */
+/**
+ * Merge a per-label style override ({size, font, color, weight}) onto base textEl opts.
+ * Only keys actually set on the override win, so unset fields keep the label's defaults.
+ * @param {Object} opts - base textEl options
+ * @param {Object} [style] - per-label overrides
+ * @returns {Object}
+ */
+function mergeLabelStyle(opts, style) {
+  if (!style) return opts;
+  const m = Object.assign({}, opts);
+  ['size', 'font', 'color', 'weight'].forEach((k) => {
+    if (style[k] != null && style[k] !== '') m[k] = style[k];
+  });
+  return m;
+}
+
 function compLabel(x, y, comp, kind, opts) {
   const content = kind === 'value' ? comp.value : comp.label;
   const off = (kind === 'value' ? comp.valueOffset : comp.labelOffset) || {};
-  const el = textEl(x + (off.dx || 0), y + (off.dy || 0), content, opts);
+  const style = kind === 'value' ? comp.valueStyle : comp.labelStyle;
+  const el = textEl(x + (off.dx || 0), y + (off.dy || 0), content, mergeLabelStyle(opts, style));
   if (comp && comp.id) el.setAttribute('data-label-id', `c:${comp.id}:${kind}`);
   return el;
 }
@@ -1278,6 +1295,10 @@ function circuitSummary(config) {
  *   for a node voltage), each ``{dx, dy}``. A component's own name/value labels take their
  *   offset from ``component.labelOffset`` / ``component.valueOffset``, and a net label from
  *   ``netLabel.labelOffset``. Every label carries a ``data-label-id`` so an editor can drag it.
+ * @param {Object} [config.valueStyles] - per-label style overrides for solved values, same
+ *   keys as ``valueOffsets``, each ``{size, font, color, weight}`` (only set keys win).
+ *   Component labels style from ``component.labelStyle`` / ``component.valueStyle`` and net
+ *   labels from ``netLabel.labelStyle`` — so size, font and color can be set per label.
  * @param {string} [config.ariaLabel] - override the generated accessible name (SVG title)
  * @param {string} [config.description] - override the generated long description (SVG desc)
  * @returns {SVGElement|undefined} the rendered <svg>, or undefined if the container is missing
@@ -1604,7 +1625,8 @@ function drawCircuit(containerId, config) {
     const ty = dir === 'down' ? ey + 15 : ey - 7;
     const anchor = dir === 'left' ? 'end' : dir === 'right' ? 'start' : 'middle';
     const nOff = nl.labelOffset || {};
-    const nEl = textEl(tx + (nOff.dx || 0), ty + (nOff.dy || 0), nl.net, { size: 11, weight: 'bold', anchor, color: netLabelColor });
+    const nEl = textEl(tx + (nOff.dx || 0), ty + (nOff.dy || 0), nl.net,
+      mergeLabelStyle({ size: 11, weight: 'bold', anchor, color: netLabelColor }, nl.labelStyle));
     nEl.setAttribute('data-label-id', `n:${nl.at}`);
     netLabelLayer.appendChild(nEl);
   });
@@ -1629,6 +1651,7 @@ function drawCircuit(containerId, config) {
       };
       const valueColor = config.valueColor || 'var(--accent, #d97706)';
       const vOff = (id) => (config.valueOffsets && config.valueOffsets[id]) || {};
+      const vStyle = (id) => (config.valueStyles && config.valueStyles[id]) || null;
       (config.components || []).forEach((c) => {
         if (!c || sol.current[c.id] == null) return;
         const [pa, pb] = pins(c);
@@ -1637,9 +1660,8 @@ function drawCircuit(containerId, config) {
         if (!A || !B) return;
         const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
         const o = vOff('v:' + c.id);
-        const el = textEl(mx + (o.dx || 0), my - 14 + (o.dy || 0), fmtI(Math.abs(sol.current[c.id])), {
-          size: 10, weight: 'bold', anchor: 'middle', color: valueColor,
-        });
+        const el = textEl(mx + (o.dx || 0), my - 14 + (o.dy || 0), fmtI(Math.abs(sol.current[c.id])),
+          mergeLabelStyle({ size: 10, weight: 'bold', anchor: 'middle', color: valueColor }, vStyle('v:' + c.id)));
         el.setAttribute('data-label-id', 'v:' + c.id);
         valueLayer.appendChild(el);
       });
@@ -1653,9 +1675,8 @@ function drawCircuit(containerId, config) {
         const off = { up: [0, -32], down: [0, 34], left: [-40, 4], right: [40, 4] }[dir] || [0, -32];
         const anchor = dir === 'left' ? 'end' : dir === 'right' ? 'start' : 'middle';
         const o = vOff('v:net:' + nl.at);
-        const el = textEl(p[0] + off[0] + (o.dx || 0), p[1] + off[1] + (o.dy || 0), fmtV(sol.terminalV[nl.at]), {
-          size: 10, anchor, color: valueColor,
-        });
+        const el = textEl(p[0] + off[0] + (o.dx || 0), p[1] + off[1] + (o.dy || 0), fmtV(sol.terminalV[nl.at]),
+          mergeLabelStyle({ size: 10, anchor, color: valueColor }, vStyle('v:net:' + nl.at)));
         el.setAttribute('data-label-id', 'v:net:' + nl.at);
         valueLayer.appendChild(el);
       });
