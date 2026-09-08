@@ -246,13 +246,33 @@ function addLabels(layer, x1, y1, x2, y2, comp, collisions) {
 
   if (comp.label) {
     const [lx, ly] = collisions.findClear(mx + ox, my + oy, comp.label, 12, anchor);
-    layer.appendChild(textEl(lx, ly, comp.label, { size: 12, weight: '600', anchor }));
+    layer.appendChild(compLabel(lx, ly, comp, 'name', { size: 12, weight: '600', anchor }));
   }
   if (comp.value) {
     const baseY = comp.label ? 13 : 0;
     const [vx, vy] = collisions.findClear(mx + ox, my + oy + baseY, comp.value, 11, anchor);
-    layer.appendChild(textEl(vx, vy, comp.value, { size: 11, color: 'var(--muted)', anchor }));
+    layer.appendChild(compLabel(vx, vy, comp, 'value', { size: 11, color: 'var(--muted)', anchor }));
   }
+}
+
+/**
+ * Create a component label/value text element, applying the per-label drag offset stored
+ * on the component (``comp.labelOffset`` / ``comp.valueOffset`` = ``{dx, dy}``) and tagging
+ * it with a stable ``data-label-id`` so the editor can grab and reposition it.
+ *
+ * @param {number} x - auto-computed x
+ * @param {number} y - auto-computed y
+ * @param {Object} comp - the component
+ * @param {'name'|'value'} kind - which label
+ * @param {Object} opts - textEl options
+ * @returns {SVGTextElement}
+ */
+function compLabel(x, y, comp, kind, opts) {
+  const content = kind === 'value' ? comp.value : comp.label;
+  const off = (kind === 'value' ? comp.valueOffset : comp.labelOffset) || {};
+  const el = textEl(x + (off.dx || 0), y + (off.dy || 0), content, opts);
+  if (comp && comp.id) el.setAttribute('data-label-id', `c:${comp.id}:${kind}`);
+  return el;
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -572,11 +592,11 @@ registerComponent('battery', 'point', (g, ll, x, y, comp, terms, col) => {
   col.addComponent(isV ? x - 10 : x - 20, isV ? y - 20 : y - 10, isV ? x + 10 : x + 20, isV ? y + 20 : y + 10);
   if (comp.label) {
     const [lx, ly] = col.findClear(isV ? x - 22 : x, isV ? y : y + 24, comp.label, 12, 'middle');
-    ll.appendChild(textEl(lx, ly, comp.label, { size: 12, weight: '600' }));
+    ll.appendChild(compLabel(lx, ly, comp, 'name', { size: 12, weight: '600' }));
   }
   if (comp.value) {
     const [vx, vy] = col.findClear(isV ? x - 22 : x, isV ? y + 14 : y + 36, comp.value, 11, 'middle');
-    ll.appendChild(textEl(vx, vy, comp.value, { size: 11, color: 'var(--muted)' }));
+    ll.appendChild(compLabel(vx, vy, comp, 'value', { size: 11, color: 'var(--muted)' }));
   }
 });
 
@@ -600,7 +620,7 @@ registerComponent('ground', 'point', (g, ll, x, y, comp, terms, col) => {
   }
 
   g.appendChild(grp);
-  if (comp.label) ll.appendChild(textEl(x, y + 28, comp.label, { size: 11, color: 'var(--muted)' }));
+  if (comp.label) ll.appendChild(compLabel(x, y + 28, comp, 'name', { size: 11, color: 'var(--muted)' }));
 });
 
 // ── Voltage Source ──────────────────────────────────────────────────
@@ -629,8 +649,8 @@ registerComponent('voltage_source', 'point', (g, ll, x, y, comp, terms, col) => 
   }
 
   g.appendChild(grp);
-  if (comp.label) ll.appendChild(textEl(x + r + 14, y - 4, comp.label, { size: 12, anchor: 'start' }));
-  if (comp.value) ll.appendChild(textEl(x + r + 14, y + 10, comp.value, { size: 11, color: 'var(--muted)', anchor: 'start' }));
+  if (comp.label) ll.appendChild(compLabel(x + r + 14, y - 4, comp, 'name', { size: 12, anchor: 'start' }));
+  if (comp.value) ll.appendChild(compLabel(x + r + 14, y + 10, comp, 'value', { size: 11, color: 'var(--muted)', anchor: 'start' }));
 });
 
 // ── Box / IC ────────────────────────────────────────────────────────
@@ -646,7 +666,7 @@ registerComponent('ic', 'point', (g, ll, x, y, comp, terms, col) => {
   // IC internal labels — placed directly inside the box, no collision check
   // (they belong inside the box, not outside it)
   if (comp.label) {
-    ll.appendChild(textEl(x, y - 2, comp.label, { size: 13, weight: '700', color }));
+    ll.appendChild(compLabel(x, y - 2, comp, 'name', { size: 13, weight: '700', color }));
   }
   if (comp.sublabel) {
     ll.appendChild(textEl(x, y + 12, comp.sublabel, { size: 10, color: 'var(--muted)' }));
@@ -688,7 +708,7 @@ registerComponent('ic', 'point', (g, ll, x, y, comp, terms, col) => {
     ll.appendChild(textEl(tx, ty, name, { size: 9, color: 'var(--muted)', anchor }));
   }
 
-  if (comp.value) ll.appendChild(textEl(x, ry + h + 16, comp.value, { size: 11, color: 'var(--muted)' }));
+  if (comp.value) ll.appendChild(compLabel(x, ry + h + 16, comp, 'value', { size: 11, color: 'var(--muted)' }));
 });
 
 // ── Potentiometer (resistor + arrow) ────────────────────────────────
@@ -767,11 +787,11 @@ registerComponent('opamp', 'point', (g, ll, x, y, comp, terms, col) => {
   // Labels
   if (comp.label) {
     const [lx, ly] = col.findClear(x, top - 8, comp.label, 12, 'middle');
-    ll.appendChild(textEl(lx, ly, comp.label, { size: 12, weight: '600' }));
+    ll.appendChild(compLabel(lx, ly, comp, 'name', { size: 12, weight: '600' }));
   }
   if (comp.value) {
     const [vx, vy] = col.findClear(x, bot + 14, comp.value, 11, 'middle');
-    ll.appendChild(textEl(vx, vy, comp.value, { size: 11, color: 'var(--muted)' }));
+    ll.appendChild(compLabel(vx, vy, comp, 'value', { size: 11, color: 'var(--muted)' }));
   }
 });
 
@@ -813,11 +833,11 @@ registerComponent('npn', 'point', (g, ll, x, y, comp, terms, col) => {
 
   if (comp.label) {
     const [lx, ly] = col.findClear(x + r + 6, y - 4, comp.label, 12, 'start');
-    ll.appendChild(textEl(lx, ly, comp.label, { size: 12, weight: '600', anchor: 'start' }));
+    ll.appendChild(compLabel(lx, ly, comp, 'name', { size: 12, weight: '600', anchor: 'start' }));
   }
   if (comp.value) {
     const [vx, vy] = col.findClear(x + r + 6, y + 10, comp.value, 11, 'start');
-    ll.appendChild(textEl(vx, vy, comp.value, { size: 11, color: 'var(--muted)', anchor: 'start' }));
+    ll.appendChild(compLabel(vx, vy, comp, 'value', { size: 11, color: 'var(--muted)', anchor: 'start' }));
   }
 });
 
@@ -849,11 +869,11 @@ registerComponent('pnp', 'point', (g, ll, x, y, comp, terms, col) => {
 
   if (comp.label) {
     const [lx, ly] = col.findClear(x + r + 6, y - 4, comp.label, 12, 'start');
-    ll.appendChild(textEl(lx, ly, comp.label, { size: 12, weight: '600', anchor: 'start' }));
+    ll.appendChild(compLabel(lx, ly, comp, 'name', { size: 12, weight: '600', anchor: 'start' }));
   }
   if (comp.value) {
     const [vx, vy] = col.findClear(x + r + 6, y + 10, comp.value, 11, 'start');
-    ll.appendChild(textEl(vx, vy, comp.value, { size: 11, color: 'var(--muted)', anchor: 'start' }));
+    ll.appendChild(compLabel(vx, vy, comp, 'value', { size: 11, color: 'var(--muted)', anchor: 'start' }));
   }
 });
 
@@ -892,11 +912,11 @@ registerComponent('nmos', 'point', (g, ll, x, y, comp, terms, col) => {
 
   if (comp.label) {
     const [lx, ly] = col.findClear(x + r + 6, y - 4, comp.label, 12, 'start');
-    ll.appendChild(textEl(lx, ly, comp.label, { size: 12, weight: '600', anchor: 'start' }));
+    ll.appendChild(compLabel(lx, ly, comp, 'name', { size: 12, weight: '600', anchor: 'start' }));
   }
   if (comp.value) {
     const [vx, vy] = col.findClear(x + r + 6, y + 10, comp.value, 11, 'start');
-    ll.appendChild(textEl(vx, vy, comp.value, { size: 11, color: 'var(--muted)', anchor: 'start' }));
+    ll.appendChild(compLabel(vx, vy, comp, 'value', { size: 11, color: 'var(--muted)', anchor: 'start' }));
   }
 });
 
@@ -932,11 +952,11 @@ registerComponent('pmos', 'point', (g, ll, x, y, comp, terms, col) => {
 
   if (comp.label) {
     const [lx, ly] = col.findClear(x + r + 6, y - 4, comp.label, 12, 'start');
-    ll.appendChild(textEl(lx, ly, comp.label, { size: 12, weight: '600', anchor: 'start' }));
+    ll.appendChild(compLabel(lx, ly, comp, 'name', { size: 12, weight: '600', anchor: 'start' }));
   }
   if (comp.value) {
     const [vx, vy] = col.findClear(x + r + 6, y + 10, comp.value, 11, 'start');
-    ll.appendChild(textEl(vx, vy, comp.value, { size: 11, color: 'var(--muted)', anchor: 'start' }));
+    ll.appendChild(compLabel(vx, vy, comp, 'value', { size: 11, color: 'var(--muted)', anchor: 'start' }));
   }
 });
 
@@ -986,11 +1006,11 @@ registerComponent('motor', 'point', (g, ll, x, y, comp, terms, col) => {
 
   if (comp.label) {
     const [lx, ly] = col.findClear(x + r + 8, y - 4, comp.label, 12, 'start');
-    ll.appendChild(textEl(lx, ly, comp.label, { size: 12, weight: '600', anchor: 'start' }));
+    ll.appendChild(compLabel(lx, ly, comp, 'name', { size: 12, weight: '600', anchor: 'start' }));
   }
   if (comp.value) {
     const [vx, vy] = col.findClear(x + r + 8, y + 10, comp.value, 11, 'start');
-    ll.appendChild(textEl(vx, vy, comp.value, { size: 11, color: 'var(--muted)', anchor: 'start' }));
+    ll.appendChild(compLabel(vx, vy, comp, 'value', { size: 11, color: 'var(--muted)', anchor: 'start' }));
   }
 });
 
@@ -1037,11 +1057,11 @@ registerComponent('transformer', 'point', (g, ll, x, y, comp, terms, col) => {
 
   if (comp.label) {
     const [lx, ly] = col.findClear(x, y - h / 2 - 10, comp.label, 12, 'middle');
-    ll.appendChild(textEl(lx, ly, comp.label, { size: 12, weight: '600' }));
+    ll.appendChild(compLabel(lx, ly, comp, 'name', { size: 12, weight: '600' }));
   }
   if (comp.value) {
     const [vx, vy] = col.findClear(x, y + h / 2 + 14, comp.value, 11, 'middle');
-    ll.appendChild(textEl(vx, vy, comp.value, { size: 11, color: 'var(--muted)' }));
+    ll.appendChild(compLabel(vx, vy, comp, 'value', { size: 11, color: 'var(--muted)' }));
   }
 });
 
@@ -1087,11 +1107,11 @@ registerComponent('relay', 'point', (g, ll, x, y, comp, terms, col) => {
 
   if (comp.label) {
     const [lx, ly] = col.findClear(x, y - h / 2 - 10, comp.label, 12, 'middle');
-    ll.appendChild(textEl(lx, ly, comp.label, { size: 12, weight: '600' }));
+    ll.appendChild(compLabel(lx, ly, comp, 'name', { size: 12, weight: '600' }));
   }
   if (comp.value) {
     const [vx, vy] = col.findClear(x, y + h / 2 + 14, comp.value, 11, 'middle');
-    ll.appendChild(textEl(vx, vy, comp.value, { size: 11, color: 'var(--muted)' }));
+    ll.appendChild(compLabel(vx, vy, comp, 'value', { size: 11, color: 'var(--muted)' }));
   }
 });
 
@@ -1109,7 +1129,7 @@ registerComponent('arduino', 'point', (g, ll, x, y, comp, terms, col) => {
 
   // Board label
   ll.appendChild(textEl(x, y - 8, 'Arduino', { size: 11, weight: '700', color }));
-  ll.appendChild(textEl(x, y + 6, comp.label || 'UNO', { size: 9, color: 'var(--muted)' }));
+  ll.appendChild(compLabel(x, y + 6, { id: comp.id, label: comp.label || 'UNO', labelOffset: comp.labelOffset }, 'name', { size: 9, color: 'var(--muted)' }));
 
   // USB connector (visual only)
   g.appendChild(rectEl(rx - 8, y - 8, 10, 16, '#999', '#666', 1, 2));
@@ -1150,7 +1170,7 @@ registerComponent('arduino', 'point', (g, ll, x, y, comp, terms, col) => {
 
   if (comp.value) {
     const [vx, vy] = col.findClear(x, ry + h + 16, comp.value, 11, 'middle');
-    ll.appendChild(textEl(vx, vy, comp.value, { size: 11, color: 'var(--muted)' }));
+    ll.appendChild(compLabel(vx, vy, comp, 'value', { size: 11, color: 'var(--muted)' }));
   }
 });
 
@@ -1253,6 +1273,11 @@ function circuitSummary(config) {
  * @param {boolean} [config.showNetLabels=true] - show net labels (VCC, GND) and their stubs
  * @param {string} [config.valueColor] - color of the solved V/I labels (default accent)
  * @param {string} [config.netLabelColor] - color of the net-label stubs and names
+ * @param {Object} [config.valueOffsets] - per-label pixel offsets for the solved-value
+ *   labels, keyed by label id (``v:<id>`` for a component current, ``v:net:<terminal>``
+ *   for a node voltage), each ``{dx, dy}``. A component's own name/value labels take their
+ *   offset from ``component.labelOffset`` / ``component.valueOffset``, and a net label from
+ *   ``netLabel.labelOffset``. Every label carries a ``data-label-id`` so an editor can drag it.
  * @param {string} [config.ariaLabel] - override the generated accessible name (SVG title)
  * @param {string} [config.description] - override the generated long description (SVG desc)
  * @returns {SVGElement|undefined} the rendered <svg>, or undefined if the container is missing
@@ -1578,7 +1603,10 @@ function drawCircuit(containerId, config) {
     const tx = dir === 'left' ? ex - 4 : dir === 'right' ? ex + 4 : ex;
     const ty = dir === 'down' ? ey + 15 : ey - 7;
     const anchor = dir === 'left' ? 'end' : dir === 'right' ? 'start' : 'middle';
-    netLabelLayer.appendChild(textEl(tx, ty, nl.net, { size: 11, weight: 'bold', anchor, color: netLabelColor }));
+    const nOff = nl.labelOffset || {};
+    const nEl = textEl(tx + (nOff.dx || 0), ty + (nOff.dy || 0), nl.net, { size: 11, weight: 'bold', anchor, color: netLabelColor });
+    nEl.setAttribute('data-label-id', `n:${nl.at}`);
+    netLabelLayer.appendChild(nEl);
   });
 
   // ── Phase 3d: Solved values (O7) ─ print the schematic's own V/I ─────
@@ -1600,6 +1628,7 @@ function drawCircuit(containerId, config) {
           ? [c.id + '.+', c.id + '.-'] : [c.id + '.1', c.id + '.2'];
       };
       const valueColor = config.valueColor || 'var(--accent, #d97706)';
+      const vOff = (id) => (config.valueOffsets && config.valueOffsets[id]) || {};
       (config.components || []).forEach((c) => {
         if (!c || sol.current[c.id] == null) return;
         const [pa, pb] = pins(c);
@@ -1607,9 +1636,12 @@ function drawCircuit(containerId, config) {
         try { A = terms.resolve(pa, grid); B = terms.resolve(pb, grid); } catch (e) { return; }
         if (!A || !B) return;
         const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
-        valueLayer.appendChild(textEl(mx, my - 14, fmtI(Math.abs(sol.current[c.id])), {
+        const o = vOff('v:' + c.id);
+        const el = textEl(mx + (o.dx || 0), my - 14 + (o.dy || 0), fmtI(Math.abs(sol.current[c.id])), {
           size: 10, weight: 'bold', anchor: 'middle', color: valueColor,
-        }));
+        });
+        el.setAttribute('data-label-id', 'v:' + c.id);
+        valueLayer.appendChild(el);
       });
       (config.netLabels || []).forEach((nl) => {
         if (!nl || !nl.at || sol.terminalV[nl.at] == null) return;
@@ -1620,9 +1652,12 @@ function drawCircuit(containerId, config) {
         const dir = nl.dir || 'up';
         const off = { up: [0, -32], down: [0, 34], left: [-40, 4], right: [40, 4] }[dir] || [0, -32];
         const anchor = dir === 'left' ? 'end' : dir === 'right' ? 'start' : 'middle';
-        valueLayer.appendChild(textEl(p[0] + off[0], p[1] + off[1], fmtV(sol.terminalV[nl.at]), {
+        const o = vOff('v:net:' + nl.at);
+        const el = textEl(p[0] + off[0] + (o.dx || 0), p[1] + off[1] + (o.dy || 0), fmtV(sol.terminalV[nl.at]), {
           size: 10, anchor, color: valueColor,
-        }));
+        });
+        el.setAttribute('data-label-id', 'v:net:' + nl.at);
+        valueLayer.appendChild(el);
       });
     }
   }

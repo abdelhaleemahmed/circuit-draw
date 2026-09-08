@@ -113,6 +113,7 @@ class CircuitEditor {
       animateCurrent: false,
       valueColor: '#f0a44a',
     };
+    this._valueOffsets = {};   // drag offsets for solved-value labels, keyed by label id
 
     // Undo stack
     this._undoStack = [];
@@ -1460,7 +1461,9 @@ class CircuitEditor {
   }
 
   _reverseCommand(cmd) {
-    if (cmd.type === 'add') {
+    if (cmd.type === 'label-move') {
+      this._setLabelOffset(cmd.labelId, -cmd.ddx, -cmd.ddy);
+    } else if (cmd.type === 'add') {
       this.components = this.components.filter(c => c.id !== cmd.comp.id);
     } else if (cmd.type === 'delete') {
       this.components.push({ ...cmd.comp });
@@ -1614,6 +1617,7 @@ class CircuitEditor {
       showValues: this._renderOpts.showValues,
       animateCurrent: this._renderOpts.animateCurrent,
       valueColor: this._renderOpts.valueColor,
+      valueOffsets: this._valueOffsets,
     };
 
     // Route wires via A*
@@ -1706,6 +1710,7 @@ class CircuitEditor {
     this._addTerminalDots(svg);
     this._addSelectionHighlight(svg);
     this._addWireSelectionHighlight(svg);
+    this._addLabelHandles(svg);
 
     this._setStatus(`${this.components.length} components, ${this.connections.length} connections`);
 
@@ -1775,6 +1780,63 @@ class CircuitEditor {
       g.appendChild(circle);
     }
     svg.appendChild(g);
+  }
+
+  /**
+   * Make every label (component name/value, net label, solved V/I) draggable. Each label
+   * text carries a data-label-id from drawCircuit; dragging one stores a pixel offset so
+   * it stays where you drop it and follows the part when the part moves.
+   */
+  _addLabelHandles(svg) {
+    // Raise the label groups above the terminal/wire overlays so they can be grabbed.
+    ['labels', 'net-labels', 'values'].forEach((name) => {
+      const gLayer = svg.querySelector(`[data-layer="${name}"]`);
+      if (gLayer) svg.appendChild(gLayer);
+    });
+    svg.querySelectorAll('[data-label-id]').forEach((txt) => {
+      txt.style.cursor = 'move';
+      txt.style.pointerEvents = 'auto';
+      txt.addEventListener('mousedown', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        const labelId = txt.getAttribute('data-label-id');
+        const start = this._svgPoint(e);
+        const onMove = (ev) => {
+          const p = this._svgPoint(ev);
+          txt.setAttribute('transform', `translate(${p.x - start.x},${p.y - start.y})`);
+        };
+        const onUp = (ev) => {
+          document.removeEventListener('mousemove', onMove);
+          document.removeEventListener('mouseup', onUp);
+          const p = this._svgPoint(ev);
+          const ddx = Math.round(p.x - start.x), ddy = Math.round(p.y - start.y);
+          if (ddx || ddy) { this._pushUndo({ type: 'label-move', labelId, ddx, ddy }); this._setLabelOffset(labelId, ddx, ddy); this.render(); }
+        };
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+      });
+    });
+  }
+
+  /** Add a drag delta to a label's stored offset, dispatched by its data-label-id. */
+  _setLabelOffset(labelId, ddx, ddy) {
+    const bump = (obj, key) => {
+      const cur = obj[key] || { dx: 0, dy: 0 };
+      obj[key] = { dx: (cur.dx || 0) + ddx, dy: (cur.dy || 0) + ddy };
+    };
+    if (labelId.startsWith('c:')) {
+      const parts = labelId.split(':');            // c:<id>:<name|value>
+      const kind = parts.pop();
+      const id = parts.slice(1).join(':');
+      const comp = this.components.find((c) => c.id === id);
+      if (comp) bump(comp, kind === 'value' ? 'valueOffset' : 'labelOffset');
+    } else if (labelId.startsWith('v:')) {
+      bump(this._valueOffsets, labelId);
+    } else if (labelId.startsWith('n:')) {
+      const at = labelId.slice(2);
+      const nl = (this.netLabels || []).find((x) => x.at === at);
+      if (nl) bump(nl, 'labelOffset');
+    }
   }
 
   _addSelectionHighlight(svg) {
