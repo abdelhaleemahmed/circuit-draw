@@ -16,16 +16,20 @@ What it models
 * **Resistors** -- a conductance (1/R) between the two terminals, ``R1.1`` and ``R1.2``.
 * **Batteries / voltage sources** (types ``battery``, ``voltage_source``, ``source``) --
   an ideal voltage between the ``+`` and ``-`` terminals.
-* **LEDs and diodes** -- a **constant forward-drop** model: a fixed ``Vf`` source from
-  anode to cathode, 2.0 V for an LED and 0.7 V for a diode by default (override with
-  ``opts.ledVf`` / ``opts.diodeVf``).
+* **LEDs and diodes** -- a **nonlinear exponential (Shockley)** model solved by
+  Newton–Raphson, so the forward voltage rises with current along the real I–V curve
+  rather than sitting at a fixed drop. The model is pinned to a reference point:
+  ``ledVf`` / ``diodeVf`` (2.0 V / 0.7 V) is the drop at ``ledIref`` / ``diodeIref``
+  (20 mA / 10 mA), with ideality ``ledN`` / ``diodeN``. A reverse-biased device correctly
+  blocks.
 
 .. note::
 
-   The diode model is first-order: it assumes the device is **forward-conducting** and
-   does not detect reverse bias. For reverse-polarity checking use
-   :js:func:`electricalIssues` (O6). Capacitors and inductors are open / short at DC and
-   are ignored.
+   The iteration uses SPICE-style diode voltage limiting and a ``gmin`` conductance for
+   stability; a circuit with no diodes converges in a single solve and is exact.
+   Capacitors and inductors are open / short at DC and are ignored. For a quick
+   reverse-polarity *warning* (as opposed to a full solve) see :js:func:`electricalIssues`
+   (O6).
 
 The **ground reference** (0 V) is the net attached to a ``ground`` component, or — if
 there is none — the first source's ``.-`` terminal. Without either, the solver returns

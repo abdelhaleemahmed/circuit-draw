@@ -70,23 +70,43 @@ function _nets(edges) {
 }
 
 // ── the solver ──────────────────────────────────────────────────────────────
+// Diode voltage limiting (SPICE pnjlim): damp the Newton step across a junction so the
+// exponential can't overshoot and blow up, which keeps the iteration stable.
+function _pnjlim(vnew, vold, nVt, vcrit) {
+  if (vnew > vcrit && Math.abs(vnew - vold) > 2 * nVt) {
+    if (vold > 0) {
+      const arg = 1 + (vnew - vold) / nVt;
+      return arg > 0 ? vold + nVt * Math.log(arg) : vcrit;
+    }
+    return vnew > 0 ? nVt * Math.log(vnew / nVt) : vnew;
+  }
+  return vnew;
+}
+
 /**
  * Solve the DC operating point of a circuit by Modified Nodal Analysis — node voltages
  * and branch currents for resistor networks, batteries / voltage sources, and a
- * constant-forward-drop (Vf) model for LEDs and diodes. The ground reference (0 V) is a
- * ``ground`` component's net, else the first source's ``.-`` terminal; without either it
- * returns ``ok: false``.
+ * **nonlinear** exponential (Shockley) model for LEDs and diodes, solved by
+ * Newton–Raphson so a diode's forward voltage rises with current along its real I–V
+ * curve instead of sitting at a fixed drop. The ground reference (0 V) is a ``ground``
+ * component's net, else the first source's ``.-`` terminal; without either it returns
+ * ``ok: false``.
+ *
+ * The diode model is pinned to a reference operating point: ``ledVf`` / ``diodeVf`` is the
+ * forward drop at ``ledIref`` / ``diodeIref`` (default 20 mA / 10 mA), with ideality
+ * ``ledN`` / ``diodeN`` — so a plain LED still reads ~2 V near 20 mA, but now sags and
+ * climbs correctly away from there.
  *
  * @param {Object[]} components - each ``{ id, type, value }``
  * @param {Object[]} edges - terminal connections, each ``{ from, to }``
- * @param {Object} [opts] - ``{ ledVf = 2.0, diodeVf = 0.7 }`` forward-drop overrides
+ * @param {Object} [opts] - diode model + solver: ``{ ledVf=2.0, ledN=2.0, ledIref=0.02,
+ *   diodeVf=0.7, diodeN=1.0, diodeIref=0.01, Vt=0.02585, maxIter=100, tol=1e-7 }``
  * @returns {Object} ``{ ok, issues, nodeVoltages, terminalV, current }`` — ``terminalV[t]``
  *   is the voltage at terminal ``t``; ``current[id]`` the current through a component
  *   (resistor .1 to .2, source + to -)
  */
 function solveDC(components, edges, opts = {}) {
-  const Vf_LED = opts.ledVf != null ? opts.ledVf : 2.0;
-  const Vf_D = opts.diodeVf != null ? opts.diodeVf : 0.7;
+  const Vt = opts.Vt != null ? opts.Vt : 0.02585;   // thermal voltage kT/q at ~300 K
   const issues = [];
   components = (components || []).filter((c) => c && c.id);
   edges = (edges || []).filter((e) => e && e.from && e.to);
@@ -118,8 +138,9 @@ function solveDC(components, edges, opts = {}) {
   const NI = (net) => (net === gnd ? -1 : (nodeNo.has(net) ? nodeNo.get(net) : -1));
   const n = nodeNo.size;
 
-  const res = [];   // { id, a, b, G }
-  const vs = [];    // { id, plus, minus, V, diode }
+  const res = [];      // { id, a, b, G }
+  const vs = [];       // { id, plus, minus, V }
+  const diodes = [];   // { id, a, b, Is, nVt, vcrit }
   for (const c of components) {
     const ty = typeById[c.id];
     if (ty === 'resistor') {
@@ -135,34 +156,82 @@ function solveDC(components, edges, opts = {}) {
     } else if (ty === 'led' || ty === 'diode') {
       const a = netOf(c.id + '.1'), b = netOf(c.id + '.2'); // 1 = anode, 2 = cathode
       if (a < 0 || b < 0) continue;
-      vs.push({ id: c.id, plus: a, minus: b, V: ty === 'led' ? Vf_LED : Vf_D, diode: true });
+      const led = ty === 'led';
+      const N = led ? (opts.ledN != null ? opts.ledN : 2.0) : (opts.diodeN != null ? opts.diodeN : 1.0);
+      const Vf = led ? (opts.ledVf != null ? opts.ledVf : 2.0) : (opts.diodeVf != null ? opts.diodeVf : 0.7);
+      const Iref = led ? (opts.ledIref != null ? opts.ledIref : 0.02) : (opts.diodeIref != null ? opts.diodeIref : 0.01);
+      const nVt = N * Vt;
+      const Is = Iref * Math.exp(-Vf / nVt);                 // pin Is so Vf holds at Iref
+      const vcrit = nVt * Math.log(nVt / (Math.SQRT2 * Is));
+      diodes.push({ id: c.id, a, b, Is, nVt, vcrit });
     }
   }
 
   const m = vs.length;
   const sz = n + m;
-  const A = Array.from({ length: sz }, () => new Array(sz).fill(0));
-  const z = new Array(sz).fill(0);
-  for (const r of res) {
-    const a = NI(r.a), b = NI(r.b);
-    if (a >= 0) A[a][a] += r.G;
-    if (b >= 0) A[b][b] += r.G;
-    if (a >= 0 && b >= 0) { A[a][b] -= r.G; A[b][a] -= r.G; }
-  }
-  vs.forEach((v, k) => {
-    const row = n + k, p = NI(v.plus), mn = NI(v.minus);
-    if (p >= 0) { A[p][row] += 1; A[row][p] += 1; }
-    if (mn >= 0) { A[mn][row] -= 1; A[row][mn] -= 1; }
-    z[row] = v.V;
-  });
+  const NI2 = (net) => NI(net);
+  const netVx = (x, net) => { const ni = NI2(net); return ni < 0 ? 0 : x[ni]; };
 
-  const x = _gaussJordan(A, z);
-  if (!x) {
+  // Newton–Raphson: relinearize each diode about its current voltage and resolve until
+  // node voltages stop moving. A circuit with no diodes converges in a single solve.
+  const maxIter = opts.maxIter || 100;
+  const tol = opts.tol != null ? opts.tol : 1e-7;
+  const GMIN = 1e-12;                                        // aids convergence (SPICE gmin)
+  let x = new Array(sz).fill(0);
+  const vdPrev = diodes.map(() => 0);
+  let converged = diodes.length === 0;
+  let singular = false;
+
+  for (let iter = 0; iter < Math.max(1, maxIter); iter++) {
+    const A = Array.from({ length: sz }, () => new Array(sz).fill(0));
+    const z = new Array(sz).fill(0);
+    for (const r of res) {
+      const a = NI(r.a), b = NI(r.b);
+      if (a >= 0) A[a][a] += r.G;
+      if (b >= 0) A[b][b] += r.G;
+      if (a >= 0 && b >= 0) { A[a][b] -= r.G; A[b][a] -= r.G; }
+    }
+    vs.forEach((v, k) => {
+      const row = n + k, p = NI(v.plus), mn = NI(v.minus);
+      if (p >= 0) { A[p][row] += 1; A[row][p] += 1; }
+      if (mn >= 0) { A[mn][row] -= 1; A[row][mn] -= 1; }
+      z[row] = v.V;
+    });
+    let limited = false;
+    diodes.forEach((d, di) => {
+      const vdActual = netVx(x, d.a) - netVx(x, d.b);
+      const vd = _pnjlim(vdActual, vdPrev[di], d.nVt, d.vcrit);
+      if (Math.abs(vd - vdActual) > 1e-9) limited = true;    // linearization point clamped
+      vdPrev[di] = vd;
+      const ex = Math.exp(Math.min(vd / d.nVt, 100));        // clamp to avoid overflow
+      const Id = d.Is * (ex - 1);
+      const gd = (d.Is * ex) / d.nVt + GMIN;                 // dI/dV at this point
+      const Ieq = Id - gd * vd;                              // Norton equivalent
+      const a = NI(d.a), b = NI(d.b);
+      if (a >= 0) A[a][a] += gd;
+      if (b >= 0) A[b][b] += gd;
+      if (a >= 0 && b >= 0) { A[a][b] -= gd; A[b][a] -= gd; }
+      if (a >= 0) z[a] -= Ieq;
+      if (b >= 0) z[b] += Ieq;
+    });
+
+    const xNew = _gaussJordan(A, z);
+    if (!xNew) { singular = true; break; }
+    let maxd = 0;
+    for (let i = 0; i < n; i++) maxd = Math.max(maxd, Math.abs(xNew[i] - x[i]));
+    x = xNew;
+    // Converged only when the step is small AND no junction is still being limited — a
+    // clamped diode means its linearization point does not yet match the solution.
+    if (diodes.length === 0 || (maxd < tol && !limited)) { converged = true; break; }
+  }
+
+  if (singular) {
     issues.push({ level: 'warn', msg: 'singular system (a short across a source, or a floating section)' });
     return { ok: false, issues, nodeVoltages: {}, terminalV: {}, current: {} };
   }
+  if (!converged) issues.push({ level: 'warn', msg: 'nonlinear solve did not converge' });
 
-  const netV = (net) => { const ni = NI(net); return ni < 0 ? 0 : x[ni]; };
+  const netV = (net) => netVx(x, net);
   const nodeVoltages = {};
   for (let i = 0; i < nNets; i++) nodeVoltages['N' + i] = netV(i);
   const terminalV = {};
@@ -170,8 +239,9 @@ function solveDC(components, edges, opts = {}) {
   const current = {};
   for (const r of res) current[r.id] = (netV(r.a) - netV(r.b)) * r.G;   // .1 -> .2
   vs.forEach((v, k) => { current[v.id] = x[n + k]; });                   // + -> -
+  for (const d of diodes) current[d.id] = d.Is * (Math.exp((netV(d.a) - netV(d.b)) / d.nVt) - 1);
 
-  return { ok: true, issues, nodeVoltages, terminalV, current };
+  return { ok: converged, issues, nodeVoltages, terminalV, current };
 }
 
 // ── SPICE export ─────────────────────────────────────────────────────────────

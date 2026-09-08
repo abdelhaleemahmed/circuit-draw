@@ -71,16 +71,37 @@ section('solveDC — parallel 9V, 100Ω || 100Ω (total 180 mA)');
 }
 
 // ─────────────────────────────────────────────────────────────────────
-section('solveDC — LED + series resistor (constant-Vf model)');
+section('solveDC — LED + series resistor (nonlinear Shockley model)');
 {
   const c = [{ id: 'bat', type: 'battery', value: '9V' },
              { id: 'R1', type: 'resistor', value: '330' }, { id: 'D1', type: 'led' }];
   const e = [{ from: 'bat.+', to: 'R1.1' }, { from: 'R1.2', to: 'D1.1' }, { from: 'D1.2', to: 'bat.-' }];
-  const r = solveDC(c, e);              // default ledVf = 2.0
-  assert(near(r.current.R1, (9 - 2) / 330), 'I = (Vs − Vf)/R = 21.2 mA');
-  assert(near(r.terminalV['D1.1'] - r.terminalV['D1.2'], 2), 'LED drops its Vf (2V)');
+  const r = solveDC(c, e);              // LED pinned to ~2.0 V near 20 mA
+  assert(r.ok, 'the nonlinear solve converges');
+  assert(near(r.current.R1, 0.0212, 5e-4), 'I ≈ 21 mA (Vf ≈ 2 V near the pin current)');
+  assert(near(r.terminalV['D1.1'] - r.terminalV['D1.2'], 2.0, 0.05), 'LED forward drop ≈ 2 V');
+
+  // The forward drop tracks the I–V curve: more current -> higher Vf, less -> lower.
+  const hi = solveDC(c, [{ from: 'bat.+', to: 'R1.1' }, { from: 'R1.2', to: 'D1.1' }, { from: 'D1.2', to: 'bat.-' }],
+                     { });
+  const loI = solveDC([{ id: 'bat', type: 'battery', value: '3V' },
+                       { id: 'R1', type: 'resistor', value: '100' }, { id: 'D1', type: 'led' }], e);
+  const hiI = solveDC([{ id: 'bat', type: 'battery', value: '5V' },
+                       { id: 'R1', type: 'resistor', value: '100' }, { id: 'D1', type: 'led' }], e);
+  const vfLo = loI.terminalV['D1.1'] - loI.terminalV['D1.2'];
+  const vfHi = hiI.terminalV['D1.1'] - hiI.terminalV['D1.2'];
+  assert(hiI.current.R1 > loI.current.R1 && vfHi > vfLo, 'forward voltage rises with current (a real curve, not a fixed drop)');
+
+  // A reverse-biased LED blocks — the fixed-Vf model could not do this.
+  const rev = solveDC(c, [{ from: 'bat.+', to: 'R1.1' }, { from: 'R1.2', to: 'D1.2' }, { from: 'D1.1', to: 'bat.-' }]);
+  assert(rev.ok && Math.abs(rev.current.R1) < 1e-4, 'reverse-biased LED blocks (≈ 0 mA)');
+
   const r2 = solveDC(c, e, { ledVf: 1.8 });
-  assert(near(r2.current.R1, (9 - 1.8) / 330), 'ledVf option is honoured');
+  assert(near(r2.current.R1, (9 - 1.8) / 330, 2e-3), 'ledVf pins the drop lower -> more current');
+
+  const d = solveDC([{ id: 'bat', type: 'battery', value: '5V' },
+                     { id: 'R1', type: 'resistor', value: '1k' }, { id: 'D1', type: 'diode' }], e);
+  assert(near(d.terminalV['D1.1'] - d.terminalV['D1.2'], 0.67, 0.06), 'a plain diode drops ≈ 0.6–0.7 V');
 }
 
 // ─────────────────────────────────────────────────────────────────────
