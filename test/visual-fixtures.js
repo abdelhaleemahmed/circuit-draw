@@ -63,6 +63,30 @@
         showValues: true,
         animateCurrent: true,
       }) },
+
+    // Two parallel LED branches: fan-out rail-taps (W1 terminal-aware junction dots),
+    // net labels with direction-aware node voltages (W4 + O7), and per-branch current
+    // scaling (O8). This is the feature-showcase circuit, regression-locked.
+    { name: 'parallel-leds', draw: (id) => drawCircuit(id, {
+        width: 520, height: 360, grid: 10,
+        components: [
+          { id: 'bat', type: 'battery',  x: 70,  y: 190, orient: 'vertical', value: '9V' },
+          { id: 'R1',  type: 'resistor', x: 230, y: 80,  toX: 230, toY: 160, label: 'R1', value: '330Ω' },
+          { id: 'D1',  type: 'led',      x: 230, y: 160, toX: 230, toY: 280, label: 'D1' },
+          { id: 'R2',  type: 'resistor', x: 400, y: 80,  toX: 400, toY: 160, label: 'R2', value: '1kΩ' },
+          { id: 'D2',  type: 'led',      x: 400, y: 160, toX: 400, toY: 280, label: 'D2' },
+        ],
+        wires: [
+          ['bat.+', 'R1.1'], ['R1.1', 'R2.1'],
+          ['bat.-', 'D1.2'], ['D1.2', 'D2.2'],
+          ['R1.2', 'D1.1'], ['R2.2', 'D2.1'],
+        ],
+        netLabels: [
+          { at: 'R2.1', net: 'VCC', dir: 'up' },
+          { at: 'D2.2', net: 'GND', dir: 'down' },
+        ],
+        showValues: true, animateCurrent: true,
+      }) },
   ];
 
   root.VISUAL_FIXTURES = FIXTURES;

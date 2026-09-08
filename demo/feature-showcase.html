@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>circuit-draw — feature showcase</title>
+  <style>
+    :root { --bg:#0f1420; --panel:#171e2e; --text:#e6ebf5; --muted:#93a1bd;
+            --accent:#f0a44a; --ok:#6bd08a; --warn:#f0c674; --err:#e06b6b; --line:#2a3550; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text);
+           font:14px/1.5 system-ui,Segoe UI,Roboto,sans-serif; padding:24px; }
+    h1 { font-size:20px; margin:0 0 4px; }
+    .sub { color:var(--muted); margin:0 0 20px; }
+    .grid { display:grid; grid-template-columns:500px minmax(0,1fr); gap:20px; align-items:start; }
+    @media (max-width:960px){ .grid{ grid-template-columns:1fr; } }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:10px;
+            padding:16px; min-width:0; }
+    .card h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em;
+               color:var(--muted); margin:0 0 12px; }
+    #stage { background:#0b1018; border-radius:8px; padding:8px; }
+    table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+    th,td { text-align:left; padding:4px 8px; border-bottom:1px solid var(--line); }
+    th { color:var(--muted); font-weight:600; }
+    td.n { text-align:right; color:var(--accent); }
+    pre { background:#0b1018; border:1px solid var(--line); border-radius:6px;
+          padding:12px; overflow:auto; color:#cdd7ee; font-size:12.5px; margin:0;
+          white-space:pre-wrap; word-break:break-word; }
+    .issue { padding:6px 10px; border-radius:6px; margin-bottom:6px; }
+    .issue.ok  { background:rgba(107,208,138,.12); color:var(--ok); }
+    .issue.warn{ background:rgba(240,198,116,.12); color:var(--warn); }
+    .issue.err { background:rgba(224,107,107,.12); color:var(--err); }
+    .legend { color:var(--muted); font-size:12.5px; margin-top:10px; }
+    .legend b { color:var(--text); }
+    code { color:var(--accent); }
+  </style>
+</head>
+<body>
+  <h1>circuit-draw — feature showcase</h1>
+  <p class="sub">One real circuit: a 9 V supply driving two parallel LED branches
+    (R1 = 330 Ω, R2 = 1 kΩ). Every panel below is generated live from the same config.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Rendered schematic</h2>
+      <div id="stage"></div>
+      <p class="legend">
+        <b>W1</b> auto-junction dots at each fan-out ·
+        <b>W4</b> <code>VCC</code>/<code>GND</code> net labels ·
+        <b>O7</b> solved current printed on each part ·
+        <b>O8</b> the 330 Ω branch flows ~3× faster than the 1 kΩ branch ·
+        <b>O9</b> the SVG carries a screen-reader title + description.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>O6 — electrical validation</h2>
+      <div id="issues"></div>
+
+      <h2 style="margin-top:18px">O7 — solved operating point</h2>
+      <table id="solve"><thead><tr><th>Node / part</th><th>Value</th></tr></thead><tbody></tbody></table>
+
+      <h2 style="margin-top:18px">O7 — SPICE netlist export</h2>
+      <pre id="spice"></pre>
+
+      <h2 style="margin-top:18px">O9 — accessible text alternative</h2>
+      <pre id="a11y"></pre>
+    </div>
+  </div>
+
+  <script src="../js/circuit-draw.js"></script>
+  <script src="../js/circuit-auto.js"></script>
+  <script src="../js/circuit-router.js"></script>
+  <script src="../js/circuit-nets.js"></script>
+  <script src="../js/circuit-solve.js"></script>
+  <script>
+    // ── The one circuit everything is derived from ──────────────────────────
+    const circuit = {
+      width: 520, height: 360, grid: 10,
+      components: [
+        { id: 'bat', type: 'battery',  x: 70,  y: 190, orient: 'vertical', value: '9V' },
+        { id: 'R1',  type: 'resistor', x: 230, y: 80,  toX: 230, toY: 160, label: 'R1', value: '330Ω' },
+        { id: 'D1',  type: 'led',      x: 230, y: 160, toX: 230, toY: 280, label: 'D1' },
+        { id: 'R2',  type: 'resistor', x: 400, y: 80,  toX: 400, toY: 160, label: 'R2', value: '1kΩ' },
+        { id: 'D2',  type: 'led',      x: 400, y: 160, toX: 400, toY: 280, label: 'D2' },
+      ],
+      wires: [
+        ['bat.+', 'R1.1'], ['R1.1', 'R2.1'],        // top rail — junction at R1.1
+        ['bat.-', 'D1.2'], ['D1.2', 'D2.2'],        // bottom rail — junction at D1.2
+        ['R1.2', 'D1.1'],                           // branch 1 mid-node
+        ['R2.2', 'D2.1'],                           // branch 2 mid-node
+      ],
+      netLabels: [
+        { at: 'R2.1', net: 'VCC', dir: 'up' },      // on the rail ends, clear of the battery
+        { at: 'D2.2', net: 'GND', dir: 'down' },
+      ],
+      showValues: true,
+      animateCurrent: true,
+      ariaLabel: 'Two parallel LED branches driven by a 9 volt battery',
+    };
+
+    drawCircuit('stage', circuit);
+
+    // ── Build electrical edges (wires + net labels) the way the solver sees them ──
+    function edgesOf(cfg) {
+      const e = [];
+      (cfg.wires || []).forEach(w => {
+        for (let i = 0; i < w.length - 1; i++)
+          if (typeof w[i] === 'string' && typeof w[i + 1] === 'string')
+            e.push({ from: w[i], to: w[i + 1] });
+      });
+      if (typeof expandNetLabels === 'function') e.push(...expandNetLabels(cfg.netLabels));
+      return e;
+    }
+    const edges = edgesOf(circuit);
+
+    // ── O6: validation ──────────────────────────────────────────────────────
+    const issues = validateCircuit(circuit) || [];
+    const iBox = document.getElementById('issues');
+    if (!issues.length) {
+      iBox.innerHTML = '<div class="issue ok">✓ No electrical or wiring problems found.</div>';
+    } else {
+      iBox.innerHTML = issues.map(x => {
+        const lvl = /error|short/i.test(x.level || x.severity || '') ? 'err'
+                  : /warn/i.test(x.level || x.severity || '') ? 'warn' : 'warn';
+        return `<div class="issue ${lvl}">${x.level || x.severity || 'note'}: ${x.msg || x.message || x}</div>`;
+      }).join('');
+    }
+
+    // ── O7: solved operating point ───────────────────────────────────────────
+    const sol = solveDC(circuit.components, edges, {});
+    const tb = document.querySelector('#solve tbody');
+    const fmtI = i => { const a = Math.abs(i);
+      return a >= 1e-3 ? (i * 1e3).toFixed(1) + ' mA' : (i * 1e6).toFixed(0) + ' µA'; };
+    const fmtV = v => v.toFixed(2) + ' V';
+    if (sol.ok) {
+      const rows = [];
+      rows.push(['VCC (bat +)', fmtV(sol.terminalV['bat.+'] || 0)]);
+      rows.push(['GND (bat −)', fmtV(sol.terminalV['bat.-'] || 0)]);
+      Object.keys(sol.current).forEach(id => rows.push(['I(' + id + ')', fmtI(sol.current[id])]));
+      tb.innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join('');
+    } else {
+      tb.innerHTML = `<tr><td colspan="2">could not solve: ${(sol.issues[0] || {}).msg || ''}</td></tr>`;
+    }
+
+    // ── O7: SPICE export ─────────────────────────────────────────────────────
+    document.getElementById('spice').textContent = toSPICE(circuit.components, edges);
+
+    // ── O9: the accessible summary the SVG announces ─────────────────────────
+    const sum = circuitSummary(circuit);
+    document.getElementById('a11y').textContent = 'title: ' + sum.title + '\n\ndesc:  ' + sum.desc;
+  </script>
+</body>
+</html>

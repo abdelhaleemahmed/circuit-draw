@@ -1531,7 +1531,19 @@ function drawCircuit(containerId, config) {
   if (config.autoJunctions !== false && typeof autoJunctions === 'function') {
     const isManual = (x, y) =>
       manualJ.some(m => Math.round(m[0]) === Math.round(x) && Math.round(m[1]) === Math.round(y));
-    autoJunctions(resolvedWirePixels).forEach(({ x, y }) => {
+    // Component pin positions (each wire terminal name), so a rail tapping a pin dots.
+    const seenTerm = new Set();
+    const terminalPts = [];
+    (config.wires || []).forEach(w => {
+      if (!Array.isArray(w)) return;
+      w.forEach(p => {
+        if (typeof p === 'string' && !seenTerm.has(p)) {
+          seenTerm.add(p);
+          terminalPts.push(terms.resolve(p, grid));
+        }
+      });
+    });
+    autoJunctions(resolvedWirePixels, terminalPts).forEach(({ x, y }) => {
       if (!isManual(x, y)) compLayer.appendChild(circleEl(x, y, 4, 'var(--text)'));
     });
   }
@@ -1588,8 +1600,13 @@ function drawCircuit(containerId, config) {
         if (!nl || !nl.at || sol.terminalV[nl.at] == null) return;
         let p; try { p = terms.resolve(nl.at, grid); } catch (e) { return; }
         if (!p) return;
-        labelLayer.appendChild(textEl(p[0], p[1] + 22, fmtV(sol.terminalV[nl.at]), {
-          size: 10, anchor: 'middle', fill: 'var(--accent, #d97706)',
+        // Place the node voltage beyond the net name, in the label's own direction, so it
+        // never lands back on the component the label points away from.
+        const dir = nl.dir || 'up';
+        const off = { up: [0, -32], down: [0, 34], left: [-40, 4], right: [40, 4] }[dir] || [0, -32];
+        const anchor = dir === 'left' ? 'end' : dir === 'right' ? 'start' : 'middle';
+        labelLayer.appendChild(textEl(p[0] + off[0], p[1] + off[1], fmtV(sol.terminalV[nl.at]), {
+          size: 10, anchor, fill: 'var(--accent, #d97706)',
         }));
       });
     }

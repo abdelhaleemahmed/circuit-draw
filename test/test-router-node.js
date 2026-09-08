@@ -318,6 +318,16 @@ assert(aj.length === 0, 'straight continuation is not a junction');
 aj = autoJunctions([[[0, 50], [50, 50], [100, 50]], [[50, 0], [50, 50], [50, 100]]]);
 assert(hasJ(aj, 50, 50) && aj.length === 1, 'four-way same-net cross gets one dot');
 
+// Terminal-aware: a rail tapping a component pin (2 wire-ends + the pin) -> a dot,
+// while the same two wires without a pin there stay a plain continuation.
+const railA = [[0, 0], [50, 0]], railB = [[50, 0], [100, 0]];
+assert(autoJunctions([railA, railB]).length === 0, 'two collinear wires, no pin -> no dot');
+const tapped = autoJunctions([railA, railB], [[50, 0]]);
+assert(hasJ(tapped, 50, 0) && tapped.length === 1, 'a pin where a rail passes it -> a junction dot');
+assert(autoJunctions([[[0, 0], [50, 0]]], [[50, 0]]).length === 0, 'a series pin (one wire) stays dot-free');
+assert(autoJunctions([railA, railB], [[50, 0], [50, 0]]).length === 0,
+  'two coincident pins (series abutment) is not a junction');
+
 // Empty / degenerate input is safe
 assert(autoJunctions([]).length === 0, 'empty input yields no junctions');
 assert(autoJunctions([[[0, 0]]]).length === 0, 'degenerate one-point wire ignored');

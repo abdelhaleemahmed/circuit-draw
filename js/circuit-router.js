@@ -876,10 +876,16 @@ function rectilinearMST(points) {
  * share a vertex, or if a vertex of one lies on the interior of the other (a T).
  * A different-net crossing is NOT unioned, so its ends are never tallied together.
  *
+ * A component pin counts as one more conductor at its point: pass ``terminals`` (the pin
+ * pixel positions) and a T where a wire taps a pin — a rail passing a pin, two wires
+ * meeting at it — gets a dot, while a plain series pin (one wire) stays dot-free. Without
+ * ``terminals`` only wire-to-wire meetings are dotted (the original behaviour).
+ *
  * @param {Array<Array<number[]>>} wires  routed polylines, pixel points
+ * @param {Array<number[]|{x:number,y:number}>} [terminals]  component pin positions
  * @returns {Array<{x:number,y:number}>}         junction points (deduped)
  */
-function autoJunctions(wires) {
+function autoJunctions(wires, terminals) {
   const R = (v) => Math.round(v);
   const K = (x, y) => R(x) + ',' + R(y);
   const eq = (a, b) => R(a[0]) === R(b[0]) && R(a[1]) === R(b[1]);
@@ -932,6 +938,23 @@ function autoJunctions(wires) {
       });
     });
   });
+
+  // A component pin taps a point as one more conductor: +1 to each net already tallied
+  // there (a lone series pin has 1 wire-end -> 2, no dot; a rail passing the pin has
+  // 2 -> 3, a dot). But two pins at the SAME point are a series abutment (R1.2 meets
+  // D1.1), a straight pass-through — not a junction — so only a *sole* pin at a point
+  // counts.
+  const pinCount = new Map();
+  (terminals || []).forEach((t) => {
+    const k = K(Array.isArray(t) ? t[0] : t.x, Array.isArray(t) ? t[1] : t.y);
+    pinCount.set(k, (pinCount.get(k) || 0) + 1);
+  });
+  for (const [k, c] of pinCount) {
+    if (c !== 1) continue;                 // 2+ coincident pins = series joint, no dot
+    const m = tally.get(k);
+    if (!m) continue;
+    for (const net of m.keys()) m.set(net, m.get(net) + 1);
+  }
 
   const out = [];
   for (const [k, m] of tally) {
