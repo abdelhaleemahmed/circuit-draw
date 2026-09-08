@@ -1249,6 +1249,10 @@ function circuitSummary(config) {
  * @param {boolean} [config.showValues=false] - solve the circuit and print each
  *   component's current and each net label's voltage on the diagram (needs circuit-solve.js)
  * @param {Object} [config.solveOptions] - options passed to solveDC, e.g. ``{ ledVf, diodeVf }``
+ * @param {boolean} [config.showComponentLabels=true] - show component names/values (R1, 330Ω)
+ * @param {boolean} [config.showNetLabels=true] - show net labels (VCC, GND) and their stubs
+ * @param {string} [config.valueColor] - color of the solved V/I labels (default accent)
+ * @param {string} [config.netLabelColor] - color of the net-label stubs and names
  * @param {string} [config.ariaLabel] - override the generated accessible name (SVG title)
  * @param {string} [config.description] - override the generated long description (SVG desc)
  * @returns {SVGElement|undefined} the rendered <svg>, or undefined if the container is missing
@@ -1288,18 +1292,28 @@ function drawCircuit(containerId, config) {
     svg.setAttribute('aria-labelledby', `${containerId}-title`);
   }
 
-  // Layers (z-order: grid → wires → components → labels → debug)
+  // Layers (z-order: grid → wires → components → labels → net labels → values → debug).
+  // Net labels and solved values get their own groups so each category of label can be
+  // shown / hidden and recolored independently of the component name/value labels.
   const gridLayer = svgEl('g', { 'data-layer': 'grid' });
   const wireLayer = svgEl('g', { 'data-layer': 'wires' });
   const compLayer = svgEl('g', { 'data-layer': 'components' });
   const labelLayer = svgEl('g', { 'data-layer': 'labels' });
+  const netLabelLayer = svgEl('g', { 'data-layer': 'net-labels' });
+  const valueLayer = svgEl('g', { 'data-layer': 'values' });
   const debugLayer = svgEl('g', { 'data-layer': 'debug' });
 
   svg.appendChild(gridLayer);
   svg.appendChild(wireLayer);
   svg.appendChild(compLayer);
   svg.appendChild(labelLayer);
+  svg.appendChild(netLabelLayer);
+  svg.appendChild(valueLayer);
   svg.appendChild(debugLayer);
+
+  // ── Label visibility (config.show*) — component labels are the registry's job, so we
+  // toggle the whole layer; net labels and values are gated where they render below.
+  if (config.showComponentLabels === false) labelLayer.style.display = 'none';
 
   if (config.showGrid) drawGrid(gridLayer, w, h, grid);
 
@@ -1549,22 +1563,23 @@ function drawCircuit(containerId, config) {
   }
 
   // ── Phase 3c: Net labels (W4) ─ connect by name, no drawn wire ───────
-  (config.netLabels || []).forEach((nl) => {
+  const netLabelColor = config.netLabelColor || 'var(--text)';
+  if (config.showNetLabels !== false) (config.netLabels || []).forEach((nl) => {
     if (!nl || !nl.at || !nl.net) return;
     const [x, y] = terms.resolve(nl.at, grid);
     const dir = nl.dir || 'up';
     const L = 12, bar = 6;
     const d = { up: [0, -L], down: [0, L], left: [-L, 0], right: [L, 0] }[dir] || [0, -L];
     const ex = x + d[0], ey = y + d[1];
-    wireLayer.appendChild(lineEl(x, y, ex, ey, 'var(--text)', 2));   // stub
+    wireLayer.appendChild(lineEl(x, y, ex, ey, netLabelColor, 2));   // stub
     if (dir === 'up' || dir === 'down')
-      wireLayer.appendChild(lineEl(ex - bar, ey, ex + bar, ey, 'var(--text)', 2)); // rail tick
+      wireLayer.appendChild(lineEl(ex - bar, ey, ex + bar, ey, netLabelColor, 2)); // rail tick
     else
-      wireLayer.appendChild(lineEl(ex, ey - bar, ex, ey + bar, 'var(--text)', 2));
+      wireLayer.appendChild(lineEl(ex, ey - bar, ex, ey + bar, netLabelColor, 2));
     const tx = dir === 'left' ? ex - 4 : dir === 'right' ? ex + 4 : ex;
     const ty = dir === 'down' ? ey + 15 : ey - 7;
     const anchor = dir === 'left' ? 'end' : dir === 'right' ? 'start' : 'middle';
-    labelLayer.appendChild(textEl(tx, ty, nl.net, { size: 11, weight: 'bold', anchor }));
+    netLabelLayer.appendChild(textEl(tx, ty, nl.net, { size: 11, weight: 'bold', anchor, color: netLabelColor }));
   });
 
   // ── Phase 3d: Solved values (O7) ─ print the schematic's own V/I ─────
@@ -1585,6 +1600,7 @@ function drawCircuit(containerId, config) {
         return (t === 'battery' || t === 'voltage_source' || t === 'source')
           ? [c.id + '.+', c.id + '.-'] : [c.id + '.1', c.id + '.2'];
       };
+      const valueColor = config.valueColor || 'var(--accent, #d97706)';
       (config.components || []).forEach((c) => {
         if (!c || sol.current[c.id] == null) return;
         const [pa, pb] = pins(c);
@@ -1592,8 +1608,8 @@ function drawCircuit(containerId, config) {
         try { A = terms.resolve(pa, grid); B = terms.resolve(pb, grid); } catch (e) { return; }
         if (!A || !B) return;
         const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
-        labelLayer.appendChild(textEl(mx, my - 14, fmtI(Math.abs(sol.current[c.id])), {
-          size: 10, weight: 'bold', anchor: 'middle', fill: 'var(--accent, #d97706)',
+        valueLayer.appendChild(textEl(mx, my - 14, fmtI(Math.abs(sol.current[c.id])), {
+          size: 10, weight: 'bold', anchor: 'middle', color: valueColor,
         }));
       });
       (config.netLabels || []).forEach((nl) => {
@@ -1605,8 +1621,8 @@ function drawCircuit(containerId, config) {
         const dir = nl.dir || 'up';
         const off = { up: [0, -32], down: [0, 34], left: [-40, 4], right: [40, 4] }[dir] || [0, -32];
         const anchor = dir === 'left' ? 'end' : dir === 'right' ? 'start' : 'middle';
-        labelLayer.appendChild(textEl(p[0] + off[0], p[1] + off[1], fmtV(sol.terminalV[nl.at]), {
-          size: 10, anchor, fill: 'var(--accent, #d97706)',
+        valueLayer.appendChild(textEl(p[0] + off[0], p[1] + off[1], fmtV(sol.terminalV[nl.at]), {
+          size: 10, anchor, color: valueColor,
         }));
       });
     }
