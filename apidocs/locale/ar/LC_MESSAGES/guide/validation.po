@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: circuit-draw.js \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-07 01:12+0400\n"
+"POT-Creation-Date: 2026-09-09 10:32+0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -21,83 +21,112 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: ../../guide/validation.rst:2 1ba23850aec143c6af34c11c6c0061db
+#: ../../guide/validation.rst:2 184ac22c76994429824f62e8cba67016
 msgid "Validation System"
 msgstr ""
 
-#: ../../guide/validation.rst:4 3dfc1e7540444cfe8aa23ea06d61486b
+#: ../../guide/validation.rst:4 1d0a459d24cb4903ac603e533cec3396
 msgid ""
 "Validation runs automatically and logs to the browser console. With "
 "``showValidation: true`` (default), errors and warnings appear as an "
 "overlay on the diagram."
 msgstr ""
 
-#: ../../guide/validation.rst:7 62dd602a07db48b5aa81df69eeb908cf
+#: ../../guide/validation.rst:7 8849ceaa92754f32a08fee5c6b01707c
 msgid "What it catches"
 msgstr ""
 
-#: ../../guide/validation.rst:12 8b1b22e065b74cc89af8ef4666eb1ccc
+#: ../../guide/validation.rst:12 ../../guide/validation.rst:42
+#: 15f0d643146f4251bc378bbdfe3c4ca7 24c860095422423d9ae5716af3cc7086
 msgid "Level"
 msgstr ""
 
-#: ../../guide/validation.rst:13 39c7930d1277481c898acd972b14f8ff
+#: ../../guide/validation.rst:13 ../../guide/validation.rst:43
+#: 31e4cad052ce4a5d822894ebb352a89a 9c6baa518dbb4c11af6398977b4d4b44
 msgid "Check"
 msgstr ""
 
 #: ../../guide/validation.rst:14 ../../guide/validation.rst:16
 #: ../../guide/validation.rst:18 ../../guide/validation.rst:20
-#: ../../guide/validation.rst:22 01daf63cc39644ac8b8702752b52a52a
-#: 3a965800c1fd40bfad77d8b45b03b55c 5402ddaff3664147a63dfc0c917bea3a
-#: 6b4b2b5e3af04f8581b5570381ed381f d2377090f4d74de58f2670ef33a11f61
+#: ../../guide/validation.rst:22 ../../guide/validation.rst:44
+#: 01a9f4d7373c4cb38a3cbc7c4e0908d8 2d11ad616dc24e5aacd6bfaed61b7284
+#: 3744fbd44289402bb396e765db3eb394 530093eb5e6b4a24bce8e6bf419da2e5
+#: a50c808db7de4e4fa7c3214cfd270a17 aabaa79e15b24c22a8c7a4cdc872f0fc
 msgid "✗ Error"
 msgstr ""
 
-#: ../../guide/validation.rst:15 2eeea69f6985456da318e426124d7f49
+#: ../../guide/validation.rst:15 c3df86c408324c69bb3ee8cde7339d65
 msgid "Missing component ``id``"
 msgstr ""
 
-#: ../../guide/validation.rst:17 f32418751de140f6a80fbe9e4e2ba379
+#: ../../guide/validation.rst:17 e1249068dfa640019dbb7dbfbf5e7e32
 msgid "Duplicate component ``id``"
 msgstr ""
 
-#: ../../guide/validation.rst:19 a36202cb884142c6b6ff69ae8cc322f1
+#: ../../guide/validation.rst:19 5cf432c15d334024a4ced4f6a956d6f1
 msgid "Unknown component ``type``"
 msgstr ""
 
-#: ../../guide/validation.rst:21 b6ad661b2fda43169b5368207ca64883
+#: ../../guide/validation.rst:21 4d5e8c30b6864e3db0d8ca908f749f99
 msgid "Zero-length component (start = end)"
 msgstr ""
 
-#: ../../guide/validation.rst:23 0ad24b1fb9d749ebaa1f6824941ca9f7
+#: ../../guide/validation.rst:23 eb7576501d6b4349a8e85975845d7bfb
 msgid "Wire references non-existent terminal"
 msgstr ""
 
 #: ../../guide/validation.rst:24 ../../guide/validation.rst:26
 #: ../../guide/validation.rst:28 ../../guide/validation.rst:30
-#: 38380bd1261b427a9113e537abd4149f 649fdea245f042aabf2d0c45c3b7e983
-#: 97312e0d9fa4478bb8e79a435218b165 a1062e70169f43f4981880ae912129db
+#: ../../guide/validation.rst:46 04323f6d1e7148ff8ed81657e22d2763
+#: 263ef3188f8743729fd432ce467ebfd3 343901ba0eb84cbf87c0a3e6d432710c
+#: 445fe31674984de298c7a03dbc734d62 ca91d7a27c194c40ab0a210c181223aa
 msgid "⚠ Warning"
 msgstr ""
 
-#: ../../guide/validation.rst:25 1d2a3c73342a45f28bc27b01c6365c69
+#: ../../guide/validation.rst:25 5955e9a3e62a4af89fa94a5949fe19dc
 msgid "Component or label outside viewBox"
 msgstr ""
 
-#: ../../guide/validation.rst:27 8ae18c12692546968ebcb76231b047d4
+#: ../../guide/validation.rst:27 a5c6cdf581c94fcdac8f07b074421ef8
 msgid "Label text clipped by viewBox edge"
 msgstr ""
 
-#: ../../guide/validation.rst:29 f4b74b272d4646a4bc1d6313d14ac8df
+#: ../../guide/validation.rst:29 c0e93f159f3943de9fe0eaf8fecd16be
 msgid "Orphan terminal (no wire connected)"
 msgstr ""
 
-#: ../../guide/validation.rst:31 f75515f2fb8f4e218682841e4b4f8b50
+#: ../../guide/validation.rst:31 fe20f0e581194986a4f52064de828bba
 msgid ""
 "Near-miss: wire point within 20px of terminal (should use terminal "
 "reference)"
 msgstr ""
 
-#: ../../guide/validation.rst:34 b8c8683171664dad960fed2aeba14292
+#: ../../guide/validation.rst:34 ef00a69e07084ea494e555471643529c
+msgid "Electrical checks"
+msgstr ""
+
+#: ../../guide/validation.rst:36 c9a456fd9fb341038aa82f2af38b387b
+msgid ""
+"Beyond the structural checks above, :js:func:`electricalIssues` inspects "
+"the netlist itself (it runs whenever ``circuit-nets.js`` is loaded):"
+msgstr ""
+
+#: ../../guide/validation.rst:45 e4c15a81f6394359b7212d07288d7896
+msgid "**Short** — a source's ``+`` and ``-`` land on the same net"
+msgstr ""
+
+#: ../../guide/validation.rst:47 ffa764fccf6149cdbb4e512f791af8ce
+msgid "**Unpowered** — a connected group of parts with no source in it"
+msgstr ""
+
+#: ../../guide/validation.rst:49 3fb89eb030134147bb6d46b88fd3c82e
+msgid ""
+"This is a quick structural sanity check, not a full solve. To actually "
+"compute the voltages and currents — and to catch a reverse-biased diode —"
+" run the solver instead (see :doc:`simulating`)."
+msgstr ""
+
+#: ../../guide/validation.rst:54 7936680e5a3f4aa8949706594d5241ce
 msgid "Validation Flow"
 msgstr ""
 

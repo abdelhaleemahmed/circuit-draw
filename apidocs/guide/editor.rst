@@ -66,3 +66,31 @@ Editor features
      - Toggle button in toolbar
    * - Keyboard help
      - ? key shows shortcut overlay
+
+Simulate and labels
+-------------------
+
+The toolbar also carries the simulation and label controls (see :doc:`simulating` and
+:doc:`labels`):
+
+.. list-table::
+   :header-rows: 1
+
+   * - Control
+     - What it does
+   * - Run
+     - Solves the DC operating point of the drawn circuit and prints the voltages and
+       currents on it; the supply current is shown in the status bar
+   * - Values
+     - Toggles the solved V / I overlay
+   * - Labels
+     - Toggles the component name / value labels
+   * - Flow
+     - Toggles the current-flow animation (scaled by each wire's current)
+   * - Value color
+     - A colour picker for the solved-value labels
+   * - Move a label
+     - Drag any label (name, value, net label, solved value) to reposition it — the offset
+       is stored, undoable, and saved with the circuit
+   * - Style a label
+     - Click a label to open a popover for its size, font and colour

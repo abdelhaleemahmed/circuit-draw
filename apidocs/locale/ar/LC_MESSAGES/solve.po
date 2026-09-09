@@ -1,0 +1,273 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, Ahmed Abdelhaleem
+# This file is distributed under the same license as the circuit-draw.js
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: circuit-draw.js \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-09 10:32+0400\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : "
+"n%100>=3 && n%100<=10 ? 3 : n%100>=0 && n%100<=2 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ../../solve.rst:2 ba30bdd55a5b4c18ab14670d979dc397
+msgid "DC solver and netlist export — ``circuit-solve.js``"
+msgstr ""
+
+#: ../../solve.rst:4 23241e625f3641ab8b7e991f2fc49f01
+msgid ""
+"A small **DC operating-point solver** and a **SPICE netlist exporter** "
+"for the linear circuits circuit-draw draws. It lets a schematic print its"
+" own numbers — node voltages and branch currents — and hands the same "
+"netlist to an external simulator."
+msgstr ""
+
+#: ../../solve.rst:8 66a1d9fe293142e99257e36c16c74456
+msgid ""
+"The solver uses **Modified Nodal Analysis** (MNA): it stamps every "
+"resistor and voltage source into a conductance matrix and solves it by "
+"Gauss–Jordan elimination. It is self-contained — it does its own net "
+"grouping (union-find) and depends on no other module."
+msgstr ""
+
+#: ../../solve.rst:14 3d0feccebe8d4b9c87abd11f057bfb87
+msgid "What it models"
+msgstr ""
+
+#: ../../solve.rst:16 de7cc6cd741a45869a4b17eea911e634
+msgid ""
+"**Resistors** -- a conductance (1/R) between the two terminals, ``R1.1`` "
+"and ``R1.2``."
+msgstr ""
+
+#: ../../solve.rst:17 95e9c76fc13d490da1efc4a7cbe0fb94
+msgid ""
+"**Batteries / voltage sources** (types ``battery``, ``voltage_source``, "
+"``source``) -- an ideal voltage between the ``+`` and ``-`` terminals."
+msgstr ""
+
+#: ../../solve.rst:19 41732ffae0d84619a25356df2d8855cd
+msgid ""
+"**LEDs and diodes** -- a **nonlinear exponential (Shockley)** model "
+"solved by Newton–Raphson, so the forward voltage rises with current along"
+" the real I–V curve rather than sitting at a fixed drop. The model is "
+"pinned to a reference point: ``ledVf`` / ``diodeVf`` (2.0 V / 0.7 V) is "
+"the drop at ``ledIref`` / ``diodeIref`` (20 mA / 10 mA), with ideality "
+"``ledN`` / ``diodeN``. A reverse-biased device correctly blocks."
+msgstr ""
+
+#: ../../solve.rst:28 9a7ce95d078e4d98a10f8efdb0621afe
+msgid ""
+"The iteration uses SPICE-style diode voltage limiting and a ``gmin`` "
+"conductance for stability; a circuit with no diodes converges in a single"
+" solve and is exact. Capacitors and inductors are open / short at DC and "
+"are ignored. For a quick reverse-polarity *warning* (as opposed to a full"
+" solve) see :js:func:`electricalIssues` (O6)."
+msgstr ""
+
+#: ../../solve.rst:34 b3cfd4a9bd4e4191b6a83a9627c90cfd
+msgid ""
+"The **ground reference** (0 V) is the net attached to a ``ground`` "
+"component, or — if there is none — the first source's ``.-`` terminal. "
+"Without either, the solver returns ``ok: false`` with a *no ground "
+"reference* issue."
+msgstr ""
+
+#: ../../solve.rst:39 5e2e84253a864262bee5f76a247914a5
+msgid "Reading the result"
+msgstr ""
+
+#: ../../solve.rst:41 b805215389ff4a9c89771ef62426690c
+#, python-brace-format
+msgid ""
+"``solveDC()`` returns ``{ ok, issues, nodeVoltages, terminalV, current "
+"}``:"
+msgstr ""
+
+#: ../../solve.rst:43 cc29254883084d2c94ead83043e0b645
+msgid ""
+"``terminalV[t]`` — the voltage at any terminal ``t`` (e.g. "
+"``terminalV['R1.2']``)."
+msgstr ""
+
+#: ../../solve.rst:44 cc168830c5a84048b844c97da9e0e6c2
+msgid ""
+"``current[id]`` — the current through component ``id``; for a resistor it"
+" flows ``.1 → .2``, for a source ``+ → -``."
+msgstr ""
+
+#: ../../solve.rst:46 5175904758be4526bc148517be25fa26
+msgid ""
+"``issues`` — warnings (unconnected terminal, missing value, singular "
+"system)."
+msgstr ""
+
+#: ../../solve.rst:49 e62cfc45abaa45e4bdbbdb03a8a68656
+msgid "Printing values on the schematic"
+msgstr ""
+
+#: ../../solve.rst:51 f415405f3e3b45028eaef583eab2fcfb
+msgid ""
+"Pass ``showValues: true`` to :js:func:`drawCircuit` (with ``circuit-"
+"solve.js`` loaded) and each component is labelled with its solved "
+"current, and each net label with its node voltage — a divider or an LED-"
+"and-resistor schematic then *shows its own answer*::"
+msgstr ""
+
+#: ../../solve.rst:66 d5feb56d6d684f2bb01d114480870fb3
+msgid "Animating current flow to scale"
+msgstr ""
+
+#: ../../solve.rst:68 fcf6df6293e240d585186aed6a5ff060
+msgid ""
+"With ``circuit-solve.js`` loaded, ``animateCurrent: true`` no longer "
+"flows every wire at one uniform rate: each wire's flow speed is scaled by"
+" the current it actually carries, so a heavily-loaded branch visibly "
+"races while a high-value divider leg barely creeps, and a wire with no "
+"current does not animate at all. :js:func:`wireCurrent` does the per-wire"
+" mapping — at a fan-out node a wire carries the *branch* (smaller) "
+"current, not the node total. Without the solver, the animation falls back"
+" to the original uniform rate."
+msgstr ""
+
+#: ../../solve.rst:76 6fa37c1cacdf432f82fb707efdff5c2a
+msgid "Exporting to SPICE"
+msgstr ""
+
+#: ../../solve.rst:78 53dabf78a5a94f62b05c9203a5219a7f
+msgid ""
+":js:func:`toSPICE` emits a ready-to-run netlist (ground is node ``0``); "
+"LEDs and diodes emit a ``D`` device plus a ``.model`` line, and the deck "
+"ends with ``.op`` / ``.end``::"
+msgstr ""
+
+#: ../../solve.rst:89 906e3fd1df344c1a82e230156c162ca2
+msgid "API"
+msgstr ""
+
+#: ../../solve.rst:3 ceac72ce9d074804873ec89da5f1fbaa
+msgid ""
+"Solve the DC operating point of a circuit by Modified Nodal Analysis — "
+"node voltages and branch currents for resistor networks, batteries / "
+"voltage sources, and a **nonlinear** exponential (Shockley) model for "
+"LEDs and diodes, solved by Newton–Raphson so a diode's forward voltage "
+"rises with current along its real I–V curve instead of sitting at a fixed"
+" drop. The ground reference (0 V) is a ``ground`` component's net, else "
+"the first source's ``.-`` terminal; without either it returns ``ok: "
+"false``."
+msgstr ""
+
+#: ../../solve.rst:11 dec6d7f0de8244df9c12cb14da51a2ac
+msgid ""
+"The diode model is pinned to a reference operating point: ``ledVf`` / "
+"``diodeVf`` is the forward drop at ``ledIref`` / ``diodeIref`` (default "
+"20 mA / 10 mA), with ideality ``ledN`` / ``diodeN`` — so a plain LED "
+"still reads ~2 V near 20 mA, but now sags and climbs correctly away from "
+"there."
+msgstr ""
+
+#: ../../solve.rst 58f209f9fc9c4678b038e32f49fd8126
+#: 8eea5045e6b4482d9abb8983469bf86a 97b0cd375f0e4f47972b7760d4edebbd
+#: d0bcb5f92f9f4306b9f7e06689ba10b8
+msgid "Arguments"
+msgstr ""
+
+#: ../../solve.rst:7 ../../solve.rst:16 09a7bbf68da84131a3fdb7b482067cc3
+#: 8f8ad52c2cd742039a9bb3a81673fa6f
+#, python-brace-format
+msgid "each ``{ id, type, value }``"
+msgstr ""
+
+#: ../../solve.rst:8 ../../solve.rst:17 6ec9f1eca8f4466a905927ef1018f0c5
+#: 7fee1ad1dfe34bb9974224d02b9496a7
+#, python-brace-format
+msgid "terminal connections, each ``{ from, to }``"
+msgstr ""
+
+#: ../../solve.rst:18 7be62c29494343168148e9d16afaae34
+#, python-brace-format
+msgid ""
+"diode model + solver: ``{ ledVf=2.0, ledN=2.0, ledIref=0.02, diodeVf=0.7,"
+" diodeN=1.0, diodeIref=0.01, Vt=0.02585, maxIter=100, tol=1e-7 }``"
+msgstr ""
+
+#: ../../solve.rst 3159bf9012ee4b9fa2c32ab6f317deab
+#: 8a2cac9888ff4f438ed16460cef7fc42 b5d80e240aa445a1bb3b1a725b16ac54
+#: ef250a7397594c6ab17f77bdc4ca7ae7
+msgid "Returns"
+msgstr ""
+
+#: ../../solve.rst:22 903e29800a4348be9cad98dacf9719a8
+#, python-brace-format
+msgid ""
+"**Object** -- ``{ ok, issues, nodeVoltages, terminalV, current }`` — "
+"``terminalV[t]`` is the voltage at terminal ``t``; ``current[id]`` the "
+"current through a component (resistor .1 to .2, source + to -)"
+msgstr ""
+
+#: ../../solve.rst:3 b956b14a4a9848eb895c408b76de142d
+msgid ""
+"Export the circuit as a SPICE netlist (ground = node ``0``). Resistors "
+"emit ``R`` lines, sources ``V`` lines, and LEDs / diodes a ``D`` device "
+"plus a ``.model`` line; the deck ends with ``.op`` and ``.end``."
+msgstr ""
+
+#: ../../solve.rst:9 1e6509ff37b64adcb2612c918ce3fb63
+msgid "reserved for future options"
+msgstr ""
+
+#: ../../solve.rst:13 eed5d8be764444fa8ac20e3cedc3136e
+msgid "**string** -- the SPICE netlist text"
+msgstr ""
+
+#: ../../solve.rst:3 955bb160afd743b093fd639d724dc738
+msgid ""
+"The current magnitude carried by a drawn wire, read from a "
+":js:func:`solveDC` result. A wire's endpoints name terminals (e.g. "
+"``'R1.2'``); in a series path both endpoint components carry the same "
+"current, and at a fan-out node the wire carries the branch (smaller) "
+"current — so this returns the smaller of the endpoint components' "
+"magnitudes."
+msgstr ""
+
+#: ../../solve.rst:8 c7c4d31604e54125b59686322880246d
+msgid "a wire polyline; its endpoints may be ``'comp.term'`` strings"
+msgstr ""
+
+#: ../../solve.rst:9 72e525d294cb4b99b802979cd99f70c0
+msgid "a solveDC() result (uses ``solution.current``)"
+msgstr ""
+
+#: ../../solve.rst:12 a809247ffc97438aaa4c96aa754e596a
+msgid ""
+"**number|null** -- current magnitude in amps, or ``null`` if it cannot be"
+" determined"
+msgstr ""
+
+#: ../../solve.rst:3 6310a80172b241b8ba63c7775695e4cd
+msgid ""
+"Parse a component value into a plain number, honouring an SI prefix and "
+"an optional unit: ``'330'`` → 330, ``'2.2kΩ'`` → 2200, ``'1MΩ'`` → 1e6 "
+"(mega, not milli), ``'9V'`` → 9. A number passes through unchanged; "
+"anything unparseable returns NaN."
+msgstr ""
+
+#: ../../solve.rst:7 d359e8b41ac74901aea4a82f55d4fa27
+msgid "the value, e.g. '2.2kΩ', '9V', or 470"
+msgstr ""
+
+#: ../../solve.rst:9 57911572a0624806b912dc31303c26a5
+msgid "**number** -- the value in base units (ohms, volts, …), or NaN"
+msgstr ""
+

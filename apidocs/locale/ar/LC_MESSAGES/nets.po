@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: circuit-draw.js \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-07 00:37+0400\n"
+"POT-Creation-Date: 2026-09-09 10:32+0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -21,97 +21,99 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: ../../nets.rst:2 92acf9162b9441f697f161bb0192e8e7
+#: ../../nets.rst:2 97cf712718d34945af7be31790c5ab0d
 msgid "Net-based layout — ``circuit-nets.js``"
 msgstr ""
 
-#: ../../nets.rst:4 ee44c7b0a8b343b794b20da763a5a658
+#: ../../nets.rst:4 1511f8a1ded44e6b905b9534f0963ae1
 msgid ""
 "Electrical-net extraction and net-driven placement: group connected "
 "terminals into nets, classify them, sort components by signal flow, and "
 "reduce crossings."
 msgstr ""
 
-#: ../../nets.rst:3 96d7f862080a4d668a9913980e908dd7
+#: ../../nets.rst:3 5ffaf2adb9da486b83452dc8c3a61f35
 msgid ""
 "High-level net-based layout engine. Takes components and connections, "
 "returns a complete layout plan."
 msgstr ""
 
-#: ../../nets.rst 01a5123bfa1b464ca07b6ab7654b57ad
-#: 04c5db7b7b1c4a53be39ee7ed80228e4 3643af7492e84c6aba5dcb14c6c9906d
-#: 53e4e56a08dd483fa063eb4c6fbdcf22 6ea092321a9e46a2adc7c82be4eda18b
-#: 829fa6fad4e946f5a3901c8a7f33800c 9c46adedd412413bad090ad0f590e52e
-#: bc10503aa6644fe2ae085d0b0e3e57f1 c174cb82656043b7a89632ac2e60a999
-#: c8072f454088413f98230da9cda76db7
+#: ../../nets.rst 0a2e9c34a40e44b5b0052724d44c07c3
+#: 1554f35d7a744d22a4ad8205b5c37146 56622e2fea884b508788a32764e08562
+#: 5f37fd310f8e4bfba6f45a68155eb700 6054c8de9eb84880806cf83e0c89873d
+#: a1d95556b22c43f0a7c85c9b6be8146d b23af2631a72408d8ce5030ac7124214
+#: b8ed486a99ce4500bc452fee5135df5a beba557052304557857f502f30e1951f
+#: c0cbe96651094c019c951edb0b718b55 c9202e1a80494bbebca405323e480185
+#: e16b054b90f84cbab6b54f5cedc0babb
 msgid "Arguments"
 msgstr ""
 
-#: ../../nets.rst:6 4e302fb00b7a451a85be346a81d77450
+#: ../../nets.rst:6 1ab7fe16e9ce4c3d8d5ffb558a4ff18f
 msgid "— component config array"
 msgstr ""
 
-#: ../../nets.rst:7 9646841a704a426cb64b7a27a1f52d49
+#: ../../nets.rst:7 d7e53e8daff6435d97c9836ce8ca57a2
 msgid "— ['bat.+ → R1 → bat.-', ...]"
 msgstr ""
 
-#: ../../nets.rst:15 f801600fb8c842879eb7aff803dc9385
+#: ../../nets.rst:15 5900caf97cfb43dd839951f029babd5c
 msgid "Parse connection strings (reuses circuit-auto.js format)"
 msgstr ""
 
-#: ../../nets.rst:19 595ba931e111465b9f576c8e1b8b788a
+#: ../../nets.rst:19 dbe1106a7deb4b7997f7d8a4fcb02006
 msgid "Run the full layout pipeline."
 msgstr ""
 
-#: ../../nets.rst 231d8cff26944eb19d32d14c487f91fa
-#: 291b9fec6b1d443e9e40046951072327 30c366844c6c4756b60aaa14ff639bf8
-#: 36d3ce352c3049078b03266d7dd4bec3 40cdd484a81e41299f897511132aafca
-#: 4a63bd0aa8ea484b837a3e76d56827e7 b5f1a4051fc24c08a5d77b93e018e914
-#: b780fb97b98e418b91ff82878708b935 e43ac6234a6748578ee91cb72f67157a
-#: fc172aad8e5a4a48bd82d89eeda83709
+#: ../../nets.rst 19dd755293a64fa49cfe5e2d7fd076a5
+#: 1ffd3349b653406e9f059ce15329cb7b 35dd240a286c4f208e7a2092b0c3a10c
+#: 4539f476e951408088f5a42d66188edb 4e67c1e8698c44ebb8029e69b5969310
+#: 611e12205d48497598f255670408fdc0 6f7934ecbab4426797b40dea12095974
+#: 70d85b4b4a454a35b0aa0c1fb2dc0ff2 b257ab71f3ab4b01aec0f425a0905ef6
+#: d30630a5aa314a4c99c2f5b8b748e87e df488d21c456447791085d5756223e52
+#: ff1f206a7105446f8fce2481be9d235f
 msgid "Returns"
 msgstr ""
 
-#: ../../nets.rst:21 322010ad6bb14e77adf242a19a87535d
+#: ../../nets.rst:21 5ca7c86026c8436d9e115735ef9a6263
 msgid "**this**"
 msgstr ""
 
-#: ../../nets.rst:25 553932c156984aafb893cf669d96b022
+#: ../../nets.rst:25 9fb62b8368064fb6aac8b4385f65416b
 msgid "Get layout summary for debugging"
 msgstr ""
 
-#: ../../nets.rst:29 604f33ca3d76491eaaaf0aa63b8107b7
+#: ../../nets.rst:29 738a0d6438974f33b19bcceb413f82d8
 msgid ""
 "Convert grid layout to zone-compatible placement. Returns positions that "
 "circuit-auto.js can use for rendering."
 msgstr ""
 
-#: ../../nets.rst:32 175007a108e249e9831c361ea9e8cb15
+#: ../../nets.rst:32 8a1e0c2a998d4f7eb9c24735f768563e
 #, python-brace-format
 msgid "— { padX, padY, compWidth, compGap, rowGap }"
 msgstr ""
 
 #: ../../nets.rst:9 ../../nets.rst:11 ../../nets.rst:13 ../../nets.rst:34
-#: 0611bb3733e9450cae6accc75466e5e0 2ef188e2ed074e1fa96c952486458df9
-#: 6961d3b0eadc44b38ae4afa6bc997712 ec633dd1975e4e0ca0f14bbbbd5fd6ac
+#: 846f2755648c4b48afef6023610acc4d 99e0989dd03d4d05b1904aedbb50081d
+#: ab5e3524544b4e47b4c97b6e829e0020 fc411da3187f4e87bb06b72e1cbe61ef
 msgid "**Object**"
 msgstr ""
 
-#: ../../nets.rst:3 248f40ac006e477284fd1e3770b552ef
+#: ../../nets.rst:3 25a1ba395da94b6ba3912efa132869a8
 msgid "Union-Find (Disjoint Set) data structure for grouping terminals."
 msgstr ""
 
-#: ../../nets.rst:7 fbfc2bea34bd493b91fb781ecbd70cc3
+#: ../../nets.rst:7 1fbfdd53a9664699a116a31872a2d7ee
 msgid "Return all groups as Map<root, Set<member>>"
 msgstr ""
 
-#: ../../nets.rst:3 5e42d8b36a324ad1bdda8ca6f03c6015
+#: ../../nets.rst:3 83cadfc1dd7b44e5a26ab3ffc1992e30
 msgid ""
 "Extract electrical nets from edges. A net is a set of terminals that are "
 "electrically connected."
 msgstr ""
 
-#: ../../nets.rst:6 f73acd1f8d4d46538bedb7c3d16a9fc4
+#: ../../nets.rst:6 3f915bd0ed204c5caccee0b300117745
 msgid ""
 "Also unions the two pins of two-terminal components (current flows "
 "through them, making pin 1 and pin 2 part of the same path but NOT the "
@@ -119,111 +121,159 @@ msgid ""
 "Only external connections create nets."
 msgstr ""
 
-#: ../../nets.rst:11 e17efce117a94df49712c362ff4afc38
+#: ../../nets.rst:11 37d215a495174d399063a5d1933960d2
 msgid "— parsed connection edges"
 msgstr ""
 
-#: ../../nets.rst:13 e95033caa76b4d66b202533fb41da0c7
+#: ../../nets.rst:13 9c8c3b351b72427aaab5bb477b5814f7
 #, python-brace-format
 msgid "**Array.<{id, terminals: Set.<string>}>**"
 msgstr ""
 
-#: ../../nets.rst:3 9aa26f945bf3464899f036b1847f3270
+#: ../../nets.rst:3 df8117633ab34e43a829ba8459311755
 msgid "Classify nets as power, ground, or signal."
 msgstr ""
 
-#: ../../nets.rst:5 b41bababb4f8430fb5e6f8ca0f1f2e16
+#: ../../nets.rst:5 b0bc62ef6ecd48a4ad6d8ed1ce50e63f
 msgid "— from extractNets()"
 msgstr ""
 
-#: ../../nets.rst:6 73d248220bb9456baff3d9717ff83889
+#: ../../nets.rst:6 3eceb30023574964a9ae70cb2828bb41
 msgid "— component list with types"
 msgstr ""
 
-#: ../../nets.rst:9 0f3ca4af4d254546af2852b613b77b89
+#: ../../nets.rst:9 1b67445d0fc8437a85d4357c99ea6f78
 msgid "**Array** -- nets with added `type` field ('power'|'ground'|'signal')"
 msgstr ""
 
-#: ../../nets.rst:3 eb2d9c74ff6a4fd4a6a8a8a5f12e07d4
+#: ../../nets.rst:3 5d6bfec487d0416bb152a696ffd2798c
 msgid ""
 "Build a directed graph of component-to-component signal flow. Edges go "
 "from a component's output terminal to the next component's input "
 "terminal, following the connection topology."
 msgstr ""
 
-#: ../../nets.rst:3 d4743ac0bfe344cca6f38e609a1f1ba0
+#: ../../nets.rst:3 70dce149c11b4b498d19e7575efff2d8
 msgid ""
 "Kahn's algorithm for topological sort. Returns components ordered by "
 "signal flow stage. Handles cycles gracefully by placing cycle members in "
 "the last stage."
 msgstr ""
 
-#: ../../nets.rst:8 a85b7054c06244328b7d5a436806279f
+#: ../../nets.rst:8 2b29db9332f5492eb620a738211a8fd5
 msgid "— adjacency map"
 msgstr ""
 
-#: ../../nets.rst:9 ee957df7fa3c4c7ea62715528a3f5cbb
+#: ../../nets.rst:9 f13a4c6584ec49159476bc3c97445a7e
 msgid "— in-degree counts"
 msgstr ""
 
-#: ../../nets.rst:3 e8c09a536f944ed89f92075a62657bca
+#: ../../nets.rst:3 14fc92ba45f9400980a09c5752e4049e
 msgid ""
 "Assign components to a grid. Columns = signal flow stages (from "
 "topoSort). Rows = parallel branches within each stage."
 msgstr ""
 
-#: ../../nets.rst:7 61d10397e91f45789e49e7b4aaaee9db
+#: ../../nets.rst:7 e7a2e3fb00f24501a88653a5063b4233
 msgid "— from topoSort"
 msgstr ""
 
-#: ../../nets.rst:8 ../../nets.rst:10 bc5a41dbc1df479bb6e860cdc16a15d2
-#: d5b174b0d8c64d6fb1c4eac3a4094352
+#: ../../nets.rst:8 ../../nets.rst:10 a7864bd554364d6db8e5aa3f71eb6edc
+#: e8f9a9271f3f47eaabf8361d56ecb9e7
 msgid "— adjacency"
 msgstr ""
 
-#: ../../nets.rst:11 c45bee37a2fe495c8f98c4482d1b2a86
+#: ../../nets.rst:11 563a0c78b2eb4dd0a5b0ec853bb69f98
 #, python-brace-format
 msgid "**Array.<{id, col, row}>**"
 msgstr ""
 
-#: ../../nets.rst:3 01051652867f456c9b22fffaf1a8588f
+#: ../../nets.rst:3 074a1d00d8344918af6d68561601f679
 msgid ""
 "Barycenter heuristic for crossing minimization. Reorders nodes within "
 "each stage to minimize edge crossings with adjacent stages."
 msgstr ""
 
-#: ../../nets.rst:7 d407d7dafcb84027a20bb716ea63f87c
+#: ../../nets.rst:7 28e6c427195b46cdaa6358c16c798385
 msgid "Runs multiple sweeps (left-to-right, then right-to-left) until stable."
 msgstr ""
 
-#: ../../nets.rst:9 e0b0304d435249f2a73dde890cb60655
+#: ../../nets.rst:9 094afe9fedd241b4beaa0915723935a5
 msgid "— mutable, will be reordered in place"
 msgstr ""
 
-#: ../../nets.rst:11 a26879edb08a4384adbfead1904261cf
+#: ../../nets.rst:11 7b4bf0151966452db65dca4522d7f966
 msgid "— max iterations (default 4)"
 msgstr ""
 
-#: ../../nets.rst:15 d328e4bc61f54a6dbe97eb906e14139b
+#: ../../nets.rst:15 658d81c95a1249d6a89e65e03bd94cdf
 msgid "**Array.<Array.<string>>** -- reordered stages"
 msgstr ""
 
-#: ../../nets.rst:3 09019e20ee8949a2baf49dae399addc1
+#: ../../nets.rst:3 0f7c5edda7d04484bba7cbf29e2df958
 msgid ""
 "Detect bus wires: nets that connect 3 or more components. These can be "
 "rendered as thicker lines with labels."
 msgstr ""
 
-#: ../../nets.rst:6 48be917c2b2a45bbbddf852fb1f7e786
+#: ../../nets.rst:6 378f9e9d19944731a4150f5afd62332b
 msgid "— classified nets"
 msgstr ""
 
-#: ../../nets.rst:10 5e5ed1e4bd264ab4afa6d610e3d6fff2
+#: ../../nets.rst:10 6b3a78048bbc4e1f92488b1b7b7df3e8
 #, python-brace-format
 msgid "**Array.<{netId, type, components: Array.<string>}>**"
 msgstr ""
 
-#: ../../nets.rst:3 400e495dc8cc438987521d3150ba035c
+#: ../../nets.rst:3 393b743b766b4d97ba4fe4ba4e249f64
 msgid "Detect multiple voltage sources and floating sub-circuits."
+msgstr ""
+
+#: ../../nets.rst:3 54406cd35f5943419185c27218251858
+msgid ""
+"Electrical-sanity checks over the netlist (complements the geometric "
+"checks in validateCircuit). Reuses extractNets + UnionFind."
+msgstr ""
+
+#: ../../nets.rst:6 18d4f1a710e64ff4b9aa548395fdd8e5
+msgid ""
+"Catches a **short** (a source whose + and - land on the same net) and an "
+"**unpowered subcircuit** (a connected group of 2+ components with no "
+"power source). Floating terminals are already reported by "
+"validateCircuit's orphan detection, and reversed polarity is "
+"intentionally NOT checked here - it needs current direction, which "
+"arrives with the DC solver (O7)."
+msgstr ""
+
+#: ../../nets.rst:12 b3ac472315b24f37abbae5d266d8ef47
+#, python-brace-format
+msgid "config components ({id,type,...})"
+msgstr ""
+
+#: ../../nets.rst:13 9f3e34af60844ccda7986c58e3a67977
+msgid "terminal-pair connections"
+msgstr ""
+
+#: ../../nets.rst:16 618b577fbe1b4537b0a6b15223e0fe11
+#, python-brace-format
+msgid "**Array.<{level:string, msg:string}>** -- issues (empty if clean)"
+msgstr ""
+
+#: ../../nets.rst:3 764a5f93c0e14603baa8fa0250126149
+msgid ""
+"Expand net labels into electrical edges. Terminals sharing a net NAME "
+"(e.g. two `VCC` labels) are the same net without a drawn wire - this "
+"returns the edges that join them (a star to the first terminal of each "
+"name), for extractNets / validation."
+msgstr ""
+
+#: ../../nets.rst:7 42c961197d3e4d728922688ea8401aeb
+#, python-brace-format
+msgid "{at: terminal, net: name}"
+msgstr ""
+
+#: ../../nets.rst:9 5a1c6ce6b25343e1b6a453116470d0d8
+#, python-brace-format
+msgid "**Array.<{from:string, to:string}>** -- edges joining same-named terminals"
 msgstr ""
 

@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: circuit-draw.js \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-07 00:37+0400\n"
+"POT-Creation-Date: 2026-09-09 10:32+0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -21,35 +21,43 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: ../../editor.rst:2 b53191a227284c0c9ccf34b664bbe02c
+#: ../../editor.rst:2 a9f9b5d54e984d87a9f0c964e3429eae
 msgid "Interactive editor — ``circuit-editor.js``"
 msgstr ""
 
-#: ../../editor.rst:4 fd6e3d6a30844767a5180c6392b2402c
+#: ../../editor.rst:4 868b212986184031bdf209affd21510e
 msgid ""
 "The drag-and-drop visual editor: palette, wiring, property panel, "
 "undo/redo, live code, and export. Built on the core renderer, router, and"
 " net layout."
 msgstr ""
 
-#: ../../editor.rst 09a00c40f556441ab6b663f79405afe7
+#: ../../editor.rst 88e5c6d9d409451bb023e234e171f980
 msgid "Arguments"
 msgstr ""
 
-#: ../../editor.rst:3 5f209961e3584c1aa22f4636d8e971d8
+#: ../../editor.rst:3 1f769863a9454bed893efc08ed16f299
 msgid "— DOM element ID for the editor"
 msgstr ""
 
-#: ../../editor.rst:4 6c13cdcae2d841bea1030ee7fd6b182e
+#: ../../editor.rst:4 2bcfbd0c776c407f83c60eda3ee1273b
 #, python-brace-format
 msgid "— initial circuit { components, connections }"
 msgstr ""
 
-#: ../../editor.rst:10 ac89984839894ce6b39eac6bca5e26b3
+#: ../../editor.rst:10 4c8f9e0dbb9947f4a957cd20c4f58a36
+msgid ""
+"Make every label (component name/value, net label, solved V/I) "
+"interactive: DRAG to reposition (stores a pixel offset that follows the "
+"part), or CLICK to open a small popover for its size / font / color. Each"
+" label carries a data-label-id from drawCircuit."
+msgstr ""
+
+#: ../../editor.rst:16 73a53a04111c45e1b6bcfd422c1ecda0
 msgid "Clear cached waypoints on all connections involving a component"
 msgstr ""
 
-#: ../../editor.rst:14 0598c11686404eb9b72308553cd1189d
+#: ../../editor.rst:20 8beb3a069ff1430bb0a01e408da81233
 #, python-brace-format
 msgid ""
 "Find which segment of a point list is nearest to (px, py). Returns { idx,"
@@ -57,23 +65,56 @@ msgid ""
 "(vertical)."
 msgstr ""
 
-#: ../../editor.rst:20 4024dd0887c7447f87653e5462b5696b
+#: ../../editor.rst:26 76d5ebcc83394299894a6c47c3e0df89
+msgid "Resolve where a label's style/offset lives, by its data-label-id."
+msgstr ""
+
+#: ../../editor.rst:30 52b9b9ef500f4dbe9894bdee9d467007
+msgid ""
+"A small popover to set a single label's size / font / color; click "
+"elsewhere closes it."
+msgstr ""
+
+#: ../../editor.rst:34 2dcc090a5e57459ba7ed6c08ab8c6bbe
 msgid "Distance from point (px,py) to line segment (x1,y1)-(x2,y2)"
 msgstr ""
 
-#: ../../editor.rst:25 28c642145f364b23a568ff5f46659451
+#: ../../editor.rst:38 a64ed2bf83ee4286bede6fb391216960
+msgid ""
+"Add a drag delta to a label's stored offset, dispatched by its data-"
+"label-id."
+msgstr ""
+
+#: ../../editor.rst:42 e15ce8d18b01443180012bf0c856516e
+#, python-brace-format
+msgid ""
+"Apply a style patch ({size, font, color}) to a label, undoably, and "
+"redraw."
+msgstr ""
+
+#: ../../editor.rst:46 c74d45ba78544d079b7e99ff1fe34bd6
+msgid ""
+"Solve the circuit's DC operating point, show the solved values, and "
+"return the result."
+msgstr ""
+
+#: ../../editor.rst:50 e1e8955f149f4fd6a06c2d52500016f3
+msgid "Set a label or simulation render option (see this._renderOpts) and redraw."
+msgstr ""
+
+#: ../../editor.rst:55 22e7e5c856d74066a6fe9efc947edc72
 msgid ""
 "Start inline editing on a specific container. Opens a full-screen overlay"
 " with the editor, preserving the original diagram."
 msgstr ""
 
-#: ../../editor.rst:31 048d76f8f9494808a778b58ef24eb142
+#: ../../editor.rst:61 5fde41e21a6c4cd9b00dcf97cbea3c0a
 msgid ""
 "Enable inline editing on all circuit diagrams in the page. Call after all"
 " drawCircuit/autoCircuit calls are done."
 msgstr ""
 
-#: ../../editor.rst:34 abdcdca24db643ea80a46f862a88efac
+#: ../../editor.rst:64 d25f13139808482494bc5f77765aa275
 msgid "Usage: CircuitEditor.enableInline();"
 msgstr ""
 

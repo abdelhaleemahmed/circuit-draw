@@ -59,22 +59,31 @@ Additional wiring rules
 * **Place junctions** where 3+ wires meet at the same point
 * **Include circuit-router.js** script tag — without it, wires render as straight lines between terminals
 
-Junction placement rules
-------------------------
+Junctions are automatic
+-----------------------
+
+You normally do **not** place junction dots by hand — circuit-draw derives them from the
+wire geometry (a dot appears where three or more conductors meet at a point, counting a
+component pin that a rail taps as one conductor, and never at a plain crossing or a series
+joint). Pass ``autoJunctions: false`` to turn this off, or list explicit ``junctions`` to add
+your own. The rules it follows:
 
 .. list-table::
    :header-rows: 1
 
    * - Scenario
-     - Junction needed?
-   * - 3+ wires meet (T-junction or cross)
+     - Junction dot?
+   * - 3+ conductors meet (T-junction or a rail tapping a pin)
      - Yes ✓
    * - Wire turns a corner (2 segments)
      - No ✗
-   * - Wire connects to component terminal
-     - No ✗ (terminal is the connection)
+   * - Two parts abut in series (pin meets pin)
+     - No ✗ (a straight connection)
    * - Two wires cross without connecting
      - No ✗ (but avoid crossings)
+
+The router also **rips up and reroutes** when a single ordering would wedge a net or pile up
+crossings, keeping the lowest-cost result.
 
 Net labels (connect by name)
 ----------------------------

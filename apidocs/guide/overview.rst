@@ -1,13 +1,15 @@
 Overview & Architecture
 =======================
 
-**circuit-draw.js** is a zero-dependency SVG circuit schematic renderer for educational documentation. It provides five modules:
+**circuit-draw.js** is a zero-dependency SVG circuit schematic renderer *and* DC simulator
+for educational documentation. It provides six modules:
 
 * **circuit-draw.js** — Core SVG renderer with 20 IEEE-standard components
 * **circuit-auto.js** — Auto-layout engine with zone-based placement and 11 templates
-* **circuit-router.js** — A\* grid-based wire router with turn/crossing penalties
-* **circuit-nets.js** — Net-based layout engine with topological sort and crossing minimization
-* **circuit-editor.js** — Interactive visual editor with drag-and-drop, wiring, undo/redo, and export
+* **circuit-router.js** — A\* grid-based wire router with turn/crossing penalties, rip-up/reroute, and auto-junctions
+* **circuit-nets.js** — Net-based layout engine with topological sort, crossing minimization, and electrical checks
+* **circuit-solve.js** — DC operating-point solver (nonlinear diode/LED model) + SPICE netlist export
+* **circuit-editor.js** — Interactive visual editor with drag-and-drop, wiring, simulation, label editing, undo/redo, and export
 
 Architecture
 ------------
@@ -50,12 +52,17 @@ Key Features
 
 * 20 built-in IEEE-standard component symbols
 * Terminal-aware connectivity (no more guessing pin positions)
-* Label collision detection with auto-nudge
-* Validation with visual error overlay
-* Zone-based auto-layout for common circuit types
-* 11 pre-built templates (series, parallel, LED, RC, RL, etc.)
+* **DC simulation** — solve node voltages and branch currents, print them on the diagram,
+  and export a SPICE netlist (:doc:`simulating`)
+* **Nonlinear diode/LED model** — forward voltage rides the real I–V curve; reverse bias blocks
+* **Current-flow animation** scaled by each wire's actual current
+* Auto-junction dots, named net labels, and rip-up/reroute wiring
+* Electrical validation (shorts, unpowered sections) plus a visual error overlay
+* **Per-label control** — show/hide, color, size, font, and drag-to-position each label (:doc:`labels`)
+* **Accessibility** — every SVG carries a screen-reader title/description and honours reduced motion
+* Zone-based auto-layout with 11 pre-built templates (series, parallel, LED, RC, RL, …)
 * Dark mode compatible (CSS variables)
-* Zero dependencies, ~2600 lines total
+* Zero runtime dependencies
 
 Rendering Pipeline
 ------------------

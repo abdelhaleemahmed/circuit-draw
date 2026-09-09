@@ -1,0 +1,151 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, Ahmed Abdelhaleem
+# This file is distributed under the same license as the circuit-draw.js
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: circuit-draw.js \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-09 10:32+0400\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : "
+"n%100>=3 && n%100<=10 ? 3 : n%100>=0 && n%100<=2 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ../../guide/simulating.rst:2 4f8a5b1f66a649c08dfbb109b97ab1ff
+msgid "Simulating a circuit"
+msgstr ""
+
+#: ../../guide/simulating.rst:4 caad1455875a4f0e97329ecc980cad3a
+msgid ""
+"circuit-draw does not just *draw* a schematic — with ``circuit-solve.js``"
+" loaded it can **solve** it: compute every node voltage and branch "
+"current, print them on the diagram, animate the current, and export a "
+"SPICE netlist. A voltage divider then shows its own 4.5 V, and an LED-"
+"and-resistor circuit shows its own 21 mA."
+msgstr ""
+
+#: ../../guide/simulating.rst:10 80fefc4340484780b7958fbb98e76411
+msgid "Show the solved values"
+msgstr ""
+
+#: ../../guide/simulating.rst:12 ed842b47e64b44f09047982730bb6596
+msgid ""
+"Pass ``showValues: true`` to :js:func:`drawCircuit` (with ``circuit-"
+"solve.js`` on the page) and each component is labelled with its current, "
+"and each net label with its node voltage::"
+msgstr ""
+
+#: ../../guide/simulating.rst:25 1d833e7591044357a372643c2f418c84
+msgid ""
+"Under the hood this calls :js:func:`solveDC`, which uses **Modified Nodal"
+" Analysis**. You can call it yourself to get the numbers as data::"
+msgstr ""
+
+#: ../../guide/simulating.rst:33 182329eb2c9648d480aa8f9bb6562f04
+#, python-brace-format
+msgid ""
+"``edges`` are ``{ from, to }`` terminal pairs — the same connections your"
+" wires describe."
+msgstr ""
+
+#: ../../guide/simulating.rst:36 f34b3ea9f4cd4770ad27e66ad683c573
+msgid "What it models"
+msgstr ""
+
+#: ../../guide/simulating.rst:38 96f6c9f82339424b8d273deb905fe929
+msgid ""
+"**Resistors, batteries and voltage sources** — solved exactly (a circuit "
+"with no diodes converges in a single pass)."
+msgstr ""
+
+#: ../../guide/simulating.rst:40 8c3a58e234874979b75b216504f0f1b4
+msgid ""
+"**LEDs and diodes** — a **nonlinear** exponential (Shockley) model solved"
+" by Newton–Raphson, so a diode's forward voltage rides its real I–V "
+"curve. An LED reads ~2 V near 20 mA but sags at low current and climbs at"
+" high current, and a **reverse-biased device blocks** (~0 mA). Tune it "
+"per call with ``ledVf`` / ``diodeVf`` (the drop at ``ledIref`` / "
+"``diodeIref``) and ``ledN`` / ``diodeN``."
+msgstr ""
+
+#: ../../guide/simulating.rst:45 605e427451ad43bdb3d8f82c8ed143b2
+msgid ""
+"**The ground reference** (0 V) is a ``ground`` component's net, or the "
+"first source's ``-`` terminal. Without a reference the solve returns "
+"``ok: false``."
+msgstr ""
+
+#: ../../guide/simulating.rst:48 90c0baaeb58c45aeac71c59db03c59a9
+msgid "Capacitors and inductors are open / short at DC and are ignored."
+msgstr ""
+
+#: ../../guide/simulating.rst:51 a617a4b57aea4864adc4d6c96f6f9d86
+msgid "Animate the current to scale"
+msgstr ""
+
+#: ../../guide/simulating.rst:53 cf3dc12c5e6045f8b1bd82336e0445f5
+msgid ""
+"``animateCurrent: true`` flows a dashed overlay along the wires. With the"
+" solver loaded the **flow speed is scaled by the current each wire "
+"carries** — a heavily-loaded branch visibly races while a high-value leg "
+"barely creeps, and a wire with no current does not move. It honours "
+"``prefers-reduced-motion``."
+msgstr ""
+
+#: ../../guide/simulating.rst:59 8527ff61dd9f410b8966ff5a83f6e78b
+msgid "Export to SPICE"
+msgstr ""
+
+#: ../../guide/simulating.rst:61 7f38c34595af4b35b530e5f11aaf0a7f
+msgid ""
+":js:func:`toSPICE` turns the same circuit into a ready-to-run netlist "
+"(ground is node ``0``; LEDs and diodes get a ``.model`` line; the deck "
+"ends with ``.op`` / ``.end``)::"
+msgstr ""
+
+#: ../../guide/simulating.rst:73 061473d5a8fe4947acb0c23109c90baf
+msgid "Running it interactively"
+msgstr ""
+
+#: ../../guide/simulating.rst:75 991da9199a084fa8b029d17209bb6146
+msgid "Both bundled pages put this behind a button:"
+msgstr ""
+
+#: ../../guide/simulating.rst:77 d76ae4cf926144f2a471c10bdb652a68
+msgid ""
+"**demo/playground.html** — edit the circuit as JSON, toggle labels, then "
+"**Run** to see the operating-point table and the live SPICE netlist."
+msgstr ""
+
+#: ../../guide/simulating.rst:79 f3e7b70c69a24813ae9195e307c25b89
+msgid ""
+"**editor.html** — the visual editor's **Run** button solves the circuit "
+"you drew and prints the values on it; the **Values**, **Labels** and "
+"**Flow** toggles control the overlays."
+msgstr ""
+
+#: ../../guide/simulating.rst:84 837e8007e2f8438c8f7ef03cbe083e1e
+msgid "Sanity-checking without solving"
+msgstr ""
+
+#: ../../guide/simulating.rst:86 f70d3a1e73e34c639944cab8ded3433c
+msgid ""
+"For a quick structural check that does not need a full solve — a short "
+"across a source, or a subcircuit with no power — see :doc:`validation`, "
+"which runs :js:func:`electricalIssues`."
+msgstr ""
+
+#: ../../guide/simulating.rst:89 dc101f2da42d4d4285c288e972cd727f
+msgid "See :doc:`../solve` for the full solver, SPICE and value-helper API."
+msgstr ""
+

@@ -1,23 +1,27 @@
 # circuit-draw.js
 
-Lightweight SVG circuit schematic renderer with interactive editor, A* wire routing, and net-based auto-layout. Zero framework dependencies, IEEE-standard component symbols.
+Lightweight SVG circuit schematic renderer **and DC simulator**, with an interactive editor,
+A* wire routing, and net-based auto-layout. Zero framework dependencies, IEEE-standard
+component symbols.
 
 ## Features
 
 - **20 built-in components**: resistor, capacitor, inductor, LED, diode, switch, potentiometer, battery, ground, voltage source, IC, op-amp, NPN, PNP, N-MOSFET, P-MOSFET, fuse, motor, transformer, relay
-- **A* grid-based wire routing**: automatic Manhattan routing with turn/crossing/proximity penalties
-- **Net-based layout engine**: topological sort, crossing minimization, multi-source support, bus detection
-- **Interactive visual editor**: drag-and-drop circuit builder with palette, wiring, undo/redo, live code panel
+- **DC simulation** (`circuit-solve.js`): solves node voltages and branch currents by Modified Nodal Analysis, with a **nonlinear (Shockley) diode/LED model** — forward voltage rides the real I–V curve and reverse bias blocks. `showValues` prints them on the diagram; `toSPICE()` exports a netlist
+- **Current-flow animation** scaled by each wire's actual current (honours `prefers-reduced-motion`)
+- **A* grid-based wire routing**: Manhattan routing with turn/crossing/proximity penalties, **rip-up/reroute**, and **auto-junction dots** derived from the geometry
+- **Net-based layout engine**: topological sort, crossing minimization, multi-source support, bus detection, plus electrical checks (shorts, unpowered sections)
+- **Named net labels** (`VCC`, `GND`) — connect by name without a drawn wire
+- **Interactive visual editor**: drag-and-drop builder with palette, wiring, undo/redo, live code panel, a **Run** button, and label editing
+- **Per-label control**: show/hide, color, size, font, and drag-to-reposition — each label individually
+- **Accessibility**: every SVG carries a screen-reader `<title>`/`<desc>` and is keyboard-focusable
 - **11 pre-built templates**: simple, series, parallel, LED, RC, RL, voltage divider, regulator, common-emitter, Wheatstone bridge, motor driver
 - **Terminal-aware connectivity**: components expose named pins (`bat.+`, `R1.1`, `Q1.B`, `U1.IN`)
-- **Animated current flow**: CSS dash animation on wires
-- **Hover tooltips**: component info on hover (type, value, pin names)
-- **Label collision detection**: auto-nudge to avoid overlaps
-- **Validation engine**: missing IDs, orphan terminals, near-miss wires, out-of-bounds
 - **Export**: SVG, PNG (2x resolution), copyable JS code
 - **Persistence**: localStorage auto-save, JSON file save/load
 - **Inline edit mode**: add a pencil button to any existing diagram — edit in-place
 - **Dark mode compatible**: CSS variables throughout
+- **Full generated docs** (`apidocs/`): a Sphinx User Guide + API reference in English and Arabic
 
 ## Quick Start
 

@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: circuit-draw.js \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-07 01:12+0400\n"
+"POT-Creation-Date: 2026-09-09 10:32+0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -21,107 +21,235 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: ../../guide/labels.rst:2 0c1ab5e608394df799858ee243cac7c0
-msgid "Labels & Annotations"
+#: ../../guide/labels.rst:2 80d89d8eb55a44fcb471c6cf33cd1130
+msgid "Labels"
 msgstr ""
 
-#: ../../guide/labels.rst:14 b7a10b5cb1c346159561da266e89b7d4
+#: ../../guide/labels.rst:4 75b7267e395d42eb83fd10ee645eaac7
 msgid ""
-"Labels and annotations are **collision-aware** — they auto-nudge to avoid"
-" overlapping components and other labels."
+"circuit-draw draws several kinds of label, and every one can be shown or "
+"hidden, recolored, restyled, and repositioned — individually."
 msgstr ""
 
-#: ../../guide/labels.rst:17 49910575ea914f4c8053a42f03ef0ccf
-msgid "Label properties"
+#: ../../guide/labels.rst:8 6236b6ebc96441c19fd899b4a8507495
+msgid "The kinds of label"
 msgstr ""
 
-#: ../../guide/labels.rst:22 009ee6bee6f34032836e08ee53d7ecac
+#: ../../guide/labels.rst:10 9c2d9c7610db4b3f88788538a8547bfc
+msgid ""
+"**Component labels** — a part's name (``R1``) and value (``330Ω``), from "
+"``component.label`` and ``component.value``."
+msgstr ""
+
+#: ../../guide/labels.rst:12 3be3807795f94604a4d4771bb4509501
+msgid ""
+"**Net labels** — a named connection point such as ``VCC`` or ``GND`` (see"
+" :doc:`wiring`)."
+msgstr ""
+
+#: ../../guide/labels.rst:13 78fa26ad354f41c09b32fa26cd5afbc2
+msgid ""
+"**Solved-value labels** — the current and voltage the solver prints when "
+"``showValues`` is on (see :doc:`simulating`)."
+msgstr ""
+
+#: ../../guide/labels.rst:15 8e523cf2f5d94ce883aaa49726391bfb
+msgid ""
+"**Free annotations** — arbitrary text you place with ``labels`` / "
+"``annotations``."
+msgstr ""
+
+#: ../../guide/labels.rst:17 78653a102f54493ca1ae953cbaa4f1cb
+msgid ""
+"All labels are **collision-aware**: they auto-nudge to avoid overlapping "
+"components and each other. Every label is also tagged with a ``data-"
+"label-id`` in the SVG, which is how the editor lets you grab one."
+msgstr ""
+
+#: ../../guide/labels.rst:22 473db369711b43a8b5648a8b62083814
+msgid "Showing and hiding"
+msgstr ""
+
+#: ../../guide/labels.rst:24 74700c2d031e450a894d71d5433c716d
+msgid "Each category toggles independently::"
+msgstr ""
+
+#: ../../guide/labels.rst:34 7e81dc45a0c641afa448471b4c437aeb
+msgid "Color"
+msgstr ""
+
+#: ../../guide/labels.rst:36 d2744d6fcfe448b5820a6f8ef5fdadb8
+msgid ""
+"Solved values and net labels take a color from the config; component "
+"labels follow the theme::"
+msgstr ""
+
+#: ../../guide/labels.rst:43 0e1629f20b794045b1fedc8a9d2e9a2f
+msgid "Per-label size, font, color and position"
+msgstr ""
+
+#: ../../guide/labels.rst:45 7cdcf1b3d9b54e3d8186d7d00394cb8a
+msgid ""
+"Any single label can override its size, font, color and position — the "
+"rest keep their defaults. Component labels carry the override on the "
+"component; net labels on the net label; solved values in a config map "
+"keyed by label id (``v:<id>`` for a component current, "
+"``v:net:<terminal>`` for a node voltage)::"
+msgstr ""
+
+#: ../../guide/labels.rst:61 d2000b1b400748e38d46f9a0d46fe993
+msgid ""
+"Offsets are added *after* the automatic placement, so a label follows its"
+" part when the part moves and keeps your nudge. In a style override only "
+"the keys you set win."
+msgstr ""
+
+#: ../../guide/labels.rst:65 49633c779ba74804ae77a55b5e1b23c8
+msgid "Editing labels in the editor"
+msgstr ""
+
+#: ../../guide/labels.rst:67 01512845d8c04249a8a8e367d931291d
+msgid "In **editor.html** the labels are interactive:"
+msgstr ""
+
+#: ../../guide/labels.rst:69 635de081645d4d969d32ddd15d27a304
+msgid ""
+"**Drag** a label to reposition it — the offset above is stored for you "
+"(undoable, and saved with the circuit)."
+msgstr ""
+
+#: ../../guide/labels.rst:71 c7eacd9f83a942d9ae1c1905f44c2e2b
+msgid ""
+"**Click** a label to open a small popover for its **Size**, **Font** "
+"(Default / Sans / Serif / Mono / Condensed) and **Color**, with "
+"**Reset**."
+msgstr ""
+
+#: ../../guide/labels.rst:75 5e2221d6e1f946e881ca556e77776f68
+msgid "Free annotations"
+msgstr ""
+
+#: ../../guide/labels.rst:77 d8a91c5a1919471b82f376cd45f71bbc
+msgid ""
+"For loose text that is not tied to a component, use ``labels`` (readable "
+"weight) or ``annotations`` (muted, smaller)::"
+msgstr ""
+
+#: ../../guide/labels.rst:88 7bb7363eb9444400adca5c793e9fa035
+msgid "Free-annotation properties"
+msgstr ""
+
+#: ../../guide/labels.rst:91 66f7c06833124825aaad95b28e8c8316
 msgid "Property"
 msgstr ""
 
-#: ../../guide/labels.rst:23 d19a629837564e8f89639c783b6c7ff6
+#: ../../guide/labels.rst:92 be668d11a58045b2a7677597d8b97cf6
 msgid "Default"
 msgstr ""
 
-#: ../../guide/labels.rst:24 b5746a342e294e329c01a9296dbb8afe
+#: ../../guide/labels.rst:93 51168aad63794be0838cab8a0da9149b
 msgid "Description"
 msgstr ""
 
-#: ../../guide/labels.rst:25 bb1acbc9bb92464d9a7cf98f92185019
+#: ../../guide/labels.rst:94 70114d7d5364489bbe583f268828c83c
 msgid "x, y"
 msgstr ""
 
-#: ../../guide/labels.rst:26 ../../guide/labels.rst:29
-#: ../../guide/labels.rst:32 66defeb19a3d46fe81882dac435385ca
-#: b92de4b235774345ae3cf0e4c7159085 e91e1c68526c41b186b99f8b96d99c9d
+#: ../../guide/labels.rst:95 ../../guide/labels.rst:98
+#: ../../guide/labels.rst:101 949dcdc005f344ac982e034245740071
+#: be63f682a57e4f7e877ad342a9fa2a93 c0f9d47139664e629d087814dda9d756
 msgid "—"
 msgstr ""
 
-#: ../../guide/labels.rst:27 99413bbbba6c4655a3afb7a48d9a681b
-msgid "Position (or use ``at`` for terminal reference)"
+#: ../../guide/labels.rst:96 1d2f5069a74b4bbbbc84c222a0060830
+msgid "Position (or use ``at`` for a terminal reference)"
 msgstr ""
 
-#: ../../guide/labels.rst:28 ce4a418c1cc643668bbc218698b74b65
+#: ../../guide/labels.rst:97 a7251e46e0484ca697635afc758f459a
 msgid "at"
 msgstr ""
 
-#: ../../guide/labels.rst:30 4a1335ebbf1a472eb6f90d6ecaf076f3
-msgid "Terminal reference for position: ``'R1.2'``"
+#: ../../guide/labels.rst:99 513183ddc2c44c869c83f113223e335e
+msgid "Terminal reference for position, e.g. ``'R1.2'``"
 msgstr ""
 
-#: ../../guide/labels.rst:31 dbe8997b0e294518839b49feebc39a37
+#: ../../guide/labels.rst:100 84546abdaa8c426a87a45a33df41705c
 msgid "text"
 msgstr ""
 
-#: ../../guide/labels.rst:33 8a0bf0eaad50495081ba6e4a02f3fd34
-msgid "Label text content"
+#: ../../guide/labels.rst:102 0aec2f1236fa449db4260c70843e991a
+msgid "The text content"
 msgstr ""
 
-#: ../../guide/labels.rst:34 3b80b4a06b9841bc810f8e3458c5e87c
+#: ../../guide/labels.rst:103 045df49cc9b24b018b29eaa762ac4cb7
 msgid "color"
 msgstr ""
 
-#: ../../guide/labels.rst:35 dcb8fe1b53554efbae3ed0d4ff034c33
+#: ../../guide/labels.rst:104 cde4dd4414b746e78d9b6d3cd9fc7016
 msgid "var(--text)"
 msgstr ""
 
-#: ../../guide/labels.rst:36 8035910147db477f81360419d9ca593d
+#: ../../guide/labels.rst:105 89216c6f010445c4ad1e1fff7a709ea4
 msgid "Text color"
 msgstr ""
 
-#: ../../guide/labels.rst:37 376e91b1872044ad9d96bec8eadae7ea
+#: ../../guide/labels.rst:106 9364f56bfab940698e0beb93d5233f6b
 msgid "size"
 msgstr ""
 
-#: ../../guide/labels.rst:38 d485a289e38e4a82898bcdfc3f142fdf
+#: ../../guide/labels.rst:107 22ff09895eb74e9fa253f1630b14642e
 msgid "12"
 msgstr ""
 
-#: ../../guide/labels.rst:39 54964158bf144a1cb0754839e02349b8
+#: ../../guide/labels.rst:108 f6ff6ef10995462bac9f517c85ca7218
 msgid "Font size in px"
 msgstr ""
 
-#: ../../guide/labels.rst:40 9bbc278370ce4550875d6d38b040dc89
+#: ../../guide/labels.rst:109 a66baee12e2f46c4bcc7d660146dba3f
 msgid "anchor"
 msgstr ""
 
-#: ../../guide/labels.rst:41 b992772c6dca4d12a481fee6a2011370
+#: ../../guide/labels.rst:110 441c53c1cf284703a88a1fa0a3383f1b
 msgid "'middle'"
 msgstr ""
 
-#: ../../guide/labels.rst:42 56f433043b7f4944a936f8aff5998af1
+#: ../../guide/labels.rst:111 09b82912023e42d19e8042a2818350e1
 msgid "'start', 'middle', 'end'"
 msgstr ""
 
-#: ../../guide/labels.rst:43 640ade473b404abd81850f9ffe3e6fca
+#: ../../guide/labels.rst:112 5a66ad26955542fc98444ee1c2a24f6e
 msgid "weight"
 msgstr ""
 
-#: ../../guide/labels.rst:44 231f0b8049cc43b088a61a0c30d3c133
+#: ../../guide/labels.rst:113 82548cd2a61347c5bc5599765dbf4f46
 msgid "'normal'"
 msgstr ""
 
-#: ../../guide/labels.rst:45 56aff7fb11e14487acd5832b70f162ac
-msgid "'bold', '600', etc."
+#: ../../guide/labels.rst:114 01fb6dd649474b3893431b28cc4d8b80
+msgid "'bold', '600', …"
 msgstr ""
+
+#~ msgid "Labels & Annotations"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "Labels and annotations are **collision-"
+#~ "aware** — they auto-nudge to avoid"
+#~ " overlapping components and other labels."
+#~ msgstr ""
+
+#~ msgid "Label properties"
+#~ msgstr ""
+
+#~ msgid "Position (or use ``at`` for terminal reference)"
+#~ msgstr ""
+
+#~ msgid "Terminal reference for position: ``'R1.2'``"
+#~ msgstr ""
+
+#~ msgid "Label text content"
+#~ msgstr ""
+
+#~ msgid "'bold', '600', etc."
+#~ msgstr ""
 

@@ -1,0 +1,89 @@
+Simulating a circuit
+====================
+
+circuit-draw does not just *draw* a schematic — with ``circuit-solve.js`` loaded it can
+**solve** it: compute every node voltage and branch current, print them on the diagram,
+animate the current, and export a SPICE netlist. A voltage divider then shows its own
+4.5 V, and an LED-and-resistor circuit shows its own 21 mA.
+
+Show the solved values
+----------------------
+
+Pass ``showValues: true`` to :js:func:`drawCircuit` (with ``circuit-solve.js`` on the page)
+and each component is labelled with its current, and each net label with its node voltage::
+
+    drawCircuit('demo', {
+      components: [
+        { id: 'bat', type: 'battery',  value: '9V',  ... },
+        { id: 'R1',  type: 'resistor', value: '330', ... },
+        { id: 'D1',  type: 'led', ... },
+      ],
+      wires: [['bat.+', 'R1.1'], ['R1.2', 'D1.1'], ['D1.2', 'bat.-']],
+      showValues: true,          // → "21mA" on R1, the LED drops ~2 V
+    });
+
+Under the hood this calls :js:func:`solveDC`, which uses **Modified Nodal Analysis**. You
+can call it yourself to get the numbers as data::
+
+    const sol = solveDC(components, edges, {});
+    sol.terminalV['R1.2'];   // node voltage at a terminal
+    sol.current['R1'];       // branch current through a component
+    sol.ok;                  // false + sol.issues if it could not solve
+
+``edges`` are ``{ from, to }`` terminal pairs — the same connections your wires describe.
+
+What it models
+--------------
+
+* **Resistors, batteries and voltage sources** — solved exactly (a circuit with no diodes
+  converges in a single pass).
+* **LEDs and diodes** — a **nonlinear** exponential (Shockley) model solved by
+  Newton–Raphson, so a diode's forward voltage rides its real I–V curve. An LED reads
+  ~2 V near 20 mA but sags at low current and climbs at high current, and a **reverse-biased
+  device blocks** (~0 mA). Tune it per call with ``ledVf`` / ``diodeVf`` (the drop at
+  ``ledIref`` / ``diodeIref``) and ``ledN`` / ``diodeN``.
+* **The ground reference** (0 V) is a ``ground`` component's net, or the first source's
+  ``-`` terminal. Without a reference the solve returns ``ok: false``.
+
+Capacitors and inductors are open / short at DC and are ignored.
+
+Animate the current to scale
+----------------------------
+
+``animateCurrent: true`` flows a dashed overlay along the wires. With the solver loaded the
+**flow speed is scaled by the current each wire carries** — a heavily-loaded branch visibly
+races while a high-value leg barely creeps, and a wire with no current does not move. It
+honours ``prefers-reduced-motion``.
+
+Export to SPICE
+---------------
+
+:js:func:`toSPICE` turns the same circuit into a ready-to-run netlist (ground is node
+``0``; LEDs and diodes get a ``.model`` line; the deck ends with ``.op`` / ``.end``)::
+
+    * circuit-draw netlist
+    Vbat 1 0 DC 9
+    RR1 1 2 330
+    DD1 2 0 LED
+    .model LED D()
+    .op
+    .end
+
+Running it interactively
+------------------------
+
+Both bundled pages put this behind a button:
+
+* **demo/playground.html** — edit the circuit as JSON, toggle labels, then **Run** to see
+  the operating-point table and the live SPICE netlist.
+* **editor.html** — the visual editor's **Run** button solves the circuit you drew and
+  prints the values on it; the **Values**, **Labels** and **Flow** toggles control the
+  overlays.
+
+Sanity-checking without solving
+-------------------------------
+
+For a quick structural check that does not need a full solve — a short across a source, or a
+subcircuit with no power — see :doc:`validation`, which runs :js:func:`electricalIssues`.
+
+See :doc:`../solve` for the full solver, SPICE and value-helper API.

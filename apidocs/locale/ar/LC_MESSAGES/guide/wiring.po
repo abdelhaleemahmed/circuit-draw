@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: circuit-draw.js \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-07 01:12+0400\n"
+"POT-Creation-Date: 2026-09-09 10:32+0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -21,128 +21,163 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: ../../guide/wiring.rst:2 d02308cee4264adf9e1c1ab2f863c655
+#: ../../guide/wiring.rst:2 e95ef757701947c7b4f3cbbaca189885
 msgid "Wiring Guide"
 msgstr ""
 
-#: ../../guide/wiring.rst:5 47921f03b57e4d62b82d27480d4c80d3
+#: ../../guide/wiring.rst:5 a53ae41c599242e3b6a510bc5f0d7a24
 msgid "Correct wire syntax"
 msgstr ""
 
-#: ../../guide/wiring.rst:17 6c61dd5f5ea34359b368ac7849d17202
+#: ../../guide/wiring.rst:17 b1994047160542d49438e4b0094546c3
 msgid "Wrong wire syntax (do NOT use)"
 msgstr ""
 
-#: ../../guide/wiring.rst:27 6763f06fbf1a4553ab482e7497fda598
+#: ../../guide/wiring.rst:27 9e272cc3dfbf486ca75bf36e66329e5f
 msgid "**Why this matters:**"
 msgstr ""
 
-#: ../../guide/wiring.rst:29 69fdf6a0434c4ba0ab16c6b94dd0717b
+#: ../../guide/wiring.rst:29 f28c11e3b54f44d2a022273ed60b503f
 msgid ""
 "Terminal positions are computed at render time — they vary with component"
 " size, strokeWidth, and orientation"
 msgstr ""
 
-#: ../../guide/wiring.rst:30 d0dadf76a4024e5b9aa4a226829f321a
+#: ../../guide/wiring.rst:30 7114e67f6b074dc682139f92670f896d
 msgid ""
 "Hardcoded pixel coordinates will NOT match actual terminal positions, "
 "creating visible gaps"
 msgstr ""
 
-#: ../../guide/wiring.rst:31 83e2fe340df24b51acdb0cf4944698c3
+#: ../../guide/wiring.rst:31 b683755ec3c64dc2a500b1c9af0106e5
 msgid "The A\\* router avoids obstacles automatically — manual waypoints don't"
 msgstr ""
 
-#: ../../guide/wiring.rst:32 73e4a08874ae4b5d8f6c0c0db89b0834
+#: ../../guide/wiring.rst:32 e384e5ae57284b3fb17d07b70e1c9ea3
 msgid ""
 "If you move a component, terminal-name wires re-route automatically; "
 "pixel waypoints break"
 msgstr ""
 
-#: ../../guide/wiring.rst:35 0ff191f9527b4c2fada52a16eb9a9c30
+#: ../../guide/wiring.rst:35 a19eaf74e24d451587fa3bb15e5d3964
 msgid "When pixel coordinates are acceptable (rare)"
 msgstr ""
 
-#: ../../guide/wiring.rst:37 913a08beadbd42638a6931a73169acb3
+#: ../../guide/wiring.rst:37 949be1005e67491b92e314272649854c
 msgid "Only if the A\\* router produces a visually bad path for a specific wire"
 msgstr ""
 
-#: ../../guide/wiring.rst:38 e8312e47380e448e97d1acad3efa3b51
+#: ../../guide/wiring.rst:38 cd17512dcd444ac49a27579b51d9ad3f
 msgid ""
 "Add ONE intermediate ``[x, y]`` as a routing hint: ``['bat.+', [200, 50],"
 " 'R1.1']``"
 msgstr ""
 
-#: ../../guide/wiring.rst:39 2174c7d90f7046fdbd8d214b908c0ecd
+#: ../../guide/wiring.rst:39 e1a82da2b2e04b989f4d032b45754443
 msgid "Always try terminal-only wires first"
 msgstr ""
 
-#: ../../guide/wiring.rst:42 58e97f8cdc7c449daa57d0b297037e04
+#: ../../guide/wiring.rst:42 73878d752edf444c8915807ff46f5291
 msgid "Best approach - use autoCircuit"
 msgstr ""
 
-#: ../../guide/wiring.rst:56 162edf7371184905bcfa124df4bc4a3c
+#: ../../guide/wiring.rst:56 3d0207fa3ae54e74a57b37aac0ee002f
 msgid "Additional wiring rules"
 msgstr ""
 
-#: ../../guide/wiring.rst:58 a786c7eb31944283905684215f38c0f1
+#: ../../guide/wiring.rst:58 d660d3e000404e99a0b7e0149bfe6c8b
 msgid ""
 "**Keep wires orthogonal** — the router produces Manhattan (90°) paths "
 "automatically"
 msgstr ""
 
-#: ../../guide/wiring.rst:59 3ed91a6d19644342bb52ff450753916d
+#: ../../guide/wiring.rst:59 b9cb88847cde476d9b669a97a8df366c
 msgid "**Place junctions** where 3+ wires meet at the same point"
 msgstr ""
 
-#: ../../guide/wiring.rst:60 e3f03266feb24acea74db5d12fb4a024
+#: ../../guide/wiring.rst:60 acf60f2f772b487894dda4d902517d44
 msgid ""
 "**Include circuit-router.js** script tag — without it, wires render as "
 "straight lines between terminals"
 msgstr ""
 
-#: ../../guide/wiring.rst:63 b823cb9c11194e85aa83925e0d466618
-msgid "Junction placement rules"
+#: ../../guide/wiring.rst:63 a5671ff526864433b21a116f08dc1f59
+msgid "Junctions are automatic"
 msgstr ""
 
-#: ../../guide/wiring.rst:68 4d4ae082e3344f67a0429b6e5e0543c7
+#: ../../guide/wiring.rst:65 262d79a6c2324bb6ab227e0da7cf8a71
+msgid ""
+"You normally do **not** place junction dots by hand — circuit-draw "
+"derives them from the wire geometry (a dot appears where three or more "
+"conductors meet at a point, counting a component pin that a rail taps as "
+"one conductor, and never at a plain crossing or a series joint). Pass "
+"``autoJunctions: false`` to turn this off, or list explicit ``junctions``"
+" to add your own. The rules it follows:"
+msgstr ""
+
+#: ../../guide/wiring.rst:74 cb467ca7db7b4f568e66b363820242a2
 msgid "Scenario"
 msgstr ""
 
-#: ../../guide/wiring.rst:69 47ec8ad705394ac79adbfa0b84ace9f6
-msgid "Junction needed?"
+#: ../../guide/wiring.rst:75 817e129f195144c29075dd5cfd56dc81
+msgid "Junction dot?"
 msgstr ""
 
-#: ../../guide/wiring.rst:70 1638fc190d824d71b72dddc985533657
-msgid "3+ wires meet (T-junction or cross)"
+#: ../../guide/wiring.rst:76 9eed657edfcb42c5968d7b71a3b50aaa
+msgid "3+ conductors meet (T-junction or a rail tapping a pin)"
 msgstr ""
 
-#: ../../guide/wiring.rst:71 58e1864c5cb240918308101d031a89ed
+#: ../../guide/wiring.rst:77 95ee56f449164567b9f0180716d2d0ea
 msgid "Yes ✓"
 msgstr ""
 
-#: ../../guide/wiring.rst:72 14d5e9db8cb64272939486a9c8d075cd
+#: ../../guide/wiring.rst:78 49692f24293141e988dba658b8444a60
 msgid "Wire turns a corner (2 segments)"
 msgstr ""
 
-#: ../../guide/wiring.rst:73 f3b6e32e8083415fa1e695de41046b7a
+#: ../../guide/wiring.rst:79 bae9f5362c21413a85459f204a7a2ed2
 msgid "No ✗"
 msgstr ""
 
-#: ../../guide/wiring.rst:74 e90ff60d18044d4cb6aec34b8a138728
-msgid "Wire connects to component terminal"
+#: ../../guide/wiring.rst:80 b57033f103034d508fc07632c9ca0e90
+msgid "Two parts abut in series (pin meets pin)"
 msgstr ""
 
-#: ../../guide/wiring.rst:75 b912d8fe92f14617ab57ff76eeb11b90
-msgid "No ✗ (terminal is the connection)"
+#: ../../guide/wiring.rst:81 afa8d507e1d243b6a662516f9c15c7fb
+msgid "No ✗ (a straight connection)"
 msgstr ""
 
-#: ../../guide/wiring.rst:76 aaa827a825184a09b5e68469a9c0f182
+#: ../../guide/wiring.rst:82 53f08847eacc47a3bbdc61a5947f0030
 msgid "Two wires cross without connecting"
 msgstr ""
 
-#: ../../guide/wiring.rst:77 68553c66362c4ae6ac8fd26bf93d3aec
+#: ../../guide/wiring.rst:83 a55c1bf2ef2a414a86e376209d9f8d91
 msgid "No ✗ (but avoid crossings)"
+msgstr ""
+
+#: ../../guide/wiring.rst:85 e790a82a1b8f4f3ea534de0ba1ed8668
+msgid ""
+"The router also **rips up and reroutes** when a single ordering would "
+"wedge a net or pile up crossings, keeping the lowest-cost result."
+msgstr ""
+
+#: ../../guide/wiring.rst:89 417ef7e78fee491ea92a3079046359cb
+msgid "Net labels (connect by name)"
+msgstr ""
+
+#: ../../guide/wiring.rst:91 0c363837e62540efbc7c1a108c16ae8e
+msgid ""
+"For power rails and buses, drawing a wire to every pin is noisy. A **net "
+"label** joins terminals that share a **name** — no wire between them — "
+"and draws a small labelled stub at each:"
+msgstr ""
+
+#: ../../guide/wiring.rst:104 648825270b944a51836d170201a29dc8
+msgid ""
+"Terminals with the same ``net`` are one electrical net (for junctions and"
+" validation); ``dir`` (``up`` / ``down`` / ``left`` / ``right``) orients "
+"the stub. Internally :js:func:`expandNetLabels` turns the labels into the"
+" connecting edges."
 msgstr ""
 
 #~ msgid "Wiring, junctions & validation"
@@ -207,5 +242,20 @@ msgstr ""
 #~ "and out-of-bounds placement. It "
 #~ "runs automatically unless ``skipValidation`` "
 #~ "is set."
+#~ msgstr ""
+
+#~ msgid "Junction placement rules"
+#~ msgstr ""
+
+#~ msgid "Junction needed?"
+#~ msgstr ""
+
+#~ msgid "3+ wires meet (T-junction or cross)"
+#~ msgstr ""
+
+#~ msgid "Wire connects to component terminal"
+#~ msgstr ""
+
+#~ msgid "No ✗ (terminal is the connection)"
 #~ msgstr ""
 

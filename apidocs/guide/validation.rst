@@ -30,6 +30,26 @@ What it catches
    * - ⚠ Warning
      - Near-miss: wire point within 20px of terminal (should use terminal reference)
 
+Electrical checks
+-----------------
+
+Beyond the structural checks above, :js:func:`electricalIssues` inspects the netlist itself
+(it runs whenever ``circuit-nets.js`` is loaded):
+
+.. list-table::
+   :header-rows: 1
+
+   * - Level
+     - Check
+   * - ✗ Error
+     - **Short** — a source's ``+`` and ``-`` land on the same net
+   * - ⚠ Warning
+     - **Unpowered** — a connected group of parts with no source in it
+
+This is a quick structural sanity check, not a full solve. To actually compute the voltages
+and currents — and to catch a reverse-biased diode — run the solver instead
+(see :doc:`simulating`).
+
 Validation Flow
 ---------------
 
