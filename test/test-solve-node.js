@@ -133,7 +133,9 @@ section('toSPICE — netlist text');
   const led = toSPICE([{ id: 'bat', type: 'battery', value: '9V' },
                        { id: 'R1', type: 'resistor', value: '330' }, { id: 'D1', type: 'led' }],
                       [{ from: 'bat.+', to: 'R1.1' }, { from: 'R1.2', to: 'D1.1' }, { from: 'D1.2', to: 'bat.-' }]);
-  assert(/DD1 \d+ \d+ LED/.test(led) && /\.model LED D\(\)/.test(led), 'LED emits a D device + a .model line');
+  assert(/DD1 \d+ \d+ LED/.test(led), 'LED emits a D device');
+  assert(/\.model LED D\(IS=[0-9.]+e[+-]\d+ N=2\)/.test(led), 'the .model line carries IS and N so a real SPICE matches');
+  assert(/\.options TEMP=26\.85/.test(led), 'temperature pinned to 300 K (Vt = 0.02585)');
 }
 
 // ─────────────────────────────────────────────────────────────────────

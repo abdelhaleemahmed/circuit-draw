@@ -247,15 +247,25 @@ function solveDC(components, edges, opts = {}) {
 // ── SPICE export ─────────────────────────────────────────────────────────────
 /**
  * Export the circuit as a SPICE netlist (ground = node ``0``). Resistors emit ``R``
- * lines, sources ``V`` lines, and LEDs / diodes a ``D`` device plus a ``.model`` line;
- * the deck ends with ``.op`` and ``.end``.
+ * lines, sources ``V`` lines, and LEDs / diodes a ``D`` device plus a ``.model`` line that
+ * carries the **same** ``IS`` and ``N`` this module solves with — so a real SPICE
+ * (ngspice, LTspice, …) reproduces circuit-draw's operating point rather than treating the
+ * LED as a default 0.7 V diode. A ``.options TEMP=26.85`` line pins the temperature to the
+ * 300 K used here (Vt = 0.02585 V). The deck ends with ``.op`` and ``.end``.
  *
  * @param {Object[]} components - each ``{ id, type, value }``
  * @param {Object[]} edges - terminal connections, each ``{ from, to }``
- * @param {Object} [opts] - reserved for future options
+ * @param {Object} [opts] - same diode-model options as solveDC (ledVf, ledN, ledIref, …)
  * @returns {string} the SPICE netlist text
  */
 function toSPICE(components, edges, opts = {}) {
+  const Vt = opts.Vt != null ? opts.Vt : 0.02585;
+  const diodeModel = (led) => {
+    const N = led ? (opts.ledN != null ? opts.ledN : 2.0) : (opts.diodeN != null ? opts.diodeN : 1.0);
+    const Vf = led ? (opts.ledVf != null ? opts.ledVf : 2.0) : (opts.diodeVf != null ? opts.diodeVf : 0.7);
+    const Iref = led ? (opts.ledIref != null ? opts.ledIref : 0.02) : (opts.diodeIref != null ? opts.diodeIref : 0.01);
+    return { N, Is: Iref * Math.exp(-Vf / (N * Vt)) };
+  };
   components = (components || []).filter((c) => c && c.id);
   edges = (edges || []).filter((e) => e && e.from && e.to);
   const SRC = new Set(['battery', 'voltage_source', 'source']);
@@ -293,7 +303,13 @@ function toSPICE(components, edges, opts = {}) {
       models.add(model);
     }
   }
-  models.forEach((m) => lines.push(`.model ${m} D()`));
+  if (models.size) {
+    lines.push('.options TEMP=26.85');   // 300 K, so Vt matches the solver
+    models.forEach((m) => {
+      const { N, Is } = diodeModel(m === 'LED');
+      lines.push(`.model ${m} D(IS=${Is.toExponential(4)} N=${N})`);
+    });
+  }
   lines.push('.op', '.end');
   return lines.join('\n') + '\n';
 }

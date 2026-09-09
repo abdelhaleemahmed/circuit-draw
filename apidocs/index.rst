@@ -23,6 +23,7 @@ available in English and Arabic (right-to-left).
    guide/wiring
    guide/labels
    guide/simulating
+   guide/verifying
    guide/validation
    guide/debugging
    guide/collision

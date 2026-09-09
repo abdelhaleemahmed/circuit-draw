@@ -59,15 +59,21 @@ Export to SPICE
 ---------------
 
 :js:func:`toSPICE` turns the same circuit into a ready-to-run netlist (ground is node
-``0``; LEDs and diodes get a ``.model`` line; the deck ends with ``.op`` / ``.end``)::
+``0``; LEDs and diodes get a ``.model`` line carrying the *same* ``IS`` / ``N`` the solver
+uses, so a real SPICE reproduces circuit-draw's answer rather than a default 0.7 V diode;
+the deck ends with ``.op`` / ``.end``)::
 
     * circuit-draw netlist
     Vbat 1 0 DC 9
     RR1 1 2 330
     DD1 2 0 LED
-    .model LED D()
+    .options TEMP=26.85
+    .model LED D(IS=3.1657e-19 N=2)
     .op
     .end
+
+You can run this deck in any SPICE and confirm the numbers match — see
+:doc:`verifying` for a full worked comparison against ngspice.
 
 Running it interactively
 ------------------------
