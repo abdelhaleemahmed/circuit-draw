@@ -405,6 +405,7 @@
   <script src="../../js/circuit-editor.js"></script>
   <script src="../shared/search-index.js"></script>
   <script src="../shared/tutorial.js"></script>
+  <script src="../shared/tutorial-sim.js"></script>
   <script>
     // ═══════════════════════════════════════════════════════════════════
     // Charts
@@ -580,7 +581,7 @@
     });
 
     // Common Emitter amplifier (VD bias, simplified)
-    drawCircuit('circuit-ce-amp', {
+    circuitSim('circuit-ce-amp', {
       width: 420, height: 320, grid: 10,
       showValidation: false, skipValidation: true, skipNearMiss: true,
       components: [

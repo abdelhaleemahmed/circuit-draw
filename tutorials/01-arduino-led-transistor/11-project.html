@@ -258,9 +258,10 @@ void loop() {
   <script src="../../js/circuit-editor.js"></script>
   <script src="../shared/search-index.js"></script>
   <script src="../shared/tutorial.js"></script>
+  <script src="../shared/tutorial-sim.js"></script>
   <script>
     // Preamp circuit
-    drawCircuit('circuit-preamp', {
+    circuitSim('circuit-preamp', {
       width: 600, height: 380, grid: 10,
       showValidation: false, skipValidation: true, skipNearMiss: true,
       components: [

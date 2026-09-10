@@ -468,6 +468,7 @@
   <script src="../../js/circuit-editor.js"></script>
   <script src="../shared/search-index.js"></script>
   <script src="../shared/tutorial.js"></script>
+  <script src="../shared/tutorial-sim.js"></script>
   <script>
     // ═══════════════════════════════════════════════════════════════════
     // Charts
@@ -528,7 +529,7 @@
     // ═══════════════════════════════════════════════════════════════════
 
     // Fixed bias
-    drawCircuit('circuit-fixed-bias', {
+    circuitSim('circuit-fixed-bias', {
       width: 350, height: 280, grid: 10,
       showValidation: false, skipValidation: true, skipNearMiss: true,
       components: [
@@ -547,7 +548,7 @@
     });
 
     // Collector feedback bias
-    drawCircuit('circuit-collector-fb', {
+    circuitSim('circuit-collector-fb', {
       width: 350, height: 280, grid: 10,
       showValidation: false, skipValidation: true, skipNearMiss: true,
       components: [
@@ -566,7 +567,7 @@
     });
 
     // Voltage divider bias
-    drawCircuit('circuit-vd-bias', {
+    circuitSim('circuit-vd-bias', {
       width: 400, height: 320, grid: 10,
       showValidation: false, skipValidation: true, skipNearMiss: true,
       components: [
@@ -610,7 +611,7 @@
     });
 
     // CE amplifier with capacitors
-    drawCircuit('circuit-ce-amp-caps', {
+    circuitSim('circuit-ce-amp-caps', {
       width: 500, height: 340, grid: 10,
       showValidation: false, skipValidation: true, skipNearMiss: true,
       components: [

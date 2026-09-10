@@ -402,6 +402,7 @@ void loop() {
   <script src="../../js/circuit-editor.js"></script>
   <script src="../shared/search-index.js"></script>
   <script src="../shared/tutorial.js"></script>
+  <script src="../shared/tutorial-sim.js"></script>
   <script>
     // Datasheet cards
     renderDatasheet('ds-2n2222', {
@@ -428,9 +429,10 @@ void loop() {
 
     // Circuit diagrams
     // Figure 1: Basic NPN switch
-    drawCircuit('circuit-npn-switch', {
+    circuitSim('circuit-npn-switch', {
       width: 650, height: 320, grid: 10,
       showValidation: false, skipValidation: true, skipNearMiss: true,
+      solveOptions: { fixed: { 'ARD.D7': 5 } },   // Arduino pin D7 driven HIGH
       components: [
         { id: 'ARD', type: 'arduino', x: 120, y: 160, label: 'UNO', w: 200, h: 90 },
         { id: 'bat', type: 'battery', x: 280, y: 250, orient: 'vertical', value: '9V' },

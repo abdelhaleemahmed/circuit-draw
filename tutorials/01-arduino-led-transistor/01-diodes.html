@@ -351,6 +351,7 @@
   <script src="../../js/circuit-editor.js"></script>
   <script src="../shared/search-index.js"></script>
   <script src="../shared/tutorial.js"></script>
+  <script src="../shared/tutorial-sim.js"></script>
   <script>
     // ═══════════════════════════════════════════════════════════════════
     // Charts
@@ -401,7 +402,7 @@
     });
 
     // Figure 2: Forward-biased diode with resistor (series loop)
-    drawCircuit('circuit-diode-bias', {
+    circuitSim('circuit-diode-bias', {
       width: 400, height: 220, grid: 10,
       showValidation: false, skipValidation: true, skipNearMiss: true,
       components: [

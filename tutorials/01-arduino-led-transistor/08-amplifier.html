@@ -380,6 +380,7 @@ void loop() {
   <script src="../../js/circuit-editor.js"></script>
   <script src="../shared/search-index.js"></script>
   <script src="../shared/tutorial.js"></script>
+  <script src="../shared/tutorial-sim.js"></script>
   <script>
     // ═══════════════════════════════════════════════════════════════════
     // Waveform chart
@@ -433,7 +434,7 @@ void loop() {
     // CE Amplifier circuit
     // ═══════════════════════════════════════════════════════════════════
 
-    drawCircuit('circuit-ce-amp', {
+    circuitSim('circuit-ce-amp', {
       width: 550, height: 360, grid: 10,
       showValidation: false, skipValidation: true, skipNearMiss: true,
       components: [

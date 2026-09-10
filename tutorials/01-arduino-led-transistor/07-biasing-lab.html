@@ -334,6 +334,7 @@ void loop() {
   <script src="../../js/circuit-editor.js"></script>
   <script src="../shared/search-index.js"></script>
   <script src="../shared/tutorial.js"></script>
+  <script src="../shared/tutorial-sim.js"></script>
   <script>
     // ═══════════════════════════════════════════════════════════════════
     // Charts
@@ -391,7 +392,7 @@ void loop() {
     // ═══════════════════════════════════════════════════════════════════
 
     // Fixed bias
-    drawCircuit('circuit-fixed-bias', {
+    circuitSim('circuit-fixed-bias', {
       width: 350, height: 280, grid: 10,
       showValidation: false, skipValidation: true, skipNearMiss: true,
       components: [
@@ -410,7 +411,7 @@ void loop() {
     });
 
     // Voltage divider bias
-    drawCircuit('circuit-vd-bias', {
+    circuitSim('circuit-vd-bias', {
       width: 400, height: 320, grid: 10,
       showValidation: false, skipValidation: true, skipNearMiss: true,
       components: [
