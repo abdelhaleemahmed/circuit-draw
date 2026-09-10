@@ -4,7 +4,13 @@ Verifying against SPICE
 circuit-draw's solver (:doc:`simulating`) is a real Modified Nodal Analysis engine — but
 you don't have to take its word for it. It exports a SPICE netlist that any standard
 simulator runs, and the two agree. This page confirms a result with **ngspice**, the free
-open-source SPICE (tested here with ngspice 47).
+open-source SPICE.
+
+**Which version.** The comparison below was run with **ngspice 47** (the current release at
+the time of writing). Any recent ngspice — 44 or later — behaves identically for these decks;
+the same netlist also runs unchanged in LTspice or PSpice. Whatever you use, run the netlist
+:js:func:`toSPICE` produces *verbatim*, and follow the steps exactly — a mis-set run is the
+usual cause of a "mismatch" (see the setup checklist at the end of this page).
 
 Get ngspice
 -----------
@@ -122,3 +128,38 @@ Reading a SPICE ``.op`` result
 * Node numbers are circuit-draw's: ground is ``0`` and the remaining nets are ``1``, ``2``,
   … in the order they first appear. A branch current through a plain component is read as the
   current through the resistor or source in series with it.
+
+If the numbers don't match — check the setup first
+--------------------------------------------------
+
+Almost every "mismatch" is a difference in how the *SPICE run* was set up, not a solver
+error. Before concluding the tool is wrong, rule these out:
+
+* **Use the exported netlist verbatim.** :js:func:`toSPICE` writes the ``.model`` line (with
+  ``IS`` / ``N``) and the ``.options TEMP`` line for a reason. If you hand-write ``.model LED
+  D()`` (empty) instead, SPICE falls back to a **default silicon diode** and an LED reads
+  ~0.7 V instead of ~2 V. That is the default model, not a solver disagreement.
+* **You read the wrong node.** Node numbers are circuit-draw's own (ground is ``0``; the rest
+  are ``1, 2, …`` in appearance order). Print the netlist and confirm which SPICE node is the
+  point you mean.
+* **The source-current sign.** ``i(Vbat)`` is negative while the battery *delivers* current —
+  compare magnitudes (``|i(Vbat)|``), not signs.
+* **Temperature.** Drop the ``.options TEMP=26.85`` line and ngspice defaults to 27 °C; the
+  thermal voltage shifts ~0.05 % and a diode's Vf moves a millivolt or two. That is a
+  temperature difference, not a bug.
+* **A different SPICE, a different default diode.** LTspice, PSpice and ngspice ship
+  *different* built-in diode defaults. As long as you carry circuit-draw's explicit
+  ``.model`` line, they all converge on the same answer; without it, each uses its own.
+* **The wiring differs.** circuit-draw's LED/diode is polarity-aware — it conducts forward and
+  **blocks in reverse**. If a device is wired one way in circuit-draw and the other way in a
+  hand-built netlist, the disagreement reflects the two different circuits, not the solver.
+* **Value parsing.** circuit-draw reads ``'2.2kΩ'`` as 2200 Ω; a SPICE netlist wants a bare
+  number (``2200`` or ``2.2k``). The exported netlist already uses bare numbers — again, use
+  it as-is.
+* **Nonlinear tolerance.** For diode/LED circuits, expect agreement to ~3–4 significant
+  figures, not to the last digit: the two engines use slightly different ``GMIN`` and
+  limiting. A gap of a few tenths of a percent on a forward voltage is normal and expected.
+
+A genuine solver bug looks different: a **linear** (resistor-only) circuit that disagrees
+with SPICE by more than rounding, or a result that changes with an irrelevant edit. Those are
+worth reporting; the items above are setup, not solver.
