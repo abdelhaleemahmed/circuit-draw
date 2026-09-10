@@ -136,6 +136,13 @@ section('toSPICE — netlist text');
   assert(/DD1 \d+ \d+ LED/.test(led), 'LED emits a D device');
   assert(/\.model LED D\(IS=[0-9.]+e[+-]\d+ N=2\)/.test(led), 'the .model line carries IS and N so a real SPICE matches');
   assert(/\.options TEMP=26\.85/.test(led), 'temperature pinned to 300 K (Vt = 0.02585)');
+
+  const npn = toSPICE([{ id: 'Vcc', type: 'battery', value: '5V' }, { id: 'Rb', type: 'resistor', value: '100k' },
+                       { id: 'Rc', type: 'resistor', value: '470' }, { id: 'Q1', type: 'npn' }],
+                      [{ from: 'Vcc.+', to: 'Rb.1' }, { from: 'Vcc.+', to: 'Rc.1' },
+                       { from: 'Rb.2', to: 'Q1.B' }, { from: 'Rc.2', to: 'Q1.C' }, { from: 'Q1.E', to: 'Vcc.-' }]);
+  assert(/QQ1 \d+ \d+ \d+ QNPN/.test(npn), 'NPN emits a Q device (C B E) referencing its model');
+  assert(/\.model QNPN NPN\(IS=[0-9.]+e[+-]\d+ BF=100 BR=1\)/.test(npn), 'the .model NPN line carries IS/BF/BR');
 }
 
 // ─────────────────────────────────────────────────────────────────────
@@ -153,6 +160,44 @@ section('wireCurrent — per-wire current for flow animation (O8)');
   assert(wireCurrent([{ x: 1, y: 1 }, { x: 2, y: 2 }], s) === null, 'a pixel-only wire is unknown -> null');
   assert(wireCurrent(['Zz.1', 'Q9.2'], s) === null, 'unknown components -> null');
   assert(wireCurrent(['R1.1'], null) === null && wireCurrent(null, s) === null, 'missing args -> null');
+}
+
+// ─────────────────────────────────────────────────────────────────────
+section('solveDC — BJT (Ebers–Moll) bias points (F2)');
+{
+  // NPN common-emitter: Vcc=5, Rb=100k (Vcc→B), Rc=470 (Vcc→C), E→gnd
+  const c = [{ id: 'Vcc', type: 'battery', value: '5V' }, { id: 'Rb', type: 'resistor', value: '100k' },
+             { id: 'Rc', type: 'resistor', value: '470' }, { id: 'Q1', type: 'npn' }];
+  const e = [{ from: 'Vcc.+', to: 'Rb.1' }, { from: 'Vcc.+', to: 'Rc.1' },
+             { from: 'Rb.2', to: 'Q1.B' }, { from: 'Rc.2', to: 'Q1.C' }, { from: 'Q1.E', to: 'Vcc.-' }];
+  const r = solveDC(c, e, {});
+  assert(r.ok, 'NPN bias converges');
+  const Vbe = r.terminalV['Q1.B'] - r.terminalV['Q1.E'];
+  const Vce = r.terminalV['Q1.C'] - r.terminalV['Q1.E'];
+  assert(near(Vbe, 0.69, 0.05), 'NPN Vbe ≈ 0.7 V');
+  assert(Vce > 0.3 && Vce < 4.9, 'NPN is in the active region (0 < Vce < Vcc)');
+  assert(near(r.current.Q1 / r.current.Rb, 100, 2), 'Ic/Ib ≈ βF (100)');
+  assert(near(r.current.Q1, r.current.Rc, 1e-4), 'collector current flows through Rc');
+
+  // βF option lowers the collector current
+  const r50 = solveDC(c, e, { bjtBf: 50 });
+  assert(near(r50.current.Q1 / r50.current.Rb, 50, 1), 'bjtBf option is honoured (β = 50)');
+
+  // Saturation: a much smaller Rb drives more base current than Rc can support → low Vce
+  const sat = solveDC([{ id: 'Vcc', type: 'battery', value: '5V' }, { id: 'Rb', type: 'resistor', value: '4.7k' },
+                       { id: 'Rc', type: 'resistor', value: '470' }, { id: 'Q1', type: 'npn' }], e);
+  const VceSat = sat.terminalV['Q1.C'] - sat.terminalV['Q1.E'];
+  assert(sat.ok && VceSat < 0.5, 'heavy base drive saturates the transistor (Vce small)');
+
+  // PNP common-emitter mirror: E→Vcc, Rb: B→gnd, Rc: C→gnd
+  const pc = [{ id: 'Vcc', type: 'battery', value: '5V' }, { id: 'Q1', type: 'pnp' },
+              { id: 'Rb', type: 'resistor', value: '100k' }, { id: 'Rc', type: 'resistor', value: '470' }];
+  const pe = [{ from: 'Vcc.+', to: 'Q1.E' }, { from: 'Q1.B', to: 'Rb.1' }, { from: 'Rb.2', to: 'Vcc.-' },
+              { from: 'Q1.C', to: 'Rc.1' }, { from: 'Rc.2', to: 'Vcc.-' }];
+  const p = solveDC(pc, pe, {});
+  assert(p.ok, 'PNP bias converges');
+  assert(near(p.terminalV['Q1.E'] - p.terminalV['Q1.B'], 0.69, 0.05), 'PNP Veb ≈ 0.7 V');
+  assert(near(Math.abs(p.current.Q1) / Math.abs(p.current.Rb), 100, 2), 'PNP |Ic/Ib| ≈ βF');
 }
 
 // ─────────────────────────────────────────────────────────────────────

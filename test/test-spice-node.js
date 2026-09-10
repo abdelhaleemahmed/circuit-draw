@@ -81,6 +81,12 @@ const FIX = [
   { name: 'two parallel LED branches', tol: [3e-3, 6e-3], src: 'bat',
     c: [{ id: 'bat', type: 'battery', value: '9V' }, { id: 'R1', type: 'resistor', value: '330' }, { id: 'D1', type: 'led' }, { id: 'R2', type: 'resistor', value: '1k' }, { id: 'D2', type: 'led' }],
     e: [['bat.+', 'R1.1'], ['R1.1', 'R2.1'], ['bat.-', 'D1.2'], ['D1.2', 'D2.2'], ['R1.2', 'D1.1'], ['R2.2', 'D2.1']] },
+  { name: 'NPN common-emitter', tol: [3e-3, 6e-3], src: 'Vcc',
+    c: [{ id: 'Vcc', type: 'battery', value: '5V' }, { id: 'Rb', type: 'resistor', value: '100k' }, { id: 'Rc', type: 'resistor', value: '470' }, { id: 'Q1', type: 'npn' }],
+    e: [['Vcc.+', 'Rb.1'], ['Vcc.+', 'Rc.1'], ['Rb.2', 'Q1.B'], ['Rc.2', 'Q1.C'], ['Q1.E', 'Vcc.-']] },
+  { name: 'PNP common-emitter', tol: [3e-3, 6e-3], src: 'Vcc',
+    c: [{ id: 'Vcc', type: 'battery', value: '5V' }, { id: 'Q1', type: 'pnp' }, { id: 'Rb', type: 'resistor', value: '100k' }, { id: 'Rc', type: 'resistor', value: '470' }],
+    e: [['Vcc.+', 'Q1.E'], ['Q1.B', 'Rb.1'], ['Rb.2', 'Vcc.-'], ['Q1.C', 'Rc.1'], ['Rc.2', 'Vcc.-']] },
 ];
 
 console.log(`\nSPICE cross-check via: ${NG}\n`);

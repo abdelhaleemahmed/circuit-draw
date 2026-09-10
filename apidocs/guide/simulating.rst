@@ -42,6 +42,10 @@ What it models
   ~2 V near 20 mA but sags at low current and climbs at high current, and a **reverse-biased
   device blocks** (~0 mA). Tune it per call with ``ledVf`` / ``diodeVf`` (the drop at
   ``ledIref`` / ``diodeIref``) and ``ledN`` / ``diodeN``.
+* **Transistors** (``npn`` / ``pnp``) — an **Ebers–Moll BJT** model, so a common-emitter or
+  a transistor-switch stage solves to a real bias point: Vbe ≈ 0.7 V, a collector current
+  Ic ≈ βF·Ib in the active region, and saturation when the base is driven hard. Terminals are
+  ``.B`` / ``.C`` / ``.E``; tune with ``bjtIs`` / ``bjtBf`` / ``bjtBr`` (defaults ≈ a 2N3904).
 * **The ground reference** (0 V) is a ``ground`` component's net, or the first source's
   ``-`` terminal. Without a reference the solve returns ``ok: false``.
 

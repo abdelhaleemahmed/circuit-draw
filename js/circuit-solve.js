@@ -85,12 +85,12 @@ function _pnjlim(vnew, vold, nVt, vcrit) {
 
 /**
  * Solve the DC operating point of a circuit by Modified Nodal Analysis — node voltages
- * and branch currents for resistor networks, batteries / voltage sources, and a
- * **nonlinear** exponential (Shockley) model for LEDs and diodes, solved by
- * Newton–Raphson so a diode's forward voltage rises with current along its real I–V
- * curve instead of sitting at a fixed drop. The ground reference (0 V) is a ``ground``
- * component's net, else the first source's ``.-`` terminal; without either it returns
- * ``ok: false``.
+ * and branch currents for resistor networks, batteries / voltage sources, a **nonlinear**
+ * exponential (Shockley) model for LEDs and diodes, and an **Ebers–Moll** model for BJTs
+ * (``npn`` / ``pnp``, terminals ``.B`` / ``.C`` / ``.E``) — all solved by Newton–Raphson,
+ * so a diode's forward voltage rides its real I–V curve and a transistor solves to a real
+ * bias point (Ic ≈ βF·Ib). The ground reference (0 V) is a ``ground`` component's net, else
+ * the first source's ``.-`` terminal; without either it returns ``ok: false``.
  *
  * The diode model is pinned to a reference operating point: ``ledVf`` / ``diodeVf`` is the
  * forward drop at ``ledIref`` / ``diodeIref`` (default 20 mA / 10 mA), with ideality
@@ -99,8 +99,9 @@ function _pnjlim(vnew, vold, nVt, vcrit) {
  *
  * @param {Object[]} components - each ``{ id, type, value }``
  * @param {Object[]} edges - terminal connections, each ``{ from, to }``
- * @param {Object} [opts] - diode model + solver: ``{ ledVf=2.0, ledN=2.0, ledIref=0.02,
- *   diodeVf=0.7, diodeN=1.0, diodeIref=0.01, Vt=0.02585, maxIter=100, tol=1e-7 }``
+ * @param {Object} [opts] - device models + solver: ``{ ledVf=2.0, ledN=2.0, ledIref=0.02,
+ *   diodeVf=0.7, diodeN=1.0, diodeIref=0.01, bjtIs=1e-14, bjtBf=100, bjtBr=1, Vt=0.02585,
+ *   maxIter=100, tol=1e-7 }``
  * @returns {Object} ``{ ok, issues, nodeVoltages, terminalV, current }`` — ``terminalV[t]``
  *   is the voltage at terminal ``t``; ``current[id]`` the current through a component
  *   (resistor .1 to .2, source + to -)
@@ -141,6 +142,7 @@ function solveDC(components, edges, opts = {}) {
   const res = [];      // { id, a, b, G }
   const vs = [];       // { id, plus, minus, V }
   const diodes = [];   // { id, a, b, Is, nVt, vcrit }
+  const bjts = [];     // { id, nb, nc, ne, Is, bf, br, pol, vcrit }
   for (const c of components) {
     const ty = typeById[c.id];
     if (ty === 'resistor') {
@@ -164,6 +166,14 @@ function solveDC(components, edges, opts = {}) {
       const Is = Iref * Math.exp(-Vf / nVt);                 // pin Is so Vf holds at Iref
       const vcrit = nVt * Math.log(nVt / (Math.SQRT2 * Is));
       diodes.push({ id: c.id, a, b, Is, nVt, vcrit });
+    } else if (ty === 'npn' || ty === 'pnp') {
+      const nb = netOf(c.id + '.B'), nc = netOf(c.id + '.C'), ne = netOf(c.id + '.E');
+      if (nb < 0 || nc < 0 || ne < 0) { issues.push({ level: 'warn', msg: `${c.id}: a terminal is unconnected` }); continue; }
+      const Is = opts.bjtIs != null ? opts.bjtIs : 1e-14;      // ~2N3904
+      const bf = opts.bjtBf != null ? opts.bjtBf : 100;
+      const br = opts.bjtBr != null ? opts.bjtBr : 1;
+      const vcrit = Vt * Math.log(Vt / (Math.SQRT2 * Is));
+      bjts.push({ id: c.id, nb, nc, ne, Is, bf, br, pol: ty === 'npn' ? 1 : -1, vcrit });
     }
   }
 
@@ -179,7 +189,10 @@ function solveDC(components, edges, opts = {}) {
   const GMIN = 1e-12;                                        // aids convergence (SPICE gmin)
   let x = new Array(sz).fill(0);
   const vdPrev = diodes.map(() => 0);
-  let converged = diodes.length === 0;
+  const vbePrev = bjts.map(() => 0);
+  const vbcPrev = bjts.map(() => 0);
+  const nonlinear = diodes.length > 0 || bjts.length > 0;
+  let converged = !nonlinear;
   let singular = false;
 
   for (let iter = 0; iter < Math.max(1, maxIter); iter++) {
@@ -214,6 +227,50 @@ function solveDC(components, edges, opts = {}) {
       if (a >= 0) z[a] -= Ieq;
       if (b >= 0) z[b] += Ieq;
     });
+    // BJTs — Ebers–Moll transport model (no Early effect), linearized into B/C/E. Each
+    // junction is diode-like; the transported current it = Is(exp(Vbe/Vt) − exp(Vbc/Vt))
+    // gives the collector current. pol = +1 for npn, −1 for pnp (the Jacobian is the same;
+    // only the sign of the operating-point currents flips).
+    bjts.forEach((q, qi) => {
+      const vb = netVx(x, q.nb), vc = netVx(x, q.nc), ve = netVx(x, q.ne);
+      let vbe = q.pol * (vb - ve);
+      let vbc = q.pol * (vb - vc);
+      const vbeL = _pnjlim(vbe, vbePrev[qi], Vt, q.vcrit);
+      const vbcL = _pnjlim(vbc, vbcPrev[qi], Vt, q.vcrit);
+      if (Math.abs(vbeL - vbe) > 1e-9 || Math.abs(vbcL - vbc) > 1e-9) limited = true;
+      vbe = vbeL; vbc = vbcL;
+      vbePrev[qi] = vbe; vbcPrev[qi] = vbc;
+      const eBE = Math.exp(Math.min(vbe / Vt, 100));
+      const eBC = Math.exp(Math.min(vbc / Vt, 100));
+      const ibe = (q.Is / q.bf) * (eBE - 1);
+      const ibc = (q.Is / q.br) * (eBC - 1);
+      const it = q.Is * (eBE - eBC);
+      const gbe = (q.Is / q.bf / Vt) * eBE + GMIN;
+      const gbc = (q.Is / q.br / Vt) * eBC + GMIN;
+      const gif = (q.Is / Vt) * eBE;
+      const gir = (q.Is / Vt) * eBC;
+      const Ib = ibe + ibc, Ic = it - ibc;                    // npn-convention currents
+      const J = [
+        [gbe + gbc, -gbc, -gbe],                 // ∂Ib / ∂(vb, vc, ve)
+        [gif - gir - gbc, gir + gbc, -gif],      // ∂Ic
+        [-(gbe + gif - gir), -gir, gbe + gif],   // ∂Ie
+      ];
+      // Equivalent current sources linearized about the LIMITED junction voltages (vbe,
+      // vbc), the same way the diode uses its limited vd — not the raw node voltages.
+      const IbEq = Ib - gbe * vbe - gbc * vbc;
+      const IcEq = Ic - gif * vbe + (gir + gbc) * vbc;
+      const Ieq = [q.pol * IbEq, q.pol * IcEq, q.pol * (-(IbEq + IcEq))];
+      const nodes = [q.nb, q.nc, q.ne];
+      for (let a = 0; a < 3; a++) {
+        const ia = NI(nodes[a]);
+        if (ia < 0) continue;
+        for (let b = 0; b < 3; b++) {
+          const ib = NI(nodes[b]);
+          if (ib >= 0) A[ia][ib] += J[a][b];
+        }
+        z[ia] -= Ieq[a];
+      }
+    });
 
     const xNew = _gaussJordan(A, z);
     if (!xNew) { singular = true; break; }
@@ -221,8 +278,8 @@ function solveDC(components, edges, opts = {}) {
     for (let i = 0; i < n; i++) maxd = Math.max(maxd, Math.abs(xNew[i] - x[i]));
     x = xNew;
     // Converged only when the step is small AND no junction is still being limited — a
-    // clamped diode means its linearization point does not yet match the solution.
-    if (diodes.length === 0 || (maxd < tol && !limited)) { converged = true; break; }
+    // clamped junction means its linearization point does not yet match the solution.
+    if (!nonlinear || (maxd < tol && !limited)) { converged = true; break; }
   }
 
   if (singular) {
@@ -240,6 +297,13 @@ function solveDC(components, edges, opts = {}) {
   for (const r of res) current[r.id] = (netV(r.a) - netV(r.b)) * r.G;   // .1 -> .2
   vs.forEach((v, k) => { current[v.id] = x[n + k]; });                   // + -> -
   for (const d of diodes) current[d.id] = d.Is * (Math.exp((netV(d.a) - netV(d.b)) / d.nVt) - 1);
+  for (const q of bjts) {
+    const vbe = q.pol * (netV(q.nb) - netV(q.ne));
+    const vbc = q.pol * (netV(q.nb) - netV(q.nc));
+    const it = q.Is * (Math.exp(Math.min(vbe / Vt, 100)) - Math.exp(Math.min(vbc / Vt, 100)));
+    const ibc = (q.Is / q.br) * (Math.exp(Math.min(vbc / Vt, 100)) - 1);
+    current[q.id] = q.pol * (it - ibc);            // collector current (into the collector)
+  }
 
   return { ok: converged, issues, nodeVoltages, terminalV, current };
 }
@@ -301,13 +365,24 @@ function toSPICE(components, edges, opts = {}) {
       const model = ty === 'led' ? 'LED' : 'DIODE';
       lines.push(`D${c.id} ${nodeOf(c.id + '.1')} ${nodeOf(c.id + '.2')} ${model}`);
       models.add(model);
+    } else if (ty === 'npn' || ty === 'pnp') {
+      const model = ty === 'npn' ? 'QNPN' : 'QPNP';   // SPICE order: C B E
+      lines.push(`Q${c.id} ${nodeOf(c.id + '.C')} ${nodeOf(c.id + '.B')} ${nodeOf(c.id + '.E')} ${model}`);
+      models.add(model);
     }
   }
   if (models.size) {
     lines.push('.options TEMP=26.85');   // 300 K, so Vt matches the solver
+    const Is = opts.bjtIs != null ? opts.bjtIs : 1e-14;
+    const bf = opts.bjtBf != null ? opts.bjtBf : 100;
+    const br = opts.bjtBr != null ? opts.bjtBr : 1;
     models.forEach((m) => {
-      const { N, Is } = diodeModel(m === 'LED');
-      lines.push(`.model ${m} D(IS=${Is.toExponential(4)} N=${N})`);
+      if (m === 'QNPN' || m === 'QPNP')
+        lines.push(`.model ${m} ${m === 'QNPN' ? 'NPN' : 'PNP'}(IS=${Is.toExponential(4)} BF=${bf} BR=${br})`);
+      else {
+        const { N, Is: dis } = diodeModel(m === 'LED');
+        lines.push(`.model ${m} D(IS=${dis.toExponential(4)} N=${N})`);
+      }
     });
   }
   lines.push('.op', '.end');

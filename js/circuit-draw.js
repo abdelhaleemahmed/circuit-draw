@@ -1646,8 +1646,9 @@ function drawCircuit(containerId, config) {
       const fmtV = (v) => (Math.abs(v) >= 1 ? v.toFixed(2) : v.toFixed(3)) + 'V';
       const pins = (c) => {
         const t = String(c.type || '').toLowerCase();
-        return (t === 'battery' || t === 'voltage_source' || t === 'source')
-          ? [c.id + '.+', c.id + '.-'] : [c.id + '.1', c.id + '.2'];
+        if (t === 'battery' || t === 'voltage_source' || t === 'source') return [c.id + '.+', c.id + '.-'];
+        if (t === 'npn' || t === 'pnp') return [c.id + '.C', c.id + '.E'];   // collector current
+        return [c.id + '.1', c.id + '.2'];
       };
       const valueColor = config.valueColor || 'var(--accent, #d97706)';
       const vOff = (id) => (config.valueOffsets && config.valueOffsets[id]) || {};
