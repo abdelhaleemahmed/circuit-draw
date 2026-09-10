@@ -143,6 +143,13 @@ section('toSPICE — netlist text');
                        { from: 'Rb.2', to: 'Q1.B' }, { from: 'Rc.2', to: 'Q1.C' }, { from: 'Q1.E', to: 'Vcc.-' }]);
   assert(/QQ1 \d+ \d+ \d+ QNPN/.test(npn), 'NPN emits a Q device (C B E) referencing its model');
   assert(/\.model QNPN NPN\(IS=[0-9.]+e[+-]\d+ BF=100 BR=1\)/.test(npn), 'the .model NPN line carries IS/BF/BR');
+
+  const mos = toSPICE([{ id: 'Vdd', type: 'battery', value: '5V' }, { id: 'Vg', type: 'battery', value: '3V' },
+                       { id: 'Rd', type: 'resistor', value: '1k' }, { id: 'M1', type: 'nmos' }],
+                      [{ from: 'Vdd.+', to: 'Rd.1' }, { from: 'Rd.2', to: 'M1.D' }, { from: 'M1.S', to: 'Vdd.-' },
+                       { from: 'Vg.+', to: 'M1.G' }, { from: 'Vg.-', to: 'Vdd.-' }]);
+  assert(/MM1 \d+ \d+ \d+ \d+ MNMOS/.test(mos), 'NMOS emits an M device (D G S B, bulk→source)');
+  assert(/\.model MNMOS NMOS\(VTO=2 KP=0\.005 LAMBDA=0\)/.test(mos), 'the .model NMOS line carries VTO/KP/LAMBDA');
 }
 
 // ─────────────────────────────────────────────────────────────────────
@@ -198,6 +205,36 @@ section('solveDC — BJT (Ebers–Moll) bias points (F2)');
   assert(p.ok, 'PNP bias converges');
   assert(near(p.terminalV['Q1.E'] - p.terminalV['Q1.B'], 0.69, 0.05), 'PNP Veb ≈ 0.7 V');
   assert(near(Math.abs(p.current.Q1) / Math.abs(p.current.Rb), 100, 2), 'PNP |Ic/Ib| ≈ βF');
+}
+
+// ─────────────────────────────────────────────────────────────────────
+section('solveDC — MOSFET (level-1) bias points (F2 / MOSFET)');
+{
+  // NMOS common-source: Vdd=5, Rd=1k, gate=3V, source→gnd. Vth=2, K=5e-3
+  const c = [{ id: 'Vdd', type: 'battery', value: '5V' }, { id: 'Vg', type: 'battery', value: '3V' },
+             { id: 'Rd', type: 'resistor', value: '1k' }, { id: 'M1', type: 'nmos' }];
+  const e = [{ from: 'Vdd.+', to: 'Rd.1' }, { from: 'Rd.2', to: 'M1.D' }, { from: 'M1.S', to: 'Vdd.-' },
+             { from: 'Vg.+', to: 'M1.G' }, { from: 'Vg.-', to: 'Vdd.-' }];
+  const r = solveDC(c, e, {});
+  assert(r.ok, 'NMOS bias converges');
+  assert(near(r.current.M1, 2.5e-3, 1e-4), 'Id = (K/2)(Vgs−Vth)² = 2.5 mA in saturation');
+  assert(near(r.current.M1, r.current.Rd, 1e-6), 'drain current flows through Rd');
+  assert((r.terminalV['M1.D'] - r.terminalV['M1.S']) > (3 - 2), 'operating in saturation (Vds > Vgs−Vth)');
+
+  const off = solveDC([{ id: 'Vdd', type: 'battery', value: '5V' }, { id: 'Vg', type: 'battery', value: '1V' },
+                       { id: 'Rd', type: 'resistor', value: '1k' }, { id: 'M1', type: 'nmos' }], e);
+  assert(near(off.current.M1, 0, 1e-6), 'gate below threshold → cut off (Id ≈ 0)');
+
+  const lowVth = solveDC(c, e, { mosVth: 1.5 });
+  assert(lowVth.current.M1 > r.current.M1, 'a lower Vth conducts more (mosVth option)');
+
+  // PMOS mirror: source→Vdd, gate=2V (Vsg=3), drain→Rd→gnd
+  const pc = [{ id: 'Vdd', type: 'battery', value: '5V' }, { id: 'Vg', type: 'battery', value: '2V' },
+              { id: 'Rd', type: 'resistor', value: '1k' }, { id: 'M1', type: 'pmos' }];
+  const pe = [{ from: 'Vdd.+', to: 'M1.S' }, { from: 'Vg.+', to: 'M1.G' }, { from: 'Vg.-', to: 'Vdd.-' },
+              { from: 'M1.D', to: 'Rd.1' }, { from: 'Rd.2', to: 'Vdd.-' }];
+  const p = solveDC(pc, pe, {});
+  assert(p.ok && near(Math.abs(p.current.M1), 2.5e-3, 1e-4), 'PMOS mirror biases to 2.5 mA');
 }
 
 // ─────────────────────────────────────────────────────────────────────

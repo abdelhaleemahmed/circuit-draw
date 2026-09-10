@@ -1648,6 +1648,7 @@ function drawCircuit(containerId, config) {
         const t = String(c.type || '').toLowerCase();
         if (t === 'battery' || t === 'voltage_source' || t === 'source') return [c.id + '.+', c.id + '.-'];
         if (t === 'npn' || t === 'pnp') return [c.id + '.C', c.id + '.E'];   // collector current
+        if (t === 'nmos' || t === 'pmos') return [c.id + '.D', c.id + '.S'];  // drain current
         return [c.id + '.1', c.id + '.2'];
       };
       const valueColor = config.valueColor || 'var(--accent, #d97706)';

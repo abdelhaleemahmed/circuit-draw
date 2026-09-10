@@ -44,14 +44,14 @@ function runSpice(deck) {
   try { out = execFileSync(NG, ['-b', file], { encoding: 'utf8', timeout: 30000 }); }
   finally { try { fs.unlinkSync(file); } catch (e) { /* ignore */ } }
   const nodes = [];
-  let branch = null;
+  const branches = {};
   out.split(/\r?\n/).forEach((line) => {
     let m = line.match(/^v\((\d+)\)\s*=\s*([-\d.eE+]+)/i);
     if (m) { nodes.push(parseFloat(m[2])); return; }
-    m = line.match(/#branch\s*=\s*([-\d.eE+]+)/i);
-    if (m) branch = parseFloat(m[1]);
+    m = line.match(/^(\w+)#branch\s*=\s*([-\d.eE+]+)/i);
+    if (m) branches[m[1].toLowerCase()] = parseFloat(m[2]);
   });
-  return { nodes, branch };
+  return { nodes, branches };
 }
 
 let passed = 0, failed = 0;
@@ -87,6 +87,12 @@ const FIX = [
   { name: 'PNP common-emitter', tol: [3e-3, 6e-3], src: 'Vcc',
     c: [{ id: 'Vcc', type: 'battery', value: '5V' }, { id: 'Q1', type: 'pnp' }, { id: 'Rb', type: 'resistor', value: '100k' }, { id: 'Rc', type: 'resistor', value: '470' }],
     e: [['Vcc.+', 'Q1.E'], ['Q1.B', 'Rb.1'], ['Rb.2', 'Vcc.-'], ['Q1.C', 'Rc.1'], ['Rc.2', 'Vcc.-']] },
+  { name: 'NMOS common-source', tol: [1e-3, 2e-3], src: 'Vdd',
+    c: [{ id: 'Vdd', type: 'battery', value: '5V' }, { id: 'Vg', type: 'battery', value: '3V' }, { id: 'Rd', type: 'resistor', value: '1k' }, { id: 'M1', type: 'nmos' }],
+    e: [['Vdd.+', 'Rd.1'], ['Rd.2', 'M1.D'], ['M1.S', 'Vdd.-'], ['Vg.+', 'M1.G'], ['Vg.-', 'Vdd.-']] },
+  { name: 'PMOS common-source', tol: [1e-3, 2e-3], src: 'Vdd',
+    c: [{ id: 'Vdd', type: 'battery', value: '5V' }, { id: 'Vg', type: 'battery', value: '2V' }, { id: 'Rd', type: 'resistor', value: '1k' }, { id: 'M1', type: 'pmos' }],
+    e: [['Vdd.+', 'M1.S'], ['Vg.+', 'M1.G'], ['Vg.-', 'Vdd.-'], ['M1.D', 'Rd.1'], ['Rd.2', 'Vdd.-']] },
 ];
 
 console.log(`\nSPICE cross-check via: ${NG}\n`);
@@ -110,9 +116,10 @@ for (const f of FIX) {
   for (let i = 0; i < drawV.length && vOk; i++) if (!close(drawV[i], spiceV[i], atol, rtol)) vOk = false;
   assert(vOk, `node voltages match ngspice  [draw ${drawV.map((v) => v.toFixed(3))}] vs [spice ${spiceV.map((v) => v.toFixed(3))}]`);
 
-  // Supply current magnitude.
+  // Supply current magnitude (match the specific source's branch, not any #branch).
   const iDraw = Math.abs(sol.current[f.src]);
-  const iSpice = Math.abs(spice.branch == null ? NaN : spice.branch);
+  const sb = spice.branches['v' + f.src.toLowerCase()];
+  const iSpice = Math.abs(sb == null ? NaN : sb);
   assert(close(iDraw, iSpice, atol, rtol), `supply current matches  ${(iDraw * 1000).toFixed(3)} mA vs ${(iSpice * 1000).toFixed(3)} mA`);
 }
 

@@ -86,11 +86,12 @@ function _pnjlim(vnew, vold, nVt, vcrit) {
 /**
  * Solve the DC operating point of a circuit by Modified Nodal Analysis — node voltages
  * and branch currents for resistor networks, batteries / voltage sources, a **nonlinear**
- * exponential (Shockley) model for LEDs and diodes, and an **Ebers–Moll** model for BJTs
- * (``npn`` / ``pnp``, terminals ``.B`` / ``.C`` / ``.E``) — all solved by Newton–Raphson,
- * so a diode's forward voltage rides its real I–V curve and a transistor solves to a real
- * bias point (Ic ≈ βF·Ib). The ground reference (0 V) is a ``ground`` component's net, else
- * the first source's ``.-`` terminal; without either it returns ``ok: false``.
+ * exponential (Shockley) model for LEDs and diodes, an **Ebers–Moll** model for BJTs
+ * (``npn`` / ``pnp``, ``.B`` / ``.C`` / ``.E``) and a **level-1** model for MOSFETs
+ * (``nmos`` / ``pmos``, ``.D`` / ``.G`` / ``.S``) — all solved by Newton–Raphson, so a
+ * diode's forward voltage rides its real I–V curve and a transistor solves to a real bias
+ * point. The ground reference (0 V) is a ``ground`` component's net, else the first source's
+ * ``.-`` terminal; without either it returns ``ok: false``.
  *
  * The diode model is pinned to a reference operating point: ``ledVf`` / ``diodeVf`` is the
  * forward drop at ``ledIref`` / ``diodeIref`` (default 20 mA / 10 mA), with ideality
@@ -100,8 +101,8 @@ function _pnjlim(vnew, vold, nVt, vcrit) {
  * @param {Object[]} components - each ``{ id, type, value }``
  * @param {Object[]} edges - terminal connections, each ``{ from, to }``
  * @param {Object} [opts] - device models + solver: ``{ ledVf=2.0, ledN=2.0, ledIref=0.02,
- *   diodeVf=0.7, diodeN=1.0, diodeIref=0.01, bjtIs=1e-14, bjtBf=100, bjtBr=1, Vt=0.02585,
- *   maxIter=100, tol=1e-7 }``
+ *   diodeVf=0.7, diodeN=1.0, diodeIref=0.01, bjtIs=1e-14, bjtBf=100, bjtBr=1, mosVth=2.0,
+ *   mosK=5e-3, mosLambda=0, Vt=0.02585, maxIter=100, tol=1e-7 }``
  * @returns {Object} ``{ ok, issues, nodeVoltages, terminalV, current }`` — ``terminalV[t]``
  *   is the voltage at terminal ``t``; ``current[id]`` the current through a component
  *   (resistor .1 to .2, source + to -)
@@ -143,6 +144,7 @@ function solveDC(components, edges, opts = {}) {
   const vs = [];       // { id, plus, minus, V }
   const diodes = [];   // { id, a, b, Is, nVt, vcrit }
   const bjts = [];     // { id, nb, nc, ne, Is, bf, br, pol, vcrit }
+  const mosfets = [];  // { id, nd, ng, ns, Vth, K, lambda, pol }
   for (const c of components) {
     const ty = typeById[c.id];
     if (ty === 'resistor') {
@@ -174,6 +176,13 @@ function solveDC(components, edges, opts = {}) {
       const br = opts.bjtBr != null ? opts.bjtBr : 1;
       const vcrit = Vt * Math.log(Vt / (Math.SQRT2 * Is));
       bjts.push({ id: c.id, nb, nc, ne, Is, bf, br, pol: ty === 'npn' ? 1 : -1, vcrit });
+    } else if (ty === 'nmos' || ty === 'pmos') {
+      const nd = netOf(c.id + '.D'), ng = netOf(c.id + '.G'), ns = netOf(c.id + '.S');
+      if (nd < 0 || ng < 0 || ns < 0) { issues.push({ level: 'warn', msg: `${c.id}: a terminal is unconnected` }); continue; }
+      const Vth = opts.mosVth != null ? opts.mosVth : 2.0;
+      const K = opts.mosK != null ? opts.mosK : 5e-3;         // Kp·W/L, A/V²
+      const lambda = opts.mosLambda != null ? opts.mosLambda : 0.0;
+      mosfets.push({ id: c.id, nd, ng, ns, Vth, K, lambda, pol: ty === 'nmos' ? 1 : -1 });
     }
   }
 
@@ -191,7 +200,7 @@ function solveDC(components, edges, opts = {}) {
   const vdPrev = diodes.map(() => 0);
   const vbePrev = bjts.map(() => 0);
   const vbcPrev = bjts.map(() => 0);
-  const nonlinear = diodes.length > 0 || bjts.length > 0;
+  const nonlinear = diodes.length > 0 || bjts.length > 0 || mosfets.length > 0;
   let converged = !nonlinear;
   let singular = false;
 
@@ -271,6 +280,46 @@ function solveDC(components, edges, opts = {}) {
         z[ia] -= Ieq[a];
       }
     });
+    // MOSFETs — level-1 (Shichman–Hodges), gate draws no DC current. Id is a
+    // voltage-controlled current source between drain and source; linearize with gm =
+    // ∂Id/∂Vgs and gds = ∂Id/∂Vds. pol = +1 nmos / −1 pmos (work in the n-channel frame).
+    mosfets.forEach((mo) => {
+      const vd = netVx(x, mo.nd), vg = netVx(x, mo.ng), vs = netVx(x, mo.ns);
+      let vgs = mo.pol * (vg - vs), vds = mo.pol * (vd - vs);
+      let swap = false;
+      if (vds < 0) { swap = true; vds = -vds; vgs = mo.pol * (vg - vd); }   // source/drain interchange
+      const vov = vgs - mo.Vth;
+      let Id = 0, gm = 0, gds = 0;
+      if (vov <= 0) {                                          // cutoff
+        Id = 0; gm = 0; gds = 1e-12;
+      } else if (vds < vov) {                                  // triode
+        Id = mo.K * (vov * vds - 0.5 * vds * vds) * (1 + mo.lambda * vds);
+        gm = mo.K * vds * (1 + mo.lambda * vds);
+        gds = mo.K * ((vov - vds) * (1 + mo.lambda * vds) + (vov * vds - 0.5 * vds * vds) * mo.lambda) + 1e-12;
+      } else {                                                 // saturation
+        Id = 0.5 * mo.K * vov * vov * (1 + mo.lambda * vds);
+        gm = mo.K * vov * (1 + mo.lambda * vds);
+        gds = 0.5 * mo.K * vov * vov * mo.lambda + 1e-12;
+      }
+      // Terminals in the (possibly swapped) n-channel frame: drain-side, gate, source-side.
+      const dN = swap ? mo.ns : mo.nd, sN = swap ? mo.nd : mo.ns, gN = mo.ng;
+      // current into device: Id at drain, 0 at gate, −Id at source (n-channel frame)
+      const IdEq = mo.pol * (Id - gm * vgs - gds * vds);       // linearized about (vgs, vds)
+      const nodes = [dN, gN, sN];
+      // Jacobian rows [Id, Ig=0, Is] over node voltages [vDrain, vGate, vSource]
+      const J = [
+        [gds, gm, -(gm + gds)],
+        [0, 0, 0],
+        [-gds, -gm, gm + gds],
+      ];
+      const Ieq = [IdEq, 0, -IdEq];
+      for (let a = 0; a < 3; a++) {
+        const ia = NI(nodes[a]);
+        if (ia < 0) continue;
+        for (let b = 0; b < 3; b++) { const ib = NI(nodes[b]); if (ib >= 0) A[ia][ib] += J[a][b]; }
+        z[ia] -= Ieq[a];
+      }
+    });
 
     const xNew = _gaussJordan(A, z);
     if (!xNew) { singular = true; break; }
@@ -303,6 +352,14 @@ function solveDC(components, edges, opts = {}) {
     const it = q.Is * (Math.exp(Math.min(vbe / Vt, 100)) - Math.exp(Math.min(vbc / Vt, 100)));
     const ibc = (q.Is / q.br) * (Math.exp(Math.min(vbc / Vt, 100)) - 1);
     current[q.id] = q.pol * (it - ibc);            // collector current (into the collector)
+  }
+  for (const mo of mosfets) {
+    const vd = netV(mo.nd), vg = netV(mo.ng), vs = netV(mo.ns);
+    let vgs = mo.pol * (vg - vs), vds = mo.pol * (vd - vs);
+    if (vds < 0) { vds = -vds; vgs = mo.pol * (vg - vd); }
+    const vov = vgs - mo.Vth; let Id = 0;
+    if (vov > 0) Id = vds < vov ? mo.K * (vov * vds - 0.5 * vds * vds) * (1 + mo.lambda * vds) : 0.5 * mo.K * vov * vov * (1 + mo.lambda * vds);
+    current[mo.id] = mo.pol * Id;                   // drain current (into the drain)
   }
 
   return { ok: converged, issues, nodeVoltages, terminalV, current };
@@ -369,6 +426,11 @@ function toSPICE(components, edges, opts = {}) {
       const model = ty === 'npn' ? 'QNPN' : 'QPNP';   // SPICE order: C B E
       lines.push(`Q${c.id} ${nodeOf(c.id + '.C')} ${nodeOf(c.id + '.B')} ${nodeOf(c.id + '.E')} ${model}`);
       models.add(model);
+    } else if (ty === 'nmos' || ty === 'pmos') {
+      const model = ty === 'nmos' ? 'MNMOS' : 'MPMOS';   // SPICE order: D G S B (bulk→source)
+      const sN = nodeOf(c.id + '.S');
+      lines.push(`M${c.id} ${nodeOf(c.id + '.D')} ${nodeOf(c.id + '.G')} ${sN} ${sN} ${model}`);
+      models.add(model);
     }
   }
   if (models.size) {
@@ -376,9 +438,14 @@ function toSPICE(components, edges, opts = {}) {
     const Is = opts.bjtIs != null ? opts.bjtIs : 1e-14;
     const bf = opts.bjtBf != null ? opts.bjtBf : 100;
     const br = opts.bjtBr != null ? opts.bjtBr : 1;
+    const mosVth = opts.mosVth != null ? opts.mosVth : 2.0;
+    const mosK = opts.mosK != null ? opts.mosK : 5e-3;
+    const mosLambda = opts.mosLambda != null ? opts.mosLambda : 0.0;
     models.forEach((m) => {
       if (m === 'QNPN' || m === 'QPNP')
         lines.push(`.model ${m} ${m === 'QNPN' ? 'NPN' : 'PNP'}(IS=${Is.toExponential(4)} BF=${bf} BR=${br})`);
+      else if (m === 'MNMOS' || m === 'MPMOS')
+        lines.push(`.model ${m} ${m === 'MNMOS' ? 'NMOS' : 'PMOS'}(VTO=${m === 'MNMOS' ? mosVth : -mosVth} KP=${mosK} LAMBDA=${mosLambda})`);
       else {
         const { N, Is: dis } = diodeModel(m === 'LED');
         lines.push(`.model ${m} D(IS=${dis.toExponential(4)} N=${N})`);
