@@ -115,6 +115,8 @@ class CircuitEditor {
     };
     this._valueOffsets = {};   // drag offsets for solved-value labels, keyed by label id
     this._valueStyles = {};    // per-label style (size/font/color) for solved-value labels
+    this._probeMode = false;   // click-to-probe: pin one node V / component I at a time
+    this._probes = [];         // [{ kind:'v', key:'R1.1' } | { kind:'i', key:'R1' }]
 
     // Undo stack
     this._undoStack = [];
@@ -244,6 +246,7 @@ class CircuitEditor {
       <span class="ce-toolbar-sep"></span>
       <button class="ce-btn ce-btn-primary" data-action="run-sim" title="Solve the DC operating point">▶ Run</button>
       <button class="ce-btn ce-btn-toggle" data-action="toggle-values" title="Show solved V / I on the schematic">Values</button>
+      <button class="ce-btn ce-btn-toggle" data-action="probe" title="Probe: click a terminal for its voltage, a component for its current">Probe</button>
       <button class="ce-btn ce-btn-toggle active" data-action="toggle-labels" title="Show component labels">Labels</button>
       <button class="ce-btn ce-btn-toggle" data-action="toggle-anim" title="Animate current flow">Flow</button>
       <input class="ce-btn" type="color" data-action="value-color" value="#f0a44a" title="Solved-value label color" style="width:34px;padding:2px">
@@ -469,6 +472,7 @@ class CircuitEditor {
       else if (action === 'toggle-values') { this.setRenderOption('showValues', !this._renderOpts.showValues); btn.classList.toggle('active', this._renderOpts.showValues); }
       else if (action === 'toggle-labels') { this.setRenderOption('showComponentLabels', !this._renderOpts.showComponentLabels); btn.classList.toggle('active', this._renderOpts.showComponentLabels); }
       else if (action === 'toggle-anim') { this.setRenderOption('animateCurrent', !this._renderOpts.animateCurrent); btn.classList.toggle('active', this._renderOpts.animateCurrent); }
+      else if (action === 'probe') { this._probeMode = !this._probeMode; btn.classList.toggle('active', this._probeMode); this.render(); }
     });
 
     // Value-label color picker fires 'input', not 'click'.
@@ -1716,6 +1720,7 @@ class CircuitEditor {
     this._addSelectionHighlight(svg);
     this._addWireSelectionHighlight(svg);
     this._addLabelHandles(svg);
+    this._renderProbes(svg);
 
     this._setStatus(`${this.components.length} components, ${this.connections.length} connections`);
 
@@ -1830,6 +1835,73 @@ class CircuitEditor {
         document.addEventListener('mouseup', onUp);
       });
     });
+  }
+
+  /**
+   * Click-to-probe: in probe mode, terminals and components become clickable targets that
+   * pin a single node voltage or component current. Pinned probes draw as labels and
+   * survive re-renders; click a probed spot again to remove it.
+   */
+  _renderProbes(svg) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const terms = svg._terminals ? svg._terminals.all() : {};
+    let sol = null;
+    if ((this._probes.length || this._probeMode) && typeof solveDC === 'function') {
+      try { sol = solveDC(this.components.map((c) => ({ ...c })), this.connections.map((c) => ({ from: c.from, to: c.to })), {}); }
+      catch (e) { sol = null; }
+    }
+    const fmtV = (v) => (Math.abs(v) >= 1 ? v.toFixed(2) : v.toFixed(3)) + 'V';
+    const fmtI = (i) => { const a = Math.abs(i); return a >= 1e-3 ? (i * 1e3).toFixed(a >= 1e-2 ? 0 : 1) + 'mA' : (i * 1e6).toFixed(0) + 'µA'; };
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('data-layer', 'editor-probes');
+
+    // Pinned probe labels
+    (this._probes || []).forEach((pr) => {
+      let x, y, text;
+      if (pr.kind === 'v' && terms[pr.key]) {
+        [x, y] = terms[pr.key];
+        text = sol && sol.ok && sol.terminalV[pr.key] != null ? fmtV(sol.terminalV[pr.key]) : '?';
+      } else if (pr.kind === 'i') {
+        const comp = this.components.find((c) => c.id === pr.key);
+        if (!comp || typeof getComponentBodyBounds !== 'function') return;
+        const b = getComponentBodyBounds(comp); if (!b) return;
+        x = b.x + b.w / 2; y = b.y + b.h / 2;
+        text = sol && sol.ok && sol.current[pr.key] != null ? fmtI(Math.abs(sol.current[pr.key])) : '?';
+      } else return;
+      const t = document.createElementNS(NS, 'text');
+      t.setAttribute('x', x); t.setAttribute('y', y - 8); t.setAttribute('text-anchor', 'middle');
+      t.setAttribute('font-size', '11'); t.setAttribute('font-weight', 'bold'); t.setAttribute('fill', 'var(--accent, #2e90fa)');
+      t.textContent = (pr.kind === 'i' ? 'I ' : 'V ') + text;
+      g.appendChild(t);
+    });
+
+    // Clickable targets while probing
+    if (this._probeMode) {
+      Object.entries(terms).forEach(([name, [x, y]]) => {
+        const dot = document.createElementNS(NS, 'circle');
+        dot.setAttribute('cx', x); dot.setAttribute('cy', y); dot.setAttribute('r', 8);
+        dot.setAttribute('fill', 'var(--accent, #2e90fa)'); dot.setAttribute('opacity', '0.15');
+        dot.style.cursor = 'pointer';
+        dot.addEventListener('mousedown', (e) => { e.stopPropagation(); e.preventDefault(); this._toggleProbe('v', name); });
+        g.appendChild(dot);
+      });
+      if (typeof getComponentBodyBounds === 'function') this.components.forEach((c) => {
+        const b = getComponentBodyBounds(c); if (!b) return;
+        const rect = document.createElementNS(NS, 'rect');
+        rect.setAttribute('x', b.x); rect.setAttribute('y', b.y); rect.setAttribute('width', b.w); rect.setAttribute('height', b.h);
+        rect.setAttribute('fill', 'transparent'); rect.style.cursor = 'pointer';
+        rect.addEventListener('mousedown', (e) => { e.stopPropagation(); e.preventDefault(); this._toggleProbe('i', c.id); });
+        g.appendChild(rect);
+      });
+    }
+    svg.appendChild(g);
+  }
+
+  /** Add or remove a probe (voltage at a terminal, current through a component). */
+  _toggleProbe(kind, key) {
+    const i = this._probes.findIndex((p) => p.kind === kind && p.key === key);
+    if (i >= 0) this._probes.splice(i, 1); else this._probes.push({ kind, key });
+    this.render();
   }
 
   /** Resolve where a label's style/offset lives, by its data-label-id. */

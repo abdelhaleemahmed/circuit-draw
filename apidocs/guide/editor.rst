@@ -83,6 +83,9 @@ The toolbar also carries the simulation and label controls (see :doc:`simulating
        currents on it; the supply current is shown in the status bar
    * - Values
      - Toggles the solved V / I overlay
+   * - Probe
+     - Click a terminal to pin just its voltage, or a component to pin its current — instead
+       of the all-values overlay; click a pinned probe again to remove it
    * - Labels
      - Toggles the component name / value labels
    * - Flow
