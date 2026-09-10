@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: circuit-draw.js \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-09 14:44+0400\n"
+"POT-Creation-Date: 2026-09-10 11:17+0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -30,50 +30,60 @@ msgid ""
 "circuit-draw's solver (:doc:`simulating`) is a real Modified Nodal "
 "Analysis engine — but you don't have to take its word for it. It exports "
 "a SPICE netlist that any standard simulator runs, and the two agree. This"
-" page confirms a result with **ngspice**, the free open-source SPICE "
-"(tested here with ngspice 47)."
+" page confirms a result with **ngspice**, the free open-source SPICE."
 msgstr ""
 
-#: ../../guide/verifying.rst:10 497683e323fb43ce949e47112c43df90
+#: ../../guide/verifying.rst:9 08a477eadac04ed3b4dab4d91d984a2e
+msgid ""
+"**Which version.** The comparison below was run with **ngspice 47** (the "
+"current release at the time of writing). Any recent ngspice — 44 or later"
+" — behaves identically for these decks; the same netlist also runs "
+"unchanged in LTspice or PSpice. Whatever you use, run the netlist "
+":js:func:`toSPICE` produces *verbatim*, and follow the steps exactly — a "
+"mis-set run is the usual cause of a \"mismatch\" (see the setup checklist"
+" at the end of this page)."
+msgstr ""
+
+#: ../../guide/verifying.rst:16 497683e323fb43ce949e47112c43df90
 msgid "Get ngspice"
 msgstr ""
 
-#: ../../guide/verifying.rst:12 25bc896bdd2b435ab80c34c1ed137df7
+#: ../../guide/verifying.rst:18 25bc896bdd2b435ab80c34c1ed137df7
 msgid "ngspice is free — https://ngspice.sourceforge.io:"
 msgstr ""
 
-#: ../../guide/verifying.rst:14 c908ed1e314b4cebb0e3b07cea6cf687
+#: ../../guide/verifying.rst:20 c908ed1e314b4cebb0e3b07cea6cf687
 msgid ""
 "**Windows** — download ``ngspice-<ver>_64.7z`` from the SourceForge files"
 " page, extract it anywhere, and use ``Spice64\\bin\\ngspice_con.exe`` "
 "(the console build; no install needed)."
 msgstr ""
 
-#: ../../guide/verifying.rst:16 59b44ee22b0f4d919c8ebe61aae27cf2
+#: ../../guide/verifying.rst:22 59b44ee22b0f4d919c8ebe61aae27cf2
 msgid "**Linux** — ``sudo apt install ngspice`` (or your distro's package)."
 msgstr ""
 
-#: ../../guide/verifying.rst:17 ae0eb1e86fa54826873bc836bb03bfb0
+#: ../../guide/verifying.rst:23 ae0eb1e86fa54826873bc836bb03bfb0
 msgid "**macOS** — ``brew install ngspice``."
 msgstr ""
 
-#: ../../guide/verifying.rst:20 d532155a8ff846c182825ad1118c69cf
+#: ../../guide/verifying.rst:26 d532155a8ff846c182825ad1118c69cf
 msgid "A worked example: LED + resistor"
 msgstr ""
 
-#: ../../guide/verifying.rst:22 e70d826150ed45bc9a61f4b506589215
+#: ../../guide/verifying.rst:28 e70d826150ed45bc9a61f4b506589215
 msgid ""
 "The circuit: a 9 V battery, a 330 Ω resistor, and an LED in series — the "
 "classic current-limited LED."
 msgstr ""
 
-#: ../../guide/verifying.rst:25 1d3fc845a3c44a8cb7330ec590a39a1a
+#: ../../guide/verifying.rst:31 1d3fc845a3c44a8cb7330ec590a39a1a
 msgid ""
 "**1. Solve it in circuit-draw.** Press **Run** in the editor or "
 "playground, or call the solver directly:"
 msgstr ""
 
-#: ../../guide/verifying.rst:34 ae8628421105417aa0ca20bb511e9dc1
+#: ../../guide/verifying.rst:40 ae8628421105417aa0ca20bb511e9dc1
 msgid ""
 "**2. Export the netlist** with :js:func:`toSPICE` (or copy it from the "
 "playground's SPICE panel). The ``.model`` line carries the same ``IS`` / "
@@ -81,14 +91,14 @@ msgid ""
 "default 0.7 V diode:"
 msgstr ""
 
-#: ../../guide/verifying.rst:49 f9bda0243fe446a386d7bf352a2c2e0d
+#: ../../guide/verifying.rst:55 f9bda0243fe446a386d7bf352a2c2e0d
 msgid ""
 "**3. Add a control block and run it in batch mode.** Save the netlist as "
 "``led.cir`` with a ``.control`` block that prints the node voltage and "
 "the source current:"
 msgstr ""
 
-#: ../../guide/verifying.rst:73 f7e4df333403420494b73541b96832e5
+#: ../../guide/verifying.rst:79 f7e4df333403420494b73541b96832e5
 msgid ""
 "**4. Compare.** Node ``2`` is the LED anode, and since the cathode is "
 "ground that voltage *is* the LED's forward drop; ``i(Vbat)`` is the loop "
@@ -96,40 +106,40 @@ msgid ""
 "delivers power, so take the magnitude):"
 msgstr ""
 
-#: ../../guide/verifying.rst:80 62ca50d84c074472895fd2696fe530be
+#: ../../guide/verifying.rst:86 62ca50d84c074472895fd2696fe530be
 msgid "Quantity"
 msgstr ""
 
-#: ../../guide/verifying.rst:81 70457993fb0c4362b95099bf96380907
+#: ../../guide/verifying.rst:87 70457993fb0c4362b95099bf96380907
 msgid "circuit-draw"
 msgstr ""
 
-#: ../../guide/verifying.rst:82 4d4ee8ef2ba14aaa84eb4d9de2ba07ac
+#: ../../guide/verifying.rst:88 4d4ee8ef2ba14aaa84eb4d9de2ba07ac
 msgid "ngspice"
 msgstr ""
 
-#: ../../guide/verifying.rst:83 0ebd2ca5f9a148ab84d35944cf03a7a1
+#: ../../guide/verifying.rst:89 0ebd2ca5f9a148ab84d35944cf03a7a1
 msgid "Loop current"
 msgstr ""
 
-#: ../../guide/verifying.rst:84 ../../guide/verifying.rst:85
+#: ../../guide/verifying.rst:90 ../../guide/verifying.rst:91
 #: ee49bc96145241cfa7c4d9215b108158 f25ed2efbd3b4ddea4f9b4cbb8753efc
 msgid "21.20 mA"
 msgstr ""
 
-#: ../../guide/verifying.rst:86 af53a570773b4798af49808975b63108
+#: ../../guide/verifying.rst:92 af53a570773b4798af49808975b63108
 msgid "LED forward drop"
 msgstr ""
 
-#: ../../guide/verifying.rst:87 7827031463ae4b51adbcc290edfb70e2
+#: ../../guide/verifying.rst:93 7827031463ae4b51adbcc290edfb70e2
 msgid "2.0030 V"
 msgstr ""
 
-#: ../../guide/verifying.rst:88 23616cf0c87246e4a938b4fbd908b8ab
+#: ../../guide/verifying.rst:94 23616cf0c87246e4a938b4fbd908b8ab
 msgid "2.0038 V"
 msgstr ""
 
-#: ../../guide/verifying.rst:90 bee755ddb04546d6853f27bce22113d3
+#: ../../guide/verifying.rst:96 bee755ddb04546d6853f27bce22113d3
 #, python-format
 msgid ""
 "They agree to four significant figures. The ~0.04 % gap in Vf is only "
@@ -137,15 +147,15 @@ msgid ""
 " circuit-draw rounds Vt to 0.02585 V — not a difference in method."
 msgstr ""
 
-#: ../../guide/verifying.rst:95 bd786608426e4cd79993b0b201bdfd7c
+#: ../../guide/verifying.rst:101 bd786608426e4cd79993b0b201bdfd7c
 msgid "Why the numbers match"
 msgstr ""
 
-#: ../../guide/verifying.rst:97 fd581f87062949e5a033e57ec938a8d6
+#: ../../guide/verifying.rst:103 fd581f87062949e5a033e57ec938a8d6
 msgid "Two things make the exported deck reproduce circuit-draw's answer:"
 msgstr ""
 
-#: ../../guide/verifying.rst:99 e35089baddba42c98ae35026ce3960e1
+#: ../../guide/verifying.rst:105 e35089baddba42c98ae35026ce3960e1
 msgid ""
 ":js:func:`toSPICE` writes the **same diode model** the solver uses — "
 "``IS`` derived so the forward drop holds at the reference current, and "
@@ -153,40 +163,151 @@ msgid ""
 "SPICE would treat the LED as a default silicon diode and report ~0.7 V."
 msgstr ""
 
-#: ../../guide/verifying.rst:103 318a82c85531411d83b414e4c12360bd
+#: ../../guide/verifying.rst:109 318a82c85531411d83b414e4c12360bd
 msgid ""
 "``.options TEMP=26.85`` pins the temperature to the 300 K the solver "
 "assumes."
 msgstr ""
 
-#: ../../guide/verifying.rst:105 8de0043b56a84c5294d497b1d551b8cf
+#: ../../guide/verifying.rst:111 8de0043b56a84c5294d497b1d551b8cf
 msgid ""
 "A resistor-only circuit needs no model at all and matches **exactly**. "
 "The 9 V / 1 kΩ / 2 kΩ divider:"
 msgstr ""
 
-#: ../../guide/verifying.rst:116 ef1065733ccb41108f062a39f46cc07b
+#: ../../guide/verifying.rst:122 ef1065733ccb41108f062a39f46cc07b
 msgid "Reading a SPICE ``.op`` result"
 msgstr ""
 
-#: ../../guide/verifying.rst:118 e6b306ff9a164a4a8ddc59b25e04d903
+#: ../../guide/verifying.rst:124 e6b306ff9a164a4a8ddc59b25e04d903
 msgid ""
 "``print v(<n>)`` — the voltage at node ``<n>``; node ``0`` is ground (0 "
 "V)."
 msgstr ""
 
-#: ../../guide/verifying.rst:119 d5ab3b8cfaa74127b06b16ed9f6014dc
+#: ../../guide/verifying.rst:125 d5ab3b8cfaa74127b06b16ed9f6014dc
 msgid ""
 "``print i(V<name>)`` — the current through voltage source ``V<name>``. "
 "SPICE's sign convention makes a delivering source's current negative, so "
 "``|i(Vbat)|`` is the supply current."
 msgstr ""
 
-#: ../../guide/verifying.rst:122 a80613a9e1404b0dbd7c625433415e3f
+#: ../../guide/verifying.rst:128 a80613a9e1404b0dbd7c625433415e3f
 msgid ""
 "Node numbers are circuit-draw's: ground is ``0`` and the remaining nets "
 "are ``1``, ``2``, … in the order they first appear. A branch current "
 "through a plain component is read as the current through the resistor or "
 "source in series with it."
 msgstr ""
+
+#: ../../guide/verifying.rst:133 1548a699264c47c0bda8d79e8a375b8a
+msgid "If the numbers don't match — check the setup first"
+msgstr ""
+
+#: ../../guide/verifying.rst:135 d768cf0589994e70981b8cebe13945df
+msgid ""
+"Almost every \"mismatch\" is a difference in how the *SPICE run* was set "
+"up, not a solver error. Before concluding the tool is wrong, rule these "
+"out:"
+msgstr ""
+
+#: ../../guide/verifying.rst:138 a0a0f30f36054a438470e95fc8b4bbd6
+msgid ""
+"**Use the exported netlist verbatim.** :js:func:`toSPICE` writes the "
+"``.model`` line (with ``IS`` / ``N``) and the ``.options TEMP`` line for "
+"a reason. If you hand-write ``.model LED D()`` (empty) instead, SPICE "
+"falls back to a **default silicon diode** and an LED reads ~0.7 V instead"
+" of ~2 V. That is the default model, not a solver disagreement."
+msgstr ""
+
+#: ../../guide/verifying.rst:142 9bfae3be2fd043cd97c5577496241714
+msgid ""
+"**You read the wrong node.** Node numbers are circuit-draw's own (ground "
+"is ``0``; the rest are ``1, 2, …`` in appearance order). Print the "
+"netlist and confirm which SPICE node is the point you mean."
+msgstr ""
+
+#: ../../guide/verifying.rst:145 b57322ed270b45dfaf56ee1b7b687b24
+msgid ""
+"**The source-current sign.** ``i(Vbat)`` is negative while the battery "
+"*delivers* current — compare magnitudes (``|i(Vbat)|``), not signs."
+msgstr ""
+
+#: ../../guide/verifying.rst:147 051bbe8adc7846fb82db90e53373054d
+msgid ""
+"**Temperature.** Drop the ``.options TEMP=26.85`` line and ngspice "
+"defaults to 27 °C; the thermal voltage shifts ~0.05 % and a diode's Vf "
+"moves a millivolt or two. That is a temperature difference, not a bug."
+msgstr ""
+
+#: ../../guide/verifying.rst:150 b10fb3f23f8f4764ae15c09dbc73693e
+msgid ""
+"**A different SPICE, a different default diode.** LTspice, PSpice and "
+"ngspice ship *different* built-in diode defaults. As long as you carry "
+"circuit-draw's explicit ``.model`` line, they all converge on the same "
+"answer; without it, each uses its own."
+msgstr ""
+
+#: ../../guide/verifying.rst:153 d132e72dc0d94101b9221293332a3cbd
+msgid ""
+"**The wiring differs.** circuit-draw's LED/diode is polarity-aware — it "
+"conducts forward and **blocks in reverse**. If a device is wired one way "
+"in circuit-draw and the other way in a hand-built netlist, the "
+"disagreement reflects the two different circuits, not the solver."
+msgstr ""
+
+#: ../../guide/verifying.rst:156 b9ceb56a334042beab1b7e263a8348f0
+msgid ""
+"**Value parsing.** circuit-draw reads ``'2.2kΩ'`` as 2200 Ω; a SPICE "
+"netlist wants a bare number (``2200`` or ``2.2k``). The exported netlist "
+"already uses bare numbers — again, use it as-is."
+msgstr ""
+
+#: ../../guide/verifying.rst:159 49f2f16b589d4cbb881c0a1a9e9dadc8
+msgid ""
+"**Nonlinear tolerance.** For diode/LED circuits, expect agreement to ~3–4"
+" significant figures, not to the last digit: the two engines use slightly"
+" different ``GMIN`` and limiting. A gap of a few tenths of a percent on a"
+" forward voltage is normal and expected."
+msgstr ""
+
+#: ../../guide/verifying.rst:163 3a45c458ddd24ce285d3b153205be1e3
+msgid ""
+"A genuine solver bug looks different: a **linear** (resistor-only) "
+"circuit that disagrees with SPICE by more than rounding, or a result that"
+" changes with an irrelevant edit. Those are worth reporting; the items "
+"above are setup, not solver."
+msgstr ""
+
+#: ../../guide/verifying.rst:168 aa937a29961d41698676cf54557cdf6d
+msgid "An automated cross-check"
+msgstr ""
+
+#: ../../guide/verifying.rst:170 71034ee50dfc4fd39d0204078a2a90db
+#, python-format
+msgid ""
+"The repository ships this comparison as a test, ``test/test-spice-"
+"node.js``: it exports a set of fixture circuits, runs each through "
+"ngspice, and asserts the node voltages and supply current agree with the "
+"solver (exactly for linear circuits, to ~0.5 % for diode/LED). It is "
+"**opt-in** — point it at ngspice and run it::"
+msgstr ""
+
+#: ../../guide/verifying.rst:177 83288d84387a456a913c5bab4e7f69e6
+msgid ""
+"If ngspice is not found it skips (it never fails a machine that has no "
+"SPICE installed). This is what keeps the solver honest as it changes."
+msgstr ""
+
+#~ msgid ""
+#~ "circuit-draw's solver (:doc:`simulating`) is"
+#~ " a real Modified Nodal Analysis "
+#~ "engine — but you don't have to "
+#~ "take its word for it. It exports"
+#~ " a SPICE netlist that any standard"
+#~ " simulator runs, and the two agree."
+#~ " This page confirms a result with "
+#~ "**ngspice**, the free open-source SPICE"
+#~ " (tested here with ngspice 47)."
+#~ msgstr ""
 

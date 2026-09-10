@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: circuit-draw.js \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-09 14:44+0400\n"
+"POT-Creation-Date: 2026-09-10 11:17+0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -78,22 +78,32 @@ msgid ""
 "``diodeIref``) and ``ledN`` / ``diodeN``."
 msgstr ""
 
-#: ../../guide/simulating.rst:45 fa51827ece0f4b5caab6fa1571249910
+#: ../../guide/simulating.rst:45 1f4222b8f60943c7bb8c5432942cd966
+msgid ""
+"**Transistors** (``npn`` / ``pnp``) — an **Ebers–Moll BJT** model, so a "
+"common-emitter or a transistor-switch stage solves to a real bias point: "
+"Vbe ≈ 0.7 V, a collector current Ic ≈ βF·Ib in the active region, and "
+"saturation when the base is driven hard. Terminals are ``.B`` / ``.C`` / "
+"``.E``; tune with ``bjtIs`` / ``bjtBf`` / ``bjtBr`` (defaults ≈ a "
+"2N3904)."
+msgstr ""
+
+#: ../../guide/simulating.rst:49 fa51827ece0f4b5caab6fa1571249910
 msgid ""
 "**The ground reference** (0 V) is a ``ground`` component's net, or the "
 "first source's ``-`` terminal. Without a reference the solve returns "
 "``ok: false``."
 msgstr ""
 
-#: ../../guide/simulating.rst:48 9589121626884a1ea16359ee379ddb8a
+#: ../../guide/simulating.rst:52 9589121626884a1ea16359ee379ddb8a
 msgid "Capacitors and inductors are open / short at DC and are ignored."
 msgstr ""
 
-#: ../../guide/simulating.rst:51 2d1c2ac1012f4e94bc35689b58e1ff3c
+#: ../../guide/simulating.rst:55 2d1c2ac1012f4e94bc35689b58e1ff3c
 msgid "Animate the current to scale"
 msgstr ""
 
-#: ../../guide/simulating.rst:53 b306ae13ccc04dfca55f344163e5e4c6
+#: ../../guide/simulating.rst:57 b306ae13ccc04dfca55f344163e5e4c6
 msgid ""
 "``animateCurrent: true`` flows a dashed overlay along the wires. With the"
 " solver loaded the **flow speed is scaled by the current each wire "
@@ -102,11 +112,11 @@ msgid ""
 "``prefers-reduced-motion``."
 msgstr ""
 
-#: ../../guide/simulating.rst:59 1b1c88d0364e4324816926dd9581177c
+#: ../../guide/simulating.rst:63 1b1c88d0364e4324816926dd9581177c
 msgid "Export to SPICE"
 msgstr ""
 
-#: ../../guide/simulating.rst:61 4f7a42e71b414733aef3c268175dd7ad
+#: ../../guide/simulating.rst:65 4f7a42e71b414733aef3c268175dd7ad
 msgid ""
 ":js:func:`toSPICE` turns the same circuit into a ready-to-run netlist "
 "(ground is node ``0``; LEDs and diodes get a ``.model`` line carrying the"
@@ -115,45 +125,86 @@ msgid ""
 "with ``.op`` / ``.end``)::"
 msgstr ""
 
-#: ../../guide/simulating.rst:75 d975f4865a9542fe968fcc08f093bcc6
+#: ../../guide/simulating.rst:79 d975f4865a9542fe968fcc08f093bcc6
 msgid ""
 "You can run this deck in any SPICE and confirm the numbers match — see "
 ":doc:`verifying` for a full worked comparison against ngspice."
 msgstr ""
 
-#: ../../guide/simulating.rst:79 21837f6331b84b379511bbdebe3ee5cb
+#: ../../guide/simulating.rst:83 21837f6331b84b379511bbdebe3ee5cb
 msgid "Running it interactively"
 msgstr ""
 
-#: ../../guide/simulating.rst:81 8af322f8da374849b9f2412fe19950bb
+#: ../../guide/simulating.rst:85 8af322f8da374849b9f2412fe19950bb
 msgid "Both bundled pages put this behind a button:"
 msgstr ""
 
-#: ../../guide/simulating.rst:83 b5d97b04a585497eabd5f274cec231c3
+#: ../../guide/simulating.rst:87 b5d97b04a585497eabd5f274cec231c3
 msgid ""
 "**demo/playground.html** — edit the circuit as JSON, toggle labels, then "
 "**Run** to see the operating-point table and the live SPICE netlist."
 msgstr ""
 
-#: ../../guide/simulating.rst:85 53e82ef8c16a422bb60acffddd37a248
+#: ../../guide/simulating.rst:89 53e82ef8c16a422bb60acffddd37a248
 msgid ""
 "**editor.html** — the visual editor's **Run** button solves the circuit "
 "you drew and prints the values on it; the **Values**, **Labels** and "
 "**Flow** toggles control the overlays."
 msgstr ""
 
-#: ../../guide/simulating.rst:90 fadd7d5d703c4b93a7a56503d38ce7ea
+#: ../../guide/simulating.rst:94 5fe77f5300f8434792dc4424b6b479a4
+msgid "Explore with a sweep"
+msgstr ""
+
+#: ../../guide/simulating.rst:96 53bcda3bc4c74af6a4b884ebd4148da7
+msgid ""
+"To see how a circuit responds as one value changes, :js:func:`sweepDC` "
+"steps a component's value across a range and solves at each point::"
+msgstr ""
+
+#: ../../guide/simulating.rst:102 a6a8b8517c8d4947a2453b1a72e18399
+msgid ""
+"The **playground** wires this to a slider: pick a resistor or source to "
+"*vary*, set the range, and drag — the schematic re-solves live and a "
+"little curve plots the supply current across the whole range with a "
+"marker at the slider."
+msgstr ""
+
+#: ../../guide/simulating.rst:107 110ea82f43cf4300b2a00486a5a910c2
+msgid "Response over time (transient)"
+msgstr ""
+
+#: ../../guide/simulating.rst:109 b906287ccfba437c909d6372827e1254
+msgid ""
+"A DC operating point is a single instant; :js:func:`solveTransient` shows"
+" a circuit's **behaviour over time** — an RC charging curve, an RL step, "
+"an RLC ring — by stepping backward-Euler with capacitors and inductors "
+"companion-modelled at each step::"
+msgstr ""
+
+#: ../../guide/simulating.rst:116 b56b9879155e4f6f9a7ba18e9c82a966
+msgid ""
+"It starts from the zero state (every capacitor at 0 V, every inductor at "
+"0 A) unless a component carries an ``ic``. For an RC of R = 1 kΩ, C = 100"
+" µF (τ = RC = 0.1 s) the capacitor voltage follows ``Vc(t) = Vs(1 − "
+"e^(−t/τ))`` — verified against that analytic curve in the tests. The "
+"**playground** plots it: pick a node under *Transient*, set ``t stop``, "
+"and press **Run** to draw V(t). (Diodes and transistors are DC-only for "
+"now; a nonlinear transient is a possible future step.)"
+msgstr ""
+
+#: ../../guide/simulating.rst:124 fadd7d5d703c4b93a7a56503d38ce7ea
 msgid "Sanity-checking without solving"
 msgstr ""
 
-#: ../../guide/simulating.rst:92 0f0b24f31d8b453db8bc4ee1343dce99
+#: ../../guide/simulating.rst:126 0f0b24f31d8b453db8bc4ee1343dce99
 msgid ""
 "For a quick structural check that does not need a full solve — a short "
 "across a source, or a subcircuit with no power — see :doc:`validation`, "
 "which runs :js:func:`electricalIssues`."
 msgstr ""
 
-#: ../../guide/simulating.rst:95 84356b64f3e44dc0bb77a9561d643a70
+#: ../../guide/simulating.rst:129 84356b64f3e44dc0bb77a9561d643a70
 msgid "See :doc:`../solve` for the full solver, SPICE and value-helper API."
 msgstr ""
 
