@@ -163,3 +163,16 @@ error. Before concluding the tool is wrong, rule these out:
 A genuine solver bug looks different: a **linear** (resistor-only) circuit that disagrees
 with SPICE by more than rounding, or a result that changes with an irrelevant edit. Those are
 worth reporting; the items above are setup, not solver.
+
+An automated cross-check
+------------------------
+
+The repository ships this comparison as a test, ``test/test-spice-node.js``: it exports a set
+of fixture circuits, runs each through ngspice, and asserts the node voltages and supply
+current agree with the solver (exactly for linear circuits, to ~0.5 % for diode/LED). It is
+**opt-in** — point it at ngspice and run it::
+
+    NGSPICE=/path/to/ngspice_con  npm run test:spice
+
+If ngspice is not found it skips (it never fails a machine that has no SPICE installed). This
+is what keeps the solver honest as it changes.

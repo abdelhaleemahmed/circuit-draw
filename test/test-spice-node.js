@@ -1,0 +1,115 @@
+/**
+ * test-spice-node.js — cross-check the DC solver against a real SPICE (F1)
+ *
+ * For each fixture circuit this exports a netlist with toSPICE(), runs it in ngspice
+ * (batch mode), parses the operating point, and asserts it agrees with solveDC(): the same
+ * set of node voltages and the same supply current, within tolerance.
+ *
+ * ngspice is OPTIONAL. The test looks for it via the NGSPICE env var (a full path to the
+ * executable) or on PATH (`ngspice` / `ngspice_con`). If it is not found the test SKIPS
+ * with exit code 0 — so a machine without ngspice stays green.
+ *
+ *   NGSPICE=/path/to/ngspice_con.exe node test/test-spice-node.js
+ */
+'use strict';
+const { execFileSync } = require('child_process');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { solveDC, toSPICE } = require('../js/circuit-solve.js');
+
+function findNgspice() {
+  if (process.env.NGSPICE && fs.existsSync(process.env.NGSPICE)) return process.env.NGSPICE;
+  for (const name of ['ngspice_con', 'ngspice', 'ngspice_con.exe', 'ngspice.exe']) {
+    try { execFileSync(name, ['-v'], { stdio: 'ignore', timeout: 10000 }); return name; }
+    catch (e) { /* not this one */ }
+  }
+  return null;
+}
+
+const NG = findNgspice();
+if (!NG) {
+  console.log('\x1b[33mSKIP\x1b[0m test-spice-node: ngspice not found ' +
+    '(set NGSPICE=/path/to/ngspice_con or put ngspice on PATH to enable the SPICE cross-check).');
+  process.exit(0);
+}
+
+// Run a netlist in ngspice, return { nodes: number[], branch: number } from `print all`.
+function runSpice(deck) {
+  const file = path.join(os.tmpdir(), 'cdraw_spice_' + Date.now() + '.cir');
+  // Replace the trailing `.op` / `.end` with a control block that prints everything.
+  const withCtl = deck.replace(/\.op\s*\n\.end\s*\n?$/, '.control\nop\nprint all\n.endc\n.end\n');
+  fs.writeFileSync(file, withCtl);
+  let out;
+  try { out = execFileSync(NG, ['-b', file], { encoding: 'utf8', timeout: 30000 }); }
+  finally { try { fs.unlinkSync(file); } catch (e) { /* ignore */ } }
+  const nodes = [];
+  let branch = null;
+  out.split(/\r?\n/).forEach((line) => {
+    let m = line.match(/^v\((\d+)\)\s*=\s*([-\d.eE+]+)/i);
+    if (m) { nodes.push(parseFloat(m[2])); return; }
+    m = line.match(/#branch\s*=\s*([-\d.eE+]+)/i);
+    if (m) branch = parseFloat(m[1]);
+  });
+  return { nodes, branch };
+}
+
+let passed = 0, failed = 0;
+function assert(cond, msg) {
+  if (cond) { passed++; console.log('  \x1b[32m✓\x1b[0m ' + msg); }
+  else { failed++; console.log('  \x1b[31m✗ ' + msg + '\x1b[0m'); }
+}
+const close = (a, b, atol, rtol) => Math.abs(a - b) <= atol + rtol * Math.abs(b);
+
+// Fixtures: name, components, edges, the source id, and a tolerance profile.
+const FIX = [
+  { name: '9V divider 1k/2k', tol: [1e-4, 1e-5], src: 'bat',
+    c: [{ id: 'bat', type: 'battery', value: '9V' }, { id: 'R1', type: 'resistor', value: '1k' }, { id: 'R2', type: 'resistor', value: '2k' }],
+    e: [['bat.+', 'R1.1'], ['R1.2', 'R2.1'], ['R2.2', 'bat.-']] },
+  { name: '12V series 100/220/470', tol: [1e-4, 1e-5], src: 'bat',
+    c: [{ id: 'bat', type: 'battery', value: '12V' }, { id: 'R1', type: 'resistor', value: '100' }, { id: 'R2', type: 'resistor', value: '220' }, { id: 'R3', type: 'resistor', value: '470' }],
+    e: [['bat.+', 'R1.1'], ['R1.2', 'R2.1'], ['R2.2', 'R3.1'], ['R3.2', 'bat.-']] },
+  { name: '9V parallel 100||200', tol: [1e-4, 1e-5], src: 'bat',
+    c: [{ id: 'bat', type: 'battery', value: '9V' }, { id: 'R1', type: 'resistor', value: '100' }, { id: 'R2', type: 'resistor', value: '200' }],
+    e: [['bat.+', 'R1.1'], ['bat.+', 'R2.1'], ['R1.2', 'bat.-'], ['R2.2', 'bat.-']] },
+  { name: 'LED + 330 (nonlinear)', tol: [2e-3, 5e-3], src: 'bat',
+    c: [{ id: 'bat', type: 'battery', value: '9V' }, { id: 'R1', type: 'resistor', value: '330' }, { id: 'D1', type: 'led' }],
+    e: [['bat.+', 'R1.1'], ['R1.2', 'D1.1'], ['D1.2', 'bat.-']] },
+  { name: 'diode + 1k (nonlinear)', tol: [2e-3, 5e-3], src: 'bat',
+    c: [{ id: 'bat', type: 'battery', value: '5V' }, { id: 'R1', type: 'resistor', value: '1k' }, { id: 'D1', type: 'diode' }],
+    e: [['bat.+', 'R1.1'], ['R1.2', 'D1.1'], ['D1.2', 'bat.-']] },
+  { name: 'two parallel LED branches', tol: [3e-3, 6e-3], src: 'bat',
+    c: [{ id: 'bat', type: 'battery', value: '9V' }, { id: 'R1', type: 'resistor', value: '330' }, { id: 'D1', type: 'led' }, { id: 'R2', type: 'resistor', value: '1k' }, { id: 'D2', type: 'led' }],
+    e: [['bat.+', 'R1.1'], ['R1.1', 'R2.1'], ['bat.-', 'D1.2'], ['D1.2', 'D2.2'], ['R1.2', 'D1.1'], ['R2.2', 'D2.1']] },
+];
+
+console.log(`\nSPICE cross-check via: ${NG}\n`);
+for (const f of FIX) {
+  console.log('\x1b[36m' + f.name + '\x1b[0m');
+  const edges = f.e.map(([from, to]) => ({ from, to }));
+  const sol = solveDC(f.c, edges, {});
+  if (!sol.ok) { assert(false, 'solveDC converges'); continue; }
+  const deck = toSPICE(f.c, edges, {});
+  let spice;
+  try { spice = runSpice(deck); } catch (e) { assert(false, 'ngspice ran (' + e.message.split('\n')[0] + ')'); continue; }
+
+  const [atol, rtol] = f.tol;
+
+  // Node voltages: compare the sorted multisets (drop one ground 0 from the solver side).
+  const drawV = Object.values(sol.nodeVoltages).slice().sort((a, b) => a - b);
+  const gi = drawV.findIndex((v) => Math.abs(v) < 1e-9);
+  if (gi >= 0) drawV.splice(gi, 1);
+  const spiceV = spice.nodes.slice().sort((a, b) => a - b);
+  let vOk = drawV.length === spiceV.length;
+  for (let i = 0; i < drawV.length && vOk; i++) if (!close(drawV[i], spiceV[i], atol, rtol)) vOk = false;
+  assert(vOk, `node voltages match ngspice  [draw ${drawV.map((v) => v.toFixed(3))}] vs [spice ${spiceV.map((v) => v.toFixed(3))}]`);
+
+  // Supply current magnitude.
+  const iDraw = Math.abs(sol.current[f.src]);
+  const iSpice = Math.abs(spice.branch == null ? NaN : spice.branch);
+  assert(close(iDraw, iSpice, atol, rtol), `supply current matches  ${(iDraw * 1000).toFixed(3)} mA vs ${(iSpice * 1000).toFixed(3)} mA`);
+}
+
+console.log('\n' + '═'.repeat(55));
+if (failed === 0) console.log('\x1b[32m  ALL ' + passed + ' SPICE CHECKS PASSED\x1b[0m');
+else { console.log('\x1b[31m  ' + failed + ' FAILED, ' + passed + ' passed\x1b[0m'); process.exit(1); }
