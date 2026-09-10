@@ -4,7 +4,7 @@
  * Run: node test/test-solve-node.js
  */
 'use strict';
-const { solveDC, toSPICE, parseValue, wireCurrent, sweepDC } = require('../js/circuit-solve.js');
+const { solveDC, toSPICE, parseValue, wireCurrent, sweepDC, solveTransient } = require('../js/circuit-solve.js');
 
 let passed = 0, failed = 0;
 function section(name) { console.log('\n\x1b[36m' + name + '\x1b[0m'); }
@@ -215,6 +215,35 @@ section('sweepDC — parameter sweep (F3)');
   const v = sweepDC(c, e, { id: 'bat', from: 3, to: 9, steps: 6 }, {});
   assert(v[6].solution.current.R1 > v[0].solution.current.R1, 'sweeping the supply up raises the current');
   assert(sweepDC(c, e, { id: 'R1', from: 500, to: 500, steps: 3 }, {}).length === 4, 'a zero-width sweep still returns steps+1 points');
+}
+
+// ─────────────────────────────────────────────────────────────────────
+section('solveTransient — time domain (F4)');
+{
+  // RC: Vs=5, R=1k, C=100µF → τ=RC=0.1s; V_c(t) = 5(1 − e^(−t/τ))
+  const rc = solveTransient(
+    [{ id: 'V1', type: 'battery', value: '5V' }, { id: 'R1', type: 'resistor', value: '1k' }, { id: 'C1', type: 'capacitor', value: '100uF' }],
+    [{ from: 'V1.+', to: 'R1.1' }, { from: 'R1.2', to: 'C1.1' }, { from: 'C1.2', to: 'V1.-' }],
+    { tstop: 0.6, tstep: 5e-4 });
+  assert(rc.ok && rc.t.length > 100, 'RC transient runs');
+  assert(near(rc.terminalV['C1.1'][0], 0, 1e-6), 'capacitor starts at 0 V (zero state)');
+  const tau = 0.1, at = (tt) => rc.terminalV['C1.1'][rc.t.findIndex((x) => x >= tt - 1e-9)];
+  assert(near(at(tau), 5 * (1 - Math.exp(-1)), 0.02), 'V_c at one τ ≈ 63 % of Vs (matches the analytic curve)');
+  assert(near(rc.terminalV['C1.1'][rc.t.length - 1], 5, 0.05), 'V_c settles to the supply');
+  let mono = true;
+  for (let i = 1; i < rc.t.length; i++) if (rc.terminalV['C1.1'][i] < rc.terminalV['C1.1'][i - 1] - 1e-9) mono = false;
+  assert(mono, 'the charging curve is monotonic');
+
+  // RL: Vs=5, R=1k, L=1H → τ=L/R=1ms; I_L settles at Vs/R = 5 mA
+  const rl = solveTransient(
+    [{ id: 'V1', type: 'battery', value: '5V' }, { id: 'R1', type: 'resistor', value: '1k' }, { id: 'L1', type: 'inductor', value: '1H' }],
+    [{ from: 'V1.+', to: 'R1.1' }, { from: 'R1.2', to: 'L1.1' }, { from: 'L1.2', to: 'V1.-' }],
+    { tstop: 6e-3, tstep: 2e-5 });
+  assert(near(rl.current['L1'][0], 0, 1e-9), 'inductor current starts at 0 A');
+  assert(near(rl.current['L1'][rl.t.length - 1], 5e-3, 2e-4), 'I_L settles at Vs/R (5 mA)');
+
+  assert(!solveTransient([{ id: 'R1', type: 'resistor', value: '1k' }], [{ from: 'R1.1', to: 'R1.2' }], { tstop: 1e-3 }).ok,
+    'no ground reference -> ok:false');
 }
 
 // ─────────────────────────────────────────────────────────────────────

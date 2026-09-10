@@ -103,6 +103,23 @@ The **playground** wires this to a slider: pick a resistor or source to *vary*, 
 range, and drag — the schematic re-solves live and a little curve plots the supply current
 across the whole range with a marker at the slider.
 
+Response over time (transient)
+------------------------------
+
+A DC operating point is a single instant; :js:func:`solveTransient` shows a circuit's
+**behaviour over time** — an RC charging curve, an RL step, an RLC ring — by stepping
+backward-Euler with capacitors and inductors companion-modelled at each step::
+
+    const r = solveTransient(components, edges, { tstop: 0.5, tstep: 0.0025 });
+    r.terminalV['C1.1'];   // V(t) as an array, e.g. the capacitor charging 0 → Vs
+
+It starts from the zero state (every capacitor at 0 V, every inductor at 0 A) unless a
+component carries an ``ic``. For an RC of R = 1 kΩ, C = 100 µF (τ = RC = 0.1 s) the capacitor
+voltage follows ``Vc(t) = Vs(1 − e^(−t/τ))`` — verified against that analytic curve in the
+tests. The **playground** plots it: pick a node under *Transient*, set ``t stop``, and press
+**Run** to draw V(t). (Diodes and transistors are DC-only for now; a nonlinear transient is a
+possible future step.)
+
 Sanity-checking without solving
 -------------------------------
 

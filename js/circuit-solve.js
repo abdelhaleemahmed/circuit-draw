@@ -440,6 +440,106 @@ function sweepDC(components, edges, sweep, opts) {
   return out;
 }
 
+// ── transient (time-domain) simulation (F4) ──────────────────────────────────
+/**
+ * Solve a linear circuit in the time domain by backward-Euler — the RC charging curve, an
+ * RL step, an RLC ring: the behaviour a DC operating point cannot show. Capacitors and
+ * inductors are companion-modelled (a conductance plus a history current source) at each
+ * step. Handles resistors, DC voltage sources, capacitors and inductors; nonlinear parts
+ * (diodes, transistors) are out of scope here — use :js:func:`solveDC` for those.
+ *
+ * Starts from the zero state (every capacitor at 0 V, every inductor at 0 A) unless a
+ * component carries an ``ic`` initial condition. Returns column arrays so a plot can read
+ * ``result.terminalV['C1.1']`` as V(t).
+ *
+ * @param {Object[]} components - the circuit's components (``capacitor`` / ``inductor`` too)
+ * @param {Object[]} edges - terminal connections
+ * @param {Object} tran - ``{ tstop, tstep }`` seconds
+ * @param {Object} [opts] - reserved
+ * @returns {Object} ``{ ok, t: number[], terminalV: {term:number[]}, current: {id:number[]} }``
+ */
+function solveTransient(components, edges, tran, opts) {
+  components = (components || []).filter((c) => c && c.id);
+  edges = (edges || []).filter((e) => e && e.from && e.to);
+  const tstop = Math.abs(+(tran && tran.tstop)) || 1e-3;
+  const h = Math.abs(+(tran && tran.tstep)) || tstop / 100;
+  const SRC = new Set(['battery', 'voltage_source', 'source']);
+  const typeById = {};
+  components.forEach((c) => { typeById[c.id] = String(c.type || '').toLowerCase(); });
+
+  const { parent, find } = _nets(edges);
+  const rootIndex = new Map();
+  Object.keys(parent).forEach((t) => { const r = find(t); if (!rootIndex.has(r)) rootIndex.set(r, rootIndex.size); });
+  const netOf = (term) => (term in parent ? rootIndex.get(find(term)) : -1);
+  const nNets = rootIndex.size;
+
+  let gnd = -1;
+  for (const c of components) if (typeById[c.id] === 'ground') { const t = c.id + '.gnd'; if (t in parent) { gnd = netOf(t); break; } }
+  if (gnd < 0) for (const c of components) if (SRC.has(typeById[c.id])) { const t = c.id + '.-'; if (t in parent) { gnd = netOf(t); break; } }
+  if (gnd < 0) return { ok: false, t: [], terminalV: {}, current: {} };
+
+  const nodeNo = new Map();
+  for (let i = 0; i < nNets; i++) if (i !== gnd) nodeNo.set(i, nodeNo.size);
+  const NI = (net) => (net === gnd ? -1 : (nodeNo.has(net) ? nodeNo.get(net) : -1));
+  const n = nodeNo.size;
+
+  const res = [], vs = [], caps = [], inds = [];
+  for (const c of components) {
+    const ty = typeById[c.id];
+    if (ty === 'resistor') { const a = netOf(c.id + '.1'), b = netOf(c.id + '.2'), R = parseValue(c.value); if (a >= 0 && b >= 0 && R > 0) res.push({ id: c.id, a, b, G: 1 / R }); }
+    else if (SRC.has(ty)) { const p = netOf(c.id + '.+'), m = netOf(c.id + '.-'); if (p >= 0 && m >= 0) vs.push({ id: c.id, plus: p, minus: m, V: parseValue(c.value) || 0 }); }
+    else if (ty === 'capacitor') { const a = netOf(c.id + '.1'), b = netOf(c.id + '.2'), C = parseValue(c.value); if (a >= 0 && b >= 0 && C > 0) caps.push({ id: c.id, a, b, C, v: +c.ic || 0 }); }
+    else if (ty === 'inductor') { const a = netOf(c.id + '.1'), b = netOf(c.id + '.2'), L = parseValue(c.value); if (a >= 0 && b >= 0 && L > 0) inds.push({ id: c.id, a, b, L, i: +c.ic || 0 }); }
+  }
+
+  const m = vs.length, sz = n + m;
+  const tArr = [];
+  const termV = {}; Object.keys(parent).forEach((t) => { termV[t] = []; });
+  const curr = {}; [...res, ...vs, ...caps, ...inds].forEach((d) => { curr[d.id] = []; });
+  const netV = (x, net) => { const ni = NI(net); return ni < 0 ? 0 : x[ni]; };
+
+  const nSteps = Math.max(1, Math.round(tstop / h));
+  let ok = true;
+  for (let k = 0; k <= nSteps; k++) {
+    const t = k * h;
+    const A = Array.from({ length: sz }, () => new Array(sz).fill(0));
+    const z = new Array(sz).fill(0);
+    for (const r of res) { const a = NI(r.a), b = NI(r.b); if (a >= 0) A[a][a] += r.G; if (b >= 0) A[b][b] += r.G; if (a >= 0 && b >= 0) { A[a][b] -= r.G; A[b][a] -= r.G; } }
+    vs.forEach((v, j) => { const row = n + j, p = NI(v.plus), mn = NI(v.minus); if (p >= 0) { A[p][row] += 1; A[row][p] += 1; } if (mn >= 0) { A[mn][row] -= 1; A[row][mn] -= 1; } z[row] = v.V; });
+    if (k > 0) {
+      for (const cap of caps) {                              // Geq = C/h, history source Geq·Vprev
+        const geq = cap.C / h, a = NI(cap.a), b = NI(cap.b), ihist = geq * cap.v;
+        if (a >= 0) A[a][a] += geq; if (b >= 0) A[b][b] += geq; if (a >= 0 && b >= 0) { A[a][b] -= geq; A[b][a] -= geq; }
+        if (a >= 0) z[a] += ihist; if (b >= 0) z[b] -= ihist;
+      }
+      for (const ind of inds) {                              // Geq = h/L, history current Iprev
+        const geq = h / ind.L, a = NI(ind.a), b = NI(ind.b), ihist = ind.i;
+        if (a >= 0) A[a][a] += geq; if (b >= 0) A[b][b] += geq; if (a >= 0 && b >= 0) { A[a][b] -= geq; A[b][a] -= geq; }
+        if (a >= 0) z[a] -= ihist; if (b >= 0) z[b] += ihist;
+      }
+    } else {
+      // t = 0: hold the initial state — capacitors fixed at their ic voltage (a stiff
+      // conductance to the history source), inductors open (no branch).
+      for (const cap of caps) { const geq = 1e9, a = NI(cap.a), b = NI(cap.b), ihist = geq * cap.v; if (a >= 0) A[a][a] += geq; if (b >= 0) A[b][b] += geq; if (a >= 0 && b >= 0) { A[a][b] -= geq; A[b][a] -= geq; } if (a >= 0) z[a] += ihist; if (b >= 0) z[b] -= ihist; }
+    }
+    const x = _gaussJordan(A, z);
+    if (!x) { ok = false; break; }
+    // update reactive state (capture the branch current before overwriting the old value)
+    if (k > 0) {
+      for (const cap of caps) { const vnew = netV(x, cap.a) - netV(x, cap.b); cap._i = (cap.C / h) * (vnew - cap.v); cap.v = vnew; }
+      for (const ind of inds) ind.i = (h / ind.L) * (netV(x, ind.a) - netV(x, ind.b)) + ind.i;
+    }
+    // record
+    tArr.push(t);
+    Object.keys(parent).forEach((term) => { termV[term].push(netV(x, netOf(term))); });
+    for (const r of res) curr[r.id].push((netV(x, r.a) - netV(x, r.b)) * r.G);
+    vs.forEach((v, j) => curr[v.id].push(x[n + j]));
+    for (const cap of caps) curr[cap.id].push(k > 0 ? cap._i : 0);
+    for (const ind of inds) curr[ind.id].push(ind.i);
+  }
+  return { ok, t: tArr, terminalV: termV, current: curr };
+}
+
 // ── exports ──────────────────────────────────────────────────────────────────
 if (typeof window !== 'undefined') {
   window.solveDC = solveDC;
@@ -447,7 +547,8 @@ if (typeof window !== 'undefined') {
   window.parseValue = parseValue;
   window.wireCurrent = wireCurrent;
   window.sweepDC = sweepDC;
+  window.solveTransient = solveTransient;
 }
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { solveDC, toSPICE, parseValue, wireCurrent, sweepDC };
+  module.exports = { solveDC, toSPICE, parseValue, wireCurrent, sweepDC, solveTransient };
 }

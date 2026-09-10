@@ -86,6 +86,15 @@
       <div id="swReadout" class="msg" style="display:none"></div>
       <svg id="swPlot" viewBox="0 0 300 110" style="width:100%;height:110px;background:#0b1018;border:1px solid var(--line);border-radius:6px;margin-top:6px"></svg>
 
+      <hr>
+      <h2>Transient — response over time</h2>
+      <div class="row"><span style="width:56px;color:var(--muted)">Plot V at</span>
+        <select id="trTerm" style="flex:1;background:#0b1018;color:inherit;border:1px solid var(--line);border-radius:5px;padding:4px"></select></div>
+      <div class="row"><span style="width:56px;color:var(--muted)">t stop</span><input type="text" id="trStop" value="0.5" style="flex:1;background:#0b1018;color:inherit;border:1px solid var(--line);border-radius:5px;padding:4px"><span style="color:var(--muted)">s</span>
+        <button id="trRun" class="primary" style="padding:6px 10px">▶ Run</button></div>
+      <div id="trMsg" class="msg" style="display:none"></div>
+      <svg id="trPlot" viewBox="0 0 300 110" style="width:100%;height:110px;background:#0b1018;border:1px solid var(--line);border-radius:6px;margin-top:6px"></svg>
+
       <h2 style="margin-top:14px">SPICE netlist</h2>
       <pre id="spice">—</pre>
     </div>
@@ -198,7 +207,8 @@
       const base = parseValue(c.value) || 0;
       $('swFrom').value = +(base * 0.2).toFixed(base < 100 ? 2 : 0);
       $('swTo').value = +(base * 2).toFixed(base < 100 ? 2 : 0);
-      drawPlot(); onSlide();
+      $('swReadout').style.display = 'none';   // don't mutate the circuit until the user drags
+      drawPlot();
     }
     function currentSwept() {
       const from = +$('swFrom').value, to = +$('swTo').value;
@@ -257,16 +267,44 @@
       svg.appendChild(dot);
     }
 
+    // ── Transient: time-domain response (needs a capacitor or inductor) ──────
+    function hasReactive() { return circuit.components.some(c => /capacitor|inductor/.test(c.type)); }
+    function populateTransient() {
+      const sel = $('trTerm'); const prev = sel.value;
+      const terms = new Set();
+      (circuit.wires || []).forEach(w => Array.isArray(w) && w.forEach(p => { if (typeof p === 'string') terms.add(p); }));
+      sel.innerHTML = [...terms].sort().map(t => `<option>${t}</option>`).join('');
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+    function runTransient() {
+      const msg = $('trMsg'); const svg = $('trPlot'); svg.innerHTML = '';
+      if (!hasReactive()) { msg.style.display = ''; msg.className = 'msg warn'; msg.textContent = 'Add a capacitor or inductor to the circuit (JSON) to see a time-domain response.'; return; }
+      const tstop = parseValue($('trStop').value) || 0.5, term = $('trTerm').value;
+      const r = solveTransient(circuit.components.map(c => ({ ...c })), edgesOf(circuit), { tstop, tstep: tstop / 200 }, {});
+      if (!r.ok || !r.terminalV[term]) { msg.style.display = ''; msg.className = 'msg err'; msg.textContent = 'could not run transient (check ground + the selected terminal).'; return; }
+      const ys = r.terminalV[term], ts = r.t;
+      const ymax = Math.max(...ys, 1e-9), ymin = Math.min(...ys, 0);
+      msg.style.display = ''; msg.className = 'msg ok'; msg.textContent = `V(${term}) over ${tstop}s  →  final ${ys[ys.length - 1].toFixed(3)} V`;
+      const X = i => 34 + (ts[i] / tstop) * 256, Y = v => 96 - ((v - ymin) / (ymax - ymin || 1)) * 82;
+      const ns = 'http://www.w3.org/2000/svg';
+      const d = ys.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+      const path = document.createElementNS(ns, 'path'); path.setAttribute('d', d); path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', 'var(--accent)'); path.setAttribute('stroke-width', '1.6'); svg.appendChild(path);
+      const lbl = document.createElementNS(ns, 'text'); lbl.setAttribute('x', '4'); lbl.setAttribute('y', '12');
+      lbl.setAttribute('fill', 'var(--muted)'); lbl.setAttribute('font-size', '9'); lbl.textContent = `V(${term}) vs t  (0–${ymax.toFixed(2)}V)`; svg.appendChild(lbl);
+    }
+    $('trRun').addEventListener('click', runTransient);
+
     ['cbComp', 'cbNet', 'cbVal', 'cbAnim', 'colVal', 'colNet'].forEach(id => $(id).addEventListener('input', draw));
-    $('apply').addEventListener('click', () => { applyConfig(); populateSweep(); });
+    $('apply').addEventListener('click', () => { applyConfig(); populateSweep(); populateTransient(); });
     $('run').addEventListener('click', run);
-    $('reset').addEventListener('click', () => { circuit = JSON.parse(JSON.stringify(DEFAULT)); loadEditor(); draw(); run(); populateSweep(); });
+    $('reset').addEventListener('click', () => { circuit = JSON.parse(JSON.stringify(DEFAULT)); loadEditor(); draw(); run(); populateSweep(); populateTransient(); });
     $('swComp').addEventListener('change', onSweepTarget);
     $('swFrom').addEventListener('input', () => { drawPlot(); onSlide(); });
     $('swTo').addEventListener('input', () => { drawPlot(); onSlide(); });
     $('swSlider').addEventListener('input', onSlide);
 
-    loadEditor(); draw(); run(); populateSweep();
+    loadEditor(); draw(); run(); populateSweep(); populateTransient();
   </script>
 </body>
 </html>
