@@ -75,6 +75,17 @@
       <button id="run" class="primary">▶ Run simulation</button>
       <div id="simmsg"></div>
       <table id="results"><thead><tr><th>Node / part</th><th>Value</th></tr></thead><tbody></tbody></table>
+
+      <hr>
+      <h2>Sweep — explore "what if"</h2>
+      <div class="row"><span style="width:56px;color:var(--muted)">Vary</span>
+        <select id="swComp" style="flex:1;background:var(--bg,#0b1018);color:inherit;border:1px solid var(--line);border-radius:5px;padding:4px"></select></div>
+      <div class="row"><span style="width:56px;color:var(--muted)">From</span><input type="number" id="swFrom" style="flex:1;background:#0b1018;color:inherit;border:1px solid var(--line);border-radius:5px;padding:4px">
+        <span style="color:var(--muted)">to</span><input type="number" id="swTo" style="flex:1;background:#0b1018;color:inherit;border:1px solid var(--line);border-radius:5px;padding:4px"></div>
+      <input type="range" id="swSlider" min="0" max="100" value="50" style="width:100%;margin-top:8px">
+      <div id="swReadout" class="msg" style="display:none"></div>
+      <svg id="swPlot" viewBox="0 0 300 110" style="width:100%;height:110px;background:#0b1018;border:1px solid var(--line);border-radius:6px;margin-top:6px"></svg>
+
       <h2 style="margin-top:14px">SPICE netlist</h2>
       <pre id="spice">—</pre>
     </div>
@@ -168,12 +179,94 @@
 
     function loadEditor() { $('cfg').value = JSON.stringify(circuit, null, 2); }
 
-    ['cbComp', 'cbNet', 'cbVal', 'cbAnim', 'colVal', 'colNet'].forEach(id => $(id).addEventListener('input', draw));
-    $('apply').addEventListener('click', applyConfig);
-    $('run').addEventListener('click', run);
-    $('reset').addEventListener('click', () => { circuit = JSON.parse(JSON.stringify(DEFAULT)); loadEditor(); draw(); run(); });
+    // ── Sweep: vary one component's value and re-solve live ──────────────────
+    const SWEEPABLE = new Set(['resistor', 'battery', 'voltage_source', 'source']);
+    function sweepUnit(c) { return c.type === 'resistor' ? 'Ω' : 'V'; }
+    function firstSource() { return circuit.components.find(c => /battery|source/.test(c.type)); }
 
-    loadEditor(); draw(); run();
+    function populateSweep() {
+      const sel = $('swComp');
+      const prev = sel.value;
+      sel.innerHTML = circuit.components.filter(c => SWEEPABLE.has(c.type))
+        .map(c => `<option value="${c.id}">${c.id} (${c.value})</option>`).join('');
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+      onSweepTarget();
+    }
+    function onSweepTarget() {
+      const c = circuit.components.find(x => x.id === $('swComp').value);
+      if (!c) return;
+      const base = parseValue(c.value) || 0;
+      $('swFrom').value = +(base * 0.2).toFixed(base < 100 ? 2 : 0);
+      $('swTo').value = +(base * 2).toFixed(base < 100 ? 2 : 0);
+      drawPlot(); onSlide();
+    }
+    function currentSwept() {
+      const from = +$('swFrom').value, to = +$('swTo').value;
+      return from + (to - from) * ($('swSlider').value / 100);
+    }
+    function supplyOf(sol) {
+      const s = firstSource();
+      return s && sol.ok && sol.current[s.id] != null ? Math.abs(sol.current[s.id]) : NaN;
+    }
+    function onSlide() {
+      const id = $('swComp').value, val = currentSwept();
+      const c = circuit.components.find(x => x.id === id);
+      if (!c) return;
+      c.value = val;                     // set the live circuit, redraw + re-solve
+      loadEditor(); draw(); run();
+      const sol = solveDC(circuit.components, edgesOf(circuit), {});
+      const mA = supplyOf(sol) * 1000;
+      const m = $('swReadout'); m.style.display = ''; m.className = 'msg ok';
+      m.textContent = `${id} = ${val.toFixed(val < 100 ? 2 : 0)} ${sweepUnit(c)}  →  supply ${isFinite(mA) ? mA.toFixed(2) + ' mA' : 'n/a'}`;
+      drawMarker();
+    }
+    let _plotPts = null;
+    function drawPlot() {
+      const id = $('swComp').value, from = +$('swFrom').value, to = +$('swTo').value;
+      if (!id || !isFinite(from) || !isFinite(to)) return;
+      const pts = sweepDC(circuit.components.map(c => ({ ...c })), edgesOf(circuit), { id, from, to, steps: 40 }, {})
+        .map(p => ({ x: p.value, y: supplyOf(p.solution) })).filter(p => isFinite(p.y));
+      _plotPts = pts;
+      const svg = $('swPlot'); svg.innerHTML = '';
+      if (pts.length < 2) return;
+      const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+      const xmin = Math.min(...xs), xmax = Math.max(...xs), ymax = Math.max(...ys) || 1;
+      const X = x => 34 + (x - xmin) / (xmax - xmin || 1) * 256;
+      const Y = y => 96 - (y / ymax) * 82;
+      const d = pts.map((p, i) => `${i ? 'L' : 'M'}${X(p.x).toFixed(1)},${Y(p.y).toFixed(1)}`).join(' ');
+      const ns = 'http://www.w3.org/2000/svg';
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', d); path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', 'var(--accent)'); path.setAttribute('stroke-width', '1.6');
+      svg.appendChild(path);
+      const lbl = document.createElementNS(ns, 'text');
+      lbl.setAttribute('x', '4'); lbl.setAttribute('y', '12'); lbl.setAttribute('fill', 'var(--muted)');
+      lbl.setAttribute('font-size', '9'); lbl.textContent = `supply mA vs ${id} (${ymax >= 1 ? '' : ''}0–${(ymax * 1000).toFixed(0)}mA)`;
+      svg.appendChild(lbl);
+      svg._X = X; svg._Y = Y;
+      drawMarker();
+    }
+    function drawMarker() {
+      const svg = $('swPlot'); if (!svg._X || !_plotPts) return;
+      svg.querySelectorAll('.mk').forEach(n => n.remove());
+      const x = currentSwept(); const p = _plotPts.reduce((a, b) => Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a);
+      const ns = 'http://www.w3.org/2000/svg';
+      const dot = document.createElementNS(ns, 'circle');
+      dot.setAttribute('cx', svg._X(p.x)); dot.setAttribute('cy', svg._Y(p.y)); dot.setAttribute('r', '3');
+      dot.setAttribute('fill', 'var(--accent)'); dot.setAttribute('class', 'mk');
+      svg.appendChild(dot);
+    }
+
+    ['cbComp', 'cbNet', 'cbVal', 'cbAnim', 'colVal', 'colNet'].forEach(id => $(id).addEventListener('input', draw));
+    $('apply').addEventListener('click', () => { applyConfig(); populateSweep(); });
+    $('run').addEventListener('click', run);
+    $('reset').addEventListener('click', () => { circuit = JSON.parse(JSON.stringify(DEFAULT)); loadEditor(); draw(); run(); populateSweep(); });
+    $('swComp').addEventListener('change', onSweepTarget);
+    $('swFrom').addEventListener('input', () => { drawPlot(); onSlide(); });
+    $('swTo').addEventListener('input', () => { drawPlot(); onSlide(); });
+    $('swSlider').addEventListener('input', onSlide);
+
+    loadEditor(); draw(); run(); populateSweep();
   </script>
 </body>
 </html>

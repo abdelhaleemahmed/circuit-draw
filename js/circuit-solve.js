@@ -413,13 +413,41 @@ function wireCurrent(wire, solution) {
   return mags.length ? Math.min(...mags) : null;
 }
 
+// ── parameter sweep (F3) ─────────────────────────────────────────────────────
+/**
+ * Solve a circuit repeatedly while stepping one component's value across a range — the
+ * "what if" exploration behind a slider. Returns a point per step; the swept value is a
+ * plain number (ohms, volts, …) written onto ``component[prop]`` (``value`` by default),
+ * which :js:func:`solveDC` parses like any value.
+ *
+ * @param {Object[]} components - the circuit's components
+ * @param {Object[]} edges - terminal connections
+ * @param {Object} sweep - ``{ id, prop='value', from, to, steps=20 }``
+ * @param {Object} [opts] - passed through to solveDC (device models)
+ * @returns {Array<{value:number, solution:Object}>} one entry per step
+ */
+function sweepDC(components, edges, sweep, opts) {
+  const s = sweep || {};
+  const prop = s.prop || 'value';
+  const from = +s.from, to = +s.to;
+  const steps = Math.max(1, Math.floor(s.steps || 20));
+  const out = [];
+  for (let i = 0; i <= steps; i++) {
+    const value = from + (to - from) * (i / steps);
+    const comps = (components || []).map((c) => (c && c.id === s.id ? Object.assign({}, c, { [prop]: value }) : c));
+    out.push({ value, solution: solveDC(comps, edges, opts || {}) });
+  }
+  return out;
+}
+
 // ── exports ──────────────────────────────────────────────────────────────────
 if (typeof window !== 'undefined') {
   window.solveDC = solveDC;
   window.toSPICE = toSPICE;
   window.parseValue = parseValue;
   window.wireCurrent = wireCurrent;
+  window.sweepDC = sweepDC;
 }
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { solveDC, toSPICE, parseValue, wireCurrent };
+  module.exports = { solveDC, toSPICE, parseValue, wireCurrent, sweepDC };
 }

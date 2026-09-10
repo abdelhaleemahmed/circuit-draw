@@ -90,6 +90,19 @@ Both bundled pages put this behind a button:
   prints the values on it; the **Values**, **Labels** and **Flow** toggles control the
   overlays.
 
+Explore with a sweep
+--------------------
+
+To see how a circuit responds as one value changes, :js:func:`sweepDC` steps a component's
+value across a range and solves at each point::
+
+    const pts = sweepDC(components, edges, { id: 'R1', from: 1000, to: 100, steps: 40 });
+    pts.forEach(p => console.log(p.value, p.solution.current['D1']));   // LED current vs R1
+
+The **playground** wires this to a slider: pick a resistor or source to *vary*, set the
+range, and drag — the schematic re-solves live and a little curve plots the supply current
+across the whole range with a marker at the slider.
+
 Sanity-checking without solving
 -------------------------------
 

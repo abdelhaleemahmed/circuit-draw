@@ -4,7 +4,7 @@
  * Run: node test/test-solve-node.js
  */
 'use strict';
-const { solveDC, toSPICE, parseValue, wireCurrent } = require('../js/circuit-solve.js');
+const { solveDC, toSPICE, parseValue, wireCurrent, sweepDC } = require('../js/circuit-solve.js');
 
 let passed = 0, failed = 0;
 function section(name) { console.log('\n\x1b[36m' + name + '\x1b[0m'); }
@@ -198,6 +198,23 @@ section('solveDC — BJT (Ebers–Moll) bias points (F2)');
   assert(p.ok, 'PNP bias converges');
   assert(near(p.terminalV['Q1.E'] - p.terminalV['Q1.B'], 0.69, 0.05), 'PNP Veb ≈ 0.7 V');
   assert(near(Math.abs(p.current.Q1) / Math.abs(p.current.Rb), 100, 2), 'PNP |Ic/Ib| ≈ βF');
+}
+
+// ─────────────────────────────────────────────────────────────────────
+section('sweepDC — parameter sweep (F3)');
+{
+  const c = [{ id: 'bat', type: 'battery', value: '9V' }, { id: 'R1', type: 'resistor', value: '330' }, { id: 'D1', type: 'led' }];
+  const e = [{ from: 'bat.+', to: 'R1.1' }, { from: 'R1.2', to: 'D1.1' }, { from: 'D1.2', to: 'bat.-' }];
+  const pts = sweepDC(c, e, { id: 'R1', from: 1000, to: 100, steps: 6 }, {});
+  assert(pts.length === 7, 'steps:6 → 7 points (endpoints inclusive)');
+  assert(pts[0].value === 1000 && pts[6].value === 100, 'hits the endpoints exactly');
+  let mono = true;
+  for (let i = 1; i < pts.length; i++) if (pts[i].solution.current.R1 < pts[i - 1].solution.current.R1 - 1e-9) mono = false;
+  assert(mono, 'LED current rises monotonically as R falls');
+  assert(pts.every((p) => p.solution.ok), 'every step solves');
+  const v = sweepDC(c, e, { id: 'bat', from: 3, to: 9, steps: 6 }, {});
+  assert(v[6].solution.current.R1 > v[0].solution.current.R1, 'sweeping the supply up raises the current');
+  assert(sweepDC(c, e, { id: 'R1', from: 500, to: 500, steps: 3 }, {}).length === 4, 'a zero-width sweep still returns steps+1 points');
 }
 
 // ─────────────────────────────────────────────────────────────────────
