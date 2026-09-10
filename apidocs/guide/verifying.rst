@@ -168,11 +168,17 @@ An automated cross-check
 ------------------------
 
 The repository ships this comparison as a test, ``test/test-spice-node.js``: it exports a set
-of fixture circuits, runs each through ngspice, and asserts the node voltages and supply
-current agree with the solver (exactly for linear circuits, to ~0.5 % for diode/LED). It is
-**opt-in** — point it at ngspice and run it::
+of fixture circuits, runs each through ngspice, and asserts they agree with the solver —
+node voltages and supply current for the **DC** cases (resistor networks, LEDs/diodes,
+BJTs, MOSFETs), and the **waveform** for the transient cases (an RC and an RL, sampled at
+several times). Diode/LED/transistor results match to ~0.5 %; a resistor-only circuit is
+exact. It is **opt-in** — point it at ngspice and run it::
 
     NGSPICE=/path/to/ngspice_con  npm run test:spice
 
 If ngspice is not found it skips (it never fails a machine that has no SPICE installed). This
 is what keeps the solver honest as it changes.
+
+For the time domain, pass ``tran`` to :js:func:`toSPICE` and it emits the capacitors,
+inductors and a ``.tran <tstep> <tstop> UIC`` line, so the same deck runs a transient in
+ngspice (wrap it in a ``.control … tran … print v(n) … .endc`` block to see the waveform).

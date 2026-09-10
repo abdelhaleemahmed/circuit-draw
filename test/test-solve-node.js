@@ -150,6 +150,12 @@ section('toSPICE — netlist text');
                        { from: 'Vg.+', to: 'M1.G' }, { from: 'Vg.-', to: 'Vdd.-' }]);
   assert(/MM1 \d+ \d+ \d+ \d+ MNMOS/.test(mos), 'NMOS emits an M device (D G S B, bulk→source)');
   assert(/\.model MNMOS NMOS\(VTO=2 KP=0\.005 LAMBDA=0\)/.test(mos), 'the .model NMOS line carries VTO/KP/LAMBDA');
+
+  const rctran = toSPICE([{ id: 'V1', type: 'battery', value: '5V' }, { id: 'R1', type: 'resistor', value: '1k' }, { id: 'C1', type: 'capacitor', value: '100uF' }],
+                         [{ from: 'V1.+', to: 'R1.1' }, { from: 'R1.2', to: 'C1.1' }, { from: 'C1.2', to: 'V1.-' }],
+                         { tran: { tstop: 0.5, tstep: 0.005 } });
+  assert(/CC1 \d+ \d+ [0-9.e-]+ IC=0/.test(rctran), 'tran export emits the capacitor with an IC');
+  assert(/\.tran 0\.005 0\.5 UIC/.test(rctran) && !/\.op/.test(rctran), 'tran export ends with .tran … UIC (not .op)');
 }
 
 // ─────────────────────────────────────────────────────────────────────

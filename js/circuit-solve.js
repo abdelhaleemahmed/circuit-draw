@@ -372,11 +372,14 @@ function solveDC(components, edges, opts = {}) {
  * carries the **same** ``IS`` and ``N`` this module solves with — so a real SPICE
  * (ngspice, LTspice, …) reproduces circuit-draw's operating point rather than treating the
  * LED as a default 0.7 V diode. A ``.options TEMP=26.85`` line pins the temperature to the
- * 300 K used here (Vt = 0.02585 V). The deck ends with ``.op`` and ``.end``.
+ * 300 K used here (Vt = 0.02585 V). The deck ends with ``.op`` and ``.end`` — or, when
+ * ``opts.tran = { tstop, tstep }`` is given, it also emits the capacitors and inductors and
+ * a ``.tran <tstep> <tstop> UIC`` line (zero initial state) so a real SPICE reproduces the
+ * time-domain response too (see :js:func:`solveTransient`).
  *
  * @param {Object[]} components - each ``{ id, type, value }``
  * @param {Object[]} edges - terminal connections, each ``{ from, to }``
- * @param {Object} [opts] - same diode-model options as solveDC (ledVf, ledN, ledIref, …)
+ * @param {Object} [opts] - same device-model options as solveDC, plus ``tran``
  * @returns {string} the SPICE netlist text
  */
 function toSPICE(components, edges, opts = {}) {
@@ -431,6 +434,10 @@ function toSPICE(components, edges, opts = {}) {
       const sN = nodeOf(c.id + '.S');
       lines.push(`M${c.id} ${nodeOf(c.id + '.D')} ${nodeOf(c.id + '.G')} ${sN} ${sN} ${model}`);
       models.add(model);
+    } else if (opts.tran && ty === 'capacitor') {
+      lines.push(`C${c.id} ${nodeOf(c.id + '.1')} ${nodeOf(c.id + '.2')} ${parseValue(c.value) || 0} IC=${+c.ic || 0}`);
+    } else if (opts.tran && ty === 'inductor') {
+      lines.push(`L${c.id} ${nodeOf(c.id + '.1')} ${nodeOf(c.id + '.2')} ${parseValue(c.value) || 0} IC=${+c.ic || 0}`);
     }
   }
   if (models.size) {
@@ -452,7 +459,9 @@ function toSPICE(components, edges, opts = {}) {
       }
     });
   }
-  lines.push('.op', '.end');
+  if (opts.tran && opts.tran.tstop) lines.push(`.tran ${opts.tran.tstep || opts.tran.tstop / 100} ${opts.tran.tstop} UIC`);
+  else lines.push('.op');
+  lines.push('.end');
   return lines.join('\n') + '\n';
 }
 
