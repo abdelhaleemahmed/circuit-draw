@@ -51,6 +51,9 @@ What it models
   ``.S`` (bulk tied to source); tune with ``mosVth`` / ``mosK`` (Kp·W/L) / ``mosLambda``.
 * **The ground reference** (0 V) is a ``ground`` component's net, or the first source's
   ``-`` terminal. Without a reference the solve returns ``ok: false``.
+* **A pinned node** — ``opts.fixed = { 'ARD.D7': 5 }`` holds a terminal at a voltage (an
+  ideal source to ground). This models e.g. an **Arduino output driven HIGH**, which is
+  otherwise a floating pin the solver can't drive.
 
 Capacitors and inductors are open / short at DC and are ignored.
 

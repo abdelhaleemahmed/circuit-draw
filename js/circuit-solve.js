@@ -186,6 +186,14 @@ function solveDC(components, edges, opts = {}) {
     }
   }
 
+  // Fixed terminals (opts.fixed = { 'ARD.D7': 5 }) — pin a node to a voltage, as an ideal
+  // source to ground. Models e.g. an Arduino output driven HIGH, which is otherwise just a
+  // floating pin the solver can't drive.
+  if (opts.fixed) for (const term in opts.fixed) {
+    const net = netOf(term);
+    if (net >= 0 && net !== gnd) vs.push({ id: '_fix:' + term, plus: net, minus: gnd, V: +opts.fixed[term] || 0 });
+  }
+
   const m = vs.length;
   const sz = n + m;
   const NI2 = (net) => NI(net);

@@ -357,6 +357,7 @@ void loop() {
   <script src="../../js/circuit-editor.js"></script>
   <script src="../shared/search-index.js"></script>
   <script src="../shared/tutorial.js"></script>
+  <script src="../shared/tutorial-sim.js"></script>
   <script>
     // ═══════════════════════════════════════════════════════════════════
     // LED Datasheet Card
@@ -394,9 +395,10 @@ void loop() {
     });
 
     // Figure 2: 9V + transistor + LED
-    drawCircuit('circuit-led-9v', {
+    circuitSim('circuit-led-9v', {
       width: 650, height: 320, grid: 10,
       showValidation: false, skipValidation: true, skipNearMiss: true,
+      solveOptions: { fixed: { 'ARD.D7': 5 } },   // Arduino pin D7 driven HIGH (5 V)
       components: [
         { id: 'ARD', type: 'arduino', x: 120, y: 160, label: 'UNO', w: 200, h: 90 },
         { id: 'bat', type: 'battery', x: 280, y: 250, orient: 'vertical', value: '9V' },
@@ -416,7 +418,7 @@ void loop() {
     });
 
     // Figure 3: 3 LEDs in series
-    drawCircuit('circuit-led-series', {
+    circuitSim('circuit-led-series', {
       width: 550, height: 200, grid: 10,
       showValidation: false, skipValidation: true, skipNearMiss: true,
       components: [

@@ -561,3 +561,29 @@
   .tab-bar, .accordion-btn { display: none; }
   .tab-panel { display: block !important; border: none; padding: 0; }
 }
+
+/* Live-simulation toggle under a circuit (tutorial-sim.js) */
+.circuit-sim-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 6px 0 18px;
+}
+.circuit-sim-btn {
+  font: inherit;
+  font-size: 0.9em;
+  font-weight: 600;
+  padding: 6px 14px;
+  border: 1px solid var(--accent, #27ae60);
+  background: var(--accent, #27ae60);
+  color: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.circuit-sim-btn:hover { filter: brightness(1.06); }
+.circuit-sim-note {
+  font-size: 0.88em;
+  color: var(--muted, #667085);
+  font-variant-numeric: tabular-nums;
+}

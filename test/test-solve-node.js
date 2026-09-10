@@ -244,6 +244,23 @@ section('solveDC — MOSFET (level-1) bias points (F2 / MOSFET)');
 }
 
 // ─────────────────────────────────────────────────────────────────────
+section('solveDC — opts.fixed (pin a node, e.g. an Arduino output HIGH)');
+{
+  // Arduino pin drives a transistor switch: fixing the pin at 5 V turns Q1 on.
+  const c = [{ id: 'ARD', type: 'arduino' }, { id: 'bat', type: 'battery', value: '9V' }, { id: 'R1', type: 'resistor', value: '390' },
+             { id: 'D1', type: 'led' }, { id: 'Q1', type: 'npn' }, { id: 'RB', type: 'resistor', value: '1k' }];
+  const e = [{ from: 'bat.+', to: 'R1.1' }, { from: 'R1.2', to: 'D1.1' }, { from: 'D1.2', to: 'Q1.C' }, { from: 'Q1.E', to: 'bat.-' },
+             { from: 'ARD.D7', to: 'RB.1' }, { from: 'RB.2', to: 'Q1.B' }];
+  const on = solveDC(c, e, { fixed: { 'ARD.D7': 5 } });
+  assert(on.ok, 'fixing the pin makes the circuit solvable');
+  assert(near(on.terminalV['ARD.D7'], 5, 1e-6), 'the fixed terminal sits at the set voltage');
+  assert(on.current.D1 > 5e-3, 'pin HIGH → transistor on → the LED conducts');
+  assert((on.terminalV['Q1.C'] - on.terminalV['Q1.E']) < 0.5, 'the transistor saturates (small Vce)');
+  const off = solveDC(c, e, {});
+  assert(!off.ok || Math.abs(off.current.D1 || 0) < 1e-4, 'pin floating → LED off');
+}
+
+// ─────────────────────────────────────────────────────────────────────
 section('sweepDC — parameter sweep (F3)');
 {
   const c = [{ id: 'bat', type: 'battery', value: '9V' }, { id: 'R1', type: 'resistor', value: '330' }, { id: 'D1', type: 'led' }];
