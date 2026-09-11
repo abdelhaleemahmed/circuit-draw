@@ -166,7 +166,10 @@ circuit-draw/
 │       └── mermaid.min.js
 ├── css/
 │   ├── style.css           # Shared styles (CSS variables for theming)
-│   └── editor.css          # Editor-specific styles
+│   ├── editor.css          # Editor-specific styles
+│   └── embed.css           # Theme vars scoped to .circuit-draw-embed (for embedding)
+├── render-figures.js       # Headless batch export: circuits.js registry -> baked SVGs
+├── starter.html            # Standalone, offline copy-to-run example
 ├── editor.html             # Standalone editor page
 ├── docs/
 │   ├── index.html          # API documentation
@@ -285,6 +288,25 @@ a committed golden in `test/golden/`. Because the goldens are the DOM we build (
 rasterized image), they are stable across Chromium versions and any unintended change to
 rendering, layout, the solver labels, or the accessibility markup shows up as a diff. When
 a change is intentional, run `test:visual:update` and commit the new goldens.
+
+## Generating static figures
+
+For documentation or a book, render circuits to **standalone SVG** (colours baked
+in, so they work as plain images) instead of embedding the live library. Describe
+each circuit once in a `circuits.js` registry —
+`window.CIRCUITS['<id>'] = { title, config, figureFile?, figureLabels? }` — then:
+
+```bash
+node render-figures.js --registry <circuits.js> --out <dir> [--only <id>]
+```
+
+It renders each circuit headlessly (Playwright), **bakes the CSS variables to real
+colours** (an unbaked `var(--text)` would render `stroke:none` = invisible wires),
+draws the solved current labels amber, and repositions them per each entry's
+`figureLabels` hints (keyed by `data-label-id`). Add `--lib <dir>` to point at a
+vendored copy (flat layout) instead of this repo's `js/`+`css/`. The same
+`circuits.js` also drives an interactive "open in the editor" page, so one config
+produces both the static figure and the live version.
 
 ## Author
 
