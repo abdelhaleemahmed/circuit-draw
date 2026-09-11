@@ -23,13 +23,24 @@
  *     },
  *   };
  *
+ * This file lives in THREE places (kept identical): the circuit-draw repo root
+ * (its home, with Playwright installed) and each hub's scripts/ dir. It finds
+ * the library files under `--lib` in either layout — the repo's `js/` + `css/`
+ * subdirs, or a hub's flat vendored `vendor/circuit-draw/`.
+ *
  * Usage:
- *   node render-figures.js --registry <path/to/circuits.js> --out <dir> [--only <id>]
+ *   # from the circuit-draw repo (lib + playwright are local):
+ *   node render-figures.js --registry <circuits.js> --out <dir> [--only <id>]
+ *
+ *   # from a hub scripts/ dir (point --lib at the vendored copy; registry
+ *   # defaults to <lib>/circuits.js). Playwright must be resolvable — install it
+ *   # here (npm i playwright) or set CIRCUIT_DRAW_HOME to the circuit-draw repo:
+ *   CIRCUIT_DRAW_HOME=/path/to/circuit-draw \
+ *     node scripts/render-figures.js --lib vendor/circuit-draw --out <book>/_static/graphics
  */
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { chromium } = require('playwright');
 
 const CURRENT_COLOR = '#d97706'; // amber — current-value labels, distinct from the blue resistor
 
@@ -38,29 +49,62 @@ function arg(name, def) {
   return i >= 0 ? process.argv[i + 1] : def;
 }
 
+// Playwright lives with the circuit-draw repo. Resolve it locally, else from a
+// CIRCUIT_DRAW_HOME repo, else explain how to get it.
+function loadChromium() {
+  try { return require('playwright').chromium; } catch (e) { /* fall through */ }
+  const home = process.env.CIRCUIT_DRAW_HOME;
+  if (home) {
+    try { return require(path.join(home, 'node_modules', 'playwright')).chromium; } catch (e) { /* fall through */ }
+  }
+  console.error(
+    'playwright not found. Either run this from the circuit-draw repo (Playwright is\n' +
+    'installed there), or `npm i playwright` in this location, or set CIRCUIT_DRAW_HOME\n' +
+    'to the circuit-draw repo that has it (e.g. CIRCUIT_DRAW_HOME="D:\\...\\circuit-draw").');
+  process.exit(2);
+}
+
+// Find a library file under lib, tolerating both layouts:
+//   repo:    <lib>/js/<name>   and <lib>/css/<name>
+//   vendored:<lib>/<name>            (flat)
+function resolveLibFile(lib, name, subdir) {
+  const flat = path.join(lib, name);
+  if (fs.existsSync(flat)) return flat;
+  const nested = path.join(lib, subdir, name);
+  if (fs.existsSync(nested)) return nested;
+  console.error('missing library file:', name, '(looked in', lib, 'and', path.join(lib, subdir) + ')');
+  process.exit(2);
+}
+
 (async () => {
-  const registry = arg('registry');
+  const lib = path.resolve(arg('lib', __dirname));
   const outDir = arg('out');
   const only = arg('only', null);
+  let registry = arg('registry');
+  if (!registry) {
+    const guess = path.join(lib, 'circuits.js');
+    if (fs.existsSync(guess)) registry = guess;
+  }
   if (!registry || !outDir) {
-    console.error('usage: node render-figures.js --registry <circuits.js> --out <dir> [--only <id>]');
+    console.error('usage: node render-figures.js [--lib <dir>] --registry <circuits.js> --out <dir> [--only <id>]');
+    console.error('       (--registry defaults to <lib>/circuits.js when present)');
     process.exit(2);
   }
-  const here = __dirname;
+
   const jsFiles = ['circuit-draw.js', 'circuit-router.js', 'circuit-nets.js', 'circuit-solve.js']
-    .map(f => path.join(here, 'js', f));
-  const embedCss = path.join(here, 'css', 'embed.css');
-  for (const f of [...jsFiles, embedCss, path.resolve(registry)]) {
-    if (!fs.existsSync(f)) { console.error('missing:', f); process.exit(2); }
-  }
+    .map(f => resolveLibFile(lib, f, 'js'));
+  const embedCss = resolveLibFile(lib, 'embed.css', 'css');
+  registry = path.resolve(registry);
+  if (!fs.existsSync(registry)) { console.error('missing registry:', registry); process.exit(2); }
   fs.mkdirSync(outDir, { recursive: true });
 
+  const chromium = loadChromium();
   const browser = await chromium.launch();
   const page = await browser.newPage();
   await page.setContent('<!doctype html><html><head></head><body></body></html>');
   await page.addStyleTag({ path: embedCss });
   for (const f of jsFiles) await page.addScriptTag({ path: f });
-  await page.addScriptTag({ path: path.resolve(registry) });
+  await page.addScriptTag({ path: registry });
 
   const ids = await page.evaluate(
     (only) => Object.keys(window.CIRCUITS || {}).filter(id => !only || id === only),
