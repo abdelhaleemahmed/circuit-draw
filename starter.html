@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>circuit-draw — standalone starter</title>
+  <!--
+    ─────────────────────────────────────────────────────────────────────────────
+    circuit-draw STANDALONE STARTER
+    ─────────────────────────────────────────────────────────────────────────────
+    This is a complete, offline, zero-install example. To run it anywhere — another
+    PC, a tablet, a USB stick — copy TWO things, keeping them together:
+
+        starter.html   (this file)
+        js/            (the folder of circuit-draw scripts, next to this file)
+
+    Then open starter.html in any modern browser. No Node, no server, no internet.
+
+    The <script src="js/…"> lines below expect a `js/` folder in the SAME directory as
+    this HTML. If your scripts live elsewhere (e.g. a shared copy on the hub), change
+    the "js/" prefix to point at them — that one prefix is the ONLY thing that changes
+    between a standalone copy and a hub-integrated page.
+    ─────────────────────────────────────────────────────────────────────────────
+  -->
+  <style>
+    body { font: 15px/1.6 system-ui, sans-serif; margin: 0; padding: 24px; max-width: 820px;
+           color: #1a2233; background: #fff; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    p.sub { color: #667085; margin: 0 0 24px; }
+    .fig { border: 1px solid #e3e8ef; border-radius: 10px; padding: 12px; margin: 18px 0; }
+    .fig figcaption { color: #667085; font-size: 13px; margin-top: 6px; text-align: center; }
+    button.sim { font: inherit; font-weight: 600; font-size: 14px; padding: 6px 14px;
+                 border: 1px solid #2e90fa; background: #2e90fa; color: #fff; border-radius: 6px;
+                 cursor: pointer; margin-top: 8px; }
+    .note { color: #667085; font-size: 13px; margin-left: 10px; }
+    code { background: #f2f4f7; padding: 1px 5px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>circuit-draw — standalone starter</h1>
+  <p class="sub">One HTML file + the <code>js/</code> folder. Open it in any browser, offline. Click <b>Simulate</b>.</p>
+
+  <figure class="fig">
+    <div id="demo"></div>
+    <button class="sim" id="simBtn" type="button">▶ Simulate</button>
+    <span class="note" id="simNote"></span>
+    <figcaption>A 9&nbsp;V battery, a 330&nbsp;Ω resistor and an LED — the classic current-limited LED.</figcaption>
+  </figure>
+
+  <p style="color:#667085;font-size:13px">
+    Edit the <code>config</code> object in this file's script to draw your own circuit, or copy
+    the pattern into any page. See <code>apidocs/</code> (the User Guide) for the full API.
+  </p>
+
+  <!-- The circuit-draw library: plain JS, zero dependencies, all local.
+       Minimum to render + route + solve is these four. Add circuit-auto.js for
+       autoTemplate/autoCircuit, and circuit-editor.js for the drag-and-drop editor. -->
+  <script src="js/circuit-draw.js"></script>
+  <script src="js/circuit-router.js"></script>
+  <script src="js/circuit-nets.js"></script>
+  <script src="js/circuit-solve.js"></script>
+
+  <script>
+    // 1) Describe the circuit (components carry pixel positions; wires use terminal names).
+    const config = {
+      width: 460, height: 150, grid: 10,
+      components: [
+        { id: 'bat', type: 'battery',  x: 40,  y: 80, orient: 'vertical', value: '9V' },
+        { id: 'R1',  type: 'resistor', x: 40,  y: 30, toX: 240, toY: 30, label: 'R1', value: '330Ω' },
+        { id: 'D1',  type: 'led',      x: 240, y: 30, toX: 240, toY: 130, label: 'D1' },
+      ],
+      wires: [['bat.+', 'R1.1'], ['R1.2', 'D1.1'], ['D1.2', 'bat.-']],
+    };
+
+    // 2) Draw it.
+    drawCircuit('demo', config);
+
+    // 3) A minimal "simulate" toggle — re-draw with the solved voltages/currents shown.
+    //    (This is all circuit-solve.js needs; the tutorials wrap the same idea in
+    //    tutorials/shared/tutorial-sim.js as circuitSim('id', config).)
+    let on = false;
+    document.getElementById('simBtn').addEventListener('click', function () {
+      on = !on;
+      drawCircuit('demo', on ? Object.assign({}, config, { showValues: true, animateCurrent: true }) : config);
+      this.textContent = on ? '■ Hide values' : '▶ Simulate';
+      const note = document.getElementById('simNote');
+      if (!on) { note.textContent = ''; return; }
+      const edges = config.wires.map(w => ({ from: w[0], to: w[w.length - 1] }));
+      const sol = solveDC(config.components, edges, {});
+      note.textContent = sol.ok ? 'LED current ≈ ' + (sol.current.R1 * 1000).toFixed(1) + ' mA' : '';
+    });
+  </script>
+</body>
+</html>

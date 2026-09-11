@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-09-10 11:17+0400\n"
+"POT-Creation-Date: 2026-09-11 12:08+0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,11 +17,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: ../../guide/simulating.rst:2 fa2aa65e4be64df2a704e6624b5e0388
+#: ../../guide/simulating.rst:2 6363e71a8bd24f73b8f29c4d1d4e9125
 msgid "Simulating a circuit"
 msgstr ""
 
-#: ../../guide/simulating.rst:4 3c0ea57af64046069c5f060ed8a55f5a
+#: ../../guide/simulating.rst:4 d506696e6b7842819fba9a8fb918abe7
 msgid ""
 "circuit-draw does not just *draw* a schematic — with ``circuit-solve.js``"
 " loaded it can **solve** it: compute every node voltage and branch "
@@ -30,41 +30,41 @@ msgid ""
 "and-resistor circuit shows its own 21 mA."
 msgstr ""
 
-#: ../../guide/simulating.rst:10 d707ee99ecbf416f9062695c9983eeac
+#: ../../guide/simulating.rst:10 536803aa00334eca8b96038d9846bfd9
 msgid "Show the solved values"
 msgstr ""
 
-#: ../../guide/simulating.rst:12 8de673731b4e4a0ab09437709c48827b
+#: ../../guide/simulating.rst:12 0e61836ac92a46bb9255187c3f09273f
 msgid ""
 "Pass ``showValues: true`` to :js:func:`drawCircuit` (with ``circuit-"
 "solve.js`` on the page) and each component is labelled with its current, "
 "and each net label with its node voltage::"
 msgstr ""
 
-#: ../../guide/simulating.rst:25 6f954deb78bf4365bc00ce21ec632d30
+#: ../../guide/simulating.rst:25 027b0847292f4098a86762d1e24bb648
 msgid ""
 "Under the hood this calls :js:func:`solveDC`, which uses **Modified Nodal"
 " Analysis**. You can call it yourself to get the numbers as data::"
 msgstr ""
 
-#: ../../guide/simulating.rst:33 b7bedeb87bab4f48bbca41f0cf6af703
+#: ../../guide/simulating.rst:33 1165c261897e443dad9665485db530fd
 #, python-brace-format
 msgid ""
 "``edges`` are ``{ from, to }`` terminal pairs — the same connections your"
 " wires describe."
 msgstr ""
 
-#: ../../guide/simulating.rst:36 28ff9c24a81a447e8f9369ce5bc7491e
+#: ../../guide/simulating.rst:36 f72fe87ef9c04873acb03dd8c4f7ad15
 msgid "What it models"
 msgstr ""
 
-#: ../../guide/simulating.rst:38 af3e62175bf24936a8f385b5ff34cd0d
+#: ../../guide/simulating.rst:38 bd0ad212a64e433c9e969f8959615b34
 msgid ""
 "**Resistors, batteries and voltage sources** — solved exactly (a circuit "
 "with no diodes converges in a single pass)."
 msgstr ""
 
-#: ../../guide/simulating.rst:40 60a03de427e54fe19d50eafe97784995
+#: ../../guide/simulating.rst:40 4518193e047c4fa4a7bb305683698db5
 msgid ""
 "**LEDs and diodes** — a **nonlinear** exponential (Shockley) model solved"
 " by Newton–Raphson, so a diode's forward voltage rides its real I–V "
@@ -74,32 +74,49 @@ msgid ""
 "``diodeIref``) and ``ledN`` / ``diodeN``."
 msgstr ""
 
-#: ../../guide/simulating.rst:45 1f4222b8f60943c7bb8c5432942cd966
+#: ../../guide/simulating.rst:45 df22f7c19f8d48cabde0122d13ca81a7
 msgid ""
-"**Transistors** (``npn`` / ``pnp``) — an **Ebers–Moll BJT** model, so a "
-"common-emitter or a transistor-switch stage solves to a real bias point: "
-"Vbe ≈ 0.7 V, a collector current Ic ≈ βF·Ib in the active region, and "
+"**BJTs** (``npn`` / ``pnp``) — an **Ebers–Moll** model, so a common-"
+"emitter or a transistor-switch stage solves to a real bias point: Vbe ≈ "
+"0.7 V, a collector current Ic ≈ βF·Ib in the active region, and "
 "saturation when the base is driven hard. Terminals are ``.B`` / ``.C`` / "
 "``.E``; tune with ``bjtIs`` / ``bjtBf`` / ``bjtBr`` (defaults ≈ a "
 "2N3904)."
 msgstr ""
 
-#: ../../guide/simulating.rst:49 fa51827ece0f4b5caab6fa1571249910
+#: ../../guide/simulating.rst:49 29fbfb9534454b0ea940aadd338d77b9
+msgid ""
+"**MOSFETs** (``nmos`` / ``pmos``) — a **level-1 (Shichman–Hodges)** model"
+" with cutoff, triode and saturation regions and no DC gate current. "
+"Terminals are ``.D`` / ``.G`` / ``.S`` (bulk tied to source); tune with "
+"``mosVth`` / ``mosK`` (Kp·W/L) / ``mosLambda``."
+msgstr ""
+
+#: ../../guide/simulating.rst:52 a06884097d334c958898b422ec65834d
 msgid ""
 "**The ground reference** (0 V) is a ``ground`` component's net, or the "
 "first source's ``-`` terminal. Without a reference the solve returns "
 "``ok: false``."
 msgstr ""
 
-#: ../../guide/simulating.rst:52 9589121626884a1ea16359ee379ddb8a
+#: ../../guide/simulating.rst:54 1d2acbafd4004ad78f9056c1e101b87d
+#, python-brace-format
+msgid ""
+"**A pinned node** — ``opts.fixed = { 'ARD.D7': 5 }`` holds a terminal at "
+"a voltage (an ideal source to ground). This models e.g. an **Arduino "
+"output driven HIGH**, which is otherwise a floating pin the solver can't "
+"drive."
+msgstr ""
+
+#: ../../guide/simulating.rst:58 91b09ce437e6442dbd19196286deaaf8
 msgid "Capacitors and inductors are open / short at DC and are ignored."
 msgstr ""
 
-#: ../../guide/simulating.rst:55 2d1c2ac1012f4e94bc35689b58e1ff3c
+#: ../../guide/simulating.rst:61 424394d9cfe8443f941410c818de8fad
 msgid "Animate the current to scale"
 msgstr ""
 
-#: ../../guide/simulating.rst:57 b306ae13ccc04dfca55f344163e5e4c6
+#: ../../guide/simulating.rst:63 7cb0fb5a5ed54489a63bc1691b647f9f
 msgid ""
 "``animateCurrent: true`` flows a dashed overlay along the wires. With the"
 " solver loaded the **flow speed is scaled by the current each wire "
@@ -108,11 +125,11 @@ msgid ""
 "``prefers-reduced-motion``."
 msgstr ""
 
-#: ../../guide/simulating.rst:63 1b1c88d0364e4324816926dd9581177c
+#: ../../guide/simulating.rst:69 478115880dea45528314b0f9963758e0
 msgid "Export to SPICE"
 msgstr ""
 
-#: ../../guide/simulating.rst:65 4f7a42e71b414733aef3c268175dd7ad
+#: ../../guide/simulating.rst:71 47100b26394e45fdabbb58ea18f59080
 msgid ""
 ":js:func:`toSPICE` turns the same circuit into a ready-to-run netlist "
 "(ground is node ``0``; LEDs and diodes get a ``.model`` line carrying the"
@@ -121,44 +138,44 @@ msgid ""
 "with ``.op`` / ``.end``)::"
 msgstr ""
 
-#: ../../guide/simulating.rst:79 d975f4865a9542fe968fcc08f093bcc6
+#: ../../guide/simulating.rst:85 6c86ca0021dc41da9d4d9d6c4f8ea070
 msgid ""
 "You can run this deck in any SPICE and confirm the numbers match — see "
 ":doc:`verifying` for a full worked comparison against ngspice."
 msgstr ""
 
-#: ../../guide/simulating.rst:83 21837f6331b84b379511bbdebe3ee5cb
+#: ../../guide/simulating.rst:89 634cca050cc7449f902bd96d65eb313f
 msgid "Running it interactively"
 msgstr ""
 
-#: ../../guide/simulating.rst:85 8af322f8da374849b9f2412fe19950bb
+#: ../../guide/simulating.rst:91 341a6239c2ae4841a2efb42231e8a92c
 msgid "Both bundled pages put this behind a button:"
 msgstr ""
 
-#: ../../guide/simulating.rst:87 b5d97b04a585497eabd5f274cec231c3
+#: ../../guide/simulating.rst:93 20973beba5d0411db43d1fb7895ae5ff
 msgid ""
 "**demo/playground.html** — edit the circuit as JSON, toggle labels, then "
 "**Run** to see the operating-point table and the live SPICE netlist."
 msgstr ""
 
-#: ../../guide/simulating.rst:89 53e82ef8c16a422bb60acffddd37a248
+#: ../../guide/simulating.rst:95 75090c84e8fd4e65a179c54dfad782e5
 msgid ""
 "**editor.html** — the visual editor's **Run** button solves the circuit "
 "you drew and prints the values on it; the **Values**, **Labels** and "
 "**Flow** toggles control the overlays."
 msgstr ""
 
-#: ../../guide/simulating.rst:94 5fe77f5300f8434792dc4424b6b479a4
+#: ../../guide/simulating.rst:100 2e05a1d7980940b7bc9266d1675d40a2
 msgid "Explore with a sweep"
 msgstr ""
 
-#: ../../guide/simulating.rst:96 53bcda3bc4c74af6a4b884ebd4148da7
+#: ../../guide/simulating.rst:102 0e51d3992ea543f5a1cd9b281bf6ff51
 msgid ""
 "To see how a circuit responds as one value changes, :js:func:`sweepDC` "
 "steps a component's value across a range and solves at each point::"
 msgstr ""
 
-#: ../../guide/simulating.rst:102 a6a8b8517c8d4947a2453b1a72e18399
+#: ../../guide/simulating.rst:108 b3147634f97e4f1bb1a00ec93176a077
 msgid ""
 "The **playground** wires this to a slider: pick a resistor or source to "
 "*vary*, set the range, and drag — the schematic re-solves live and a "
@@ -166,11 +183,11 @@ msgid ""
 "marker at the slider."
 msgstr ""
 
-#: ../../guide/simulating.rst:107 110ea82f43cf4300b2a00486a5a910c2
+#: ../../guide/simulating.rst:113 2eb0b2aec2294fa28b9c0ef6ea94ff6a
 msgid "Response over time (transient)"
 msgstr ""
 
-#: ../../guide/simulating.rst:109 b906287ccfba437c909d6372827e1254
+#: ../../guide/simulating.rst:115 be005e4b31ff4a2ba52b9a9936dd1df8
 msgid ""
 "A DC operating point is a single instant; :js:func:`solveTransient` shows"
 " a circuit's **behaviour over time** — an RC charging curve, an RL step, "
@@ -178,7 +195,7 @@ msgid ""
 "companion-modelled at each step::"
 msgstr ""
 
-#: ../../guide/simulating.rst:116 b56b9879155e4f6f9a7ba18e9c82a966
+#: ../../guide/simulating.rst:122 375c9908c18447a38b964546ec306709
 msgid ""
 "It starts from the zero state (every capacitor at 0 V, every inductor at "
 "0 A) unless a component carries an ``ic``. For an RC of R = 1 kΩ, C = 100"
@@ -189,18 +206,32 @@ msgid ""
 "now; a nonlinear transient is a possible future step.)"
 msgstr ""
 
-#: ../../guide/simulating.rst:124 fadd7d5d703c4b93a7a56503d38ce7ea
+#: ../../guide/simulating.rst:130 7cc4683baf7a4c90857403862e711d5b
 msgid "Sanity-checking without solving"
 msgstr ""
 
-#: ../../guide/simulating.rst:126 0f0b24f31d8b453db8bc4ee1343dce99
+#: ../../guide/simulating.rst:132 5e6315d82c6043419a0466d3126674e3
 msgid ""
 "For a quick structural check that does not need a full solve — a short "
 "across a source, or a subcircuit with no power — see :doc:`validation`, "
 "which runs :js:func:`electricalIssues`."
 msgstr ""
 
-#: ../../guide/simulating.rst:129 84356b64f3e44dc0bb77a9561d643a70
+#: ../../guide/simulating.rst:135 b965eadbeb0f4b529cd343343abf5673
 msgid "See :doc:`../solve` for the full solver, SPICE and value-helper API."
 msgstr ""
+
+#~ msgid ""
+#~ "**Transistors** (``npn`` / ``pnp``) — an"
+#~ " **Ebers–Moll BJT** model, so a "
+#~ "common-emitter or a transistor-switch "
+#~ "stage solves to a real bias point:"
+#~ " Vbe ≈ 0.7 V, a collector "
+#~ "current Ic ≈ βF·Ib in the active"
+#~ " region, and saturation when the base"
+#~ " is driven hard. Terminals are ``.B``"
+#~ " / ``.C`` / ``.E``; tune with "
+#~ "``bjtIs`` / ``bjtBf`` / ``bjtBr`` "
+#~ "(defaults ≈ a 2N3904)."
+#~ msgstr ""
 

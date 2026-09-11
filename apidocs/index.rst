@@ -32,6 +32,7 @@ available in English and Arabic (right-to-left).
    guide/router-guide
    guide/net-layout
    guide/editor
+   guide/embedding
 
 .. toctree::
    :maxdepth: 2

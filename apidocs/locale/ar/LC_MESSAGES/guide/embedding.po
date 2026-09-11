@@ -1,0 +1,211 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2026, Ahmed Abdelhaleem
+# This file is distributed under the same license as the circuit-draw.js
+# package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: circuit-draw.js \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-11 12:08+0400\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : "
+"n%100>=3 && n%100<=10 ? 3 : n%100>=0 && n%100<=2 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: ../../guide/embedding.rst:2 9ed8ef79ee314065ad697ac37615bace
+msgid "Embedding & portability"
+msgstr ""
+
+#: ../../guide/embedding.rst:4 5479fc034d504dd8b2778d0fe84ec078
+msgid ""
+"circuit-draw is plain, dependency-free JavaScript that runs entirely in "
+"the browser. There is nothing to install and nothing to build to *use* "
+"it: a page loads a few ``.js`` files and calls the API. That makes it "
+"trivial to drop a live, simulated circuit into any page — a hub book, a "
+"one-off HTML file, a copy carried to another PC on a USB stick, or a "
+"tablet — and have it work offline."
+msgstr ""
+
+#: ../../guide/embedding.rst:11 c8f9074a55fd415aa2717ca9bd434539
+msgid "What you actually ship"
+msgstr ""
+
+#: ../../guide/embedding.rst:13 e66d153100f24d859fe57fb17341d650
+msgid ""
+"The library is six files in ``js/`` (about 360 KB of text, zero "
+"dependencies):"
+msgstr ""
+
+#: ../../guide/embedding.rst:18 c93f1992e19c4377901a9abc1848f008
+msgid "File"
+msgstr ""
+
+#: ../../guide/embedding.rst:19 11c2162409664b3d9df8611b5ef901e8
+msgid "Needed for"
+msgstr ""
+
+#: ../../guide/embedding.rst:20 dc6a3181a0354421a78c5a1fd121fe8a
+msgid "``circuit-draw.js``"
+msgstr ""
+
+#: ../../guide/embedding.rst:21 f5c882f33fd141cd9f58ba98e3c52de0
+msgid "the renderer + ``drawCircuit`` (always)"
+msgstr ""
+
+#: ../../guide/embedding.rst:22 69efa4a7bdd941289a811d3ae7456377
+msgid "``circuit-router.js``"
+msgstr ""
+
+#: ../../guide/embedding.rst:23 c8e74310ea52472f9300a387ae12640d
+msgid "clean Manhattan wire routing (without it, wires are straight lines)"
+msgstr ""
+
+#: ../../guide/embedding.rst:24 c39be822e9ff417988dfee91a8347d32
+msgid "``circuit-nets.js``"
+msgstr ""
+
+#: ../../guide/embedding.rst:25 57efc044f65b4210a1f16122b6292faa
+msgid "net labels + electrical checks"
+msgstr ""
+
+#: ../../guide/embedding.rst:26 0213b3facfc2435c93ad32dcc28bee3c
+msgid "``circuit-solve.js``"
+msgstr ""
+
+#: ../../guide/embedding.rst:27 d427e397d9cf408b9ca2367c2cef5d7f
+msgid ""
+"simulation — ``solveDC`` / ``solveTransient`` / ``toSPICE`` (for "
+"``showValues``, Run)"
+msgstr ""
+
+#: ../../guide/embedding.rst:28 518f04c74c8949cd92622efd91f093cc
+msgid "``circuit-auto.js``"
+msgstr ""
+
+#: ../../guide/embedding.rst:29 be9ee2bd74a74bed9c2401ac7332d9c5
+msgid "``autoTemplate`` / ``autoCircuit`` auto-layout (optional)"
+msgstr ""
+
+#: ../../guide/embedding.rst:30 b0258981735540c38f882bf8a41c8651
+msgid "``circuit-editor.js``"
+msgstr ""
+
+#: ../../guide/embedding.rst:31 166f8a72aa294191b509924e283fd819
+msgid "the interactive drag-and-drop editor (optional)"
+msgstr ""
+
+#: ../../guide/embedding.rst:33 ada5ad9dfabf4af381ead99a5ca06f34
+msgid ""
+"A page that only draws and simulates fixed circuits needs the first four;"
+" add the last two only if you use auto-layout or the editor."
+msgstr ""
+
+#: ../../guide/embedding.rst:37 844338cc452842f3a20960c7cd8ee33b
+msgid "The minimal recipe"
+msgstr ""
+
+#: ../../guide/embedding.rst:39 baf9ac79844247429d5ce32d3948b79b
+msgid ""
+"Any HTML page becomes a circuit page with a ``<div>``, the script tags, "
+"and one call::"
+msgstr ""
+
+#: ../../guide/embedding.rst:60 5723fb804b1d411eb96ebce09acb89a4
+msgid ""
+"``starter.html`` at the repo root is exactly this, plus a Simulate toggle"
+" — copy it (with the ``js/`` folder) as your template."
+msgstr ""
+
+#: ../../guide/embedding.rst:64 8fda8863f96b4e779b1cf2bab69d6c00
+msgid "The one thing that changes: the path"
+msgstr ""
+
+#: ../../guide/embedding.rst:66 3365a7dc302746538c35d2b0c896e064
+msgid ""
+"The only difference between deployments is the ``src=`` prefix on the "
+"script tags — where the page finds ``js/``. Point it wherever the folder "
+"actually is:"
+msgstr ""
+
+#: ../../guide/embedding.rst:69 4ceaf3a0738f4db6bfb2346050bcad0b
+msgid ""
+"``src=\"js/circuit-draw.js\"`` — ``js/`` sits next to the HTML (the "
+"standalone starter)."
+msgstr ""
+
+#: ../../guide/embedding.rst:70 4eb24178783044a289aff257923a1899
+msgid ""
+"``src=\"../../js/circuit-draw.js\"`` — the HTML is two folders deep (the "
+"tutorials)."
+msgstr ""
+
+#: ../../guide/embedding.rst:71 957fccc4ca364677a1d55eb5309d8a69
+msgid ""
+"``src=\"/vendor/circuit-draw/circuit-draw.js\"`` — one shared copy served"
+" from the site root (the hub)."
+msgstr ""
+
+#: ../../guide/embedding.rst:74 38820e5d83544c3080a28a6583783d02
+msgid "Nothing else — no config, no environment — differs."
+msgstr ""
+
+#: ../../guide/embedding.rst:77 d9202a57cba640f6ba909f2cf514f67c
+msgid "Two ways to deploy"
+msgstr ""
+
+#: ../../guide/embedding.rst:79 4b76a62bd5a745d7a901c1842bc34eac
+msgid ""
+"**Standalone (copy a book to another PC, a tablet, a USB stick).** Keep "
+"the HTML page(s) and a copy of ``js/`` together and the ``src=\"js/…\"`` "
+"prefix pointing at it. Open the HTML in any modern browser: it runs "
+"**fully offline**, no server, no install. This is the model "
+"``starter.html`` demonstrates — two things travel together, the page and "
+"``js/``."
+msgstr ""
+
+#: ../../guide/embedding.rst:84 6e95bb5a43a644ea9beec06b602698bb
+msgid ""
+"**Hub / shared (many books on the reading hub).** Put **one** copy of "
+"``js/`` at a known location — the same pattern the hub already uses for "
+"offline assets under ``/vendor/`` — and point every book's script tags at"
+" it (``src=\"/vendor/circuit-draw/…\"``). No per-book duplication; update"
+" the library in one place. If a book must also be detachable on its own, "
+"copy that shared folder alongside it when you hand it out — you are back "
+"to the standalone case."
+msgstr ""
+
+#: ../../guide/embedding.rst:92 f02274348b184969b567dee7934c7b72
+msgid "On a tablet / touch screen"
+msgstr ""
+
+#: ../../guide/embedding.rst:94 539d81e10ee0485db34501580ef5c44b
+msgid ""
+"Rendering and **Simulate** are tap-friendly and work in mobile browsers "
+"offline. The one feature that expects a precise pointer is the drag-and-"
+"drop **editor** (dragging parts, wiring, dragging labels); the tutorials "
+"and simulated figures need only taps."
+msgstr ""
+
+#: ../../guide/embedding.rst:99 9960f7b8c31a48eb8b6634d47097cf38
+msgid "What you do *not* need"
+msgstr ""
+
+#: ../../guide/embedding.rst:101 54b5a90ac6c6410b8885058693ca4036
+msgid ""
+"None of the development tooling ships or is required to run a circuit: "
+"Node.js, npm, Playwright, Python/Sphinx and ngspice are only for "
+"**building and verifying** the library (unit tests, these docs, the SPICE"
+" cross-check). A reader on a bare PC with none of it opens the HTML and "
+"everything works, because the solver runs in the browser's own JavaScript"
+" engine."
+msgstr ""
+

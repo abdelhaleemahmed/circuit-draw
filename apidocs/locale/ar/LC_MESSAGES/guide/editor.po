@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: circuit-draw.js \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-09 10:32+0400\n"
+"POT-Creation-Date: 2026-09-11 12:08+0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -21,258 +21,269 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: ../../guide/editor.rst:2 431b8b870be0475f88078d415b7f11bf
+#: ../../guide/editor.rst:2 600f0b9d98c84528979781747e63a5c8
 msgid "Interactive Editor"
 msgstr ""
 
-#: ../../guide/editor.rst:4 3f56d53a2d354b019ac83c088be4f911
+#: ../../guide/editor.rst:4 3441c29e3dfc4b758bbbe3c76adb293e
 msgid "**circuit-editor.js** provides a full visual circuit builder."
 msgstr ""
 
-#: ../../guide/editor.rst:7 90460385741448939bb1000cfa77d042
+#: ../../guide/editor.rst:7 92f20d08bf1045a9b3a22f76d5b53860
 msgid "Standalone editor"
 msgstr ""
 
-#: ../../guide/editor.rst:17 d84f887f37c6488e83135e9fe65c06d0
+#: ../../guide/editor.rst:17 859de0ee41264e0e856d7c496fe7a9b9
 msgid "Inline edit mode"
 msgstr ""
 
-#: ../../guide/editor.rst:19 24b8bb149ac74fe6a4d3ceb35b19bd66
+#: ../../guide/editor.rst:19 5dfd2df7bb8c4db994b538e06917cac6
 msgid "Add editable pencil buttons to any existing circuit diagram:"
 msgstr ""
 
-#: ../../guide/editor.rst:26 d85f1294c58746e28b4d0f6fc37cff5d
+#: ../../guide/editor.rst:26 0447b06fb6ce4d51b5e042c39df8cc6b
 msgid "Editor features"
 msgstr ""
 
-#: ../../guide/editor.rst:31 57fbe983926243e0acc48a6e96860b49
+#: ../../guide/editor.rst:31 7a1a8d7a10064771ba619a1fe0216ed4
 msgid "Feature"
 msgstr ""
 
-#: ../../guide/editor.rst:32 e8f4d1d301744274bc725fceefc47cf9
+#: ../../guide/editor.rst:32 694d90d1225a4d9b8fd98642c40f1fa1
 msgid "How"
 msgstr ""
 
-#: ../../guide/editor.rst:33 d0e621fd89bd4733af35ee2f801cda99
+#: ../../guide/editor.rst:33 7fd027eb54084a0cb0737d6da2fb66bd
 msgid "Add component"
 msgstr ""
 
-#: ../../guide/editor.rst:34 c2ac6726bbaf4e1a8c3d6dff8a62669c
+#: ../../guide/editor.rst:34 134cf80c07bd41479e5d2bb16a55ce3d
 msgid "Click in palette (20 types with search)"
 msgstr ""
 
-#: ../../guide/editor.rst:35 1c7412968f014afd95aeacc305c886ba
+#: ../../guide/editor.rst:35 2125abc2a64046bb8cefeb2c0ba4aa65
 msgid "Select"
 msgstr ""
 
-#: ../../guide/editor.rst:36 3332f342f35643c5a8980a44b509b3d5
+#: ../../guide/editor.rst:36 cb26078fd2754f0b95fdadf8a4f9e12a
 msgid "Click component (Shift+click for multi-select)"
 msgstr ""
 
-#: ../../guide/editor.rst:37 7ae93b864bcf4f3c8e34cbe4c4de9a44
+#: ../../guide/editor.rst:37 667b7667535e4f89a4579cc5ffb4412b
 msgid "Move"
 msgstr ""
 
-#: ../../guide/editor.rst:38 73048f3af0ee4be699c98935f38605d7
+#: ../../guide/editor.rst:38 8665785b895c4bda94aa77cd329f75d3
 msgid "Drag component (grid snapping, toggle with Snap button)"
 msgstr ""
 
-#: ../../guide/editor.rst:39 3dd6e1f001b74622bb7be15daec6ae92
+#: ../../guide/editor.rst:39 c1149c3cfb5d4b2eacc077b472bdb1d9
 msgid "Wire"
 msgstr ""
 
-#: ../../guide/editor.rst:40 6fe96ebf68084314a96203526d4cece7
+#: ../../guide/editor.rst:40 c3a9e4fc991a4507a8054b9209fb543d
 msgid "Click terminal → click to pin corners → click terminal to finish"
 msgstr ""
 
-#: ../../guide/editor.rst:41 03872fbe988f41fc81cf97d5574e56ce
+#: ../../guide/editor.rst:41 314150a5ce154c759d559bef391e3f81
 msgid "Drag wire"
 msgstr ""
 
-#: ../../guide/editor.rst:42 5e7992ab5f174af8a0ed1a80388f892a
+#: ../../guide/editor.rst:42 ce3b7a57f6a6443eb2c8cd27e1d0185a
 msgid "Click+drag wire segment (perpendicular movement)"
 msgstr ""
 
-#: ../../guide/editor.rst:43 c4874779cf8244a1b17cb68cf3191b60
+#: ../../guide/editor.rst:43 53fb8fb046a54073b2ba16c86be9dd8f
 msgid "Rotate"
 msgstr ""
 
-#: ../../guide/editor.rst:44 b7d0a9c37efa4538a9e015228e0b8db6
+#: ../../guide/editor.rst:44 4ea7198aae6d49079d7590e1766a841e
 msgid "R key or Rotate button (90-degree rotation)"
 msgstr ""
 
-#: ../../guide/editor.rst:45 3cae6461e03d4004ab0b852c04ef1533
+#: ../../guide/editor.rst:45 1e5c2cda0bb54de2b62c162bcc2c8b99
 msgid "Flip"
 msgstr ""
 
-#: ../../guide/editor.rst:46 0e53c8619ffb497a81f99e15c3e52612
+#: ../../guide/editor.rst:46 9bafe107d45e48f4a756e49465dca1e2
 msgid "F key or Flip button (reverse pin direction)"
 msgstr ""
 
-#: ../../guide/editor.rst:47 f73dbb7b939b4524aa387954b78bed09
+#: ../../guide/editor.rst:47 f6acc06d9e7d4badac7180c16fd435f0
 msgid "Delete"
 msgstr ""
 
-#: ../../guide/editor.rst:48 5fb036585ff245b89f88fbb530225fd9
+#: ../../guide/editor.rst:48 38a3918dd6444231a2781f28ae258363
 msgid "Delete key (components, wires, or multi-selection)"
 msgstr ""
 
-#: ../../guide/editor.rst:49 e20bc5c54d424e609eee95a75010f1de
+#: ../../guide/editor.rst:49 740d9a7b8ee64271a70f8628eab755bc
 msgid "Copy/Paste"
 msgstr ""
 
-#: ../../guide/editor.rst:50 77c8f0f894254888a8d773c0f514251f
+#: ../../guide/editor.rst:50 0c9d5ac58c2a42b782b49c2f88de8e49
 msgid "Ctrl+C / Ctrl+V (duplicates with new IDs)"
 msgstr ""
 
-#: ../../guide/editor.rst:51 eba3dddc5379481ab9bb9251521cd2f1
+#: ../../guide/editor.rst:51 0f92e11429604a0f835d03a6b3f5aa5d
 msgid "Undo/Redo"
 msgstr ""
 
-#: ../../guide/editor.rst:52 5598c8c50119449ebdca3eac7c55b0ec
+#: ../../guide/editor.rst:52 0cfa1ae368d842b0817483ea4e1b135e
 msgid "Ctrl+Z / Ctrl+Y"
 msgstr ""
 
-#: ../../guide/editor.rst:53 e856aa103091462b862bfe9ecc51f50b
+#: ../../guide/editor.rst:53 6ebe4520c6c14890ab6ed5f875d22f47
 msgid "Zoom/Pan"
 msgstr ""
 
-#: ../../guide/editor.rst:54 a6aee0cc1d564eef9afd948d9bb4cf1f
+#: ../../guide/editor.rst:54 daa27751a6a94ccc8433d1953a30aa92
 msgid "Scroll to zoom, middle-drag or Ctrl+drag to pan"
 msgstr ""
 
-#: ../../guide/editor.rst:55 4227d2321abb4f49a604dfda06292f36
+#: ../../guide/editor.rst:55 403e1e200c7b4948b1530964c01a0238
 msgid "Properties"
 msgstr ""
 
-#: ../../guide/editor.rst:56 976f74a660214b7fb92d1910eb8e56f0
+#: ../../guide/editor.rst:56 1338f3ca240f4fd3a1cbb7480c060653
 msgid "Right panel: edit ID, label, value, color, orientation"
 msgstr ""
 
-#: ../../guide/editor.rst:57 2f83ade101484278a837cf519a664a95
+#: ../../guide/editor.rst:57 fec9a26ddd6e40e596a95b548192d31b
 msgid "Live code"
 msgstr ""
 
-#: ../../guide/editor.rst:58 7d1c3329bafa44999b9b7b3f417e9031
+#: ../../guide/editor.rst:58 42402f2147e5493da43bcaba1c14aadd
 msgid "Code tab: view/edit circuit config, Apply/Reset"
 msgstr ""
 
-#: ../../guide/editor.rst:59 3024634d700b422c8fdd30a66f1a1ad7
+#: ../../guide/editor.rst:59 fa0ef4db256f4d568ebc35a5cda590ab
 msgid "Export"
 msgstr ""
 
-#: ../../guide/editor.rst:60 13fb11cf280e487c9fbbd96371d9e98f
+#: ../../guide/editor.rst:60 6612899efdfa4d9b9d5b0ab327bf1f71
 msgid "Copy Code (JS), SVG, PNG (2x resolution)"
 msgstr ""
 
-#: ../../guide/editor.rst:61 24e4fcf804364b38a0cdcda40caf9dcf
+#: ../../guide/editor.rst:61 3d7e4d57198d47c1ae960c8dd7177bc8
 msgid "Save/Load"
 msgstr ""
 
-#: ../../guide/editor.rst:62 0db98116329747f79330f1db4ddb3a5d
+#: ../../guide/editor.rst:62 201dbcc827384d289cc70430a3a76792
 msgid "JSON file save/load + localStorage auto-save"
 msgstr ""
 
-#: ../../guide/editor.rst:63 d6a2d0d92e4f40869d401bbcd1db465b
+#: ../../guide/editor.rst:63 93b036e5ba9248e1ab2321bd69f9d425
 msgid "Auto-arrange"
 msgstr ""
 
-#: ../../guide/editor.rst:64 1217595c678048f1a4e2ad47a5dfeb6a
+#: ../../guide/editor.rst:64 11be815509664269b7efb88e87dc7621
 msgid "Repositions using net layout engine"
 msgstr ""
 
-#: ../../guide/editor.rst:65 cab7ee8656fd4e3e851e2446a3d14660
+#: ../../guide/editor.rst:65 32901874b8374c08b94c4afc6b900c5a
 msgid "Dark mode"
 msgstr ""
 
-#: ../../guide/editor.rst:66 c634382624314f88ad414f9ae6458a05
+#: ../../guide/editor.rst:66 fd5e72fe7afd400493d337f51c64f14f
 msgid "Toggle button in toolbar"
 msgstr ""
 
-#: ../../guide/editor.rst:67 8fff8e2a04c84fb0918c5e8c65fd26fc
+#: ../../guide/editor.rst:67 f898d918b35a4babbafe03f72e24d100
 msgid "Keyboard help"
 msgstr ""
 
-#: ../../guide/editor.rst:68 fc16f1c393f340f098dba10a20893cf7
+#: ../../guide/editor.rst:68 eaebaa301c6a4a7f9563de6636b4fb33
 msgid "? key shows shortcut overlay"
 msgstr ""
 
-#: ../../guide/editor.rst:71 b584dd69ab8b47b8acbd4e3a55870341
+#: ../../guide/editor.rst:71 1470ca32638f4b0d8ae7f4c456dde49d
 msgid "Simulate and labels"
 msgstr ""
 
-#: ../../guide/editor.rst:73 2b7817e365ee4fd7b48ddf6525eecf05
+#: ../../guide/editor.rst:73 424bf7f218994f709b471e610466c192
 msgid ""
 "The toolbar also carries the simulation and label controls (see "
 ":doc:`simulating` and :doc:`labels`):"
 msgstr ""
 
-#: ../../guide/editor.rst:79 6bc149c9d85d4414be187c6840ef4b02
+#: ../../guide/editor.rst:79 3818effadc1c4347b7d89543d69ac95e
 msgid "Control"
 msgstr ""
 
-#: ../../guide/editor.rst:80 3bfe7964414b42f28e0047c29aa3f2dd
+#: ../../guide/editor.rst:80 6afe9aa3d30f4b399f975a3dd9e12a27
 msgid "What it does"
 msgstr ""
 
-#: ../../guide/editor.rst:81 085438881bb34a44885e245fc2f68b7a
+#: ../../guide/editor.rst:81 aed33fc2d25c48e2944d39c13ae6c76f
 msgid "Run"
 msgstr ""
 
-#: ../../guide/editor.rst:82 0d329130afde402f8ba1ebb163b59ab8
+#: ../../guide/editor.rst:82 67eb0b8fa9cd44a5b1104d1ab1b72924
 msgid ""
 "Solves the DC operating point of the drawn circuit and prints the "
 "voltages and currents on it; the supply current is shown in the status "
 "bar"
 msgstr ""
 
-#: ../../guide/editor.rst:84 aa307064e45e4844bb8c4eefc125fde3
+#: ../../guide/editor.rst:84 8853fe3afdd349048d77669313b9e66e
 msgid "Values"
 msgstr ""
 
-#: ../../guide/editor.rst:85 c4c0827bbb024f15b9e0cd3ae78b7aaa
+#: ../../guide/editor.rst:85 ca379731f2214c11bc32166f531815b0
 msgid "Toggles the solved V / I overlay"
 msgstr ""
 
-#: ../../guide/editor.rst:86 8cef2e56d0a8451cabb963e77d0f83bd
+#: ../../guide/editor.rst:86 96bec69e1a544d08957f8e3784fa4d63
+msgid "Probe"
+msgstr ""
+
+#: ../../guide/editor.rst:87 795702b4bd7144f8bec1942335c637c5
+msgid ""
+"Click a terminal to pin just its voltage, or a component to pin its "
+"current — instead of the all-values overlay; click a pinned probe again "
+"to remove it"
+msgstr ""
+
+#: ../../guide/editor.rst:89 a7a248c4240f4c77b63a6c69625127a5
 msgid "Labels"
 msgstr ""
 
-#: ../../guide/editor.rst:87 3ac7d8ad77774ddd93d0cf624995be40
+#: ../../guide/editor.rst:90 2abe04866e6b49d0a75d77a490d47a8f
 msgid "Toggles the component name / value labels"
 msgstr ""
 
-#: ../../guide/editor.rst:88 b76f0a612922491a8b9c8b6c967ac795
+#: ../../guide/editor.rst:91 789c4c12801b42e58ef20b24922499f0
 msgid "Flow"
 msgstr ""
 
-#: ../../guide/editor.rst:89 6cf812ccbde74e63a3b098f03a6a356a
+#: ../../guide/editor.rst:92 1553db04c8ca4e9ab8b11f15af186ff9
 msgid "Toggles the current-flow animation (scaled by each wire's current)"
 msgstr ""
 
-#: ../../guide/editor.rst:90 e25b030188774136b901178355fab760
+#: ../../guide/editor.rst:93 4ba8dae818514ce781a8799642728845
 msgid "Value color"
 msgstr ""
 
-#: ../../guide/editor.rst:91 90a9836f1dfc4b93a19ff420f517a24c
+#: ../../guide/editor.rst:94 6c3e310546ea4c9794c321797a625355
 msgid "A colour picker for the solved-value labels"
 msgstr ""
 
-#: ../../guide/editor.rst:92 1834c81c8c4740849ecdf12acc0ee29f
+#: ../../guide/editor.rst:95 f0392878ecaf4092b65c8ede0e3e8b10
 msgid "Move a label"
 msgstr ""
 
-#: ../../guide/editor.rst:93 318221e5d927448c85e48e6c0ef91a6a
+#: ../../guide/editor.rst:96 dae2256a86ca42a6a9f10fa30cd51f25
 msgid ""
 "Drag any label (name, value, net label, solved value) to reposition it — "
 "the offset is stored, undoable, and saved with the circuit"
 msgstr ""
 
-#: ../../guide/editor.rst:95 d8a3a6bd35fb4d6d8e8d30f5cd524563
+#: ../../guide/editor.rst:98 2b44e5a4e9fd45118fa1b1fb6d48cac1
 msgid "Style a label"
 msgstr ""
 
-#: ../../guide/editor.rst:96 ec4210dfe29542fc9e3a48440c2b13ff
+#: ../../guide/editor.rst:99 5b3dd2759ccb4d1caa8dc3a6e958fa81
 msgid "Click a label to open a popover for its size, font and colour"
 msgstr ""
 
