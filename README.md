@@ -117,12 +117,15 @@ CircuitEditor.enableInline();
 ## Standalone / embedding
 
 The whole library is 6 dependency-free `.js` files (~360 KB) that run in the browser — no
-install, no build, no server. Drop a live circuit into any page with a `<div>`, a few
-`<script src="js/…">` tags, and one `drawCircuit(...)` call. **[`starter.html`](starter.html)**
-is a complete, offline, copy-to-run example (copy it together with the `js/` folder to any PC,
-tablet, or USB stick and open it). The only thing that changes between a standalone copy and a
-hub-integrated page is the `src=` path to `js/`. See the **Embedding & portability** page in
-the User Guide (`apidocs/guide/embedding.rst`).
+install, no build, no server. Drop a live circuit into any page with the `css/embed.css`
+stylesheet, a `<div class="circuit-draw-embed">`, a few `<script src="js/…">` tags, and one
+`drawCircuit(...)` call. **[`starter.html`](starter.html)** is a complete, offline,
+copy-to-run example (copy it together with the `js/` and `css/` folders to any PC, tablet, or
+USB stick and open it). The only thing that changes between a standalone copy and a
+hub-integrated page is the `src=`/`href=` path prefix. **`css/embed.css` is not optional** —
+without it circuit-draw's `var(--text)`/`var(--accent)` colours are undefined on a host page
+and every wire renders invisible (the solver still works). See the **Embedding & portability**
+page in the User Guide (`apidocs/guide/embedding.rst`).
 
 ## Components
 

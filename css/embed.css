@@ -1,0 +1,64 @@
+/*
+ * embed.css — styling for circuit-draw diagrams EMBEDDED in another site.
+ * ---------------------------------------------------------------------------
+ * circuit-draw colours its SVG with CSS custom properties (var(--text),
+ * var(--accent), var(--muted), …). Inside this app those come from style.css's
+ * :root block. On a HOST page (a docs site, a hub, someone else's HTML) those
+ * variables are undefined — and an undefined `var(--text)` makes `stroke`
+ * compute to `none`, so every wire and component line renders INVISIBLE while
+ * the solver still returns correct numbers. That looks like a broken diagram.
+ *
+ * This file supplies the variables WITHOUT polluting the host page's own
+ * :root (which may use --text / --accent for its body text and links). It
+ * scopes them to a wrapper class, `.circuit-draw-embed`, that you put on the
+ * container <div>. CSS custom properties inherit, so they reach the <svg> and
+ * every path inside it; because they are declared on the wrapper (not :root),
+ * a host page's :root values never leak in and these never leak out.
+ *
+ * Dark mode still works: if the host stamps `data-theme="dark"` on a shell
+ * element (the convention circuit-draw's own style.css uses), the dark palette
+ * below takes over — same values as style.css.
+ *
+ * Usage on a host page:
+ *   <link rel="stylesheet" href="/vendor/circuit-draw/embed.css">
+ *   <div class="circuit-draw-embed" id="demo"></div>
+ *   … the circuit-draw scripts + a drawCircuit/circuitSim call …
+ */
+
+.circuit-draw-embed {
+  --bg:     #f7f7f8;
+  --panel:  #ffffff;
+  --border: #dcdde1;
+  --text:   #1f2933;
+  --muted:  #6b7280;
+  --accent: #2980b9;
+}
+
+[data-theme="dark"] .circuit-draw-embed {
+  --bg:     #1a1a2e;
+  --panel:  #222240;
+  --border: #3a3a5c;
+  --text:   #e0e0e8;
+  --muted:  #9090a8;
+  --accent: #5dade2;
+}
+
+/*
+ * The "Show simulated values" toggle that circuit-sim.js (circuitSim) inserts.
+ * circuit-sim.js builds the .circuit-sim-bar / -btn / -note elements but injects
+ * no CSS, so an embedding page needs these rules for the button to look like a
+ * button. (Kept here so an embed is one stylesheet, not a hand-copied <style>.)
+ */
+.circuit-sim-bar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 8px 0 2px;
+}
+.circuit-sim-btn {
+  font: inherit; font-weight: 600; font-size: 0.9em; padding: 6px 14px;
+  border: 1px solid #2e90fa; background: #2e90fa; color: #fff;
+  border-radius: 6px; cursor: pointer;
+}
+.circuit-sim-btn:hover { background: #1b7ff0; border-color: #1b7ff0; }
+.circuit-sim-note {
+  font-size: 0.92em; color: #1a7f37; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+[data-theme="dark"] .circuit-sim-note { color: #4ade80; }

@@ -22,6 +22,11 @@
     between a standalone copy and a hub-integrated page.
     ─────────────────────────────────────────────────────────────────────────────
   -->
+  <!-- embed.css supplies the theme variables that colour the wires. Without it,
+       var(--text) is undefined and every wire's stroke computes to `none` = invisible
+       (the solver still works — only the drawing looks broken). The container div
+       carries class="circuit-draw-embed", which embed.css scopes those variables to. -->
+  <link rel="stylesheet" href="css/embed.css">
   <style>
     body { font: 15px/1.6 system-ui, sans-serif; margin: 0; padding: 24px; max-width: 820px;
            color: #1a2233; background: #fff; }
@@ -41,7 +46,7 @@
   <p class="sub">One HTML file + the <code>js/</code> folder. Open it in any browser, offline. Click <b>Simulate</b>.</p>
 
   <figure class="fig">
-    <div id="demo"></div>
+    <div class="circuit-draw-embed" id="demo"></div>
     <button class="sim" id="simBtn" type="button">▶ Simulate</button>
     <span class="note" id="simNote"></span>
     <figcaption>A 9&nbsp;V battery, a 330&nbsp;Ω resistor and an LED — the classic current-limited LED.</figcaption>

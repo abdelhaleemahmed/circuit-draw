@@ -10,13 +10,16 @@ have it work offline.
 What you actually ship
 ----------------------
 
-The library is six files in ``js/`` (about 360 KB of text, zero dependencies):
+The library is six files in ``js/`` (about 360 KB of text, zero dependencies) plus one
+small stylesheet, ``css/embed.css``:
 
 .. list-table::
    :header-rows: 1
 
    * - File
      - Needed for
+   * - ``css/embed.css``
+     - **the wire/component colours** — theme variables scoped to ``.circuit-draw-embed`` (always; see the pitfall below)
    * - ``circuit-draw.js``
      - the renderer + ``drawCircuit`` (always)
    * - ``circuit-router.js``
@@ -30,15 +33,30 @@ The library is six files in ``js/`` (about 360 KB of text, zero dependencies):
    * - ``circuit-editor.js``
      - the interactive drag-and-drop editor (optional)
 
-A page that only draws and simulates fixed circuits needs the first four; add the last two
-only if you use auto-layout or the editor.
+A page that only draws and simulates fixed circuits needs the first four JS files **and**
+``css/embed.css``; add ``circuit-auto.js`` / ``circuit-editor.js`` only if you use auto-layout
+or the editor.
+
+.. warning::
+
+   **Load ``embed.css`` and put ``class="circuit-draw-embed"`` on the container, or the
+   wires are invisible.** circuit-draw colours its SVG with CSS variables
+   (``var(--text)``, ``var(--accent)``, …) that inside this app come from ``css/style.css``'s
+   ``:root``. On any *other* page those variables are undefined, and an undefined
+   ``var(--text)`` makes ``stroke`` compute to ``none`` — so every wire and component line
+   renders **invisible** even though the solver still returns correct numbers. It looks like
+   a broken diagram but the drawing is fine; it just has no colour. ``embed.css`` supplies
+   those variables, scoped to the ``.circuit-draw-embed`` wrapper so it neither depends on
+   nor overrides the host page's own ``:root`` (light + dark palettes both included).
 
 The minimal recipe
 ------------------
 
-Any HTML page becomes a circuit page with a ``<div>``, the script tags, and one call::
+Any HTML page becomes a circuit page with the stylesheet, a ``<div>``, the script tags, and
+one call::
 
-    <div id="demo"></div>
+    <link rel="stylesheet" href="css/embed.css">
+    <div class="circuit-draw-embed" id="demo"></div>
 
     <script src="js/circuit-draw.js"></script>
     <script src="js/circuit-router.js"></script>
