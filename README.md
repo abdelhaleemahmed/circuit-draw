@@ -21,7 +21,7 @@ component symbols.
 - **Persistence**: localStorage auto-save, JSON file save/load
 - **Inline edit mode**: add a pencil button to any existing diagram — edit in-place
 - **Dark mode compatible**: CSS variables throughout
-- **Full generated docs** (`apidocs/`): a Sphinx User Guide + API reference in English and Arabic
+- **Full generated docs** (`apidocs/`): a Sphinx User Guide + API reference, with an Arabic (right-to-left) build set up and its translation in progress
 
 ## Quick Start
 
@@ -171,7 +171,7 @@ circuit-draw/
 ├── render-figures.js       # Headless batch export: circuits.js registry -> baked SVGs
 ├── starter.html            # Standalone, offline copy-to-run example
 ├── editor.html             # Standalone editor page
-├── apidocs/                # Sphinx User Guide + API reference (English and Arabic)
+├── apidocs/                # Sphinx User Guide + API reference (Arabic translation in progress)
 ├── test/
 │   ├── test-router.html    # Visual routing + integration tests
 │   ├── test-inline.html    # Inline edit mode test page
