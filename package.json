@@ -41,9 +41,9 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ahmedhal/circuit-draw"
+    "url": "https://github.com/abdelhaleemahmed/circuit-draw"
   },
-  "homepage": "https://github.com/ahmedhal/circuit-draw#readme",
+  "homepage": "https://abdelhaleemahmed.github.io/circuit-draw/",
   "devDependencies": {
     "jsdoc": "^4.0.5",
     "playwright": "^1.58.2"

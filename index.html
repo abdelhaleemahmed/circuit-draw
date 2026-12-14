@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>circuit-draw.js – schematics you can simulate</title>
+    <meta name="description" content="circuit-draw.js: a dependency-free JavaScript library that draws electronic schematics, routes the wires, and solves them with a DC simulator. Visual editor, tutorials, and docs in English and Arabic.">
+    <meta name="color-scheme" content="light dark">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f766e'/%3E%3Ctext x='16' y='21.5' font-family='monospace' font-size='14' font-weight='700' text-anchor='middle' fill='white'%3EAA%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="https://abdelhaleemahmed.github.io/style.css">
+    <link rel="stylesheet" href="https://abdelhaleemahmed.github.io/tools-utilities/hub.css">
+    <style>
+        .demo { margin-top: 8px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+        .demo #hero-circuit { display: flex; justify-content: center; }
+        .demo #hero-circuit svg { max-width: 100%; height: auto; }
+        .demo p { margin-top: 10px; font-size: 14px; color: var(--muted); }
+        .code { margin-top: 20px; padding: 16px 18px; overflow-x: auto; background: var(--bg-alt); border: 1px solid var(--line); border-radius: var(--radius); font: 13.5px/1.6 var(--mono); }
+    </style>
+    <script>
+        (function () {
+            var t = localStorage.getItem('theme');
+            if (t) document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="topbar">
+        <div class="wrap topbar-inner">
+            <a class="brand" href="https://abdelhaleemahmed.github.io/">Ahmed Abdelhaleem</a>
+            <nav class="nav" aria-label="Site">
+                <a href="https://abdelhaleemahmed.github.io/">Portfolio</a>
+                <a href="https://abdelhaleemahmed.github.io/interactive-tutorials/">Tutorials</a>
+                <a href="https://abdelhaleemahmed.github.io/tools-utilities/" aria-current="page">Tools</a>
+                <a href="https://abdelhaleemahmed.github.io/documentation/">Docs</a>
+                <a href="https://abdelhaleemahmed.github.io/blog/">Blog</a>
+            </nav>
+            <button class="theme" id="theme" type="button" aria-label="Switch between light and dark theme">
+                <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+                <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="page-head">
+            <div class="wrap">
+                <p class="label">Open source · MIT</p>
+                <h1>circuit-draw.js</h1>
+                <p class="sub">Draw electronic schematics in a web page, let the library route the wires, then press Run and see the real voltages and currents. Six small files, no framework, no build step.</p>
+                <div class="demo">
+                    <div id="hero-circuit"></div>
+                    <p>Drawn live by the library and solved by its DC simulator: two LED branches on 9&nbsp;V. The currents printed on the parts (about 21&nbsp;mA and 7&nbsp;mA) are calculated, not typed in, and the moving dots show the current flowing.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section section-tight">
+            <div class="wrap">
+                <h2 class="more-title more-first">Try it</h2>
+                <div class="grid grid-2">
+                    <article class="card">
+                        <header><h3>Visual editor</h3><span class="lang">editor.html</span></header>
+                        <p>Build a circuit by drag and drop, wire it by clicking terminals, then press Run to simulate. Probe any node, watch current flow, and copy the code for your own page.</p>
+                        <ul class="points icons">
+                            <li><span class="ic" aria-hidden="true">🖱️</span>Palette, wiring, undo and redo</li>
+                            <li><span class="ic" aria-hidden="true">▶️</span>Run, Values, Probe and Flow</li>
+                            <li><span class="ic" aria-hidden="true">💾</span>Save, load and export to SVG or PNG</li>
+                        </ul>
+                        <footer><span class="ver">no install</span><a href="editor.html">Open the editor</a></footer>
+                    </article>
+
+                    <article class="card">
+                        <header><h3>Feature showcase</h3><span class="lang">demo</span></header>
+                        <p>One real circuit, two LED branches on 9&nbsp;V, shown five ways: the schematic, the electrical checks, the solved operating point, a SPICE netlist, and the text a screen reader hears.</p>
+                        <ul class="points icons">
+                            <li><span class="ic" aria-hidden="true">✅</span>Electrical validation</li>
+                            <li><span class="ic" aria-hidden="true">📊</span>Solved voltages and currents</li>
+                            <li><span class="ic" aria-hidden="true">📄</span>SPICE export</li>
+                        </ul>
+                        <footer><span class="ver">live</span><a href="demo/feature-showcase.html">Showcase</a><a href="demo/playground.html">Playground</a></footer>
+                    </article>
+
+                    <article class="card">
+                        <header><h3>Tutorial series</h3><span class="lang">11 lessons</span></header>
+                        <p>Electronics fundamentals with Arduino: diodes, transistors, biasing, LEDs, the transistor as a switch, a common-emitter amplifier and a capstone audio preamp, with live simulated circuits on every page.</p>
+                        <ul class="points icons">
+                            <li><span class="ic" aria-hidden="true">🔌</span>From diodes to a working preamp</li>
+                            <li><span class="ic" aria-hidden="true">🧪</span>Problems, quiz and troubleshooting</li>
+                        </ul>
+                        <footer><span class="ver">beginner → intermediate</span><a href="tutorials/01-arduino-led-transistor/index.html">Start</a></footer>
+                    </article>
+
+                    <article class="card">
+                        <header><h3>Documentation</h3><span class="lang">English · العربية</span></header>
+                        <p>A user guide and an API reference generated from the source code, in English and Arabic: getting started, wiring, auto-layout, the router, simulation, embedding and custom components.</p>
+                        <ul class="points icons">
+                            <li><span class="ic" aria-hidden="true">📖</span>User guide and API reference</li>
+                            <li><span class="ic" aria-hidden="true">🌐</span>Full Arabic translation</li>
+                        </ul>
+                        <footer><span class="ver">Sphinx</span><a href="apidocs/_build/html/index.html">English</a><a href="apidocs/_build/html-ar/index.html" lang="ar">العربية</a></footer>
+                    </article>
+                </div>
+
+                <h2 class="more-title">What's inside</h2>
+                <ul class="points icons">
+                    <li><span class="ic" aria-hidden="true">🔣</span>20 IEEE-style components: resistors, capacitors, inductors, diodes and LEDs, BJTs, MOSFETs, op-amps, ICs, relays, transformers and more</li>
+                    <li><span class="ic" aria-hidden="true">🧭</span>A* wire routing with rip-up and reroute, and automatic junction dots</li>
+                    <li><span class="ic" aria-hidden="true">🗺️</span>Net-based auto-layout from a plain list of connections, plus short-circuit and wiring checks</li>
+                    <li><span class="ic" aria-hidden="true">⚡</span>A DC simulator (modified nodal analysis) with a real diode/LED model, cross-checked against ngspice</li>
+                    <li><span class="ic" aria-hidden="true">♿</span>Every diagram carries a screen-reader title and description</li>
+                    <li><span class="ic" aria-hidden="true">🧩</span>11 ready-made templates, from an LED circuit to a motor driver</li>
+                </ul>
+
+<pre class="code"><code>&lt;script src="js/circuit-draw.js"&gt;&lt;/script&gt;
+&lt;script src="js/circuit-auto.js"&gt;&lt;/script&gt;
+&lt;script src="js/circuit-router.js"&gt;&lt;/script&gt;
+
+&lt;div id="my-circuit"&gt;&lt;/div&gt;
+&lt;script&gt;
+  autoTemplate('led', 'my-circuit', {
+    source: { value: '5V' }, resistor: '330Ω', led: 'Red',
+    showCurrent: true, animateCurrent: true,
+  });
+&lt;/script&gt;</code></pre>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="wrap footer-inner">
+            <p>© 2026 Ahmed Abdelhaleem · MIT licence</p>
+            <p><a href="https://github.com/abdelhaleemahmed/circuit-draw">Source on GitHub</a></p>
+        </div>
+    </footer>
+
+    <script src="js/circuit-draw.js"></script>
+    <script src="js/circuit-auto.js"></script>
+    <script src="js/circuit-router.js"></script>
+    <script src="js/circuit-nets.js"></script>
+    <script src="js/circuit-solve.js"></script>
+    <script>
+        try {
+            drawCircuit('hero-circuit', {
+                width: 520, height: 360, grid: 10,
+                components: [
+                    { id: 'bat', type: 'battery',  x: 70,  y: 190, orient: 'vertical', value: '9V' },
+                    { id: 'R1',  type: 'resistor', x: 230, y: 80,  toX: 230, toY: 160, label: 'R1', value: '330Ω' },
+                    { id: 'D1',  type: 'led',      x: 230, y: 160, toX: 230, toY: 280, label: 'D1' },
+                    { id: 'R2',  type: 'resistor', x: 400, y: 80,  toX: 400, toY: 160, label: 'R2', value: '1kΩ' },
+                    { id: 'D2',  type: 'led',      x: 400, y: 160, toX: 400, toY: 280, label: 'D2' },
+                ],
+                wires: [
+                    ['bat.+', 'R1.1'], ['R1.1', 'R2.1'],
+                    ['bat.-', 'D1.2'], ['D1.2', 'D2.2'],
+                    ['R1.2', 'D1.1'], ['R2.2', 'D2.1'],
+                ],
+                netLabels: [
+                    { at: 'R2.1', net: 'VCC', dir: 'up' },
+                    { at: 'D2.2', net: 'GND', dir: 'down' },
+                ],
+                showValues: true,
+                animateCurrent: true,
+                ariaLabel: 'Two parallel LED branches driven by a 9 volt battery',
+            });
+        } catch (e) {
+            document.getElementById('hero-circuit').textContent = 'The live diagram could not be drawn in this browser.';
+        }
+        document.getElementById('theme').addEventListener('click', function () {
+            var root = document.documentElement;
+            var current = root.getAttribute('data-theme') ||
+                (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            var next = current === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+        });
+    </script>
+</body>
+</html>

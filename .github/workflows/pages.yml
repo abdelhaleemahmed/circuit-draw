@@ -1,0 +1,74 @@
+# Build the English and Arabic docs and publish the site to GitHub Pages.
+# The site is the library itself (js/, css/, vendor/), the editor, the demos,
+# the tutorials and the built docs. Tests and private notes are not published.
+name: Publish site
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install jsdoc (used by sphinx-js)
+        run: npm ci
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Sphinx
+        run: pip install "sphinx==9.1.0" "sphinx-js==5.0.3" "sphinx-rtd-theme==3.1.0" "sphinxcontrib-mermaid==2.0.1" "sphinx-intl==2.3.2"
+
+      - name: Build docs (English and Arabic)
+        working-directory: apidocs
+        run: |
+          export PATH="$GITHUB_WORKSPACE/node_modules/.bin:$PATH"
+          SPHINX_LANG=en python -m sphinx -b html . _build/html
+          SPHINX_LANG=ar python -m sphinx -b html . _build/html-ar
+
+      - name: Assemble the site
+        run: |
+          mkdir -p _site/apidocs/_build
+          cp -r index.html editor.html starter.html LICENSE js css vendor demo tutorials _site/
+          cp -r apidocs/_build/html apidocs/_build/html-ar _site/apidocs/_build/
+          # The docs load mermaid and the diagram toolbar from root-relative /vendor/ URLs.
+          # On GitHub Pages the site lives under /circuit-draw/, so point them there.
+          # Only real links (href=, src=, import ... from) are changed; example code shown
+          # in the docs (escaped as &quot;) keeps its original text.
+          find _site/apidocs -name '*.html' -exec sed -i \
+            -e 's#href="/vendor/#href="/circuit-draw/vendor/#g' \
+            -e 's#src="/vendor/#src="/circuit-draw/vendor/#g' \
+            -e 's#from "/vendor/#from "/circuit-draw/vendor/#g' {} +
+          touch _site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1961,6 +1961,9 @@ function validateCircuit(config) {
   });
 
   // ── Orphan detection ─────────────────────────────────────────────
+  // A terminal joined to a named net (e.g. VCC/GND) by a net label is connected,
+  // even with no drawn wire.
+  (config.netLabels || []).forEach(nl => { if (nl && typeof nl.at === 'string') referencedTerminals.add(nl.at); });
   componentTerminals.forEach(t => {
     if (!referencedTerminals.has(t)) {
       const parts = t.split('.');

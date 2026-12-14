@@ -2,6 +2,10 @@ node_modules/
 test/screenshot-*.png
 .DS_Store
 Thumbs.db
+
+# Private planning notes: kept locally, never published
+docs/
+tutorials/tutorial-plan.md
 *.log
 
 # Sphinx API docs (apidocs/)

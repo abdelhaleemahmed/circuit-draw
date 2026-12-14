@@ -171,9 +171,7 @@ circuit-draw/
 ├── render-figures.js       # Headless batch export: circuits.js registry -> baked SVGs
 ├── starter.html            # Standalone, offline copy-to-run example
 ├── editor.html             # Standalone editor page
-├── docs/
-│   ├── index.html          # API documentation
-│   └── big-three-plan.md   # Architecture plan
+├── apidocs/                # Sphinx User Guide + API reference (English and Arabic)
 ├── test/
 │   ├── test-router.html    # Visual routing + integration tests
 │   ├── test-inline.html    # Inline edit mode test page
